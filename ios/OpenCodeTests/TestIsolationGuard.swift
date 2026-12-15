@@ -3,7 +3,7 @@ import ComposableArchitecture
 import Foundation
 import ObjectiveC
 import Sharing
-import Synchronization
+
 import Testing
 import UIKit
 import XCTest

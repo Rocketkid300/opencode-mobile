@@ -41,7 +41,7 @@ import os
 import re
 import sys
 
-TARGETS = ["OpenCode", "OpenCodeShare", "OpenCodeNotifications", "OpenCodeWidgets"]
+TARGETS = ["OpenCode", "OpenCodeShare", "OpenCodeNotifications", "OpenCodeWidgets", "OpenCodeTests"]
 
 
 def swift_files():

@@ -1,5 +1,5 @@
 import Foundation
-import Synchronization
+
 import Testing
 import XCTest
 @testable import OpenCode

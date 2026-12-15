@@ -1,7 +1,7 @@
 import CoreHaptics
 import Dependencies
 import Foundation
-import Synchronization
+
 import Testing
 @testable import OpenCode
 

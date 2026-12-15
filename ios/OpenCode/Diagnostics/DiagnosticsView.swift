@@ -2,6 +2,7 @@ import ComposableArchitecture
 import Dependencies
 import Sharing
 import SwiftUI
+import Perception
 import UniformTypeIdentifiers
 
 /// Settings › Developer; in the App Store build, Settings › About
@@ -14,6 +15,7 @@ struct DiagnosticsView: View {
   @State private var enabled = false
 
   var body: some View {
+    WithPerceptionTracking {
     AboutView(
       recordsDiagnostics: Binding(get: { enabled }, set: { value in
         enabled = value
@@ -26,6 +28,7 @@ struct DiagnosticsView: View {
     }
     .onAppear { enabled = diagnostics.isEnabled() }
   }
+  }
 #else
   @Dependency(\.teamFeedback) private var teamFeedback
   @State private var enabled = false
@@ -37,6 +40,7 @@ struct DiagnosticsView: View {
   @Shared(.voiceDemoMode) private var demoMode = false
 
   var body: some View {
+    WithPerceptionTracking {
     List {
       Section {
         Toggle("Developer Mode", isOn: Binding(get: { developerMode }, set: { on in
@@ -127,6 +131,7 @@ struct DiagnosticsView: View {
     .onReceive(NotificationCenter.default.publisher(for: TeamFeedbackRuntime.didChangeNotification).receive(on: DispatchQueue.main)) { _ in reload() }
     .onAppear { reload() }
   }
+  }
 
   private func subtitleToggle(_ title: String, _ subtitle: String, isOn: Binding<Bool>) -> some View {
     Toggle(isOn: isOn) {
@@ -207,6 +212,7 @@ struct TuningSettingsSection: View {
 
   @ViewBuilder
   var body: some View {
+    WithPerceptionTracking {
     LabeledContent("Mac", value: status)
       .accessibilityIdentifier("tuning-mac-status")
     if tuning.link == nil {
@@ -225,6 +231,7 @@ struct TuningSettingsSection: View {
     } else {
       Button("Unpair", role: .destructive) { tuningOverlay.unpair() }
     }
+  }
   }
 
   private var status: String {
@@ -245,6 +252,7 @@ struct TeamFeedbackSettingsSection: View {
 
   @ViewBuilder
   var body: some View {
+    WithPerceptionTracking {
     LabeledContent(
       "Status",
       value: enrollment.map { "Enrolled as \($0.displayName)" } ?? "Not enrolled"
@@ -267,6 +275,7 @@ struct TeamFeedbackSettingsSection: View {
       }
       .accessibilityIdentifier("team-feedback-leave")
     }
+  }
   }
 }
 #endif

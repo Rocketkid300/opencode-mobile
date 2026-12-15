@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 // Living Orb (the floating call of D-60 option 2, OC-316): the
 // drawer's Call button breaks out into a Liquid Glass orb that floats in
@@ -163,10 +164,12 @@ struct FloatingCallOverlay: View {
   let store: StoreOf<VoiceFeature>
 
   var body: some View {
+    WithPerceptionTracking {
     GeometryReader { proxy in
       FloatingCallSurface(store: store, screen: proxy.size, safeArea: proxy.safeAreaInsets)
     }
     .ignoresSafeArea()
+  }
   }
 }
 
@@ -233,6 +236,7 @@ private struct FloatingCallSurface: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let geometry = stageGeometry
     let shaping = motion.isActive
     let lifting = !shaping && connect.frame != nil
@@ -335,6 +339,7 @@ private struct FloatingCallSurface: View {
       lastPanelRequest = count
       store.send(.floatingStage(.requested(center.panelRequest.open ? .card : .orb)))
     }
+  }
   }
 
   // MARK: Geometry
@@ -958,6 +963,7 @@ private struct FloatingCallTag: View {
   let text: String
 
   var body: some View {
+    WithPerceptionTracking {
     Text(text)
       .font(.subheadline.weight(.medium))
       .lineLimit(1)
@@ -965,6 +971,7 @@ private struct FloatingCallTag: View {
       .frame(height: 36)
       .glassEffect(.regular, in: .capsule)
       .accessibilityHidden(true)
+  }
   }
 }
 
@@ -983,6 +990,7 @@ struct FloatingCallControl: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
+    WithPerceptionTracking {
     Button(action: action) {
       Image(systemName: systemImage)
         .font(.system(size: diameter * 0.38, weight: .semibold))
@@ -1004,6 +1012,7 @@ struct FloatingCallControl: View {
     .accessibilityLabel(name)
     .accessibilityHint(isPlaceholder ? "Not available in this prototype" : "")
   }
+  }
 }
 
 /// How long the call has run, or what it's doing before it connects.
@@ -1012,12 +1021,14 @@ struct FloatingCallDuration: View {
   let status: String
 
   var body: some View {
+    WithPerceptionTracking {
     TimelineView(.periodic(from: .now, by: 1)) { context in
       Text(text(at: context.date))
         .font(.footnote.monospacedDigit())
         .foregroundStyle(.secondary)
     }
     .accessibilityLabel("Call duration")
+  }
   }
 
   private func text(at date: Date) -> String {

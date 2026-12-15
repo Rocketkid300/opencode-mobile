@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// The stage around the catch-up card: progress and Undo above it, the two
 /// dispositions below it, and the Drift field dot-matrix backdrop behind it.
@@ -15,6 +16,7 @@ struct CatchUpChrome: View {
   @State private var displayedRemaining = 1
 
   var body: some View {
+    WithPerceptionTracking {
     CatchUpTunables.register()
     let shownRemaining = remaining > 0 ? remaining : displayedRemaining
     return VStack(spacing: 0) {
@@ -116,13 +118,14 @@ struct CatchUpChrome: View {
     // The card owns keyboard avoidance; the stage stays put beneath the keys.
     .ignoresSafeArea(.keyboard)
   }
+  }
 }
 
 /// Evaluates the drawer's `List` only when `drawerHost.rootView` is updated,
 /// so Catch Up card swipes don't rebuild the hidden drawer inside `HomeView.body`.
 struct DeferredDrawerContent<Content: View>: View {
   let content: () -> Content
-  var body: some View { content() }
+  var body: some View { WithPerceptionTracking { content()  }}
 }
 
 /// Equatable by preview store revision and context so SwiftUI skips re-evaluating
@@ -141,6 +144,7 @@ struct CatchUpPreviewCard: View, Equatable {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     SessionView(
       store: store,
       onCatchUpOpen: {},
@@ -149,5 +153,6 @@ struct CatchUpPreviewCard: View, Equatable {
     )
     .allowsHitTesting(false)
     .accessibilityHidden(true)
+  }
   }
 }

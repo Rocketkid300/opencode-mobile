@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 extension VoiceSettingsFeature.State {
   var showsDelegatorRow: Bool {
@@ -73,12 +74,14 @@ struct VoiceDelegatorSettingsRow: View {
   var send: (HomeFeature.SettingsAction) -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     NavigationLink {
       VoiceDelegatorSettingsPage(store: store, send: send)
     } label: {
       LabeledContent("Delegator", value: store.delegatorRowValue)
     }
     .accessibilityIdentifier("voice-delegator-row")
+  }
   }
 }
 
@@ -105,6 +108,7 @@ struct VoiceDelegatorSettingsPage: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let choice = store.voiceDelegatorChoice
     let isAvailable = availability.isAvailable
     List {
@@ -227,6 +231,7 @@ struct VoiceDelegatorSettingsPage: View {
     .task {
       store.send(.delegatorPageAppeared)
     }
+  }
   }
 
   private func select(_ choice: VoiceDelegatorChoice) {

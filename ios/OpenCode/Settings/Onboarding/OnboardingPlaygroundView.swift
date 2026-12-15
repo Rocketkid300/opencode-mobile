@@ -1,6 +1,7 @@
 #if !APP_STORE
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// The Onboarding Playground: the onboarding's pages over the dot field,
 /// with a hideable control bar for the variant, every phase, the simulated
@@ -18,6 +19,7 @@ struct OnboardingPlaygroundView: View {
   typealias Phase = OnboardingPlaygroundFeature.Phase
 
   var body: some View {
+    WithPerceptionTracking {
     ZStack {
       Color(.systemBackground).ignoresSafeArea()
       SignalFieldView(scene: scene)
@@ -52,6 +54,7 @@ struct OnboardingPlaygroundView: View {
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("onboarding-playground")
     .statusBarHidden(false)
+  }
   }
 
   private var scene: SignalFieldScene {
@@ -129,6 +132,7 @@ private struct OnboardingPages: View {
   typealias Phase = OnboardingPlaygroundFeature.Phase
 
   var body: some View {
+    WithPerceptionTracking {
     let phase = store.phase
     let wipes = store.variant.wipes && !reduceMotion
     let wipe: CGFloat = phase == .session && wipes ? 1 : 0
@@ -147,6 +151,7 @@ private struct OnboardingPages: View {
         .wipeMask(wipe, revealing: true, active: wipes)
     }
     .animation(OnboardingTunables.landing(store.variant).animation, value: wipe)
+  }
   }
 
   /// The active page, or the page the heartbeat wipe is carrying off until the front passes.
@@ -335,6 +340,7 @@ private struct OnboardingPageLayout<Top: View, Centre: View, Below: View, Footer
   @ViewBuilder var footer: Footer
 
   var body: some View {
+    WithPerceptionTracking {
     OnboardingSkeleton {
       HStack {
         if let onBack {
@@ -375,6 +381,7 @@ private struct OnboardingPageLayout<Top: View, Centre: View, Below: View, Footer
     .accessibilityHidden(!isActive)
     .accessibilityIdentifier(isActive ? "onboarding-page-\(id)" : "")
   }
+  }
 }
 
 /// The layout every page and the aperture share.
@@ -388,6 +395,7 @@ private struct OnboardingSkeleton<Header: View, Top: View, Centre: View, Below: 
   static var footerHeight: CGFloat { 128 }
 
   var body: some View {
+    WithPerceptionTracking {
     VStack(spacing: 0) {
       header.frame(height: 52)
       top
@@ -405,6 +413,7 @@ private struct OnboardingSkeleton<Header: View, Top: View, Centre: View, Below: 
     .frame(maxWidth: 520)
     .frame(maxWidth: .infinity)
   }
+  }
 }
 
 /// The camera aperture: one view for the camera and waiting pages, so it
@@ -416,6 +425,7 @@ private struct ApertureLayer: View {
   static let side: CGFloat = 240
 
   var body: some View {
+    WithPerceptionTracking {
     let phase = store.phase
     let shown = phase == .camera || phase == .waiting
     OnboardingSkeleton {
@@ -466,6 +476,7 @@ private struct ApertureLayer: View {
     }
     .allowsHitTesting(false)
   }
+  }
 }
 
 /// The first session the pairing opens: a new draft on the paired Mac.
@@ -476,6 +487,7 @@ private struct FirstSessionPage: View {
   let wipes: Bool
 
   var body: some View {
+    WithPerceptionTracking {
     let on = isActive || wipes
     VStack(spacing: 0) {
       HStack {
@@ -536,6 +548,7 @@ private struct FirstSessionPage: View {
     .accessibilityHidden(!isActive)
     .accessibilityIdentifier(isActive ? "onboarding-page-session" : "")
   }
+  }
 }
 
 private struct StoryLine: View {
@@ -543,6 +556,7 @@ private struct StoryLine: View {
   let text: String
 
   var body: some View {
+    WithPerceptionTracking {
     Label {
       Text(text)
     } icon: {
@@ -550,6 +564,7 @@ private struct StoryLine: View {
     }
     .font(.body)
     .frame(maxWidth: .infinity, alignment: .leading)
+  }
   }
 }
 
@@ -559,6 +574,7 @@ private struct PrimaryButton: View {
   let action: () -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     Button(action: action) {
       Text(title)
         .font(.headline)
@@ -569,6 +585,7 @@ private struct PrimaryButton: View {
     .tint(Color(.label))
     .accessibilityIdentifier(id ?? title)
   }
+  }
 }
 
 private struct SecondaryButton: View {
@@ -577,11 +594,13 @@ private struct SecondaryButton: View {
   let action: () -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     Button(action: action) {
       Text(title).font(.headline).frame(maxWidth: .infinity)
     }
     .openCodeSecondaryButton()
     .accessibilityIdentifier(id ?? title)
+  }
   }
 }
 

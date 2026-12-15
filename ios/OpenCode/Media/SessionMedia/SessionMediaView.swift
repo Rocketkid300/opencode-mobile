@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 import UIKit
 
 /// Session Media's sheet: Media / Files / Links as pages side by side,
@@ -18,6 +19,7 @@ struct SessionMediaView: View {
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
+    WithPerceptionTracking {
     NavigationStack {
       content
         .safeAreaInset(edge: .top, spacing: 0) { filterBar }
@@ -41,6 +43,7 @@ struct SessionMediaView: View {
     .accessibilityIdentifier("session-media")
     .screenName("Session Media")
     .task { store.send(.task) }
+  }
   }
 
   /// The three tabs as pages side by side, like the photo viewer's pages
@@ -367,6 +370,7 @@ struct SessionMediaCard: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     HStack(spacing: Self.spacing) {
       leading
         .frame(width: tileSide, height: tileSide)
@@ -403,6 +407,7 @@ struct SessionMediaCard: View {
     .accessibilityLabel(title)
     .accessibilityValue(subtitle)
     .accessibilityAddTraits(Self.opens(item) ? (item.isLink ? .isLink : .isButton) : [])
+  }
   }
 
   @ViewBuilder
@@ -497,6 +502,7 @@ private struct SessionMediaThumbnail: View {
   @State private var failed = false
 
   var body: some View {
+    WithPerceptionTracking {
     let image = loaded ?? MediaReferenceResolver.thumbnail(for: attachment)
     ZStack {
       Color(.tertiarySystemFill)
@@ -519,5 +525,6 @@ private struct SessionMediaThumbnail: View {
       case .failure: failed = true
       }
     }
+  }
   }
 }

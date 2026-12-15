@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// Settings › Voice's Voice Provider row: who runs calls, where, and
 /// whether they can now. It opens the provider's page.
@@ -8,6 +9,7 @@ struct VoiceProviderSettingsRow: View {
   var send: (HomeFeature.SettingsAction) -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     let active = store.providerCatalog.active
     NavigationLink {
       VoiceProviderDetailPage(store: store, send: send)
@@ -31,6 +33,7 @@ struct VoiceProviderSettingsRow: View {
     }
     .accessibilityIdentifier("voice-provider-row")
   }
+  }
 }
 
 /// The provider calls use: who it is and where it runs, whether calls may
@@ -47,6 +50,7 @@ struct VoiceProviderDetailPage: View {
   private var catalog: VoiceProviderCatalog { store.providerCatalog }
 
   var body: some View {
+    WithPerceptionTracking {
     let active = catalog.active
     List {
       Section {
@@ -129,6 +133,7 @@ struct VoiceProviderDetailPage: View {
     }
 #endif
   }
+  }
 
 #if !APP_STORE
   private func accountLink(@ViewBuilder label: () -> some View) -> some View {
@@ -165,6 +170,7 @@ struct VoiceProviderAccountPage: View {
   private var isPicked: Bool { store.voiceServer == .phone }
 
   var body: some View {
+    WithPerceptionTracking {
     List {
       Section {
         VoiceProviderHeader(
@@ -191,6 +197,7 @@ struct VoiceProviderAccountPage: View {
     .navigationBarTitleDisplayMode(.inline)
     .screenName("Settings › Voice › Your OpenAI Account")
   }
+  }
 }
 #endif
 
@@ -202,6 +209,7 @@ private struct VoiceProviderHeader: View {
   let state: VoiceProviderState?
 
   var body: some View {
+    WithPerceptionTracking {
     VStack(spacing: 0) {
       tile
       Text(title)
@@ -225,6 +233,7 @@ private struct VoiceProviderHeader: View {
     .listRowBackground(Color.clear)
     .accessibilityElement(children: .combine)
   }
+  }
 }
 
 /// A provider in a list: its tile, name and where it runs, then a trailing
@@ -237,6 +246,7 @@ private struct VoiceProviderListRow<Accessory: View>: View {
   private var isAvailable: Bool { option.brand != nil }
 
   var body: some View {
+    WithPerceptionTracking {
     HStack(spacing: 12) {
       VoiceProviderTile(option: option, size: VoiceProviderTunables.listTile.value)
         .opacity(isAvailable ? 1 : VoiceProviderTunables.unavailableOpacity.value)
@@ -258,5 +268,6 @@ private struct VoiceProviderListRow<Accessory: View>: View {
     }
     .frame(minHeight: 44)
     .contentShape(.rect)
+  }
   }
 }

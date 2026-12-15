@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// A pending request's panel, grown up out of the composer on its glass
 /// (D-31 B). The composer's own row below it is your answer: typing or
@@ -109,6 +110,7 @@ struct RequestDockView: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let live = live
     ZStack {
       if let shown = live ?? lastShown {
@@ -189,6 +191,7 @@ struct RequestDockView: View {
         collapseFor = target
       }
     }
+  }
   }
 
   /// The fold as drawn: the view's own while a finger or a settle moves it,
@@ -807,6 +810,7 @@ private struct FadingScroll<Content: View>: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     ScrollView {
       content
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -841,6 +845,7 @@ private struct FadingScroll<Content: View>: View {
     // pads itself to the panel's edge.
     .padding(.horizontal, -RequestDockView.edge)
     .accessibilityIdentifier(identifier)
+  }
   }
 }
 

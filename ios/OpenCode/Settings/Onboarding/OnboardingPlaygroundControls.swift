@@ -1,6 +1,7 @@
 #if !APP_STORE
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// The playground's control bar: system controls on glass, nothing behind
 /// them. Every button interrupts whatever is running.
@@ -11,6 +12,7 @@ struct OnboardingPlaygroundControls: View {
   typealias Feature = OnboardingPlaygroundFeature
 
   var body: some View {
+    WithPerceptionTracking {
     GlassEffectContainer(spacing: 8) {
       VStack(spacing: 10) {
         Picker("Variant", selection: Binding(get: { store.variant }, set: { store.send(.variantChanged($0)) })) {
@@ -85,6 +87,7 @@ struct OnboardingPlaygroundControls: View {
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("onboarding-controls")
+  }
   }
 
   /// The button for what's on screen carries a lit dot and selection.

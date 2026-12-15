@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 /// Motion parameters for `RollingNumber` (Developer Mode → Tuning Panel → Numbers).
@@ -189,6 +190,7 @@ struct RollingNumber: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let _ = RollingNumberTunables.register()
     let resolvedStyle = style ?? RollingNumberTunables.style()
     let uiFont = font.uiFont(dynamicTypeSize: dynamicTypeSize, legibilityWeight: legibilityWeight)
@@ -233,6 +235,7 @@ struct RollingNumber: View {
     .accessibilityElement(children: .ignore)
     .accessibilityAddTraits(.isStaticText)
     .accessibilityLabel(accessibilityOverride ?? text)
+  }
   }
 
   private func rollingCanvas(

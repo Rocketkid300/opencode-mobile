@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// The drawer's search: one glass circle at rest that stretches leftward into
 /// the search field while a circular Liquid Glass × button buds off its
@@ -39,6 +40,7 @@ struct DrawerSearchPill: View {
   let onEnd: () -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     let isSearching = state.isSearching
     GlassEffectContainer(spacing: Self.glassSpacing) {
       HStack(spacing: Self.cancelGap) {
@@ -85,6 +87,7 @@ struct DrawerSearchPill: View {
       guard !Task.isCancelled, state.isSearching, !isFocused else { return }
       focusSearch()
     }
+  }
   }
 
   private static func nextRunLoopTurn() async {
@@ -201,6 +204,7 @@ private struct DrawerSearchField: View {
   let onEscape: () -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     TextField("Search", text: $store.search)
       .textFieldStyle(.plain)
       .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -214,6 +218,7 @@ private struct DrawerSearchField: View {
         return .handled
       }
       .accessibilityLabel("Search sessions")
+  }
   }
 }
 

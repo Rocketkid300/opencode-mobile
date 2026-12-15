@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 import UIKit
 
 private struct DrawerArchivedTrigger: Equatable {
@@ -442,6 +443,7 @@ private struct DrawerFooterTrailing: View {
   @Environment(\.floatingCallCenter) private var floatingCallCenter
 
   var body: some View {
+    WithPerceptionTracking {
     let showsCall = store.drawerShowsCallButton
     let size = DrawerTunables.footerHeight.value
     GlassEffectContainer(spacing: 0) {
@@ -476,6 +478,7 @@ private struct DrawerFooterTrailing: View {
       floatingCallCenter.isDrawerOpen = false
       floatingCallCenter.drawerCallButton = nil
     }
+  }
   }
 
   private var settingsButton: some View {
@@ -518,6 +521,7 @@ struct DrawerCallButton: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     // A hung-up call's shape is still landing in it: it reads live until
     // the shape has landed, and takes no tap meanwhile, so a redial never
     // starts under the last call's landing.
@@ -553,6 +557,7 @@ struct DrawerCallButton: View {
       Label(live ? "Show Call" : "Start Call", systemImage: "phone.fill")
     }
   }
+  }
 }
 
 /// New Session's label in its pill. The symbol's ink sits as far from the
@@ -567,6 +572,7 @@ struct DrawerNewSessionLabel: View {
   @State private var smallestLabelWidth: CGFloat = 0
 
   var body: some View {
+    WithPerceptionTracking {
     // At accessibility sizes, beside the call button and Settings, the words
     // may not fit a phone's drawer: a circle like theirs, named by the Large
     // Content Viewer, rather than “New S…”. `ViewThatFits` measures the
@@ -590,6 +596,7 @@ struct DrawerNewSessionLabel: View {
     } else {
       label
     }
+  }
   }
 
   private static let minimumScale: CGFloat = 0.7

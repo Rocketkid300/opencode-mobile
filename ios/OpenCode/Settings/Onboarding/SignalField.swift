@@ -1,6 +1,7 @@
 #if !APP_STORE
 import MetalKit
 import SwiftUI
+import Perception
 
 /// The onboarding's values to judge on a phone (OC-351, D-72), live from the
 /// Mac's tune page while the Onboarding Playground is open.
@@ -94,6 +95,7 @@ struct SignalFieldView: View {
   @Environment(\.tuningStore) private var tuning
 
   var body: some View {
+    WithPerceptionTracking {
     let highContrast = contrast == .increased
     DotScopeMetalView(
       // A settled field draws only when what it draws changes, a live tune included.
@@ -110,6 +112,7 @@ struct SignalFieldView: View {
     .ignoresSafeArea()
     .allowsHitTesting(false)
     .accessibilityHidden(true)
+  }
   }
 
   private struct Drawn: Equatable {

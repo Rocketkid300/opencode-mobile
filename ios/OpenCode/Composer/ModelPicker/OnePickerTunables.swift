@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 // MARK: - One Picker Tunables (t785)
@@ -171,6 +172,7 @@ struct OnePickerProviderMark: View {
   @Environment(\.displayScale) private var displayScale
 
   var body: some View {
+    WithPerceptionTracking {
     if let asset = Self.resolvedAssetName(providerID: providerID, canonical: canonical) {
       Image(asset)
         .resizable()
@@ -187,6 +189,7 @@ struct OnePickerProviderMark: View {
         .accessibilityHidden(true)
     }
   }
+  }
 }
 
 // MARK: - Animated Filled-Arc Level Glyph (D-65)
@@ -202,6 +205,7 @@ struct AnimatedLevelArc: View {
   @Environment(\.colorSchemeContrast) private var contrast
 
   var body: some View {
+    WithPerceptionTracking {
     let count = max(scale.count, 1)
     let index = scale.index(of: level)
     let pose = LevelArc.pose(index: index, count: count)
@@ -221,6 +225,7 @@ struct AnimatedLevelArc: View {
     .animation(Motion.microIn.animation(reduceMotion: reduceMotion), value: pose.lit)
     .accessibilityHidden(true)
   }
+  }
 
   private struct SweepBody: View, Animatable {
     var fill: Double
@@ -239,6 +244,7 @@ struct AnimatedLevelArc: View {
     }
 
     var body: some View {
+    WithPerceptionTracking {
       let stroke = StrokeStyle(lineWidth: strokeWidth, lineCap: .round)
       ZStack {
         LevelArc(fill: 1, span: span)
@@ -250,6 +256,7 @@ struct AnimatedLevelArc: View {
       }
       .frame(width: size, height: size)
     }
+  }
   }
 
   /// Renders a static template `UIImage` of the Filled Arc for UIKit buttons.

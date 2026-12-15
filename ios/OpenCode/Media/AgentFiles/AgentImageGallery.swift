@@ -1,5 +1,6 @@
 import Sharing
 import SwiftUI
+import Perception
 
 /// What a block's named files show (Image Previews, for everyone):
 /// images in the session's folder as justified rows (a lone one at most
@@ -213,6 +214,7 @@ struct AgentImageGallery: View {
   private var previews: AgentImagePreviews { .shared }
 
   var body: some View {
+    WithPerceptionTracking {
     // Read so a gathering that ends with nothing else changing decides.
     let _ = previews.bentoRevision
     let plan = AgentImagePlan.make(
@@ -270,6 +272,7 @@ struct AgentImageGallery: View {
       laidOut = (place, height)
       if height > 0.5 { previews.markPresented(place) }
     }
+  }
   }
 
   /// The previews in no decided batch, in the order named, with their
@@ -500,6 +503,7 @@ private struct AgentImageTile: View {
   var borderColor: Color = Color(.separator).opacity(0.6)
 
   var body: some View {
+    WithPerceptionTracking {
     GeometryReader { proxy in
       ZStack {
         // Behind transparent images, and while it reads.
@@ -528,6 +532,7 @@ private struct AgentImageTile: View {
         .strokeBorder(borderColor, lineWidth: 0.5)
     }
   }
+  }
 }
 
 /// The pixels cross-fade in from the first frame that draws them (when
@@ -547,6 +552,7 @@ private struct AgentImagePixels: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
+    WithPerceptionTracking {
     let now = Date.timeIntervalSinceReferenceDate
     let landed = loadedAt ?? 0
     // A tile-sized cross-fade from the placeholder, on `Motion.dim`'s length.
@@ -556,6 +562,7 @@ private struct AgentImagePixels: View {
     PerFrameFade(start: begin, duration: fade) { opacity in
       thumbnail(opacity: opacity)
     }
+  }
   }
 
   private func thumbnail(opacity: Double) -> some View {
@@ -589,10 +596,12 @@ struct PerFrameFade<Content: View>: View {
   @ViewBuilder let content: (Double) -> Content
 
   var body: some View {
+    WithPerceptionTracking {
     TimelineView(FadeSchedule(end: Date(timeIntervalSinceReferenceDate: start + duration))) { context in
       let t = min(max((context.date.timeIntervalSinceReferenceDate - start) / duration, 0), 1)
       content(1 - pow(1 - t, 2))
     }
+  }
   }
 }
 
@@ -603,6 +612,7 @@ private struct AgentImageWaiting: View {
   @State private var slow = false
 
   var body: some View {
+    WithPerceptionTracking {
     ProgressView()
       .tint(.secondary)
       .opacity(slow ? 1 : 0)
@@ -612,6 +622,7 @@ private struct AgentImageWaiting: View {
         withAnimation(Motion.swap.animation(reduceMotion: reduceMotion)) { slow = true }
       }
       .accessibilityHidden(true)
+  }
   }
 }
 
@@ -627,6 +638,7 @@ struct AgentImageStatusCard: View {
   let status: Status
 
   var body: some View {
+    WithPerceptionTracking {
     HStack(spacing: 10) {
       Image(systemName: status == .notFound ? "photo.badge.exclamationmark" : "arrow.down.circle")
       .font(.title3)
@@ -656,6 +668,7 @@ struct AgentImageStatusCard: View {
     )
     .contentShape(.rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
     .modifier(NotFoundAccessibility(file: file, applies: status == .notFound))
+  }
   }
 
   private var title: String {

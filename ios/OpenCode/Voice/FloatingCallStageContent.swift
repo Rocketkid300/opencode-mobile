@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// What the card and the full sheet show, laid out at the size it's given:
 /// the session and duration above the bloom, the call's details (full sheet
@@ -16,6 +17,7 @@ struct FloatingCallStageContent: View {
   let onMinimize: () -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     let full = fullness
     let below = bloom.y + bloom.radius
     let statusTop = below + FloatingCallMath.lerp(8, 34, full)
@@ -59,6 +61,7 @@ struct FloatingCallStageContent: View {
         .offset(x: 10, y: size.height - controlsBottom - row)
     }
     .frame(width: size.width, height: size.height, alignment: .topLeading)
+  }
   }
 
   private var details: String {
@@ -130,6 +133,7 @@ struct FloatingCallTranscript: View {
   private var animationEnd: TimeInterval { reveal.lastReveal + CaptionWordRenderer.duration }
 
   var body: some View {
+    WithPerceptionTracking {
     let _ = settleTick
     let isPaused = Date.timeIntervalSinceReferenceDate >= animationEnd || scenePhase != .active
     // The column keeps its own height, hung from the bottom of the room it's given.
@@ -165,6 +169,7 @@ struct FloatingCallTranscript: View {
       _ = reveal.trim()
       settleTick &+= 1
     }
+  }
   }
 
   private func column(now: TimeInterval) -> some View {

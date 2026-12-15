@@ -4,6 +4,7 @@ import HotReloadUI
 #endif
 import PhotosUI
 import SwiftUI
+import Perception
 import UniformTypeIdentifiers
 
 /// Dynamic Type text styles for the composer's message field and placeholder.
@@ -686,6 +687,7 @@ struct ComposerControlLabel: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     Group {
       if showsProgress {
         ProgressView().controlSize(.small).tint(foreground)
@@ -706,6 +708,7 @@ struct ComposerControlLabel: View {
     .openCodeTapTarget(accessibility: false)
     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
   }
+  }
 }
 
 /// One fixed control: composite the enabled disc and arrow before dimming it,
@@ -717,6 +720,7 @@ struct ComposerSendLabel: View {
   let visualOffsetX: CGFloat
 
   var body: some View {
+    WithPerceptionTracking {
     ComposerControlLabel(
       systemImage: "arrow.up", showsProgress: showsProgress,
       font: .body.weight(.medium), foreground: ThemePalette.sendButtonForeground,
@@ -728,6 +732,7 @@ struct ComposerSendLabel: View {
     .accessibilityElement(children: .ignore)
     .animation(Motion.swap.animation(enabled ? .enter : .exit, reduceMotion: reducedMotion), value: enabled)
   }
+  }
 }
 
 /// A glass pill above the composer: background work or pending messages.
@@ -737,11 +742,13 @@ struct ComposerPillLabel<Leading: View>: View {
   @ViewBuilder let leading: Leading
 
   var body: some View {
+    WithPerceptionTracking {
     ComposerPillContent(title: title, rolls: rolls) { leading }
       .openCodeGlass(in: .capsule, interactive: true)
       // Slim glass, full 44 pt target.
       .padding(.vertical, 5)
       .openCodeTapTarget()
+  }
   }
 }
 
@@ -753,6 +760,7 @@ struct ComposerPillContent<Leading: View>: View {
   @ViewBuilder let leading: Leading
 
   var body: some View {
+    WithPerceptionTracking {
     HStack(spacing: ComposerTunables.pillGlyphGap.value) {
       leading
         .font(.subheadline)
@@ -775,6 +783,7 @@ struct ComposerPillContent<Leading: View>: View {
     .padding(.leading, ComposerTunables.pillGlyphLeading.value)
     .padding(.trailing, ComposerTunables.pillTrailing.value)
     .frame(minHeight: 34)
+  }
   }
 }
 
@@ -810,6 +819,7 @@ struct JumpToLatestPill: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     ZStack {
       if mounted {
         Button(action: action) {
@@ -839,6 +849,7 @@ struct JumpToLatestPill: View {
     }
     .frame(width: collapsesSlot ? (slotOpen ? 44 + Self.gap : 0) : 44, height: 44, alignment: .trailing)
     .onChange(of: isShown) { _, shown in present(shown) }
+  }
   }
 
   /// Under Reduce Motion the slot changes at once and only the glass fades.
@@ -879,6 +890,7 @@ struct ComposerBanner: View {
   let perform: () -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     Button(action: perform) {
       HStack(spacing: 12) {
         Image(systemName: systemImage)
@@ -903,6 +915,7 @@ struct ComposerBanner: View {
       .openCodeTapTarget()
     }
     .buttonStyle(.plain)
+  }
   }
 }
 

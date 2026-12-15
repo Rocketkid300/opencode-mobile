@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import CryptoKit
 import SwiftUI
+import Perception
 
 @Reducer
 struct VoiceSettingsFeature {
@@ -410,9 +411,11 @@ struct VoiceSettingsView: View {
   var send: (HomeFeature.SettingsAction) -> Void = { _ in }
 
   var body: some View {
+    WithPerceptionTracking {
     AdvancedSettingsView(server: server, sessions: sessions, opensPage: opensPage, send: send)
       .navigationTitle("Voice")
       .screenName("Settings › Voice")
+  }
   }
 }
 
@@ -468,6 +471,7 @@ struct AdvancedSettingsView: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     List {
       scopeSection
       enableSection
@@ -497,6 +501,7 @@ struct AdvancedSettingsView: View {
       openedPage = true
       showsProvider = true
     }
+  }
   }
 
   private var scopeSection: some View {
@@ -773,6 +778,7 @@ struct CallVoicePicker: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let engine = store.voiceEngine
     let selected = store.callVoice.resolved(for: engine)
     List {
@@ -798,6 +804,7 @@ struct CallVoicePicker: View {
     .onDisappear {
       store.send(.voicePickerDisappeared)
     }
+  }
   }
 
   private func voiceRow(_ voice: CallVoice, isSelected: Bool) -> some View {

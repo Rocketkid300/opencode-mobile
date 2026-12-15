@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// The composer, or a control in it, morphing into a panel fitted to the
 /// keyboard's region (OC-318, OC-354). One glass shape takes over from the
@@ -584,6 +585,7 @@ struct ComposerMorphSurface<Content: View>: View {
   @Environment(\.colorScheme) private var colorScheme
 
   var body: some View {
+    WithPerceptionTracking {
     // The morph's phase is read here, not by whoever hosts it, so only the
     // surface redraws as it opens and closes.
     let shown = morph.isShown
@@ -668,6 +670,7 @@ struct ComposerMorphSurface<Content: View>: View {
     }
     #endif
   }
+  }
 }
 
 /// The content, rebuilt only when its key changes: the morph's frames
@@ -676,7 +679,7 @@ private struct MorphContentHost<Content: View>: View, Equatable {
   let key: AnyHashable
   let content: () -> Content
 
-  var body: some View { content() }
+  var body: some View { WithPerceptionTracking { content()  }}
 
   nonisolated static func == (lhs: Self, rhs: Self) -> Bool { lhs.key == rhs.key }
 }
@@ -699,6 +702,7 @@ struct ComposerMorphBackdrop: View, Animatable {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let strength = Double(min(max(progress, 0), 1))
     ZStack(alignment: .top) {
       if shown || strength > 0.001 {
@@ -711,6 +715,7 @@ struct ComposerMorphBackdrop: View, Animatable {
       }
     }
     .frame(width: size.width, height: size.height, alignment: .top)
+  }
   }
 }
 
@@ -802,6 +807,7 @@ private struct MorphBody<Content: View>: View, Animatable {
   // One body, no opaque helpers: Debug's opaque-type erasure miscasts a
   // second one's storage in a generic Animatable view.
   var body: some View {
+    WithPerceptionTracking {
     let placed = geometry.resting(at: restY, keepingBottom: stretchesUpward)
     // Under Reduce Motion it stands where it rests and only fades.
     let travel = shown ? (reduceMotion ? 1 : progress) : 0
@@ -930,6 +936,7 @@ private struct MorphBody<Content: View>: View, Animatable {
         .offset(x: stretchedRect.minX, y: stretchedRect.minY + downward)
       }
     }
+  }
   }
 }
 

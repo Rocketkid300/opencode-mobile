@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// How the session title animates while syncing or Auto Renaming.
 nonisolated enum TitleLoadingStyle: String, TunableChoice {
@@ -575,6 +576,7 @@ struct BreathingTitleHold<Identity: Hashable, Content: View>: View {
   @State private var hold: TitleHold<Identity>?
 
   var body: some View {
+    WithPerceptionTracking {
     let isCurrent = hold?.identity == identity
     content(hold?.title(for: identity, latest: title) ?? title, isCurrent)
       .onChange(of: Input(identity: identity, title: title, isBreathing: isBreathing), initial: true) { _, input in
@@ -594,6 +596,7 @@ struct BreathingTitleHold<Identity: Hashable, Content: View>: View {
         }
         hold?.settle(now: Date.timeIntervalSinceReferenceDate)
       }
+  }
   }
 
   private struct Input: Equatable {

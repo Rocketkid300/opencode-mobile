@@ -2,6 +2,7 @@ import ComposableArchitecture
 import Foundation
 
 import SwiftUI
+import Perception
 import UIKit
 
 nonisolated enum MediaReferenceLoadResult: Equatable, Sendable {
@@ -795,6 +796,7 @@ struct MediaAttachmentUnavailableView: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     if compact {
       ZStack {
         Color(.secondarySystemBackground)
@@ -843,6 +845,7 @@ struct MediaAttachmentUnavailableView: View {
       }
     }
   }
+  }
 }
 
 /// Renders one image attachment in a user message strip: inline bytes, a
@@ -874,6 +877,7 @@ struct UserImageAttachmentTile: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let shape = corners.shape(radius: TranscriptMetrics.cardCornerRadius)
     if let image = resolvedImage, !isUnavailable {
       let dragData = MediaReferenceResolver.resolvedData(for: attachment)
@@ -936,6 +940,7 @@ struct UserImageAttachmentTile: View {
       }
     }
   }
+  }
 }
 
 /// One tile in `ToolImageMosaic`, supporting inline bytes, `media:<hash>`
@@ -992,6 +997,7 @@ struct ToolImageMosaicTile: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let resolved = resolvedImage
     let label = Self.accessibilityLabel(index: index, total: total, overflowCount: overflowCount)
     if isUnavailable {
@@ -1070,6 +1076,7 @@ struct ToolImageMosaicTile: View {
       }
     }
   }
+  }
 
   @ViewBuilder
   private func unavailableTile(isTransientFailure: Bool, label: String) -> some View {
@@ -1138,6 +1145,7 @@ struct TranscriptMediaFileChip: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     if let loaded = loadedText {
       PastedTextCard(text: loaded.text, summary: loaded.summary, id: "pasted-\(file.id)", corners: corners)
     } else {
@@ -1189,6 +1197,7 @@ struct TranscriptMediaFileChip: View {
         }
       }
     }
+  }
   }
 
   private func showText(_ data: Data) async {

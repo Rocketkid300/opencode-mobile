@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// The call's row in the composer's glass while an agent asks to see the
 /// screen (`ios_voice_request_screen`): “Share Screen?”, its reason, ✕ and
@@ -9,6 +10,7 @@ struct VoiceScreenRequestCard: View {
   let request: ClientToolCall
 
   var body: some View {
+    WithPerceptionTracking {
     VoiceCallRowContent(
       systemImage: "rectangle.on.rectangle", title: "Share Screen?",
       detail: request.reason ?? "Voice wants to see your screen", detailLines: 2,
@@ -22,6 +24,7 @@ struct VoiceScreenRequestCard: View {
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("voice-screen-request")
+  }
   }
 
   private var spoken: String {

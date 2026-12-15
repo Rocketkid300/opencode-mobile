@@ -4,16 +4,19 @@ import HotReloadUI
 #endif
 import PhotosUI
 import SwiftUI
+import Perception
 import UniformTypeIdentifiers
 
 /// Moving menu and photo anchors invalidate only the overlay, not the session.
 struct ComposerGeometryScope<Content: View>: View {
   @ViewBuilder var content: () -> Content
   var body: some View {
+    WithPerceptionTracking {
     #if DEBUG
     let _ = PhotoReturnTrace.bodyChanges(Self.self)
     #endif
     content()
+  }
   }
 }
 

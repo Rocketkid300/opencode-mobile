@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// Settings → Notifications: this iPhone's permission and whether the server
 /// runs the notify plugin, with a way to have OpenCode install it.
@@ -8,6 +9,7 @@ struct NotificationSettingsView: View {
   @Shared(.inAppNoticeMode) private var noticeMode: InAppNoticeMode
 
   var body: some View {
+    WithPerceptionTracking {
     List {
       Section {
         HStack {
@@ -97,5 +99,6 @@ struct NotificationSettingsView: View {
       store.send(.notificationSettingsRequested)
       store.send(.notifyPluginCheckRequested)
     }
+  }
   }
 }

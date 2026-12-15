@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import Sharing
 import SwiftUI
+import Perception
 
 /// The App Store build asks once per provider before a call first sends the
 /// microphone to it (App Review 5.1.2(i), docs/releasing.md#app-store-build).
@@ -58,6 +59,7 @@ struct VoiceAIConsentSheet: View {
   private var company: String { VoiceAIConsent.company(provider) }
 
   var body: some View {
+    WithPerceptionTracking {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
         Image(systemName: "waveform")
@@ -99,5 +101,6 @@ struct VoiceAIConsentSheet: View {
     }
     .presentationDetents([.fraction(0.62), .large])
     .screenName("Voice Consent")
+  }
   }
 }

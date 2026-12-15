@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import Sharing
 import SwiftUI
+import Perception
 
 // Agent Selection (experimental `agentSelection`, OC-511): choose the primary
 // agent (Build, Plan, or a custom one) from the composer.
@@ -52,6 +53,7 @@ struct ComposerAgentChip: View {
   @Shared(.experimental(.agentSelection)) private var isOnSetting
 
   var body: some View {
+    WithPerceptionTracking {
     if ExperimentalFeature.agentSelection.isActive(isOnSetting) {
       AgentChip(
         name: store.currentAgentName,
@@ -62,6 +64,7 @@ struct ComposerAgentChip: View {
       )
       .composerHidden(isFolded)
     }
+  }
   }
 }
 
@@ -75,6 +78,7 @@ struct AgentChip: View {
   var onPick: (String) -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     Menu {
       if agents.isEmpty {
         Text("Loading Agents…")
@@ -113,6 +117,7 @@ struct AgentChip: View {
     .accessibilityValue(name)
     .accessibilityIdentifier("composer-agent")
   }
+  }
 }
 
 /// Settings › Sessions › Default Agent: the agent new sessions start with,
@@ -124,9 +129,11 @@ struct DefaultAgentSection: View {
   @Shared(.knownPrimaryAgents) private var agents: [OpenCodeAutocompleteAgent] = []
 
   var body: some View {
+    WithPerceptionTracking {
     if ExperimentalFeature.agentSelection.isActive(isOnSetting) {
       section
     }
+  }
   }
 
   private var section: some View {

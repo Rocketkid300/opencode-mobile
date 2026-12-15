@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 nonisolated enum ProjectPickerTunables {
   static let rowInset = Tunable<CGFloat>("projectPicker.rows.inset", "Row inset", default: 16, in: 12...24, step: 1)
@@ -45,12 +46,14 @@ struct ProjectHeaderSubtitle: View {
   @Environment(\.accessibilityReduceMotion) private var reducedMotion
 
   var body: some View {
+    WithPerceptionTracking {
     ZStack {
       Text(project)
         .id(project)
         .transition(.titleRoll(reduceMotion: reducedMotion))
     }
     .animation(Motion.swap.animation(reduceMotion: reducedMotion), value: project)
+  }
   }
 }
 
@@ -78,6 +81,7 @@ struct DraftProjectList: View {
   @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 22
 
   var body: some View {
+    WithPerceptionTracking {
     let projects = visibleProjects
     let chosenIndex = projects.firstIndex(where: isChosen)
     // Folded, the chosen row stays; without one, All Projects (the last) does.
@@ -134,6 +138,7 @@ struct DraftProjectList: View {
     .onChange(of: chosen) { _, chosen in order.update(self.projects, chosen: chosen, identity: identity) }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("draft-projects")
+  }
   }
 
   private var visibleProjects: [OpenCodeProject] {
@@ -235,6 +240,7 @@ struct ProjectPickerSheet: View {
   @Bindable var store: StoreOf<SessionFeature>
 
   var body: some View {
+    WithPerceptionTracking {
     NavigationStack(path: routes) {
       projectList
         .navigationDestination(for: FolderBrowserFeature.Route.self) { route in
@@ -247,6 +253,7 @@ struct ProjectPickerSheet: View {
         }
     }
     .presentationDetents([.medium, .large])
+  }
   }
 
   private var routes: Binding<[FolderBrowserFeature.Route]> {
@@ -347,6 +354,7 @@ struct FolderBrowserView: View {
   @State private var filter = ""
 
   var body: some View {
+    WithPerceptionTracking {
     let directory = store.state.directory(route)
     List {
       Section {
@@ -398,6 +406,7 @@ struct FolderBrowserView: View {
     }
     .searchable(text: $filter, prompt: "Search")
     .task(id: route) { store.send(.folderAppeared(route)) }
+  }
   }
 
   private func visible(_ folders: [String]) -> [String] {

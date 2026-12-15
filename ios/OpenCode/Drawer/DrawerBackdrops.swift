@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 #if DEBUG
@@ -54,6 +55,7 @@ struct DrawerHeaderBackdrop: View {
   var scrollState: DrawerHeaderScrollState? = nil
 
   var body: some View {
+    WithPerceptionTracking {
     #if DEBUG
     let _ = { if DrawerPerfProbe.isEnabled { DrawerPerfProbe.headerBackdropEvaluations += 1 } }()
     #endif
@@ -95,6 +97,7 @@ struct DrawerHeaderBackdrop: View {
     }
     .allowsHitTesting(false)
     .accessibilityHidden(true)
+  }
   }
 
   static func stops(
@@ -139,6 +142,7 @@ struct DrawerFooterBackdrop: View {
   let insetBottom: CGFloat
 
   var body: some View {
+    WithPerceptionTracking {
     GeometryReader { proxy in
       let footer = proxy.size.height
       let bar = max(footer - reach, 1)
@@ -178,6 +182,7 @@ struct DrawerFooterBackdrop: View {
     }
     .allowsHitTesting(false)
     .accessibilityHidden(true)
+  }
   }
 
   static func stops(

@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 import UIKit
 
 /// The background-activity capsule's bounds, so the panel can grow out of it.
@@ -68,11 +69,13 @@ struct BackgroundWorkCapsuleSpace: View {
   var scripts = 0
 
   var body: some View {
+    WithPerceptionTracking {
     BackgroundWorkCapsuleLabel(agents: agents, shells: shells, scripts: scripts) { Color.clear.frame(height: 18) }
       .environment(\.isRollingNumberSizingOnly, true)
       .padding(.vertical, BackgroundWorkMotion.capsuleInset)
       .hidden()
       .accessibilityHidden(true)
+  }
   }
 }
 
@@ -84,6 +87,7 @@ struct BackgroundWorkCapsuleLabel<Leading: View>: View {
   @ViewBuilder let leading: Leading
 
   var body: some View {
+    WithPerceptionTracking {
     HStack(spacing: ComposerTunables.pillGlyphGap.value) {
       leading
         .font(.subheadline)
@@ -97,6 +101,7 @@ struct BackgroundWorkCapsuleLabel<Leading: View>: View {
     .padding(.leading, BackgroundWorkTunables.glyphLeading.value)
     .padding(.trailing, ComposerTunables.pillTrailing.value)
     .frame(minHeight: 34)
+  }
   }
 
   /// One 18 pt disc, or the orb and the shell disc side by side.
@@ -131,6 +136,7 @@ struct BackgroundWorkCounts: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     Group {
       if reducedMotion {
         Text(BackgroundWorkPanel.summary(agents: agents, shells: shells, scripts: scripts))
@@ -152,6 +158,7 @@ struct BackgroundWorkCounts: View {
     .onChange(of: agents) { _, count in if count > 0 { lastAgents = count } }
     .onChange(of: shells) { _, count in if count > 0 { lastShells = count } }
     .onChange(of: scripts) { _, count in if count > 0 { lastScripts = count } }
+  }
   }
 
   private func group(_ count: Int, _ noun: String) -> some View {
@@ -216,6 +223,7 @@ struct BackgroundWorkGlyph: View {
   var isPaused = false
 
   var body: some View {
+    WithPerceptionTracking {
     // Swapped in place as subagents come and go, like the words beside it.
     HStack(spacing: BackgroundWorkTunables.pairGap.value) {
       if !agents.isEmpty {
@@ -236,6 +244,7 @@ struct BackgroundWorkGlyph: View {
     // The disc's dot field sits a little high in its frame: dropped, it is
     // concentric with the capsule's end (OC-477).
     .offset(y: BackgroundWorkTunables.orbGlyphNudgeY.value)
+  }
   }
 
 }
@@ -881,6 +890,7 @@ struct BackgroundWorkPanel: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     if !isLive && !isScrollable {
       rows
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onContentHeight($0) }
@@ -899,6 +909,7 @@ struct BackgroundWorkPanel: View {
         if isLive { onScrollOffset(offset) }
       }
     }
+  }
   }
 
   private var rows: some View {
@@ -1002,6 +1013,7 @@ private struct BackgroundWorkRow<Leading: View>: View {
   @ViewBuilder let leading: Leading
 
   var body: some View {
+    WithPerceptionTracking {
     HStack(spacing: 0) {
       if let onTap {
         Button(action: onTap) { content }
@@ -1038,6 +1050,7 @@ private struct BackgroundWorkRow<Leading: View>: View {
         .accessibilityIdentifier(stopIdentifier)
       }
     }
+  }
   }
 
   /// The Stop button and its trailing margin.
@@ -1172,6 +1185,7 @@ struct ShellElapsedTime: View {
   var isPaused = false
 
   var body: some View {
+    WithPerceptionTracking {
     if let until {
       label(at: until)
     } else if isPaused {
@@ -1181,6 +1195,7 @@ struct ShellElapsedTime: View {
         label(at: context.date)
       }
     }
+  }
   }
 
   private func label(at date: Date) -> some View {

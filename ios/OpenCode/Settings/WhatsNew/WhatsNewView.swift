@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import Sharing
 import SwiftUI
+import Perception
 
 /// What’s New opened from the drawer’s row: pushed over the drawer like
 /// Settings (`SettingsPresentation`), on a navigation stack of its own with
@@ -11,6 +12,7 @@ struct WhatsNewStack: View {
   let onClose: () -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     NavigationStack {
       WhatsNewList(store: store)
         .toolbar {
@@ -22,6 +24,7 @@ struct WhatsNewStack: View {
         .background { SettingsNavigationReader(navigator: navigator).frame(width: 0, height: 0) }
     }
     .accessibilityAction(.escape) { navigator.escape() }
+  }
   }
 }
 
@@ -35,6 +38,7 @@ struct WhatsNewList: View {
   private var whatsNew: WhatsNewFeature.State { store.whatsNew }
 
   var body: some View {
+    WithPerceptionTracking {
     List {
       ForEach(WhatsNewDay.group(whatsNew.features)) { day in
         Section {
@@ -87,6 +91,7 @@ struct WhatsNewList: View {
     .accessibilityIdentifier("whats-new-list")
     .onAppear { store.send(.whatsNew(.viewed)) }
   }
+  }
 }
 
 /// A feature’s row: its tile, its title, and a short summary, with a dot
@@ -97,6 +102,7 @@ private struct WhatsNewFeatureRow: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
+    WithPerceptionTracking {
     HStack(spacing: 14) {
       WhatsNewTile(entry: entry)
       VStack(alignment: .leading, spacing: 2) {
@@ -116,6 +122,7 @@ private struct WhatsNewFeatureRow: View {
     }
     .padding(.vertical, 4)
   }
+  }
 }
 
 /// A Settings row’s tile, a size up for two lines.
@@ -123,12 +130,14 @@ private struct WhatsNewTile: View {
   let entry: WhatsNewEntry
 
   var body: some View {
+    WithPerceptionTracking {
     Image(systemName: entry.symbol)
       .font(.system(size: 17, weight: .semibold))
       .foregroundStyle(.white)
       .frame(width: 36, height: 36)
       .background(entry.tint.color.gradient, in: .rect(cornerRadius: 9))
       .accessibilityHidden(true)
+  }
   }
 }
 
@@ -141,6 +150,7 @@ struct WhatsNewDetail: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
+    WithPerceptionTracking {
     ScrollView {
       VStack(alignment: .leading, spacing: 0) {
         WhatsNewDotSymbol(symbol: entry.symbol, tint: entry.tint.color)
@@ -224,6 +234,7 @@ struct WhatsNewDetail: View {
     }
     .whatsNewSettingsPage(store, over: entry.id)
   }
+  }
 }
 
 /// The page's action, full width in its foot: a session destination leaves
@@ -235,6 +246,7 @@ private struct WhatsNewTryButton: View {
   let store: StoreOf<HomeFeature>
 
   var body: some View {
+    WithPerceptionTracking {
     Button { store.send(.whatsNew(.tryTapped(destination, from: entry.id))) } label: {
       Text(destination.title(voiceAvailable: store.voicePreferences.isAvailable(server: store.server)))
         .font(.body.weight(.semibold))
@@ -245,6 +257,7 @@ private struct WhatsNewTryButton: View {
     .accessibilityHint(destination.hint ?? "")
     .accessibilityIdentifier("whats-new-try")
   }
+  }
 }
 
 /// Fixes and nuances, by day. One with an action opens a page for it.
@@ -253,6 +266,7 @@ private struct WhatsNewSmallerList: View {
   let store: StoreOf<HomeFeature>
 
   var body: some View {
+    WithPerceptionTracking {
     List {
       ForEach(WhatsNewDay.group(entries)) { day in
         Section {
@@ -282,12 +296,14 @@ private struct WhatsNewSmallerList: View {
     .screenName("What’s New › Smaller Changes")
     .navigationBarTitleDisplayMode(.inline)
   }
+  }
 }
 
 private struct WhatsNewSmallerRow: View {
   let entry: WhatsNewEntry
 
   var body: some View {
+    WithPerceptionTracking {
     HStack(alignment: .firstTextBaseline, spacing: 14) {
       Image(systemName: entry.symbol)
         .font(.body)
@@ -302,6 +318,7 @@ private struct WhatsNewSmallerRow: View {
       }
     }
     .padding(.vertical, 2)
+  }
   }
 }
 
@@ -324,6 +341,7 @@ struct WhatsNewServerPage: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     ServerPage(
       monitor: monitor,
       status: store.connectionStatus,
@@ -339,6 +357,7 @@ struct WhatsNewServerPage: View {
     .onChange(of: link) { _, link in monitor.update(server: store.server, link: link) }
     .onChange(of: store.server) { _, server in monitor.update(server: server, link: link) }
     .renameServerAlert($renaming) { store.send(.serverRenamed($0, $1)) }
+  }
   }
 }
 
@@ -357,6 +376,7 @@ struct WhatsNewDotSymbol: View {
   static let sweepPeriod: TimeInterval = 4.2
 
   var body: some View {
+    WithPerceptionTracking {
     GeometryReader { proxy in
       ZStack {
         // The unlit grid never changes: drawn once beneath, not every tick.
@@ -383,6 +403,7 @@ struct WhatsNewDotSymbol: View {
     .onAppear { isOnScreen = true }
     .onDisappear { isOnScreen = false }
     .accessibilityHidden(true)
+  }
   }
 
 #if DEBUG
@@ -540,6 +561,7 @@ struct WhatsNewButton: View {
   let onHide: () -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     Button(action: action) {
       DrawerShortcutLabel(title: "What’s New", systemImage: "gift") {
         Image(systemName: "circle.fill")
@@ -560,5 +582,6 @@ struct WhatsNewButton: View {
     .accessibilityLabel("What’s New")
     .accessibilityAction(named: "Hide", onHide)
     .accessibilityIdentifier("drawer-whats-new")
+  }
   }
 }

@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// How a session link (`SessionLink`) draws: a small rounded rect in the
 /// line with a leading glyph (a session, or a subagent's branch), never blue
@@ -230,10 +231,12 @@ struct SessionMentionText: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let mentions = Self.chips(text, context: sessionLinks)
     (mentions.flatMap { SessionChipText.text($0.text) { Text($0) } } ?? Text(text))
       .font(.body)
       .sessionChips(mentions?.text ?? AttributedString())
       .reportsSessionLinks(mentions?.ids ?? [], to: sessionLinks)
+  }
   }
 }

@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import Sharing
 import SwiftUI
+import Perception
 
 /// Live tunables for the `Settings › Appearance › Themes` split-stage soft scroll edge.
 nonisolated enum AppearanceTunables {
@@ -56,6 +57,7 @@ struct AppearanceSettingsView: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     List {
       Section {
         Picker("Mode", selection: modeSelection) {
@@ -140,6 +142,7 @@ struct AppearanceSettingsView: View {
     .screenName("Settings › Appearance")
     .navigationBarTitleDisplayMode(.inline)
   }
+  }
 }
 
 /// Settings → Appearance → Themes (D-109 Split + D-110 Palette Dots):
@@ -171,6 +174,7 @@ struct ThemesSettingsView: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     List {
       Section {
         ForEach(AppTheme.allCases) { theme in
@@ -205,6 +209,7 @@ struct ThemesSettingsView: View {
     .navigationTitle("Themes")
     .screenName("Settings › Appearance › Themes")
     .navigationBarTitleDisplayMode(.inline)
+  }
   }
 
   private var pinnedPreviewHeader: some View {
@@ -244,6 +249,7 @@ private struct ThemesSoftEdgeBackdrop: View {
   let opaque: Bool
 
   var body: some View {
+    WithPerceptionTracking {
     GeometryReader { proxy in
       let header = max(proxy.size.height, 1)
       let fadeOrigin = max(header - bottomInset, 1)
@@ -285,6 +291,7 @@ private struct ThemesSoftEdgeBackdrop: View {
     .allowsHitTesting(false)
     .accessibilityHidden(true)
   }
+  }
 
   private static func stops(
     topBackground: Color,
@@ -318,6 +325,7 @@ private struct ThemeOptionRow: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     Button(action: action) {
       HStack(spacing: 12) {
         ThemeSwatchTile(
@@ -358,6 +366,7 @@ private struct ThemeOptionRow: View {
     .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : [.isButton])
     .accessibilityIdentifier("appearance-theme-\(theme.rawValue)")
   }
+  }
 }
 
 /// Renders the three overlapping palette dots (canvas, accent, syntax) with card
@@ -382,6 +391,7 @@ struct ThemeSwatchTile: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let dotSize = size.dotSize
     let step = size.step
     let knockout = cardBackground == .clear ? activeVariant.swatchCanvas.color : cardBackground
@@ -409,6 +419,7 @@ struct ThemeSwatchTile: View {
       }
     }
     .frame(width: dotSize + step * 2, height: size.frameHeight, alignment: .leading)
+  }
   }
 }
 
@@ -460,6 +471,7 @@ private struct AppearanceTranscriptPreview: View {
   @State private var disclosure = TranscriptDisclosureState()
 
   var body: some View {
+    WithPerceptionTracking {
     VStack(alignment: .leading, spacing: 0) {
       ForEach(Self.previewEntries) { entry in
         TranscriptMessageRow(
@@ -491,6 +503,7 @@ private struct AppearanceTranscriptPreview: View {
     .accessibilityLabel("Transcript preview")
     .accessibilityValue(surface.theme.title)
     .accessibilityIdentifier("appearance-transcript-preview")
+  }
   }
 }
 

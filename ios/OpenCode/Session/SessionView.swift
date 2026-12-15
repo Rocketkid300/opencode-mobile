@@ -4,6 +4,7 @@ import HotReloadUI
 #endif
 import PhotosUI
 import SwiftUI
+import Perception
 import UniformTypeIdentifiers
 
 #if DEBUG && canImport(HotReloadUI)
@@ -629,6 +630,7 @@ struct SessionView: View {
   // modifiers it took the type checker over ten seconds.
 
   var body: some View {
+    WithPerceptionTracking {
     #if DEBUG
     let _ = PhotoReturnTrace.bodyChanges(Self.self)
     let _ = OnePickerPerfProbe.count(&OnePickerPerfProbe.sessionBodyEvaluations)
@@ -672,6 +674,7 @@ struct SessionView: View {
     } message: { upload in
       Text(upload.message)
     }
+  }
   }
 
   private func viewerFileContext() -> (home: String?, fallbacks: [String]) {

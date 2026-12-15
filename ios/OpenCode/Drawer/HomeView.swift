@@ -3,6 +3,7 @@ import ComposableArchitecture
 import HotReloadUI
 #endif
 import SwiftUI
+import Perception
 
 #if DEBUG && canImport(HotReloadUI)
 @HotReloadable
@@ -291,6 +292,7 @@ struct HomeView: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     #if DEBUG
     let _ = { if DrawerPerfProbe.isEnabled { DrawerPerfProbe.homeBodyEvaluations += 1 } }()
     #endif
@@ -334,6 +336,7 @@ struct HomeView: View {
         if phase == .background { store.send(.sceneEnteredBackground) }
       }
     }
+  }
   }
 
   var selectedSessionID: String? { store.sessionDetail?.session?.id }

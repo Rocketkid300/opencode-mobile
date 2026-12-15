@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// A call's rows (an agent's screen request or link, audio playing on the
 /// call) live in the composer's own glass, which grows up around them. Each
@@ -33,6 +34,7 @@ struct VoiceCallRowContent<Actions: View>: View {
   @ViewBuilder let actions: Actions
 
   var body: some View {
+    WithPerceptionTracking {
     HStack(spacing: 0) {
       Image(systemName: systemImage)
         .font(.body.weight(.medium))
@@ -62,6 +64,7 @@ struct VoiceCallRowContent<Actions: View>: View {
     .padding(.vertical, ComposerTunables.innerVertical.value)
     .frame(minHeight: VoiceCallRowMetrics.minHeight)
   }
+  }
 }
 
 private struct SpokenLabel: ViewModifier {
@@ -80,6 +83,7 @@ struct VoiceCallRowIconButton: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
+    WithPerceptionTracking {
     Button(action: action) {
       ComposerControlLabel(
         systemImage: systemImage, showsProgress: false,
@@ -90,6 +94,7 @@ struct VoiceCallRowIconButton: View {
     .buttonStyle(.plain)
     .contentShape(.accessibility, .rect)
     .accessibilityLabel(label)
+  }
   }
 }
 
@@ -102,6 +107,7 @@ struct VoiceCallRowPrimaryButton: View {
   @ScaledMetric(relativeTo: .body) private var height: CGFloat = 34
 
   var body: some View {
+    WithPerceptionTracking {
     Button(action: action) {
       Text(title)
         .font(.subheadline.weight(.semibold))
@@ -116,6 +122,7 @@ struct VoiceCallRowPrimaryButton: View {
     }
     .buttonStyle(.plain)
     .contentShape(.accessibility, .rect)
+  }
   }
 }
 
@@ -253,6 +260,7 @@ struct VoiceCallRowsPanelContent: View {
   let live: VoiceCallRows
 
   var body: some View {
+    WithPerceptionTracking {
     ZStack(alignment: .bottom) {
       if let track = panel.shown.track {
         VoiceCallAudioRow(store: store, track: track)
@@ -274,6 +282,7 @@ struct VoiceCallRowsPanelContent: View {
     .fixedSize(horizontal: false, vertical: true)
     .containerShape(.rect(cornerRadius: ComposerTunables.cornerRadius.value))
     .frame(maxWidth: .infinity)
+  }
   }
 }
 

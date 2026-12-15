@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import PhotosUI
 import SwiftUI
+import Perception
 
 extension View {
   /// Presents Send Feedback's sheet over Home, Settings included.
@@ -30,6 +31,7 @@ struct FeedbackSheet: View {
   @Environment(\.accessibilityReduceMotion) private var reducedMotion
 
   var body: some View {
+    WithPerceptionTracking {
     NavigationStack {
       Group {
         if let form = store.form {
@@ -66,6 +68,7 @@ struct FeedbackSheet: View {
     .screenName("Send Feedback")
     .interactiveDismissDisabled(store.form?.phase == .sending)
     .accessibilityIdentifier("feedback-sheet")
+  }
   }
 
   private func fields(_ form: FeedbackFeature.Form) -> some View {
@@ -174,6 +177,7 @@ private struct FeedbackPictures: View {
   nonisolated static let width: CGFloat = 76
 
   var body: some View {
+    WithPerceptionTracking {
     ScrollView(.horizontal) {
       HStack(spacing: 12) {
         ForEach(images) { image in
@@ -216,6 +220,7 @@ private struct FeedbackPictures: View {
     .scrollIndicators(.hidden)
     .scrollClipDisabled()
   }
+  }
 }
 
 /// Decodes once per image: the form's body runs on every keystroke.
@@ -226,6 +231,7 @@ private struct FeedbackThumbnail: View, Equatable {
   nonisolated static func == (lhs: Self, rhs: Self) -> Bool { lhs.picture.id == rhs.picture.id }
 
   var body: some View {
+    WithPerceptionTracking {
     ZStack {
       Color(.tertiarySystemFill)
       if let image {
@@ -242,6 +248,7 @@ private struct FeedbackThumbnail: View, Equatable {
       let side = FeedbackPictures.height * 3
       image = await UIImage(data: picture.jpeg)?.byPreparingThumbnail(ofSize: CGSize(width: side, height: side))
     }
+  }
   }
 }
 
@@ -261,6 +268,7 @@ private struct FeedbackThanks: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     VStack(spacing: 12) {
       Spacer()
       Image(systemName: "checkmark.circle.fill")
@@ -285,5 +293,6 @@ private struct FeedbackThanks: View {
     .padding(.horizontal, 24)
     .padding(.bottom, 24)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
+  }
   }
 }

@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 import UIKit
 
 struct TranscriptHistoryStatusView: View {
@@ -8,6 +9,7 @@ struct TranscriptHistoryStatusView: View {
   var retry: () -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     VStack(spacing: TranscriptMetrics.clustered) {
       if isLoading {
         // Every open pages once to learn whether history exists; healthy
@@ -27,6 +29,7 @@ struct TranscriptHistoryStatusView: View {
     .frame(maxWidth: .infinity)
     .padding(.vertical, TranscriptMetrics.standard)
   }
+  }
 }
 
 /// A spinner that only appears once a wait has lasted long enough to
@@ -37,6 +40,7 @@ struct DelayedProgressView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
+    WithPerceptionTracking {
     ProgressView()
       .controlSize(.small)
       .opacity(isVisible ? 1 : 0) // tap-target: ok a spinner, not a control
@@ -47,6 +51,7 @@ struct DelayedProgressView: View {
         guard !Task.isCancelled else { return }
         isVisible = true
       }
+  }
   }
 }
 
@@ -395,6 +400,7 @@ struct TranscriptEmptyView: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let showsText = !isLoading && showsEmptyState
     let usesMarkLoading = true
     CenteredRow {
@@ -507,6 +513,7 @@ struct TranscriptEmptyView: View {
       isMoving = !motion.isSettled(at: endNow)
     }
   }
+  }
 }
 
 /// Pending compaction; plain pending messages render through
@@ -516,6 +523,7 @@ struct TranscriptQueuedInputView: View {
   let input: OpenCodeQueuedInput
 
   var body: some View {
+    WithPerceptionTracking {
     if input.isCompaction {
       // Admitted but not started; the durable row takes over while running.
       TranscriptRule(labelStyle: AnyShapeStyle(.tertiary)) {
@@ -525,5 +533,6 @@ struct TranscriptQueuedInputView: View {
       .accessibilityElement(children: .ignore)
       .accessibilityLabel("Compaction queued")
     }
+  }
   }
 }

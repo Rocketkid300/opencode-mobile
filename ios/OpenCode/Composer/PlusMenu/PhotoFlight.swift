@@ -1,5 +1,6 @@
 import QuartzCore
 import SwiftUI
+import Perception
 import UIKit
 
 /// Photos picked in the New Plus Menu (OC-354) fly into the composer: each
@@ -990,6 +991,7 @@ struct PhotoFlightTraceProbe: View {
   @State private var value = ""
 
   var body: some View {
+    WithPerceptionTracking {
     if PhotoFlightTrace.isEnabled {
       Color.clear
         .frame(width: 1, height: 1)
@@ -1003,6 +1005,7 @@ struct PhotoFlightTraceProbe: View {
           value = PhotoFlightTrace.summary
         }
     }
+  }
   }
 }
 #endif

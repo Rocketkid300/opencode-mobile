@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// Settings › Models (Hide Unused Models, OC-510): which of this server's
 /// models the Today and Sheet pickers list, kept on this iPhone per server
@@ -145,6 +146,7 @@ struct ModelVisibilitySettingsView: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     List {
       Section {
         Picker("Model Picker", selection: Binding(
@@ -228,6 +230,7 @@ struct ModelVisibilitySettingsView: View {
     .navigationBarTitleDisplayMode(.inline)
     .task { store.send(.task) }
   }
+  }
 }
 
 /// One provider's page: hide the whole provider, or switch its models.
@@ -237,6 +240,7 @@ struct ModelVisibilityProviderView: View {
   @State private var filter = ""
 
   var body: some View {
+    WithPerceptionTracking {
     let provider = store.state.provider(providerID)
     let providerTitle = provider?.title ?? ModelProviderGroup.title(for: providerID)
     let visibility = store.visibility
@@ -269,5 +273,6 @@ struct ModelVisibilityProviderView: View {
     .listSectionSpacing(.compact)
     .navigationTitle(providerTitle)
     .navigationBarTitleDisplayMode(.inline)
+  }
   }
 }

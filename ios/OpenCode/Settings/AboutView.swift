@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// Settings › About in the App Store build, where it stands in for Developer
 /// (docs/releasing.md#app-store-build): the version, the privacy policy and
@@ -9,6 +10,7 @@ struct AboutView: View {
   let diagnostics: DiagnosticsClient
 
   var body: some View {
+    WithPerceptionTracking {
     List {
       Section {
         LabeledContent("Version", value: AppVersion.current.version)
@@ -45,6 +47,7 @@ struct AboutView: View {
     .navigationTitle("About")
     .screenName("Settings › About")
     .navigationBarTitleDisplayMode(.inline)
+  }
   }
 }
 

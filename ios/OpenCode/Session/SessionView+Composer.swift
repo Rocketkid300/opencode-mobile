@@ -4,6 +4,7 @@ import HotReloadUI
 #endif
 import PhotosUI
 import SwiftUI
+import Perception
 import UniformTypeIdentifiers
 extension SessionView {
 
@@ -1139,8 +1140,10 @@ struct ComposerFieldScope<Content: View>: View {
   @ViewBuilder let content: () -> Content
 
   var body: some View {
+    WithPerceptionTracking {
     let _ = store.draft
     content()
+  }
   }
 }
 
@@ -1152,6 +1155,7 @@ private struct FullScreenAttachmentCameraCover: View {
   @State private var containerFrame: CGRect = .zero
 
   var body: some View {
+    WithPerceptionTracking {
     AttachmentCameraView(
       onCapture: { data in onCapture(data, containerFrame) },
       onBack: onBack
@@ -1163,6 +1167,7 @@ private struct FullScreenAttachmentCameraCover: View {
     }
     .background(Color.black, ignoresSafeAreaEdges: .all)
     .environment(\.colorScheme, .dark)
+  }
   }
 }
 

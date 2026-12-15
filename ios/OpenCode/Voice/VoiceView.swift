@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import os
 import SwiftUI
+import Perception
 
 extension View {
   /// The composer capsule's glass, growing up out of the bar for a pending
@@ -142,6 +143,7 @@ struct ExpansionLatencyProbe: View {
   private let isEnabled = UserDefaults.standard.bool(forKey: "lab-expansion-latency")
 
   var body: some View {
+    WithPerceptionTracking {
     if isEnabled {
       Color.clear
         .frame(width: 1, height: 1)
@@ -150,6 +152,7 @@ struct ExpansionLatencyProbe: View {
         .accessibilityValue(value)
         .onReceive(NotificationCenter.default.publisher(for: .labExpansionLatency)) { value = $0.object as? String ?? "" }
     }
+  }
   }
 }
 #endif
@@ -168,11 +171,13 @@ private struct DrawnReach: View, Animatable {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     drawn?.reach = reach
     #if DEBUG
     drawn?.drew(reach)
     #endif
     return Color.clear
+  }
   }
 }
 
@@ -481,6 +486,7 @@ struct VoiceCallFailure: View {
   private var isMicrophoneDenied: Bool { VoiceCallUserMessage.isMicrophoneDenied(message: message) }
 
   var body: some View {
+    WithPerceptionTracking {
     if let diagnosis = store.failureDiagnosis {
       VoiceProviderFailureCard(
         diagnosis: diagnosis, brand: store.callPlace?.brand,
@@ -490,6 +496,7 @@ struct VoiceCallFailure: View {
     } else {
       plainCard
     }
+  }
   }
 
   private var plainCard: some View {

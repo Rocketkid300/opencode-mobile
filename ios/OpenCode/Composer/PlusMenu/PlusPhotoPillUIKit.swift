@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 /// The All Photos / Add N Photos pill and its knobs.
@@ -35,6 +36,7 @@ struct PlusPhotoPillControl: View {
   @Environment(\.displayScale) private var displayScale
 
   var body: some View {
+    WithPerceptionTracking {
     let metrics = PhotoPillMetrics(category: UIContentSizeCategory(dynamicTypeSize))
     let padding = PlusMenuTunables.allPhotosPadding.value
     let action = { count > 0 ? onAdd() : onAllPhotos() }
@@ -43,6 +45,7 @@ struct PlusPhotoPillControl: View {
       .contentShape(PhotoPillHitRect(width: metrics.pillWidth(for: count, padding: padding, scale: displayScale),
                                      height: PlusPhotoSheetFoot.height))
       .onTapGesture(perform: action)
+  }
   }
 }
 

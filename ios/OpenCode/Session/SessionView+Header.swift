@@ -4,6 +4,7 @@ import HotReloadUI
 #endif
 import PhotosUI
 import SwiftUI
+import Perception
 import UniformTypeIdentifiers
 extension SessionView {
 
@@ -527,11 +528,13 @@ extension SessionView {
 /// tuning turns on or a value changes, never on the session's own renders.
 struct SessionTunablesRegistration: View {
   var body: some View {
+    WithPerceptionTracking {
     let _ = Self.register()
     Color.clear
       .frame(width: 0, height: 0)
       .allowsHitTesting(false)
       .accessibilityHidden(true)
+  }
   }
 
   static func register() {

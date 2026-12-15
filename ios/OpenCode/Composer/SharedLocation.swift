@@ -2,6 +2,7 @@ import ComposableArchitecture
 import CoreLocation
 import MapKit
 import SwiftUI
+import Perception
 
 /// A location shared from the composer's + menu: one fix and its nearest
 /// address. It travels as a tagged block at the top of the prompt's text,
@@ -264,6 +265,7 @@ struct SharedLocationCard: View {
   private var subtitle: String? { location.place != nil ? location.address : nil }
 
   var body: some View {
+    WithPerceptionTracking {
     Button {
       openURL(location.mapsURL)
     } label: {
@@ -306,6 +308,7 @@ struct SharedLocationCard: View {
     .accessibilityHint("Opens in Maps")
     .accessibilityIdentifier(compact ? "composer-location-card" : "shared-location-card")
   }
+  }
 }
 
 /// A still map of the spot, rendered once per place and size and cached.
@@ -318,6 +321,7 @@ private struct SharedLocationMap: View {
   @State private var image: UIImage?
 
   var body: some View {
+    WithPerceptionTracking {
     GeometryReader { proxy in
       let resolvedImage = image ?? locationClient.cachedSnapshot(
         location, proxy.size, displayScale, colorScheme == .dark
@@ -351,6 +355,7 @@ private struct SharedLocationMap: View {
       }
     }
     .accessibilityHidden(true)
+  }
   }
 }
 
@@ -400,6 +405,7 @@ struct ComposerLocationAttachment: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     ZStack(alignment: .topTrailing) {
       ZStack {
         if resolvedProgress < 1 {
@@ -476,6 +482,7 @@ struct ComposerLocationAttachment: View {
         resolvedProgress = 0
       }
     }
+  }
   }
 
   private var locatingSurface: some View {
@@ -782,11 +789,13 @@ final class LocationAttachmentTrace {
 
 struct LocationAttachmentTraceMarker: View {
   var body: some View {
+    WithPerceptionTracking {
     Color.clear
       .frame(width: 1, height: 1)
       .accessibilityElement()
       .accessibilityIdentifier("location-attachment-trace")
       .accessibilityValue(LocationAttachmentTrace.shared.summary)
+  }
   }
 }
 #endif

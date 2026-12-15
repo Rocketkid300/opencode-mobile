@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 import UIKit
 
 /// Catch Up's finish (D-133, Count to Check): the last card gone, Catch Up
@@ -254,6 +255,7 @@ struct DrawerCatchUpFinishedLabel: View {
   @State private var isSettled = false
 
   var body: some View {
+    WithPerceptionTracking {
     let timeline = CatchUpFinishTimeline.current(reducedMotion: reducedMotion)
     TimelineView(.animation(paused: start == nil || isSettled)) { context in
       let elapsed = start.map { CatchUpFinishTimeline.elapsed(since: $0, at: context.date) } ?? 0
@@ -273,6 +275,7 @@ struct DrawerCatchUpFinishedLabel: View {
     .accessibilityElement(children: .ignore)
     .accessibilityLabel("All Caught Up")
     .accessibilityIdentifier("drawer-catch-up")
+  }
   }
 
   private func label(_ frame: CatchUpFinishTimeline.Frame, timeline: CatchUpFinishTimeline) -> some View {

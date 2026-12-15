@@ -1,11 +1,13 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// Settings › Developer's Server Details row.
 struct ServerDetailsSettingsSection: View {
   let server: OpenCodeServer
 
   var body: some View {
+    WithPerceptionTracking {
     Section {
       NavigationLink {
         // A new server is a new page: no reads or actions reach the old one.
@@ -16,6 +18,7 @@ struct ServerDetailsSettingsSection: View {
       }
       .accessibilityIdentifier("settings-server-details")
     }
+  }
   }
 }
 
@@ -36,6 +39,7 @@ struct ServerDetailsView: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     ScrollView {
       content
         .frame(maxWidth: .infinity)
@@ -71,6 +75,7 @@ struct ServerDetailsView: View {
     }
     // The pasted authorization code shows in a plain field.
     .hidesFromScreenshots(while: store.awaitingCode)
+  }
   }
 
   @ViewBuilder
@@ -312,6 +317,7 @@ private struct AccountAvatarStrip: View {
   let accounts: [OpenCodeAccount]
 
   var body: some View {
+    WithPerceptionTracking {
     let shown = Array(accounts.prefix(5))
     if !shown.isEmpty {
       ViewThatFits(in: .horizontal) {
@@ -324,6 +330,7 @@ private struct AccountAvatarStrip: View {
       .frame(minWidth: 0, maxWidth: .infinity, minHeight: 35, alignment: .leading)
       .clipped()
     }
+  }
   }
 
   private func avatarRow(_ items: [OpenCodeAccount]) -> some View {
@@ -346,6 +353,7 @@ struct ProblemBanner: View {
   private var needsAuth: Bool { if case .needsAuth = mcp.status { true } else { false } }
 
   var body: some View {
+    WithPerceptionTracking {
     let brand = ServerBrand.mcp(mcp.name)
     let tone = mcp.status.tint
     let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
@@ -385,6 +393,7 @@ struct ProblemBanner: View {
     .accessibilityElement(children: .combine)
     .accessibilityIdentifier("server-details-banner-\(mcp.name)")
   }
+  }
 }
 
 /// Shared row layout across Server Details banners and trays: inline `HStack`
@@ -399,6 +408,7 @@ struct ServerDetailsAdaptiveRow<Icon: View, Summary: View, Trailing: View>: View
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
+    WithPerceptionTracking {
     if dynamicTypeSize >= .xxxLarge {
       VStack(alignment: .leading, spacing: verticalSpacing) {
         HStack(spacing: 12) {
@@ -416,6 +426,7 @@ struct ServerDetailsAdaptiveRow<Icon: View, Summary: View, Trailing: View>: View
           .fixedSize(horizontal: true, vertical: false)
       }
     }
+  }
   }
 }
 
@@ -450,6 +461,7 @@ private struct TileLabel: View {
   let title: String
 
   var body: some View {
+    WithPerceptionTracking {
     HStack(spacing: 4) {
       Text(title)
         .font(.subheadline.weight(.semibold))
@@ -462,6 +474,7 @@ private struct TileLabel: View {
         .layoutPriority(1)
     }
   }
+  }
 }
 
 private struct BigCount: View {
@@ -470,6 +483,7 @@ private struct BigCount: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
+    WithPerceptionTracking {
     HStack(alignment: .firstTextBaseline, spacing: 1) {
       Text("\(value)")
         .font(.system(size: 44, weight: .bold, design: .rounded))
@@ -487,6 +501,7 @@ private struct BigCount: View {
     .foregroundStyle(.primary)
     .animation(Motion.layout.animation(reduceMotion: reduceMotion), value: value)
   }
+  }
 }
 
 /// Single-line content that stays crisp when it fits and fades softly at its
@@ -496,6 +511,7 @@ struct TrailingFadeClip<Content: View>: View {
   @ViewBuilder var content: Content
 
   var body: some View {
+    WithPerceptionTracking {
     ViewThatFits(in: .horizontal) {
       content
         .fixedSize(horizontal: true, vertical: false)
@@ -512,6 +528,7 @@ struct TrailingFadeClip<Content: View>: View {
         )
       )
     }
+  }
   }
 }
 

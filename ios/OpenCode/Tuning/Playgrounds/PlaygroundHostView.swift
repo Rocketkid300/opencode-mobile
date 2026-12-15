@@ -4,6 +4,7 @@ import Dependencies
 import Sharing
 import ScrawlKit
 import SwiftUI
+import Perception
 import UIKit
 
 /// Which tuning playground is active. Available in Debug builds and in
@@ -127,6 +128,7 @@ struct PlaygroundHostView: View {
   @State private var loopingAction: String?
 
   var body: some View {
+    WithPerceptionTracking {
     let commandGen = playgroundCommands.commandGeneration
     let _ = host.engine.isReplaying
     hostedAppView
@@ -191,6 +193,7 @@ struct PlaygroundHostView: View {
       TuningStore.shared.setJumps([])
     }
     .accessibilityIdentifier("playground-host-\(playground.rawValue)")
+  }
   }
 
   private var hostedAppView: some View {
@@ -834,9 +837,11 @@ struct PlaygroundHostView: View {
 
 private struct TuningPresetRenderProbe: View {
   var body: some View {
+    WithPerceptionTracking {
     let revision = TuningStore.shared.revision
     let _ = TuningPerf.rendered(revision)
     Color.clear.frame(width: 0, height: 0).accessibilityHidden(true)
+  }
   }
 }
 
@@ -861,11 +866,13 @@ struct TuningPlaygroundView: View {
   let onClose: () -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     if playground == .motion {
       MotionPlaygroundView()
     } else {
       PlaygroundHostView(playground: playground, onSelectPlayground: onSelectPlayground, onClose: onClose)
     }
+  }
   }
 }
 #endif

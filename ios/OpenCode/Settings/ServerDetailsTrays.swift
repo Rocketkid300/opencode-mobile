@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// The tray a Server Details tile or banner opens: one job per tray, zooming
 /// out of what was tapped.
@@ -8,6 +9,7 @@ struct ServerDetailsTray: View {
   let tray: ServerDetailsFeature.Tray
 
   var body: some View {
+    WithPerceptionTracking {
     NavigationStack {
       switch tray {
       case .mcp: MCPServersTray(store: store)
@@ -18,6 +20,7 @@ struct ServerDetailsTray: View {
     }
     .presentationDetents(detents)
     .presentationDragIndicator(.visible)
+  }
   }
 
   private var detents: Set<PresentationDetent> {
@@ -46,6 +49,7 @@ struct MCPServersTray: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
+    WithPerceptionTracking {
     let servers = store.mcpServers
     let connected = servers.filter { $0.status == .connected }.count
     List {
@@ -67,12 +71,14 @@ struct MCPServersTray: View {
     }
     .toolbar { CloseButton() }
   }
+  }
 }
 
 private struct MCPServerRow: View {
   let mcp: OpenCodeMCPServer
   let action: () -> Void
   var body: some View {
+    WithPerceptionTracking {
     let brand = ServerBrand.mcp(mcp.name)
     ServerDetailsAdaptiveRow(trailingIndent: 54) {
       StatusRingTile(brand: brand, status: mcp.status)
@@ -103,6 +109,7 @@ private struct MCPServerRow: View {
     }
     .padding(.vertical, 2)
   }
+  }
 }
 
 /// One MCP server: its status, the full error when it failed, and one action.
@@ -130,6 +137,7 @@ struct MCPServerTray: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     Group {
       if let mcp = store.mcpServers.first(where: { $0.name == name }) {
         detail(mcp)
@@ -139,6 +147,7 @@ struct MCPServerTray: View {
     }
     .navigationBarTitleDisplayMode(.inline)
     .toolbar { CloseButton() }
+  }
   }
 
   private func detail(_ mcp: OpenCodeMCPServer) -> some View {
@@ -242,6 +251,7 @@ struct AccountsTray: View {
   let accounts: [OpenCodeAccount]
 
   var body: some View {
+    WithPerceptionTracking {
     List(accounts) { account in
       let brand = ServerBrand.account(account)
       ServerDetailsAdaptiveRow(trailingIndent: 48) {
@@ -281,6 +291,7 @@ struct AccountsTray: View {
     .navigationBarTitleDisplayMode(.inline)
     .toolbar { CloseButton() }
   }
+  }
 }
 
 extension OpenCodeAccount {
@@ -314,6 +325,7 @@ struct SkillsTray: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     List(shown) { skill in
       VStack(alignment: .leading, spacing: 3) {
         Text(skill.name)
@@ -338,5 +350,6 @@ struct SkillsTray: View {
     .navigationSubtitle("\(skills.count) on this server")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar { CloseButton() }
+  }
   }
 }

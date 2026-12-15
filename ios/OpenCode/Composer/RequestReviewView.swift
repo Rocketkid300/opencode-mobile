@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// The fallback for a form too large for the dock (several fields, or an
 /// external step). Questions and permissions answer in the dock.
@@ -18,6 +19,7 @@ struct RequestReviewView: View {
   private var fields: [OpenCodeFormField] { form?.activeFields(answers: store.formAnswers[id ?? ""] ?? [:]) ?? [] }
 
   var body: some View {
+    WithPerceptionTracking {
     NavigationStack {
       ScrollView {
         VStack(alignment: .leading, spacing: 16) {
@@ -60,6 +62,7 @@ struct RequestReviewView: View {
     .presentationBackground(Color(.systemBackground))
     .presentationContentInteraction(.scrolls)
     .presentationDragIndicator(.visible)
+  }
   }
 
   private func formField(_ field: OpenCodeFormField, form: OpenCodeFormRequest) -> some View {

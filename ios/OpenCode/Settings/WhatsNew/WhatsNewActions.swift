@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 extension WhatsNewEntry.Destination {
   /// The page's button: what it does, in Title Case.
@@ -69,6 +70,7 @@ private struct WhatsNewSettingsPage: View {
   let store: StoreOf<HomeFeature>
 
   var body: some View {
+    WithPerceptionTracking {
     switch destination {
     case .themes: ThemesSettingsView { store.send(.settings($0)) }
     case .sessions:
@@ -85,5 +87,6 @@ private struct WhatsNewSettingsPage: View {
       ExperimentalSettingsView(send: { store.send(.settings($0)) }, focus: ExperimentalFeature(rawValue: id))
     case .developer: DiagnosticsView(server: store.server) { store.send(.settings($0)) }
     }
+  }
   }
 }

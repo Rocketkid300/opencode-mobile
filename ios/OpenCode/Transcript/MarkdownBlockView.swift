@@ -1,5 +1,6 @@
 import Sharing
 import SwiftUI
+import Perception
 
 /// One rendered Markdown block, shared by assistant replies, compaction
 /// summaries, and Markdown files in the viewer.
@@ -38,6 +39,7 @@ struct MarkdownBlockView: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let _ = appTheme
 #if DEBUG
     let _ = Self.bodiesForTesting[block.id, default: 0] += 1
@@ -52,6 +54,7 @@ struct MarkdownBlockView: View {
       .environment(\.transcriptDragContext, TranscriptDragContext(server: server, directory: directory))
       .tint(ThemePalette.link)
       .quoteSelectionSource(for: block.kind, handler: quoteText)
+  }
   }
 
   private var grown: [TranscriptTextReveal.Arrival] { arrivals.filter { $0.offset > 0 } }
@@ -273,6 +276,7 @@ private struct MermaidBlockView: View {
   @Shared(.experimental(.nativeMermaid)) private var nativeMermaidExperiment
 
   var body: some View {
+    WithPerceptionTracking {
     if ExperimentalFeature.nativeMermaid.isActive(nativeMermaidExperiment) {
       NativeMermaidCard(source: source, blockID: blockID, isStreaming: isStreaming, onPreview: onPreview)
     } else if isOpenFence {
@@ -280,6 +284,7 @@ private struct MermaidBlockView: View {
     } else {
       MermaidDiagramCard(source: source, onPreview: onPreview)
     }
+  }
   }
 }
 
@@ -584,6 +589,7 @@ struct MarkdownBlocksView: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let imageLinks = imagePreviews ? ImageLinkPolicy.plan(blocks, growing: isGrowing) : [:]
     let now = reveal?.now() ?? AnimationTimeScale.shared.referenceNow()
     let arrivals = revealItem.flatMap { item in
@@ -623,6 +629,7 @@ struct MarkdownBlocksView: View {
     }
     .environment(\.agentImageSiblings, imagePreviews ? imageScope?.siblings ?? Self.namedImages(in: blocks) : [])
     .environment(\.agentImageOccurrence, imageScope?.occurrence ?? revealItem ?? "blocks")
+  }
   }
 
   private func gap(_ index: Int) -> CGFloat {
@@ -711,6 +718,7 @@ nonisolated struct AgentImageGrowthEdge: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let far: CGFloat = 4000
     let bottom = cut > 0.5 ? max(0, height - cut) : height + far
     let depth = Self.depth(height: height, cut: cut, fade: fade)
@@ -723,5 +731,6 @@ nonisolated struct AgentImageGrowthEdge: View {
     .frame(width: 10_000, height: far + height + far, alignment: .top)
     .offset(x: spillsLeading ? -far : 0, y: -far)
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: spillsLeading ? .topLeading : .top)
+  }
   }
 }

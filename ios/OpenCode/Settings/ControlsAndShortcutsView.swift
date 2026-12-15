@@ -1,16 +1,19 @@
 import AppIntents
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// The root's row into Controls & Shortcuts, in both builds.
 struct ControlsAndShortcutsSettingsRow: View {
   var body: some View {
+    WithPerceptionTracking {
     NavigationLink {
       ControlsAndShortcutsView()
     } label: {
       SettingsRow("Controls & Shortcuts", symbol: "switch.2", color: .gray)
     }
     .accessibilityIdentifier("settings-controls-and-shortcuts")
+  }
   }
 }
 
@@ -28,6 +31,7 @@ struct ControlsAndShortcutsView: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     List {
       Section {
       } footer: {
@@ -62,6 +66,7 @@ struct ControlsAndShortcutsView: View {
     .navigationBarTitleDisplayMode(.inline)
     .task { await store.send(.task).finish() }
     .onDisappear { store.send(.disappeared) }
+  }
   }
 
   private var controlsSection: some View {
@@ -191,6 +196,7 @@ private struct FeatureRow: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     Label {
       VStack(alignment: .leading, spacing: 2) {
         title
@@ -202,6 +208,7 @@ private struct FeatureRow: View {
       SettingsIcon(symbol: symbol, color: color)
     }
     .accessibilityElement(children: .combine)
+  }
   }
 }
 
@@ -220,6 +227,7 @@ private struct StepsRow: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     Label {
       VStack(alignment: .leading, spacing: 4) {
         Text(title)
@@ -237,5 +245,6 @@ private struct StepsRow: View {
       SettingsIcon(symbol: symbol, color: color)
     }
     .accessibilityElement(children: .combine)
+  }
   }
 }

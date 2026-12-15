@@ -1,11 +1,13 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 struct ModelListEmptyState: View {
   let store: StoreOf<SessionFeature>
   var includesLoadError = true
 
   var body: some View {
+    WithPerceptionTracking {
     if store.isFilteringModels {
       ContentUnavailableView.search(text: store.modelFilter)
     } else if includesLoadError, let error = store.modelsLoadError {
@@ -23,6 +25,7 @@ struct ModelListEmptyState: View {
         description: Text("Connect a provider in OpenCode on your computer, then try again.")
       )
     }
+  }
   }
 }
 

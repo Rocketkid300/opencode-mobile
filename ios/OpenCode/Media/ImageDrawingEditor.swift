@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 import UIKit
 
 /// Draw on Image: marks up a copy of one image and hands it to the prompt
@@ -160,6 +161,7 @@ struct ImageDrawingEditor: View {
   @Bindable var store: StoreOf<ImageDrawingFeature>
 
   var body: some View {
+    WithPerceptionTracking {
     VStack(spacing: 0) {
       HStack {
         Button("Cancel", systemImage: "xmark") { store.send(.cancelTapped) }
@@ -229,6 +231,7 @@ struct ImageDrawingEditor: View {
     } message: { failure in
       Text(failure.message)
     }
+  }
   }
 }
 

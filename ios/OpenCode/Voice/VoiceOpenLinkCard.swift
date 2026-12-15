@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// The call's row in the composer's glass while an agent asks to open a
 /// link on the phone (`ios_voice_open_url`): “Open Uber?”, its host, ✕ and
@@ -15,6 +16,7 @@ struct VoiceOpenLinkCard: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     VoiceCallRowContent(systemImage: "arrow.up.forward.app", title: title, detail: host, spoken: spoken) {
       VoiceCallRowIconButton(systemImage: "xmark", label: "Not Now") { store.send(.openLink(.notNowTapped)) }
         .accessibilityIdentifier("voice-open-link-not-now")
@@ -24,6 +26,7 @@ struct VoiceOpenLinkCard: View {
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("voice-open-link")
+  }
   }
 
   private var spoken: String {

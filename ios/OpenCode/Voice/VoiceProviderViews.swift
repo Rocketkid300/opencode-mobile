@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// Voice Provider's sizes (Settings › Voice, and a failed call's card).
 nonisolated enum VoiceProviderTunables {
@@ -73,6 +74,7 @@ struct VoiceProviderTile: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let _ = VoiceProviderTunables.register()
     let shape = RoundedRectangle(cornerRadius: size * VoiceProviderTunables.cornerRatio.value, style: .continuous)
     Image(systemName: symbol)
@@ -82,6 +84,7 @@ struct VoiceProviderTile: View {
       .background(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom), in: shape)
       .overlay(shape.stroke(.white.opacity(0.12), lineWidth: 0.5))
       .accessibilityHidden(true)
+  }
   }
 }
 
@@ -101,6 +104,7 @@ struct VoiceProviderStatus: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     if let label = state.label, let symbol = state.symbol {
       if prominent {
         HStack(spacing: 5) {
@@ -125,6 +129,7 @@ struct VoiceProviderStatus: View {
       }
     }
   }
+  }
 }
 
 /// A failed call's card: the provider that
@@ -143,6 +148,7 @@ struct VoiceProviderFailureCard: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let _ = VoiceProviderTunables.register()
     let badge = VoiceProviderTunables.failureBadge.value
     let offset = VoiceProviderTunables.failureBadgeOffset.value
@@ -183,6 +189,7 @@ struct VoiceProviderFailureCard: View {
     .openCodeGlass(in: .rect(cornerRadius: VoiceProviderTunables.failureCorner.value))
     .accessibilityElement(children: .contain)
   }
+  }
 }
 
 /// A failed call's ×: Close, as the bar's End.
@@ -190,6 +197,7 @@ struct VoiceFailureCloseButton: View {
   let action: () -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     Button(action: action) {
       Image(systemName: "xmark")
         .font(.footnote.weight(.semibold))
@@ -205,5 +213,6 @@ struct VoiceFailureCloseButton: View {
     .accessibilityShowsLargeContentViewer {
       Label("Close", systemImage: "xmark")
     }
+  }
   }
 }

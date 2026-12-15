@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import Foundation
 import SwiftUI
+import Perception
 import UIKit
 
 /// A session row's press-and-hold menu, defined once for both lists: the
@@ -121,6 +122,7 @@ struct SessionRowMenuItems: View {
   let menu: SessionRowMenu
 
   var body: some View {
+    WithPerceptionTracking {
     let sections = menu.sections
     ForEach(sections.indices, id: \.self) { index in
       Section {
@@ -131,6 +133,7 @@ struct SessionRowMenuItems: View {
         }
       }
     }
+  }
   }
 }
 

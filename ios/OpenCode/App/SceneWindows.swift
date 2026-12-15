@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 import UIKit
 
 /// Multiple Windows on iPad (OC-512): what a window shows, restored with
@@ -389,6 +390,7 @@ struct WindowRoot<Content: View>: View {
   @State private var window = WindowStore()
 
   var body: some View {
+    WithPerceptionTracking {
     let store = window.resolve(target: target, primary: primary)
     content(store)
       // Links, Spotlight and notifications go to a window that's open
@@ -397,6 +399,7 @@ struct WindowRoot<Content: View>: View {
       .modifier(SessionWindowFollow(isActive: window.follows, store: store, window: window, target: $target))
       // Tells the roster which scene the window is in.
       .background { WindowSceneProbe(window: window) }
+  }
   }
 }
 

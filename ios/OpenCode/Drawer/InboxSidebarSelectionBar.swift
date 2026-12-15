@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// The Inbox Sidebar's Select button, beside search in the drawer's header:
 /// it puts the list in edit mode (`InboxSidebarSelection`).
@@ -9,6 +10,7 @@ struct InboxSelectButton: View {
   let willSelect: () -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     Button {
       willSelect()
       store.send(.inboxSidebar(.selection(.selectTapped)))
@@ -25,6 +27,7 @@ struct InboxSelectButton: View {
     .accessibilityShowsLargeContentViewer {
       Label("Select", systemImage: "checkmark.circle")
     }
+  }
   }
 }
 
@@ -80,6 +83,7 @@ struct InboxSelectionHeader: View {
   @Environment(\.accessibilityReduceMotion) private var reducedMotion
 
   var body: some View {
+    WithPerceptionTracking {
     let count = store.state.inboxSidebarSelectionSummary?.count ?? 0
     HStack(spacing: DrawerTunables.searchGap.value) {
       Text(count == 0 ? "Select Sessions" : "\(count) Selected")
@@ -110,6 +114,7 @@ struct InboxSelectionHeader: View {
       }
     }
   }
+  }
 }
 
 /// The footer while selecting, in New Session's and Settings' place: Mark as
@@ -119,6 +124,7 @@ struct InboxSelectionActionBar: View {
   let store: StoreOf<HomeFeature>
 
   var body: some View {
+    WithPerceptionTracking {
     let summary = store.state.inboxSidebarSelectionSummary ?? InboxSidebarSelectionSummary()
     let none = summary.count == 0
     let reads = summary.anyUnread || none
@@ -168,6 +174,7 @@ struct InboxSelectionActionBar: View {
     }
     .frame(height: DrawerTunables.footerHeight.value)
     .openCodeGlass(in: .capsule)
+  }
   }
 
   private func action(_ title: String, _ symbol: String, id: String, enabled: Bool, _ perform: @escaping () -> Void) -> some View {

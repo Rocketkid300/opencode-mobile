@@ -1,6 +1,7 @@
 #if !APP_STORE
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// The selected model's provider key, its reveal button and Verify: under
 /// Grok's xAI Key row, and on Your OpenAI Account.
@@ -10,6 +11,7 @@ struct VoiceKeyEditor: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
+    WithPerceptionTracking {
     let keyInput = HStack(spacing: 8) {
       Group {
         if store.revealsKey {
@@ -70,6 +72,7 @@ struct VoiceKeyEditor: View {
           .accessibilityIdentifier("voice-key-error")
       }
     }
+  }
   }
 
   private var apiKeyBinding: Binding<String> {

@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 import UIKit
 
 // MARK: - One Picker Morphing Liquid Glass Backdrop & Foreground Surface (t785)
@@ -29,6 +30,7 @@ struct OnePickerGlassBackdrop: View {
   @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
   var body: some View {
+    WithPerceptionTracking {
     GeometryReader { proxy in
       let named = proxy.frame(in: .named(AttachmentMenuAnchors.space))
       ZStack(alignment: .topLeading) {
@@ -42,6 +44,7 @@ struct OnePickerGlassBackdrop: View {
     .ignoresSafeArea()
     .allowsHitTesting(false)
     .accessibilityHidden(true)
+  }
   }
 
   @ViewBuilder
@@ -110,6 +113,7 @@ struct OnePickerSurface: View {
   @State private var callbacks = OnePickerPanelCallbacks()
 
   var body: some View {
+    WithPerceptionTracking {
     GeometryReader { proxy in
       let named = proxy.frame(in: .named(AttachmentMenuAnchors.space))
       let global = proxy.frame(in: .global)
@@ -187,6 +191,7 @@ struct OnePickerSurface: View {
     }
     #endif
   }
+  }
 }
 
 #if DEBUG
@@ -196,11 +201,13 @@ private struct OnePickerIntegrityReadout: View {
   let monitor: OnePickerIntegrityMonitor
 
   var body: some View {
+    WithPerceptionTracking {
     Color.clear
       .frame(width: 1, height: 1)
       .accessibilityElement()
       .accessibilityIdentifier("one-picker-integrity-probe")
       .accessibilityValue(monitor.summaryValue)
+  }
   }
 }
 #endif
@@ -215,6 +222,7 @@ private struct OnePickerPanelPlacement<Content: View>: View {
   @ViewBuilder var content: Content
 
   var body: some View {
+    WithPerceptionTracking {
     let pose = motion.pose
     let rect = pose.rect.offsetBy(dx: -spaceOrigin.x, dy: -spaceOrigin.y)
     let shape = UnevenRoundedRectangle(
@@ -254,6 +262,7 @@ private struct OnePickerPanelPlacement<Content: View>: View {
     .accessibilityHidden(!controller.isOpen)
     .offset(x: rect.minX, y: rect.minY)
     .excludedFromDrawerPan(isEnabled: controller.isShown)
+  }
   }
 }
 
@@ -299,7 +308,9 @@ private struct OnePickerPanelMorphReader<Content: View>: View {
   @ViewBuilder let content: (OnePickerPanelMorph) -> Content
 
   var body: some View {
+    WithPerceptionTracking {
     content(followsMorph ? OnePickerPanelMorph(controller.motion.pose, controller: controller) : .still)
+  }
   }
 }
 
@@ -310,6 +321,7 @@ struct OnePickerSheetHost: View {
   @State private var fallbackController = OnePickerController()
 
   var body: some View {
+    WithPerceptionTracking {
     OnePickerPanelContent(
       store: store,
       controller: fallbackController,
@@ -338,6 +350,7 @@ struct OnePickerSheetHost: View {
     }
     .modifier(SheetGlassBackground())
     .presentationDragIndicator(.hidden)
+  }
   }
 }
 
@@ -529,6 +542,7 @@ struct OnePickerCatalogPrewarm: View {
   @State private var pending = OnePickerPrewarmSchedule()
 
   var body: some View {
+    WithPerceptionTracking {
     let key = controller.isShown ? nil : OnePickerCatalogCache.Key(store: store, recents: store.recentModelIDs, frozen: nil)
     Color.clear
       .frame(width: 0, height: 0)
@@ -541,6 +555,7 @@ struct OnePickerCatalogPrewarm: View {
         }
       }
       .onDisappear { pending.cancel() }
+  }
   }
 }
 
@@ -637,6 +652,7 @@ struct OnePickerPanelContent: View, Equatable {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     #if DEBUG
     let _ = OnePickerPerfProbe.count(&OnePickerPerfProbe.panelEvaluations)
     #endif
@@ -763,6 +779,7 @@ struct OnePickerPanelContent: View, Equatable {
       grabberDragActive = false
       if !isSheetFallback { controller.cancelDrag() }
     }
+  }
   }
 
   // MARK: - Top Drag Handle (No Header Title or Cancel/Done Buttons)

@@ -4,6 +4,7 @@ import CoreSpotlight
 import HotReloadUI
 #endif
 import SwiftUI
+import Perception
 
 #if DEBUG && canImport(HotReloadUI)
 @HotReloadable
@@ -27,6 +28,7 @@ struct AppView: View {
   private static let columnWidth: CGFloat = 520
 
   var body: some View {
+    WithPerceptionTracking {
     ZStack {
       Group {
 #if !APP_STORE
@@ -183,6 +185,7 @@ struct AppView: View {
       store.send(.clientTools(.toolsChanged(tools)))
     }
     .onChange(of: store.errorMessage) { didCopyErrorReport = false }
+  }
   }
 
   /// The phone's client tools: links and audio always, the screen while

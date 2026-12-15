@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 // MARK: - One Picker Composer Chip (t785)
 
@@ -44,6 +45,7 @@ struct OnePickerChip: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let key = modelKey
     let scale = store.currentLevelScale
     let levelLabel = store.currentChipLevelLabel
@@ -101,6 +103,7 @@ struct OnePickerChip: View {
     }
     .accessibilityIdentifier("composer-model")
     .excludedFromDrawerPan(isEnabled: isEnabled)
+  }
   }
 
   private func chipRow(key: ModelKey, scale: ModelLevelScale?, levelLabel: String?, withWord: Bool) -> some View {

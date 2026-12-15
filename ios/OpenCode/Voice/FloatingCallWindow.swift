@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 import UIKit
 
 /// The call the floating window shows, while it floats.
@@ -151,6 +152,7 @@ private struct FloatingCallWindowRoot: View {
   private var reduceMotion: Bool { MotionReduce.isEnabled }
 
   var body: some View {
+    WithPerceptionTracking {
     // A hung-up call stays until its shape has landed in the call button.
     let call = content.call ?? (center.isLanding ? content.last : nil)
     ZStack {
@@ -173,6 +175,7 @@ private struct FloatingCallWindowRoot: View {
 #if DEBUG
     .transformEnvironment(\._accessibilityReduceMotion) { if OpenCodeLab.reducesMotion { $0 = true } }
 #endif
+  }
   }
 }
 

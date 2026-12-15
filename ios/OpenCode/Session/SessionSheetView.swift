@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 import UIKit
 
 /// What Home knows about the open session that its screen shows.
@@ -40,9 +41,11 @@ struct SessionSheetView: View {
   let context: SessionListContext
 
   var body: some View {
+    WithPerceptionTracking {
     if let sheet = store.scope(\.sessionSheet, action: \.sessionSheet) {
       SessionSheetContent(store: store, sheet: sheet, context: context)
     }
+  }
   }
 }
 
@@ -68,6 +71,7 @@ private struct SessionSheetContent: View {
   private var isListRow: Bool { context.isPinned != nil }
 
   var body: some View {
+    WithPerceptionTracking {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
         hero
@@ -96,6 +100,7 @@ private struct SessionSheetContent: View {
     .presentationDetents([.height(contentHeight), .large])
     .presentationDragIndicator(.visible)
     .modifier(SessionActionPresentations(sheet: sheet, title: session?.title))
+  }
   }
 
   // MARK: Hero: status orb, title, where it runs
@@ -520,6 +525,7 @@ private struct SessionSheetTile: View {
   @ScaledMetric(relativeTo: .caption) private var iconSize: CGFloat = 22
 
   var body: some View {
+    WithPerceptionTracking {
     VStack(spacing: 6) {
       ZStack {
         if inFlight {
@@ -545,6 +551,7 @@ private struct SessionSheetTile: View {
     .opacity(dimmed ? 0.35 : 1)
     .contentShape(.rect)
   }
+  }
 }
 
 /// The model picker's level bars: one rising bar per reasoning level, filled
@@ -565,6 +572,7 @@ struct ModelLevelBars: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let unit = height / 13
     let filled = Self.filled(variants: variants, level: level)
     HStack(alignment: .bottom, spacing: 2 * unit) {
@@ -576,6 +584,7 @@ struct ModelLevelBars: View {
     }
     .frame(height: height, alignment: .bottom)
     .accessibilityHidden(true)
+  }
   }
 }
 

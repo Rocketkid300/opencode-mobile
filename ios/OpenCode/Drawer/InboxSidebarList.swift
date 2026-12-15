@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// Inbox Sidebar (experimental, docs/experiments.md): the drawer's sessions
 /// as an inbox in a plain `List`, one item per session. Tapping opens the
@@ -18,6 +19,7 @@ struct InboxSidebarList: View {
   let openCatchUp: () -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     let rows = store.state.inboxSidebarRows()
     let catchUpCount = store.state.catchUpSessions.count
     let archivedCount = store.state.inboxSidebarArchivedCount
@@ -102,6 +104,7 @@ struct InboxSidebarList: View {
       headerScroll.update((min(max(scrolled, 0), fade) * 2).rounded() / 2)
     }
   }
+  }
 }
 
 extension InboxSidebarList {
@@ -128,11 +131,13 @@ private struct InboxSidebarRowMenu: View {
   let sessionID: String
 
   var body: some View {
+    WithPerceptionTracking {
     let state = store.state
     if let session = state.sessions.first(where: { $0.id == sessionID })
       ?? state.sessionPages.search?.results.first(where: { $0.id == sessionID }) {
       SessionRowMenuItems(menu: SessionRowMenu(store: store, session: session, isPinned: nil))
     }
+  }
   }
 }
 
@@ -154,6 +159,7 @@ struct InboxSidebarRowView: View {
   var server: OpenCodeServer? = nil
 
   var body: some View {
+    WithPerceptionTracking {
     HStack(alignment: .firstTextBaseline, spacing: 8) {
       Circle()
         .fill(row.unread ? Color.accentColor : .clear)
@@ -190,6 +196,7 @@ struct InboxSidebarRowView: View {
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(row.title)
     .accessibilityValue(accessibilityValue)
+  }
   }
 
   @ViewBuilder private var lastLine: some View {

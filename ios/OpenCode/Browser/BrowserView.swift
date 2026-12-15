@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 import UIKit
 import WebKit
 
@@ -49,6 +50,7 @@ struct BrowserPage: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let page = BrowserFeature.State.Snapshot.displayed(live: store.snapshot, closing: closingSnapshot)
     let isAsking = page?.isAsking == true
     let status = replyStatus()
@@ -122,6 +124,7 @@ struct BrowserPage: View {
     .accessibilityAction(.escape) {
       if store.isAsking { store.send(.askDismissed) } else { close() }
     }
+  }
   }
 
   private var appear: AnyTransition {

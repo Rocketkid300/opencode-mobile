@@ -1,6 +1,7 @@
 import ComposableArchitecture
 import Foundation
 import SwiftUI
+import Perception
 
 /// The Resonance onboarding's root: the field under every page, the page the
 /// store says shows, the scanner's camera over the field, and the Add Server
@@ -20,6 +21,7 @@ struct ResonanceView: View {
   @State private var titleTop: CGFloat?
 
   var body: some View {
+    WithPerceptionTracking {
     GeometryReader { proxy in
       let screen = store.resonanceScreen
       // The reader stays inside the safe area so it reports it; the pages ignore it.
@@ -137,6 +139,7 @@ struct ResonanceView: View {
       .tuningContext(.resonance)
       .screenName("Onboarding")
     }
+  }
   }
 
   /// What shows, by kind: a pairing step change keeps the page and its place.
@@ -284,6 +287,7 @@ private struct ResonanceOnboardingPage: View {
   private static let stepsBottom: CGFloat = 150
 
   var body: some View {
+    WithPerceptionTracking {
     if dynamicTypeSize.isAccessibilitySize {
       ResonanceAccessibleFlow(geometry: geometry) {
         EmptyView()
@@ -302,6 +306,7 @@ private struct ResonanceOnboardingPage: View {
       .frame(maxWidth: 390)
       .frame(maxWidth: .infinity)
     }
+  }
   }
 
   @ViewBuilder private var actions: some View {

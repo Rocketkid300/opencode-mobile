@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 struct SessionSettingsView: View {
   let server: OpenCodeServer
@@ -40,6 +41,7 @@ struct SessionSettingsView: View {
   @State private var openedVoicePage = false
 
   var body: some View {
+    WithPerceptionTracking {
     NavigationStack {
       page
         .toolbar {
@@ -55,6 +57,7 @@ struct SessionSettingsView: View {
     .accessibilityAction(.escape) { navigator.escape() }
     .hidesFromProblemReports()
     .renameServerAlert($renamingServer) { _, name in onRenameServer(name) }
+  }
   }
 
   private var page: some View {

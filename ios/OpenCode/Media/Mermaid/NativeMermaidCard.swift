@@ -1,6 +1,7 @@
 import Dependencies
 import RuneMermaidKit
 import SwiftUI
+import Perception
 
 /// Helper actions for Mermaid cards kept outside `View` structs so views stay
 /// free of `@Dependency` property wrappers (`correct-check.py` `view-dependency`).
@@ -360,6 +361,7 @@ struct NativeMermaidCard: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     Group {
       if isUnsupportedClosed {
         MermaidDiagramCard(source: source, onPreview: onPreview)
@@ -368,6 +370,7 @@ struct NativeMermaidCard: View {
       }
     }
     .background { AgentImageRowAnchor.Placement(anchor: row) }
+  }
   }
 
   private struct RenderTaskID: Equatable {

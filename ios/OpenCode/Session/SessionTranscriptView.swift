@@ -3,6 +3,7 @@ import ComposableArchitecture
 import HotReloadUI
 #endif
 import SwiftUI
+import Perception
 
 // MARK: - Transcript
 
@@ -479,6 +480,7 @@ struct SessionTranscriptView: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     let config = configuration()
     GeometryReader { _ in
       TranscriptListHost(
@@ -522,6 +524,7 @@ struct SessionTranscriptView: View {
       }
     }
 #endif
+  }
   }
 
   private func token(_ id: Int) -> String { WorkingRun.token(navigationID: store.navigationID, id: id) }
@@ -628,6 +631,7 @@ private struct TranscriptListHost: View {
   let send: (SessionFeature.Action) -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     TranscriptListView(
       configuration: configuration,
       jumpRequest: scrollEdgeBridge.jumpRequest,
@@ -640,6 +644,7 @@ private struct TranscriptListHost: View {
       send: send,
       layoutTuning: TranscriptTunables.layoutSnapshot()
     )
+  }
   }
 }
 
@@ -668,6 +673,7 @@ struct CachedImage: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     if resolvedUnavailable {
       MediaAttachmentUnavailableView(name: name, compact: compact)
     } else if let image = loadedImage ?? MediaReferenceResolver.thumbnail(id: id, data: data, mediaHash: mediaHash) {
@@ -692,6 +698,7 @@ struct CachedImage: View {
           }
         }
     }
+  }
   }
 
   nonisolated static func cacheKey(id: String, mediaHash: String?) -> String {
@@ -737,6 +744,7 @@ struct SyncingSessionTitle: View {
   @Environment(\.accessibilityReduceMotion) var reducedMotion
 
   var body: some View {
+    WithPerceptionTracking {
     // A new title replaces the old one word-softly: the old drifts up and
     // blurs out, the new rises in.
     Text(title)
@@ -748,6 +756,7 @@ struct SyncingSessionTitle: View {
       .id(title)
       .transition(.titleRoll(reduceMotion: reducedMotion))
       .animation(animates ? Motion.swap.animation(reduceMotion: reducedMotion) : nil, value: title)
+  }
   }
 }
 
@@ -763,6 +772,7 @@ struct WorkingIndicator: View {
   @ScaledMetric(relativeTo: .body) var spacing: CGFloat = 8
 
   var body: some View {
+    WithPerceptionTracking {
     HStack(alignment: .firstTextBaseline, spacing: spacing) {
       AgentActivityGlyph(source: .session(activity), size: orbSize, isPaused: activity.phase == .stopping || activity.isHeld)
         .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + capHeight / 2 }
@@ -784,6 +794,7 @@ struct WorkingIndicator: View {
     // past the line's.
     .font(TranscriptMetrics.metaFont(weight: .medium, dynamicTypeSize: dynamicTypeSize))
   }
+  }
 }
 
 /// The transcript's Working line. It lays out as the reply's end does (the
@@ -798,6 +809,7 @@ struct WorkingLineRow: View {
   @Environment(\.transcriptTimelineGate) private var timelineGate
 
   var body: some View {
+    WithPerceptionTracking {
     let hostPaused = timelineGate?.isPaused ?? (scenePhase != .active)
     // One timeline throughout, so the indicator keeps its identity (and its
     // orb its pose) when the finale starts it.
@@ -814,6 +826,7 @@ struct WorkingLineRow: View {
     }
     .padding(.top, TranscriptMetrics.flowHalf)
     .padding(.bottom, TranscriptMetrics.turnHalf)
+  }
   }
 
   private func line(_ pose: WorkingHandoffPose) -> some View {

@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// Every link under a finished reply, in reading order, as one compact line
 /// each (one line for a lone link). Past `LinkPreviewEntries.shown` the rest
@@ -18,6 +19,7 @@ struct LinkPreviewReplyEnd<Actions: View>: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
+    WithPerceptionTracking {
     // Read so a reload after an arrival redraws the links.
     let _ = revision
     let targets = store?.targets(in: blocks, entryID: entryID) ?? []
@@ -44,6 +46,7 @@ struct LinkPreviewReplyEnd<Actions: View>: View {
       actions
     }
   }
+  }
 }
 
 /// The links as compact lines between hairlines inset to the text column:
@@ -60,6 +63,7 @@ struct LinkPreviewEntries: View {
   @ScaledMetric(relativeTo: .subheadline) private var scaledIcon: CGFloat = LinkPreviewEntry.iconSide
 
   var body: some View {
+    WithPerceptionTracking {
     VStack(alignment: .leading, spacing: 0) {
       ForEach(Array(previews.prefix(Self.shown).enumerated()), id: \.element.id) { index, preview in
         if index > 0 { separator(before: index) }
@@ -75,6 +79,7 @@ struct LinkPreviewEntries: View {
         .disclosedTransition()
       }
     }
+  }
   }
 
   @ViewBuilder private func entry(_ preview: LinkPreview, index: Int) -> some View {
@@ -102,6 +107,7 @@ struct LinkPreviewMoreButton: View {
   @Environment(\.accessibilityReduceMotion) private var reducedMotion
 
   var body: some View {
+    WithPerceptionTracking {
     let open = disclosure.linkLists.contains(key)
     let toggle = { disclosure.toggle(\.linkLists, key, in: entryID, crossFades: true) }
     Button(action: toggle) {
@@ -128,6 +134,7 @@ struct LinkPreviewMoreButton: View {
     .accessibilityValue(open ? "\(count) of \(count) links shown" : "\(LinkPreviewEntries.shown) of \(count) links shown")
     .accessibilityIdentifier("link-preview-more")
   }
+  }
 }
 
 /// One link; a tap opens it (in the in-app browser when that's on), and a
@@ -141,6 +148,7 @@ struct LinkPreviewButton<Label: View>: View {
   @Dependency(\.pasteboard) private var pasteboard
 
   var body: some View {
+    WithPerceptionTracking {
     Button { openURL(preview.url) } label: { label }
       .openCodePressStyle()
       .transcriptDragSource(.url(preview.url), cornerRadius: 8)
@@ -160,6 +168,7 @@ struct LinkPreviewButton<Label: View>: View {
         }
       }
       .accessibilityIdentifier("link-preview-card")
+  }
   }
 
   @ViewBuilder private var menuItems: some View {
@@ -321,12 +330,14 @@ private struct LinkPreviewSiteLine: View {
   let summary: LinkPreviewSummary
 
   var body: some View {
+    WithPerceptionTracking {
     HStack(spacing: 6) {
       SiteIconSlot(icon: preview.icon, side: 14)
       Text(summary.site).lineLimit(1).truncationMode(.middle)
     }
     .font(.footnote)
     .foregroundStyle(.secondary)
+  }
   }
 }
 
@@ -349,6 +360,7 @@ struct LinkPreviewEntry: View {
   private var icon: CGFloat { min(scaledIcon, Self.maximumIconSide) }
 
   var body: some View {
+    WithPerceptionTracking {
     let summary = LinkPreviewSummary(preview)
     HStack(alignment: large ? .firstTextBaseline : .center, spacing: Self.iconSpacing) {
       // The first line supplies the baseline, so a wrapping title grows below
@@ -382,6 +394,7 @@ struct LinkPreviewEntry: View {
     .frame(minHeight: 44)
     .foregroundStyle(.primary)
     .contentShape(.rect)
+  }
   }
 
   private func previousText(_ text: (LinkPreview, LinkPreviewSummary) -> Text?) -> [(text: Text?, opacity: Double)] {
@@ -442,6 +455,7 @@ private struct LinkPreviewDetail: View {
   private var icon: CGFloat { min(scaledIcon, LinkPreviewEntry.maximumIconSide) }
 
   var body: some View {
+    WithPerceptionTracking {
     let summary = LinkPreviewSummary(preview)
     HStack(alignment: .center, spacing: TranscriptMetrics.standard) {
       LinkPreviewFavicon(preview: preview, side: icon)
@@ -470,6 +484,7 @@ private struct LinkPreviewDetail: View {
     .padding(.horizontal, TranscriptMetrics.standard)
     .padding(.vertical, 14)
     .foregroundStyle(.primary)
+  }
   }
 
   /// The author or site, and a quieter reference.
@@ -505,6 +520,7 @@ private struct LinkPreviewFavicon: View {
   var progress: Double = 1
 
   var body: some View {
+    WithPerceptionTracking {
     Group {
       if let mark = Self.gitHubMark(preview) {
         Image(systemName: mark.symbol)
@@ -531,6 +547,7 @@ private struct LinkPreviewFavicon: View {
     }
     .frame(width: side, height: side)
     .accessibilityHidden(true)
+  }
   }
 
   private var iconOpacity: Double {
@@ -585,6 +602,7 @@ struct LinkPreviewCard: View {
   private var large: Bool { dynamicTypeSize.isAccessibilitySize }
 
   var body: some View {
+    WithPerceptionTracking {
     let summary = LinkPreviewSummary(preview)
     Group {
       if let image = summary.image {
@@ -599,6 +617,7 @@ struct LinkPreviewCard: View {
     .foregroundStyle(.primary)
     .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
     .clipShape(.rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
+  }
   }
 
   private func media(_ summary: LinkPreviewSummary, image: LinkPreviewBitmap) -> some View {
@@ -676,6 +695,7 @@ struct SiteIconSlot: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     ZStack {
       if let icon {
         Image(uiImage: icon.image)
@@ -689,6 +709,7 @@ struct SiteIconSlot: View {
     }
     .frame(width: side, height: side)
     .accessibilityHidden(true)
+  }
   }
 
   private func plate(for tone: SiteIcon.Tone?) -> Color {

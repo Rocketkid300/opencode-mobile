@@ -1,6 +1,7 @@
 #if !APP_STORE
 import ComposableArchitecture
 import SwiftUI
+import Perception
 import UIKit
 
 /// The overlay: a small glass panel of this screen's tunables that floats
@@ -24,6 +25,7 @@ struct TuningOverlayView: View {
   private enum Form: Equatable { case panel, pill, tab }
 
   var body: some View {
+    WithPerceptionTracking {
     GeometryReader { proxy in
       let insets = proxy.safeAreaInsets
       // The reader's space starts at the safe area's corner.
@@ -75,6 +77,7 @@ struct TuningOverlayView: View {
     .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
       withAnimation(Motion.keyboard.animation(reduceMotion: reduceMotion)) { keyboardTop = nil }
     }
+  }
   }
 
   private func transition(for side: TuningPlacement.Side) -> AnyTransition {
@@ -185,6 +188,7 @@ private struct SlowMotionBadge: View {
   let scale: Double
 
   var body: some View {
+    WithPerceptionTracking {
     Text(SlowMotion.label(scale))
       .font(.caption2.weight(.bold).monospacedDigit())
       .foregroundStyle(.white)
@@ -196,6 +200,7 @@ private struct SlowMotionBadge: View {
       .accessibilityValue(SlowMotion.label(scale))
       .accessibilityIdentifier("tuning-slow-motion-badge")
   }
+  }
 }
 
 /// The panel folded: what it tunes and how many values are changed.
@@ -204,6 +209,7 @@ private struct TuningPill: View {
   private let tuning = TuningStore.shared
 
   var body: some View {
+    WithPerceptionTracking {
     let changed = TuningPanel.changedCount(in: TuningPanel.shownGroups(store), overrides: tuning.observedOverrides)
     return HStack(spacing: 6) {
       Image(systemName: "slider.horizontal.3")
@@ -228,6 +234,7 @@ private struct TuningPill: View {
     .accessibilityAction { store.send(.expandTapped) }
     .accessibilityIdentifier("tuning-pill")
   }
+  }
 }
 
 /// The panel tucked against an edge: a slim tab to pull it back out.
@@ -236,6 +243,7 @@ private struct TuningTab: View {
   let pullOut: () -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     Image(systemName: side == .leading ? "chevron.compact.right" : "chevron.compact.left")
       .font(.caption.weight(.bold))
       .foregroundStyle(.secondary)
@@ -250,6 +258,7 @@ private struct TuningTab: View {
       .accessibilityAddTraits(.isButton)
       .accessibilityAction { pullOut() }
       .accessibilityIdentifier("tuning-tab")
+  }
   }
 }
 
@@ -269,6 +278,7 @@ struct TuningPanel: View {
   static let headerHeight: CGFloat = 36
 
   var body: some View {
+    WithPerceptionTracking {
     _ = tuning.catalogRevision
     let groups = Self.shownGroups(store)
     return VStack(spacing: 0) {
@@ -312,6 +322,7 @@ struct TuningPanel: View {
     .openCodeGlass(in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("tuning-panel")
+  }
   }
 
   // MARK: Header
@@ -519,6 +530,7 @@ private struct TuningGroupSection: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
+    WithPerceptionTracking {
     let _ = tuning.catalogRevision
     let rows = tuning.descriptors.filter { $0.group == group }
     let changed = TuningPanel.changedCount(in: [group], overrides: tuning.observedOverrides)
@@ -634,6 +646,7 @@ private struct TuningGroupSection: View {
       }
     }
   }
+  }
 }
 
 /// A set's presets as small numbered chips that wrap, the one the values
@@ -644,6 +657,7 @@ private struct TuningPresetChips: View {
   private let tuning = TuningStore.shared
 
   var body: some View {
+    WithPerceptionTracking {
     let selected = presets.matching(tuning.observedOverrides)
     TuningChipFlow(spacing: 4) {
       ForEach(Array(presets.presets.enumerated()), id: \.offset) { index, preset in
@@ -672,6 +686,7 @@ private struct TuningPresetChips: View {
     }
     .padding(.vertical, 2)
   }
+  }
 }
 
 /// One tunable in one line: its label, its control (a slider, a switch, or
@@ -687,6 +702,7 @@ private struct TuningRow: View {
   private var isChanged: Bool { !descriptor.isDefault(value) }
 
   var body: some View {
+    WithPerceptionTracking {
     HStack(spacing: 8) {
       Text(descriptor.label)
         .font(.caption2)
@@ -699,6 +715,7 @@ private struct TuningRow: View {
     }
     .frame(minHeight: 28)
     .accessibilityElement(children: .contain)
+  }
   }
 
   @ViewBuilder

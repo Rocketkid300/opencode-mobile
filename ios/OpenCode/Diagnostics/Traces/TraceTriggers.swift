@@ -3,6 +3,7 @@ import ComposableArchitecture
 import ScrawlKit
 #endif
 import SwiftUI
+import Perception
 import UIKit
 
 extension UIWindow {
@@ -175,6 +176,7 @@ struct ProblemReportSheet: View {
   @State private var contentHeight: CGFloat = 320
 
   var body: some View {
+    WithPerceptionTracking {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
         header
@@ -200,6 +202,7 @@ struct ProblemReportSheet: View {
     .screenName("Report a Problem")
     .presentationDetents([.height(contentHeight), .medium, .large])
     .presentationDragIndicator(.visible)
+  }
   }
 
   private var header: some View {
@@ -385,6 +388,7 @@ struct ProblemReportToastView: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
+    WithPerceptionTracking {
     ZStack {
       if let toast {
         Label {
@@ -411,6 +415,7 @@ struct ProblemReportToastView: View {
     }
     .allowsHitTesting(false)
   }
+  }
 }
 
 // MARK: Team Feedback Sheet
@@ -423,6 +428,7 @@ struct TeamFeedbackSheet: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
+    WithPerceptionTracking {
     ScrollView {
       VStack(alignment: .leading, spacing: 18) {
         switch store.teamSheet {
@@ -453,6 +459,7 @@ struct TeamFeedbackSheet: View {
     .onReceive(NotificationCenter.default.publisher(for: TeamFeedbackRuntime.practiceSubmittedNotification)) { _ in
       store.send(.teamPracticeSubmitted)
     }
+  }
   }
 
   private var isTutorial: Bool {

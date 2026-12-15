@@ -2,6 +2,7 @@ import AVFoundation
 import ComposableArchitecture
 import Photos
 import SwiftUI
+import Perception
 import UIKit
 
 nonisolated enum PhotoSaveClientError: Error, Equatable, Sendable {
@@ -817,6 +818,7 @@ struct FullscreenViewer: View {
   }
 
   var body: some View {
+    WithPerceptionTracking {
     Group {
       if !store.allowsRemove, !store.documents.isEmpty || store.preview.pages.count == 1,
          let root = store.state.filePage(at: 0), root.file?.reference.zoomSourceID == root.id {
@@ -867,6 +869,7 @@ struct FullscreenViewer: View {
     .onChange(of: store.isDiscarded) { _, discarded in
       if discarded { viewer.discard() }
     }
+  }
   }
 
   private typealias Page = TranscriptImagePreview.Page

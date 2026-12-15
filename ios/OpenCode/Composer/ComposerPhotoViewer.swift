@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 import UIKit
 
 /// The composer's pending photos in the transcript's full-screen viewer: the
@@ -25,12 +26,14 @@ enum ComposerPhotoViewer {
   /// The tile's ×, drawn the same on the tile and on the viewer's flight.
   struct RemoveBadge: View {
     var body: some View {
+    WithPerceptionTracking {
       Image(systemName: "xmark.circle.fill")
         .font(.body.weight(.semibold))
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .symbolRenderingMode(.palette)
         .foregroundStyle(.white, .black.opacity(0.65))
     }
+  }
   }
 
   /// Where the tile's × sits: its 44 pt target nudged out past the corner.

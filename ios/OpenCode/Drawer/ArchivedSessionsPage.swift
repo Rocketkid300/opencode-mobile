@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// The drawer's sessions (its list or the Inbox Sidebar) in a navigation
 /// stack whose root hides its bar, so the Archived row pushes the Archived
@@ -12,6 +13,7 @@ struct DrawerNavigation<Root: View>: View {
   @ViewBuilder let root: Root
 
   var body: some View {
+    WithPerceptionTracking {
     NavigationStack {
       root
         .toolbar(.hidden, for: .navigationBar)
@@ -25,6 +27,7 @@ struct DrawerNavigation<Root: View>: View {
         }
     }
   }
+  }
 }
 
 /// The Archived row under Catch Up: its count while the server has
@@ -34,6 +37,7 @@ struct InboxSidebarArchivedRow: View {
   let open: () -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     Button(action: open) {
       HStack {
         Label("Archived", systemImage: "archivebox")
@@ -52,6 +56,7 @@ struct InboxSidebarArchivedRow: View {
     .accessibilityLabel("Archived")
     .accessibilityValue(Self.spokenCount(count))
     .accessibilityIdentifier("inbox-archived")
+  }
   }
 
   /// “1 session”, “12 sessions”, “More than 50 sessions”.
@@ -72,6 +77,7 @@ struct ArchivedSessionsPage: View {
   @FocusState private var isSearchFocused: Bool
 
   var body: some View {
+    WithPerceptionTracking {
     let rows = store.state.inboxSidebarArchivedRows()
     let archived = store.inboxSidebarStatus.archived
     let error = store.inboxSidebarStatus.archiveError ?? store.deletionError
@@ -135,6 +141,7 @@ struct ArchivedSessionsPage: View {
     .onChange(of: isSearchFocused) { _, focused in DrawerKeyboardHold.setDrawerSearching(focused) }
     .onDisappear { if isSearchFocused { DrawerKeyboardHold.setDrawerSearching(false) } }
   }
+  }
 }
 
 /// Under the last row: a spinner that reads the next page as it shows (and
@@ -145,6 +152,7 @@ private struct ArchivedSessionsFooter: View {
   let send: (InboxSidebarFeature.ArchivedAction) -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     Group {
       switch footer {
       case .loading:
@@ -166,6 +174,7 @@ private struct ArchivedSessionsFooter: View {
     .listRowBackground(Color.clear)
     .listRowSeparator(.hidden)
   }
+  }
 }
 
 /// No rows: reading, a failed read with Try Again, nothing archived, or no
@@ -175,6 +184,7 @@ private struct ArchivedSessionsEmpty: View {
   let retry: () -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     let query = archived.trimmedQuery
     if query.isEmpty ? archived.sessions == nil && archived.page.failed : archived.search?.page.failed == true {
       ContentUnavailableView {
@@ -189,6 +199,7 @@ private struct ArchivedSessionsEmpty: View {
     } else {
       ContentUnavailableView.search(text: query)
     }
+  }
   }
 }
 

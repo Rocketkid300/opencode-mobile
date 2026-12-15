@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// Live tunables for the experimental horizontal media carousel (`ExperimentalFeature.mediaCarousel`).
 nonisolated enum MediaCarouselTunables {
@@ -99,6 +100,7 @@ struct MediaCarouselStrip<Item: Identifiable, Content: View>: View {
   @Environment(\.transcriptLayoutTuning) private var layoutTuning
 
   var body: some View {
+    WithPerceptionTracking {
     let gutter = layoutTuning.contentGutter
     let cardHeight = MediaCarouselTunables.cardHeight.value
     let cornerRadius = MediaCarouselTunables.cardCornerRadius.value
@@ -132,5 +134,6 @@ struct MediaCarouselStrip<Item: Identifiable, Content: View>: View {
     }
     .frame(height: cardHeight)
     .padding(.horizontal, -gutter)
+  }
   }
 }

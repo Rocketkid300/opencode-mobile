@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 
 /// What the call's status pill above the composer says (Ryan and Kit,
 /// 2026-11-26: not on the orb; a capsule like the other composer pills).
@@ -73,6 +74,7 @@ struct VoiceCallStatusCapsule: View {
   let onChoice: (VoiceCallStatusChoice) -> Void
 
   var body: some View {
+    WithPerceptionTracking {
     MotionSwap(status) { status in
       switch status {
       case .reconnecting:
@@ -119,6 +121,7 @@ struct VoiceCallStatusCapsule: View {
       }
     }
     .onAppear { VoiceCallStatusTunables.register() }
+  }
   }
 
   /// Laid out like `BackgroundWorkCapsuleLabel`.

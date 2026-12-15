@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import Perception
 import UIKit
 
 /// A shell's live output: tails while running, follows the bottom unless the
@@ -14,6 +15,7 @@ struct ShellOutputView: View {
   @State private var didCopy = false
 
   var body: some View {
+    WithPerceptionTracking {
     NavigationStack {
       content
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -31,6 +33,7 @@ struct ShellOutputView: View {
       await store.send(.task).finish()
     }
     .accessibilityIdentifier("shell-output")
+  }
   }
 
   @ViewBuilder private var content: some View {
@@ -189,6 +192,7 @@ private struct ShellStatusLabel: View {
   let state: ShellOutputFeature.State
 
   var body: some View {
+    WithPerceptionTracking {
     HStack(spacing: 8) {
       icon
         .font(.subheadline)
@@ -211,6 +215,7 @@ private struct ShellStatusLabel: View {
     }
     .accessibilityElement(children: .combine)
     .accessibilityIdentifier("shell-output-status")
+  }
   }
 
   private var title: String {

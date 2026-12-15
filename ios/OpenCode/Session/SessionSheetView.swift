@@ -534,7 +534,6 @@ private struct SessionSheetTile: View {
           Image(systemName: systemImage)
             .font(.system(size: iconSize))
             .symbolRenderingMode(.monochrome)
-            .contentTransition(reduceMotion ? .identity : )
         }
       }
       .frame(height: iconSize + 4)

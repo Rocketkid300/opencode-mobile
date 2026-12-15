@@ -872,7 +872,7 @@ struct ReplyCopyGlyph: View {
       .accessibilityHidden(true)
       .overlay {
         Image(systemName: copied ? "checkmark" : "square.on.square")
-          .contentTransition(reducedMotion ? .opacity : )
+          .contentTransition(reducedMotion ? .identity : .opacity)
           .animation(Motion.swap.animation(reduceMotion: reducedMotion), value: copied)
       }
       .font(.subheadline)

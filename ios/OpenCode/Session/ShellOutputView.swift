@@ -87,7 +87,6 @@ struct ShellOutputView: View {
         didCopy = true
       }
       .disabled(store.output.isEmpty)
-      .contentTransition(reducedMotion ? .identity : )
       .task(id: didCopy) {
         guard didCopy else { return }
         // motion-allow: sleep-visual-timer -- Copied's 1.5 s hold, a dwell

@@ -45,7 +45,10 @@ env:
 jobs:
   build-simulator:
     name: Build (iOS Simulator)
-    runs-on: macos-15
+    # macos-15 is arm64 and has repeatedly failed before runner acquisition
+    # under the current regional capacity constraint. Intel has the same Xcode
+    # toolchain and a separate public hosted capacity pool.
+    runs-on: macos-15-intel
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -94,7 +97,7 @@ jobs:
 
   build-device-ipa:
     name: Build unsigned .app for TrollStore IPA (generic iOS device)
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 60
     needs: build-simulator
     steps:
@@ -162,7 +165,7 @@ jobs:
   # Smoke artifact sanity only — real device interaction runs from Arch via
   # scripts/ios15-deploy (OpenSSH + TrollStore), outside CI.
   verify-artifact:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     needs: build-device-ipa
     steps:
       - uses: actions/download-artifact@9586c22538a4b4c0464af5ae51bc4d8bc6d8a2ee

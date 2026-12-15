@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
-"""Stage `modifiers17` companion: balanced-paren rewrites the regex table
-cannot express.
+"""Stage `modifiers17` companion for SwiftUI's iOS 17 symbol effects.
 
-  1. Delete `.symbolEffect(...)` modifier calls (iOS 17; no pre-17 behavior).
-  2. `.contentTransition(args containing .symbolEffect)` -> `.contentTransition(.opacity)`
-     (the `.symbolEffect` content transition is iOS 17-only; `.opacity` and
-     `.interpolate` content transitions are iOS 16 and stay native).
+- Replace only nested `.symbolEffect(...)` values inside `.contentTransition`
+  with `.opacity`, preserving surrounding conditional logic (especially
+  Reduce Motion branches).
+- Delete standalone `.symbolEffect(...)` view modifiers; they have no static
+  pre-iOS-17 behavior.
 
-Run from ios/ after the main script. Idempotent.
+Run from ios/ after the main rewrite script. Idempotent; supports --dry-run.
 """
 
 from __future__ import annotations
 
 import os
-import re
 import sys
 
 TARGETS = ["OpenCode", "OpenCodeShare", "OpenCodeWidgets"]
@@ -28,75 +27,88 @@ def swift_files():
 
 
 def balanced_span(text: str, open_idx: int) -> tuple[int, int] | None:
-    """(index of '(', index past matching ')')"""
+    """Return (index of '(', index past matching ')'), skipping Swift strings."""
     assert text[open_idx] == "("
     depth = 0
     i = open_idx
-    in_str = False
+    in_string = False
     while i < len(text):
         c = text[i]
-        if in_str:
+        if in_string:
             if c == "\\":
                 i += 1
             elif c == '"':
-                in_str = False
+                in_string = False
         elif c == '"':
-            in_str = True
+            in_string = True
         elif c == "(":
             depth += 1
         elif c == ")":
             depth -= 1
             if depth == 0:
-                return (open_idx, i + 1)
+                return open_idx, i + 1
         i += 1
     return None
 
 
 def rewrite(text: str) -> tuple[str, int]:
-    changes = 0
     out = text
-    while True:
-        idx = out.find(".symbolEffect(")
-        if idx == -1:
-            break
-        span = balanced_span(out, idx + len(".symbolEffect"))
-        if span is None:
-            print("  !! unbalanced .symbolEffect( — manual fix needed")
-            break
-        # Remove ".symbolEffect(...)" plus a following chain dot
-        end = span[1]
-        if end < len(out) and out[end] == ".":
-            end += 1
-        out = out[:idx] + out[end:]
-        changes += 1
+    changes = 0
 
+    # First replace nested symbol effects, leaving expressions such as
+    # `reduceMotion ? .identity : .symbolEffect(.replace)` as
+    # `reduceMotion ? .identity : .opacity`.
+    search_from = 0
     while True:
-        m = re.search(r"\.contentTransition\(", out)
-        if not m:
+        start = out.find(".contentTransition(", search_from)
+        if start < 0:
             break
-        open_idx = m.end() - 1
+        open_idx = start + len(".contentTransition")
         span = balanced_span(out, open_idx)
         if span is None:
             print("  !! unbalanced .contentTransition( — manual fix needed")
             break
-        args = out[span[0] + 1:span[1] - 1]
-        if ".symbolEffect" in args:
-            out = out[:m.start()] + ".contentTransition(.opacity)" + out[span[1]:]
-            changes += 1
-        else:
-            # Skip past this occurrence to avoid rescanning the same site.
-            head = out[:span[1]]
-            tail = out[span[1]:]
-            nxt = tail.find(".contentTransition(")
-            if nxt == -1:
+
+        args = out[span[0] + 1 : span[1] - 1]
+        rewritten_args = args
+        nested_search = 0
+        while True:
+            nested = rewritten_args.find(".symbolEffect(", nested_search)
+            if nested < 0:
                 break
-            out = head + tail
-            # position bookkeeping via full rescan below is cheaper; loop guard:
-            # transform tail separately if needed
-            rest, rest_changes = rewrite(tail)
-            out = head + rest
-            changes += rest_changes
+            nested_span = balanced_span(rewritten_args, nested + len(".symbolEffect"))
+            if nested_span is None:
+                print("  !! unbalanced nested .symbolEffect( — manual fix needed")
+                break
+            rewritten_args = (
+                rewritten_args[:nested] + ".opacity" + rewritten_args[nested_span[1] :]
+            )
+            nested_search = nested + len(".opacity")
+
+        if rewritten_args != args:
+            replacement = ".contentTransition(" + rewritten_args + ")"
+            out = out[:start] + replacement + out[span[1] :]
+            changes += 1
+            search_from = start + len(replacement)
+        else:
+            search_from = span[1]
+
+    # Then remove standalone modifier chains. Nested effects in a transition
+    # have already been handled above, so this cannot truncate a ternary.
+    search_from = 0
+    while True:
+        start = out.find(".symbolEffect(", search_from)
+        if start < 0:
             break
+        span = balanced_span(out, start + len(".symbolEffect"))
+        if span is None:
+            print("  !! unbalanced .symbolEffect( — manual fix needed")
+            break
+        end = span[1]
+        out = out[:start] + out[end:]
+        changes += 1
+        search_from = start
+
     return out, changes
 
 
@@ -104,12 +116,14 @@ def main() -> int:
     dry = "--dry-run" in sys.argv
     total = 0
     for path in sorted(swift_files()):
-        original = open(path, errors="ignore").read()
-        if ".symbolEffect(" not in original and ".contentTransition(" not in original:
+        with open(path, errors="ignore") as f:
+            original = f.read()
+        if ".symbolEffect(" not in original:
             continue
         text, n = rewrite(original)
         if n and not dry:
-            open(path, "w").write(text)
+            with open(path, "w") as f:
+                f.write(text)
         if n:
             print(f"{path}: {n} site(s)")
             total += n

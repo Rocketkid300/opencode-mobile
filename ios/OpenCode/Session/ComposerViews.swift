@@ -695,7 +695,6 @@ struct ComposerControlLabel: View {
         Image(systemName: systemImage)
           .font(font)
           .imageScale(imageScale)
-          .contentTransition(reducedMotion ? .identity : )
           // Body grows 28 / 17 by Accessibility 1, where the glyph stops.
           .offset(y: -glyphRise * min(textScale, 28.0 / 17))
       }

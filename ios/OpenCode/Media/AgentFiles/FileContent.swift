@@ -165,7 +165,7 @@ struct AgentFilePlayer: UIViewControllerRepresentable {
         Image(systemName: "waveform")
           .font(.system(size: 72, weight: .light))
           .foregroundStyle(.white.opacity(0.85))
-          .symbolEffect(.variableColor.iterative, options: .repeating, isActive: !reducedMotion)
+          
         Text(name)
           .font(.headline)
           .foregroundStyle(.white)

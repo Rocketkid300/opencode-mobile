@@ -380,7 +380,7 @@ struct ComposerSurface<Panel: View>: ViewModifier {
     }
   }
 
-  /// Whether the composer bar's Liquid Glass uses `.interactive()`.
+  /// Whether the composer bar's Liquid CompatGlass uses `.interactive()`.
   /// Collapsed, with no request dock panel open above it,
   /// the capsule responds to taps and presses with the system's interactive
   /// glass brighten and bounce. Open for typing it doesn't: a press on one
@@ -415,16 +415,16 @@ struct ComposerSurface<Panel: View>: ViewModifier {
       // hit tests. While One Picker owns the glass it turns to `.identity`,
       // a value change that keeps the text field mounted.
       let shape = TopInsetRect(inset: unrevealed, cornerRadius: cornerRadius)
-      let glass: Glass = composerGlassOwnedByOnePicker ? .identity : interactive ? .regular.interactive() : .regular
+      let glass: CompatGlass = composerGlassOwnedByOnePicker ? .identity : interactive ? .regular.interactive() : .regular
       surface
-        .glassEffect(glass, in: shape) // tap-target: ok the composer's surface glass, not a control: its controls own their targets
+        .glassCompat(glass, in: shape) // tap-target: ok the composer's surface glass, not a control: its controls own their targets
         .contentShape(shape)
     }
   }
 }
 
 extension EnvironmentValues {
-  /// True while One Picker owns the composer's glass so only one Liquid Glass
+  /// True while One Picker owns the composer's glass so only one Liquid CompatGlass
   /// surface exists across the entire open/close transition.
   @Entry var composerGlassOwnedByOnePicker = false
 }

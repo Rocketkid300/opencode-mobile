@@ -6,7 +6,7 @@ import Sharing
 /// The call's sounds, ported from Wisp (`wisp-audio` cues, wisp b55d486):
 /// each pack's cues are bundled as 24 kHz mono IMA4 CAFs in `Voice/Sounds`
 /// (`call_<pack>_<cue>.caf`), rendered from Wisp's own synthesis (or, for
-/// Crystal Glass and Warm Analog, its recorded stems) with their levels baked
+/// Crystal CompatGlass and Warm Analog, its recorded stems) with their levels baked
 /// in, so they play at the gain Wisp plays them.
 nonisolated enum VoiceCallCue: String, CaseIterable, Sendable, Codable {
   /// A breathy rise as the call starts, over the connecting loop.
@@ -70,7 +70,7 @@ nonisolated enum VoiceCallSoundPack: String, CaseIterable, Identifiable, Sendabl
   var title: String {
     switch self {
     case .breathPing: "Breath Ping"
-    case .crystalGlass: "Crystal Glass"
+    case .crystalGlass: "Crystal CompatGlass"
     case .warmAnalog: "Warm Analog"
     case .auroraPulse: "Aurora Pulse"
     case .velvetBell: "Velvet Bell"

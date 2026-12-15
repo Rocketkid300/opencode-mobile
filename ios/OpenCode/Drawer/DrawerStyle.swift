@@ -234,7 +234,7 @@ nonisolated extension DrawerTunables {
   static let projectIconSize = Tunable<CGFloat>("drawer.projectIcon.size", "Project icon size", default: 20, in: 16...28, step: 1)
   static let projectIconCornerRadius = Tunable<CGFloat>("drawer.projectIcon.cornerRadius", "Project icon corner radius", default: 5.5, in: 2...10, step: 0.5)
   static let projectIconGap = Tunable<CGFloat>("drawer.projectIcon.gap", "Project icon to title", default: 9, in: 4...16, step: 0.5)
-  /// The tile's lighting (D-137 Lit Glass Edge): a specular highlight from
+  /// The tile's lighting (D-137 Lit CompatGlass Edge): a specular highlight from
   /// the top (softer on images), a 0.5 pt white edge fading toward the bottom,
   /// and contact + ambient drop shadows.
   static let projectIconHighlight = Tunable<Double>("drawer.projectIcon.highlight", "Project icon highlight", default: 0.3, in: 0...0.6, step: 0.01)

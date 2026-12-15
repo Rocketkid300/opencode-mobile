@@ -139,10 +139,12 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
     // New Session and Settings are SwiftUI over the list; this transparent
     // band under them tells the scroll view where its bottom soft edge runs.
     edgeContainer.isUserInteractionEnabled = false
-    let edge = UIScrollEdgeElementContainerInteraction()
-    edge.scrollView = collectionView
-    edge.edge = .bottom
-    edgeContainer.addInteraction(edge)
+    if #available(iOS 26.0, *) {
+      let edge = UIScrollEdgeElementContainerInteraction()
+      edge.scrollView = collectionView
+      edge.edge = .bottom
+      edgeContainer.addInteraction(edge)
+    }
     view.addSubview(edgeContainer)
 
     // A touch the list turns away in the footer band lands on this view:

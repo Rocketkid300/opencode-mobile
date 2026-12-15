@@ -3,7 +3,7 @@ import Sharing
 import UIKit
 
 /// The in-app sounds of Sound Effects (experimental, OC-588, D-142 Soft
-/// Glass): Breath Ping's soft sines with air, in G major like the call cues,
+/// CompatGlass): Breath Ping's soft sines with air, in G major like the call cues,
 /// bundled as CAFs in `Core/Sounds` (`scripts/render-sound-effects.mjs`).
 /// Each plays with its haptic, on the same reducer path; a sound never
 /// carries meaning on its own.

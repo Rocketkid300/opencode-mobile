@@ -534,7 +534,7 @@ private struct SessionSheetTile: View {
           Image(systemName: systemImage)
             .font(.system(size: iconSize))
             .symbolRenderingMode(.monochrome)
-            .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+            .contentTransition(reduceMotion ? .identity : )
         }
       }
       .frame(height: iconSize + 4)
@@ -604,7 +604,7 @@ enum SessionSheetFormat {
   }
 }
 
-/// Sheets are Liquid Glass at partial height; a grouped list's opaque
+/// Sheets are Liquid CompatGlass at partial height; a grouped list's opaque
 /// backdrop would hide it unless transparency is reduced.
 struct SheetGlassBackground: ViewModifier {
   @Environment(\.accessibilityReduceTransparency) private var reduceTransparency

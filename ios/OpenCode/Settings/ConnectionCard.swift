@@ -336,8 +336,8 @@ private struct ConnectionStatusLabel: View {
     HStack(alignment: .firstTextBaseline, spacing: 5) {
       Image(systemName: presentation.symbol)
         .font(.footnote.weight(.semibold))
-        .contentTransition(.symbolEffect(.replace))
-        .symbolEffect(.rotate, isActive: presentation.status == .reconnecting && !reduceMotion)
+        .contentTransition()
+        
         .accessibilityHidden(true)
       if style == .full || presentation.milliseconds == nil {
         Text(presentation.text)

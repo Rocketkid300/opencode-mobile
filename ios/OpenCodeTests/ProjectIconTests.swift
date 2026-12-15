@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 @testable import OpenCode
 
 struct ProjectIconTests {
-  /// OC-578 (D-137 Lit Glass Edge): one shared bitmap per look, lit from the
+  /// OC-578 (D-137 Lit CompatGlass Edge): one shared bitmap per look, lit from the
   /// top, with an edge that fades toward the bottom.
   @Test @MainActor func tileLightingIsBrightAtTheTopAndShared() throws {
     let key = ProjectTileLighting.Key(side: 20, radius: 5.5, scale: 3, highlight: 0.3, edgeOpacity: 0.6)

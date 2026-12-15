@@ -478,7 +478,7 @@ struct DictationHoldLayer: View {
     }
   }
 
-  /// Glass above the mic while holding; filled when armed. Locking fades it
+  /// CompatGlass above the mic while holding; filled when armed. Locking fades it
   /// out where it is, while Stop appears in its own place in the bar.
   private func lockTarget(_ p: DictationBarPose) -> some View {
     ZStack {
@@ -489,7 +489,7 @@ struct DictationHoldLayer: View {
       Image(systemName: p.lockArmed ? "lock.fill" : "lock.open.fill")
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(p.lockArmed ? Color(.systemBackground) : Color.secondary)
-        .contentTransition(.symbolEffect(.replace))
+        .contentTransition()
     }
     .frame(width: DictationBarPose.targetDiameter, height: DictationBarPose.targetDiameter)
     .scaleEffect(p.lockArmed && !p.reducedMotion ? 1.1 : 1)

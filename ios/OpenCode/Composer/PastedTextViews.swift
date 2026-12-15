@@ -129,7 +129,7 @@ struct PastedTextViewer: View {
               Task { await pasteboard.setString(text) }
               copied = true
             }
-            .contentTransition(.symbolEffect(.replace))
+            .contentTransition()
             .accessibilityIdentifier("pasted-text-copy")
             ShareLink(item: text)
           }

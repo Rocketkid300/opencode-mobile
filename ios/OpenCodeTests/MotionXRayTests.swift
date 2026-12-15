@@ -189,7 +189,7 @@ struct MotionXRayTests {
       maskCornerRadius: nil,
       blurRadius: blur,
       isGlass: isGlass,
-      glassMaterial: isGlass ? "Liquid Glass" : nil,
+      glassMaterial: isGlass ? "Liquid CompatGlass" : nil,
       filters: blur > 0 ? ["gaussianBlur"] : [],
       bgColor: nil,
       animations: [],
@@ -253,7 +253,7 @@ struct MotionXRayTests {
       ),
       layers: [
         makeLayer(id: "S:photo-sheet-outgoing", label: "Photo Sheet · Outgoing Stand-In (Fake 1-Line Composer!)", frame: [20, 750, 400, 56], opacity: 0.90),
-        makeLayer(id: "S:photo-sheet-glass", label: "Photo Sheet · Morph Glass", frame: [20, 600, 400, 280], opacity: 1.0, isGlass: true),
+        makeLayer(id: "S:photo-sheet-glass", label: "Photo Sheet · Morph CompatGlass", frame: [20, 600, 400, 280], opacity: 1.0, isGlass: true),
         makeLayer(id: "S:bottom-composer", label: "Bottom Composer (Real · +2 Attachment Slots)", frame: [20, 750, 400, 132], opacity: 0.15, isGlass: true),
         makeLayer(id: "L:moving-card", label: "Fast Moving Card", frame: [20, 300, 300, 120], opacity: 0.85),
       ]
@@ -288,7 +288,7 @@ struct MotionXRayTests {
       layers: [
         makeLayer(id: "S:photo-sheet-outgoing", label: "Photo Sheet · Outgoing Stand-In (Fake 1-Line Composer!)", frame: [20, 750, 400, 56], opacity: 0.20),
         // Jumps y from 600 -> 645 (45pt geometry jump)
-        makeLayer(id: "S:photo-sheet-glass", label: "Photo Sheet · Morph Glass", frame: [20, 645, 400, 240], opacity: 0.95, isGlass: true),
+        makeLayer(id: "S:photo-sheet-glass", label: "Photo Sheet · Morph CompatGlass", frame: [20, 645, 400, 240], opacity: 0.95, isGlass: true),
         makeLayer(id: "S:bottom-composer", label: "Bottom Composer (Real · +2 Attachment Slots)", frame: [20, 750, 400, 132], opacity: 0.92, isGlass: true),
         // Moves 16pt from y=300 -> y=316, then unmounts in f2
         makeLayer(id: "L:moving-card", label: "Fast Moving Card", frame: [20, 316, 300, 120], opacity: 0.85),
@@ -315,7 +315,7 @@ struct MotionXRayTests {
       ),
       layers: [
         makeLayer(id: "S:photo-sheet-outgoing", label: "Photo Sheet · Outgoing Stand-In (Fake 1-Line Composer!)", frame: [20, 750, 400, 56], opacity: 0.15),
-        makeLayer(id: "S:photo-sheet-glass", label: "Photo Sheet · Morph Glass", frame: [20, 645, 400, 240], opacity: 0.95, isGlass: true),
+        makeLayer(id: "S:photo-sheet-glass", label: "Photo Sheet · Morph CompatGlass", frame: [20, 645, 400, 240], opacity: 0.95, isGlass: true),
         makeLayer(id: "S:bottom-composer", label: "Bottom Composer (Real · +2 Attachment Slots)", frame: [20, 750, 400, 132], opacity: 0.95, isGlass: true),
       ]
     )

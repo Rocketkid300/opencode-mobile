@@ -647,8 +647,7 @@ struct PlusPhotoSheetContent: View {
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.always, axes: .vertical)
         .scrollDisabled(!isExpanded)
-        .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { _, offset in
-          scrollOffset = offset
+        .modifier(ScrollOffsetWatcher(offset: $scrollOffset, onOffset: { offset in
           if holdsOverscroll, offset >= 0, collapseBaseline == nil { holdsOverscroll = false }
           guard isExpanded else { return }
           if offset <= 4 {
@@ -660,7 +659,7 @@ struct PlusPhotoSheetContent: View {
             let photoIndex = min(max(row * 3 - 1, 0), library.photos.count - 1)
             library.savedScrollPhotoID = library.photos[photoIndex].id
           }
-        }
+        }))
         .onAppear {
           if let savedID = library.savedScrollPhotoID {
             var still = Transaction()
@@ -821,7 +820,7 @@ struct PlusPhotoSheetContent: View {
 
 /// The single `AttachmentMenuRows` instance shared by the `+` menu and the
 /// photo sheet morph (`ComposerMorphSurface`). Interactive while in `.menu`,
-/// then dissolving out inside the same Liquid Glass surface as the photo grid
+/// then dissolving out inside the same Liquid CompatGlass surface as the photo grid
 /// arrives, and dissolving back in on `‹` Back.
 struct PlusMenuRowsHost: View, Equatable {
   let items: [AttachmentMenuItem]
@@ -902,7 +901,7 @@ struct PlusPhotoSheetFoot: View {
 
   var body: some View {
     let count = pickCount
-    GlassEffectContainer(spacing: 12) {
+    GlassEffectContainerShim(spacing: 12) {
       HStack {
         Button(action: onBack) {
           Image(systemName: "chevron.left")

@@ -97,12 +97,10 @@ struct InboxSidebarList: View {
     .onChange(of: isVisible, initial: true) { _, visible in
       if visible { store.send(.inboxSidebar(.archived(.listRequested))) }
     }
-    .onScrollGeometryChange(for: CGFloat.self) { geometry in
-      geometry.contentOffset.y + geometry.contentInsets.top
-    } action: { _, scrolled in
+    .modifier(ScrollOffsetWatcher(offset: .constant(0), onOffset: { scrolled in
       let fade = max(DrawerTunables.fade.value, 1)
       headerScroll.update((min(max(scrolled, 0), fade) * 2).rounded() / 2)
-    }
+    }))
   }
   }
 }

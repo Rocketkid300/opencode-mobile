@@ -52,7 +52,7 @@ nonisolated enum PlusMenuTunables {
   static let videoBadgeInset = Tunable<CGFloat>("composer.plusMenu.videoBadgeInset", "Video badge inset", default: 6, in: 2...16, step: 0.5)
   static let videoBadgeRadius = Tunable<CGFloat>("composer.plusMenu.videoBadgeRadius", "Video badge corner radius", default: 6, in: 2...14, step: 0.5)
   static let videoBadgeOpacity = Tunable<Double>("composer.plusMenu.videoBadgeOpacity", "Video badge backdrop opacity", default: 0.58, in: 0.2...0.9, step: 0.02)
-  /// Liquid Glass rim inset around the photo grid inside the photo sheet.
+  /// Liquid CompatGlass rim inset around the photo grid inside the photo sheet.
   static let gridInset = Tunable<CGFloat>("composer.plusMenu.gridInset", "Photo grid glass inset", default: 0, in: 0...20, step: 1)
   static let selectionDim = Tunable<Double>("composer.plusMenu.selectionDim", "Selected photo dim", default: 0.18, in: 0...0.5, step: 0.01)
   /// The unpicked photos' wash once the limit is picked.

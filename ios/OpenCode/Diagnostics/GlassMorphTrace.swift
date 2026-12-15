@@ -55,7 +55,7 @@ enum GlyphAdvanceProbe {
 }
 
 /// `-lab-glass-trace`: follows a glass shape on screen through a morph, frame
-/// by frame, so UI tests can check where it travels. Liquid Glass draws each
+/// by frame, so UI tests can check where it travels. Liquid CompatGlass draws each
 /// shape as an SDF element layer; SwiftUI moves it every frame, so its
 /// geometry is the shape actually on screen.
 @MainActor @Perceptible

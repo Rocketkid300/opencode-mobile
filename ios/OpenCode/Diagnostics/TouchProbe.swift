@@ -20,7 +20,7 @@ nonisolated struct TouchProbeRecord: Equatable, Sendable {
     var isEnabled = true
     /// Distinct states in the order seen, `possible` first.
     var states: [String] = ["possible"]
-    /// For a Liquid Glass interactive (flex) recognizer, the frame of the
+    /// For a Liquid CompatGlass interactive (flex) recognizer, the frame of the
     /// glass it tracks, in window coordinates.
     var tracks: CGRect?
 

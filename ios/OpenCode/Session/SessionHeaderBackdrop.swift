@@ -407,7 +407,10 @@ struct ScrollEdgeElementContainer<Content: View>: UIViewControllerRepresentable 
 
   final class Controller: UIViewController {
     let hosting: UIHostingController<Content>
-    private let edgeInteraction = UIScrollEdgeElementContainerInteraction()
+    // iOS 26-only scroll-edge glass banding; absent below 26 (pre-26 scroll
+    // views render their edges natively).
+    @available(iOS 26.0, *)
+    private var edgeInteraction = UIScrollEdgeElementContainerInteraction()
     var interactiveHeight: CGFloat = .infinity {
       didSet { (viewIfLoaded as? PassthroughView)?.interactiveHeight = interactiveHeight }
     }
@@ -418,8 +421,10 @@ struct ScrollEdgeElementContainer<Content: View>: UIViewControllerRepresentable 
     init(rootView: Content, bridge: SessionScrollEdgeBridge) {
       hosting = UIHostingController(rootView: rootView)
       super.init(nibName: nil, bundle: nil)
-      edgeInteraction.edge = .top
-      edgeInteraction.scrollView = bridge.scrollView
+      if #available(iOS 26.0, *) {
+        edgeInteraction.edge = .top
+        edgeInteraction.scrollView = bridge.scrollView
+      }
       bridge.onScrollViewChange = { [weak self] scrollView in
         self?.connect(to: scrollView)
       }
@@ -439,7 +444,9 @@ struct ScrollEdgeElementContainer<Content: View>: UIViewControllerRepresentable 
       container.interactiveHeight = interactiveHeight
       container.trailingPassthroughWidth = trailingPassthroughWidth
       container.backgroundColor = .clear
-      container.addInteraction(edgeInteraction)
+      if #available(iOS 26.0, *) {
+        container.addInteraction(edgeInteraction)
+      }
       view = container
     }
 
@@ -454,7 +461,7 @@ struct ScrollEdgeElementContainer<Content: View>: UIViewControllerRepresentable 
     }
 
     func connect(to scrollView: UIScrollView?) {
-      guard edgeInteraction.scrollView !== scrollView else { return }
+      guard #available(iOS 26.0, *), edgeInteraction.scrollView !== scrollView else { return }
       edgeInteraction.scrollView = scrollView
       traceConnection()
     }
@@ -462,6 +469,7 @@ struct ScrollEdgeElementContainer<Content: View>: UIViewControllerRepresentable 
     private func traceConnection() {
 #if DEBUG
       guard ProcessInfo.processInfo.arguments.contains("-lab-safe-area-trace") else { return }
+      guard #available(iOS 26.0, *) else { return }
       NSLog(
         "[TranscriptTopEdgeElements] connected=%@ container=%@ descendants=%d",
         (edgeInteraction.scrollView != nil).description,

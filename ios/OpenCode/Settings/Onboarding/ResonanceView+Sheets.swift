@@ -391,7 +391,7 @@ struct ResonanceDeepLinkAlert: View {
         RoundedRectangle(cornerRadius: 30).fill(palette.sheet)
       }
     }
-    .glassEffect(reduceTransparency ? .identity : .regular, in: RoundedRectangle(cornerRadius: 30))
+    .glassCompat(reduceTransparency ? .identity : .regular, in: RoundedRectangle(cornerRadius: 30))
     .shadow(color: .black.opacity(0.35), radius: 35, x: 0, y: 30)
     .accessibilityElement(children: .contain)
     .accessibilityAddTraits(.isModal)

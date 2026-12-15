@@ -104,6 +104,50 @@ extension View {
       self.buttonStyle(.bordered)
     }
   }
+
+  /// Replaces `.glassEffectID(_:in:)`: it only participates in iOS 26 glass
+  /// matching/morphing. No pre-26 behavior exists; identity.
+  @ViewBuilder
+  public func glassEffectIDCompat(_ id: String, in namespace: Any) -> some View {
+    self
+  }
+}
+
+/// Replaces `GlassEffectContainer(spacing:) { … }` (the rewrite script maps
+/// the type name to this shim). On iOS 26+ it hosts the native container;
+/// below, content renders unchanged (per-view materials degrade gracefully —
+/// FloatingCall.swift:278 documents the one known exception).
+public struct GlassEffectContainerShim<Content: View>: View {
+  var spacing: CGFloat?
+  @ViewBuilder var content: () -> Content
+
+  public init(spacing: CGFloat? = nil, @ViewBuilder content: @escaping () -> Content) {
+    self.spacing = spacing
+    self.content = content
+  }
+
+  public var body: some View {
+    if #available(iOS 26.0, *) {
+      NativeContainer(spacing: spacing, content: content)
+    } else {
+      content()
+    }
+  }
+
+  #if compiler(>=6.2)
+  @available(iOS 26.0, *)
+  private struct NativeContainer: View {
+    var spacing: CGFloat?
+    @ViewBuilder var content: () -> Content
+    var body: some View {
+      if let spacing {
+        GlassEffectContainer(spacing: spacing, content: content)
+      } else {
+        GlassEffectContainer(content: content)
+      }
+    }
+  }
+  #endif
 }
 
 extension Shape {

@@ -319,8 +319,15 @@ final class PhotoPillView: UIView, UIContextMenuInteractionDelegate {
     glass.frame = CGRect(x: bounds.maxX - width, y: (bounds.height - height) / 2, width: width, height: height)
     tintView.frame = CGRect(x: 0, y: 0, width: width, height: height)
     tintView.alpha = systemTint || count <= 0 ? 0 : PhotoPillTunables.tintOpacity.value
-    if systemTint { glass.effect = Self.glassEffect(tint: count > 0 ? .tintColor : nil) }
-    else if (glass.effect as? UIGlassEffect)?.tintColor != nil { glass.effect = Self.glassEffect(tint: nil) }
+    if #available(iOS 26.0, *) {
+      if systemTint { glass.effect = Self.glassEffect(tint: count > 0 ? .tintColor : nil) }
+      else if (glass.effect as? UIGlassEffect)?.tintColor != nil { glass.effect = Self.glassEffect(tint: nil) }
+    } else {
+      // Pre-26 fallback: materials stand in for Liquid Glass
+      // (Core/Compat/CompatGlass.swift documents the policy).
+      if systemTint { glass.effect = Self.glassEffect(tint: count > 0 ? .tintColor : nil) }
+      else if glass.effect is UIBlurEffect { glass.effect = Self.glassEffect(tint: nil) }
+    }
 
     let line = metrics.lineHeight
     let y = (height - line) / 2
@@ -397,11 +404,14 @@ final class PhotoPillView: UIView, UIContextMenuInteractionDelegate {
     }
   }
 
-  private static func glassEffect(tint: UIColor?) -> UIGlassEffect {
-    let effect = UIGlassEffect(style: .regular)
-    effect.isInteractive = true
-    effect.tintColor = tint
-    return effect
+  private static func glassEffect(tint: UIColor?) -> UIVisualEffect {
+    if #available(iOS 26.0, *) {
+      let effect = UIGlassEffect(style: .regular)
+      effect.isInteractive = true
+      effect.tintColor = tint
+      return effect
+    }
+    return UIBlurEffect(style: .systemUltraThinMaterial)
   }
 
   func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {

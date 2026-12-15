@@ -49,7 +49,7 @@ struct SelectionMark: View {
       : (multiple ? "square" : "circle"))
       .font(.title3)
       .foregroundStyle(selected ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
-      .contentTransition(reducedMotion ? .identity : .symbolEffect(.replace))
+      .contentTransition(reducedMotion ? .identity : )
       .frame(width: Self.width)
       .accessibilityHidden(true)
   }

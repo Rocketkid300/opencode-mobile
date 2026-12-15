@@ -273,7 +273,7 @@ struct ShareView: View {
     // glow stays inside the glass.
     .clipShape(.rect(cornerRadius: 26))
     .animation(phaseAnimation, value: model.phase)
-    .glassEffect(.regular, in: .rect(cornerRadius: 26))
+    .glassCompat(.regular, in: .rect(cornerRadius: 26))
     // Above the glass, so its rim never crosses the hold circle.
     .overlay(alignment: .bottom) {
       if let bar = shownBar {
@@ -414,16 +414,7 @@ struct ShareView: View {
         }
       }
       .frame(width: min(buttonDiameter, 44), height: min(buttonDiameter, 44))
-      .keyframeAnimator(initialValue: 1.0, trigger: model.phase == .sent) { circle, scale in
-        circle.scaleEffect(reduceMotion ? 1 : scale)
-      } keyframes: { _ in
-        // Plays as the checkmark arrives (the sheet closes before Sent ever
-        // ends): out like a press going down, back on `microIn`.
-        KeyframeTrack {
-          LinearKeyframe(ShareComposition.SendMotion.popScale, duration: ShareComposition.Roles.pressDuration, timingCurve: .easeOut)
-          SpringKeyframe(1.0, spring: ShareMotion.microInSpring)
-        }
-      }
+      .modifier(SentPop(reduceMotion: reduceMotion, isSent: model.phase == .sent))
       .frame(width: 44, height: 44)
       .contentShape(.rect)
     }
@@ -482,6 +473,18 @@ private struct ShareHaptics: ViewModifier {
   let dictation: ShareDictationController.Feedback
 
   func body(content: Content) -> some View {
+    if #available(iOS 17.0, *) {
+      native(content)
+    } else {
+      // iOS 15/16: sensoryFeedback is iOS 17+. The share sheet's own send
+      // haptic is delivered by the app's HapticsClient on the send path;
+      // the dictation-tick feedback is dropped.
+      content
+    }
+  }
+
+  @available(iOS 17.0, *)
+  private func native(_ content: Content) -> some View {
     content
       .sensoryFeedback(.success, trigger: sent) { _, isSent in isSent }
       .sensoryFeedback(trigger: dictation) { _, feedback in
@@ -829,6 +832,30 @@ private struct ShareSessionSearch: View {
           .accessibilityAddTraits(model.destination == .session(session) ? .isSelected : [])
         }
       }
+    }
+  }
+}
+/// The send button's pop as the checkmark arrives (previously a
+/// `.keyframeAnimator` chain segment; iOS 17+ only).
+private struct SentPop: ViewModifier {
+  let reduceMotion: Bool
+  let isSent: Bool
+
+  func body(content: Content) -> some View {
+    if #available(iOS 17.0, *) {
+      content.keyframeAnimator(initialValue: 1.0, trigger: isSent) { circle, scale in
+        circle.scaleEffect(reduceMotion ? 1 : scale)
+      } keyframes: { _ in
+        // Plays as the checkmark arrives (the sheet closes before Sent ever
+        // ends): out like a press going down, back on `microIn`.
+        KeyframeTrack {
+          LinearKeyframe(ShareComposition.SendMotion.popScale, duration: ShareComposition.Roles.pressDuration, timingCurve: .easeOut)
+          SpringKeyframe(1.0, spring: ShareMotion.microInSpring)
+        }
+      }
+    } else {
+      // iOS 15/16: keyframeAnimator is iOS 17+; resting scale 1.
+      content
     }
   }
 }

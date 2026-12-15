@@ -65,7 +65,7 @@ struct PhotoSheetRenderTests {
       await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
         var driver: MotionDisplayLink?
         driver = MotionDisplayLink(surface: "photo-sheet-render-test") { _ in
-          // The native menu lens now stays mounted as Glass.identity after
+          // The native menu lens now stays mounted as CompatGlass.identity after
           // retirement; its transparent probe's layer alpha is then meaningless.
           samples.append((CACurrentMediaTime(), width(), morph.isShown ? opacity("sheet") : 0, opacity("foot")))
           if samples.count == count {

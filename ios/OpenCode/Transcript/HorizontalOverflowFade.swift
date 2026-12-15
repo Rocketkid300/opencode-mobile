@@ -20,13 +20,7 @@ private struct HorizontalOverflowFade: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .onScrollGeometryChange(for: Overflow.self) { geometry in
-        let offset = geometry.contentOffset.x + geometry.contentInsets.leading
-        let hidden = geometry.contentSize.width - geometry.containerSize.width
-        return Overflow(leading: offset > 1, trailing: hidden - offset > 1)
-      } action: { _, new in
-        overflow = new
-      }
+      .modifier(OverflowWatcher(overflow: $overflow))
       .mask {
         HStack(spacing: 0) {
           LinearGradient(colors: [.black.opacity(overflow.leading ? 0 : 1), .black], startPoint: .leading, endPoint: .trailing)
@@ -37,5 +31,25 @@ private struct HorizontalOverflowFade: ViewModifier {
         }
         .animation(Motion.swap.animation(reduceMotion: reduceMotion), value: overflow)
       }
+  }
+}
+
+/// `.onScrollGeometryChange` (iOS 18+) behind an availability check; pre-18
+/// the fade mask rests fully open.
+private struct OverflowWatcher: ViewModifier {
+  @Binding var overflow: Overflow
+
+  func body(content: Content) -> some View {
+    if #available(iOS 18.0, *) {
+      content.onScrollGeometryChange(for: Overflow.self) { geometry in
+        let offset = geometry.contentOffset.x + geometry.contentInsets.leading
+        let hidden = geometry.contentSize.width - geometry.containerSize.width
+        return Overflow(leading: offset > 1, trailing: hidden - offset > 1)
+      } action: { _, new in
+        overflow = new
+      }
+    } else {
+      content
+    }
   }
 }

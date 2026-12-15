@@ -366,7 +366,7 @@ private struct TitleBreathing: ViewModifier {
   }
 
   // The styles draw with gradients and copies of the title masked to its
-  // glyphs, not Metal: the title sits on Liquid Glass, which drops a
+  // glyphs, not Metal: the title sits on Liquid CompatGlass, which drops a
   // `colorEffect` or `layerEffect` layer inside it (D-54 recorded the
   // styles as plain dims because of it).
   @ViewBuilder

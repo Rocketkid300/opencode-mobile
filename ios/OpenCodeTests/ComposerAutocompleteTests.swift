@@ -912,7 +912,7 @@ struct ComposerAutocompleteTests {
 
     let dt: CGFloat = 1.0 / 120.0
     var previousLift = simulation.frame(composerWidth: width).glassLift
-    #expect(previousLift == 0, "Glass starts from rest with no initial jump")
+    #expect(previousLift == 0, "CompatGlass starts from rest with no initial jump")
     var maxSyncJump: Double = 0
     var maxPostPeakRise: Double = 0
     var previousStep: Double = 0
@@ -948,8 +948,8 @@ struct ComposerAutocompleteTests {
       }
     }
 
-    #expect(maxSyncJump < 1.5, "Glass lift never jumps on state sync: \(maxSyncJump)")
-    #expect(maxPostPeakRise < 1.5, "Glass lift grows smoothly with no jump above 1.5 pt: \(maxPostPeakRise)")
+    #expect(maxSyncJump < 1.5, "CompatGlass lift never jumps on state sync: \(maxSyncJump)")
+    #expect(maxPostPeakRise < 1.5, "CompatGlass lift grows smoothly with no jump above 1.5 pt: \(maxPostPeakRise)")
     let settledTwoRowFrame = simulation.frame(composerWidth: width)
     // 2 rows * 40 pt + 12 pt padding = 92 pt restingLift.
     #expect(abs(settledTwoRowFrame.glassLift - 92) < 1.5)
@@ -1119,7 +1119,7 @@ struct ComposerAutocompleteTests {
           #expect(abs(frame.glassRect.height - snappedGlassHeight) < eps)
           #expect(
             abs((snappedGlassTop + snappedGlassHeight) - expectedGlassBottom) < eps,
-            "Glass anchored bottom edge must never flicker at scale \(scale), composerHeight \(composerHeight), step \(stepIndex)"
+            "CompatGlass anchored bottom edge must never flicker at scale \(scale), composerHeight \(composerHeight), step \(stepIndex)"
           )
           #expect(abs(frame.glassRect.maxY - expectedGlassBottom) < eps)
 

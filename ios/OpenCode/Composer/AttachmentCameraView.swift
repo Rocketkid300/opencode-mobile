@@ -179,7 +179,7 @@ struct AttachmentCameraControls: View {
           Button(action: onFlash) {
             Image(systemName: flash.systemImage)
               .foregroundStyle(flash == .off ? Color.white : Color.yellow)
-              .contentTransition(.symbolEffect(.replace))
+              .contentTransition()
               .openCodeGlassCircle(tint: .black.opacity(0.3))
           }
           .disabled(!canCapture)

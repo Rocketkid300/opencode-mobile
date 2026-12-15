@@ -500,7 +500,7 @@ private struct LinkPreviewDetail: View {
         // `.font(nil)` would reset the reference to body size: only a SHA
         // changes face, and it keeps the caption's size.
         Text(reference)
-          .fontDesign(summary.referenceIsCode ? .monospaced : nil)
+          .fontDesignCompat(summary.referenceIsCode ? .monospaced : nil)
           .foregroundStyle(.tertiary)
           .lineLimit(1)
           .fixedSize()

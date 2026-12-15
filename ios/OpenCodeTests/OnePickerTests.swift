@@ -457,7 +457,7 @@ struct OnePickerTests {
       #expect(abs(gapToKeys - 8) < 1.5, "Bottom edge tracks retreating keyboard within 1.5 pt at frame \(stepIdx) (gap=\(gapToKeys))")
       #expect(abs(next.rect.minY - prev.rect.minY) < 24, "Smooth 120 Hz open top trajectory")
       #expect(next.glassOpacity == 1)
-      #expect(max(next.composerOpacity, Double(next.contentReveal)) >= 0.35, "Glass is never visible without content on open")
+      #expect(max(next.composerOpacity, Double(next.contentReveal)) >= 0.35, "CompatGlass is never visible without content on open")
       #expect(min(next.composerOpacity, Double(next.searchBarReveal)) == 0, "Composer controls and Search Models never overlap")
       prev = next
       if done { break }
@@ -479,7 +479,7 @@ struct OnePickerTests {
         #expect(abs(gapToKeys - 8) < 1.5, "Bottom edge rides returning keyboard within 1.5 pt at frame \(stepIdx) (gap=\(gapToKeys))")
         #expect(next.layoutSize == openLayoutSize, "List layout size never resizes during fold")
         #expect(next.glassOpacity == 1)
-        #expect(max(next.composerOpacity, Double(next.contentReveal)) >= 0.35, "Glass is never visible without content on close")
+        #expect(max(next.composerOpacity, Double(next.contentReveal)) >= 0.35, "CompatGlass is never visible without content on close")
         #expect(min(next.composerOpacity, Double(next.searchBarReveal)) == 0, "Composer controls and Search Models never overlap")
       }
       prev = next
@@ -508,11 +508,11 @@ struct OnePickerTests {
       morphState: .init(morphs: [:], composerHandoff: nil, flights: []),
       layers: [
         MotionXRay.LayerRecord(
-          id: "S:level-popover-glass", label: "Level Menu · Glass", group: "Level Scrubber",
-          viewClass: "OnePickerLevelPopoverView", layerClass: "GlassEffectLayer", swiftUIName: "Glass",
+          id: "S:level-popover-glass", label: "Level Menu · CompatGlass", group: "Level Scrubber",
+          viewClass: "OnePickerLevelPopoverView", layerClass: "GlassEffectLayer", swiftUIName: "CompatGlass",
           accessibilityID: "level-popover-glass", textSnippet: nil, parentID: nil,
           lineage: ["UIWindow(0)", "LevelPopover"], depth: 4, zOrder: 100, frame: [280, 440, 88, 120],
-          opacity: 1.0, effectiveOpacity: 1.0, cornerRadius: 16, isGlass: true, glassMaterial: "Liquid Glass",
+          opacity: 1.0, effectiveOpacity: 1.0, cornerRadius: 16, isGlass: true, glassMaterial: "Liquid CompatGlass",
           tunableAttribution: ["modelPicker.one.levelIn.duration"],
           sourceLocation: "OpenCode/Composer/ModelPicker/OnePickerSurface.swift:575", isSyntheticSurface: true
         ),
@@ -567,7 +567,7 @@ struct OnePickerTests {
     #expect(round4Kinds.contains("contentOutsideOrWithoutGlass"), "Catches t785-r10-8.6s text floating without glass")
 
     // Part B: Verify the new single-glass OnePickerController open + close trajectory produces ZERO findings.
-    xray.start(title: "One Picker Single Glass", action: "onePicker", playground: "composer", showsSyncFlash: false)
+    xray.start(title: "One Picker Single CompatGlass", action: "onePicker", playground: "composer", showsSyncFlash: false)
     defer { _ = xray.stop(emitToServer: false) }
 
     let controller = OnePickerController()
@@ -666,11 +666,11 @@ struct OnePickerTests {
       morphState: .init(morphs: [:], composerHandoff: nil, flights: []),
       layers: [
         MotionXRay.LayerRecord(
-          id: "S:model-sheet-glass", label: "Model Picker Sheet · Morph Glass", group: "Model Picker",
-          viewClass: "OnePickerGlassBackdrop", layerClass: "GlassEffectLayer", swiftUIName: "Glass",
+          id: "S:model-sheet-glass", label: "Model Picker Sheet · Morph CompatGlass", group: "Model Picker",
+          viewClass: "OnePickerGlassBackdrop", layerClass: "GlassEffectLayer", swiftUIName: "CompatGlass",
           accessibilityID: "model-sheet-glass", textSnippet: nil, parentID: nil,
           lineage: ["UIWindow(0)", "OnePickerGlassBackdrop"], depth: 3, zOrder: 92, frame: [8, 466, 386, 124],
-          opacity: 1.0, effectiveOpacity: 1.0, cornerRadius: 30, isGlass: true, glassMaterial: "Liquid Glass",
+          opacity: 1.0, effectiveOpacity: 1.0, cornerRadius: 30, isGlass: true, glassMaterial: "Liquid CompatGlass",
           tunableAttribution: [], sourceLocation: "OpenCode/Composer/ModelPicker/OnePickerSurface.swift:91",
           isSyntheticSurface: true
         ),

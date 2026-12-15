@@ -15,7 +15,7 @@ enum BrowserMetrics {
 
 /// The page pushed over the session (D-40, Push In): the web view edge to
 /// edge, a glass back button where the drawer button sits, and a Liquid
-/// Glass bar at the bottom (the page's back and forward, its title and host,
+/// CompatGlass bar at the bottom (the page's back and forward, its title and host,
 /// Share, Safari, and Ask). Ask raises a composer over the bar; the question
 /// goes to the session with the page attached, and a capsule shows the
 /// reply's progress. Going back from the first page closes it: the back
@@ -189,7 +189,7 @@ struct BrowserPage: View {
         Image(systemName: isAsking ? "xmark" : "text.bubble")
           .font(.body.weight(.semibold))
           .foregroundStyle(.primary)
-          .contentTransition(.symbolEffect(.replace))
+          .contentTransition()
           .openCodeGlassCircle(BrowserMetrics.barHeight)
       }
       .buttonStyle(.plain)

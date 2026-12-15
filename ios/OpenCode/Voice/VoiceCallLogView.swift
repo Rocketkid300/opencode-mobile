@@ -91,6 +91,9 @@ struct VoiceCallReplayView: View {
   @State private var speed: Double = 1
   /// Where playback last (re)started: wall clock and call time.
   @State private var anchor: (date: Date, time: Double)?
+  // iOS 17's `ScrollPosition` keeps the playhead in view while playing.
+  // Pre-17 there is no pixel-offset scrollTo; the playhead scrolls manually.
+  @available(iOS 17.0, *)
   @State private var scrollPosition = ScrollPosition(edge: .leading)
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -140,12 +143,7 @@ struct VoiceCallReplayView: View {
             seek(to: Double(value.location.x / Self.pointsPerSecond))
           })
         }
-        .scrollPosition($scrollPosition)
-        .onChange(of: Int(now * 4)) {
-          // Keep the playhead in view while playing.
-          guard playing else { return }
-          scrollPosition.scrollTo(x: max(0, Self.x(now) - 120))
-        }
+        .modifier(PlayheadScroll(playing: playing, now: now, x: Self.x))
       }
       .padding(.vertical, 8)
       .accessibilityElement(children: .ignore)
@@ -193,7 +191,7 @@ struct VoiceCallReplayView: View {
           Image(systemName: playing ? "pause.fill" : "play.fill")
             .font(.title3)
             .frame(width: 44, height: 44)
-            .contentTransition(.symbolEffect(.replace))
+            .contentTransition()
         }
         .accessibilityLabel(playing ? "Pause" : "Play")
 
@@ -349,5 +347,39 @@ struct VoiceCallReplayView: View {
     case .delegator: "Delegator"
     case .tool: "Tools"
     }
+  }
+}
+
+/// Keeps the playhead in view while playback runs (`.scrollPosition` +
+/// `ScrollPosition` are iOS 17+). Pre-17 the timeline scrolls manually.
+private struct PlayheadScroll: ViewModifier {
+  let playing: Bool
+  let now: Double
+  let x: (Double) -> CGFloat
+
+  func body(content: Content) -> some View {
+    if #available(iOS 17.0, *) {
+      content.modifier(NativePlayheadScroll(playing: playing, now: now, x: x))
+    } else {
+      content
+    }
+  }
+}
+
+@available(iOS 17.0, *)
+private struct NativePlayheadScroll: ViewModifier {
+  let playing: Bool
+  let now: Double
+  let x: (Double) -> CGFloat
+  @State private var scrollPosition = ScrollPosition(edge: .leading)
+
+  func body(content: Content) -> some View {
+    content
+      .scrollPosition($scrollPosition)
+      .onChange(of: Int(now * 4)) {
+        // Keep the playhead in view while playing.
+        guard playing else { return }
+        scrollPosition.scrollTo(x: max(0, x(now) - 120))
+      }
   }
 }

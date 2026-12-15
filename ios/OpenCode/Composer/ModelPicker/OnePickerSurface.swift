@@ -3,10 +3,10 @@ import SwiftUI
 import Perception
 import UIKit
 
-// MARK: - One Picker Morphing Liquid Glass Backdrop & Foreground Surface (t785)
+// MARK: - One Picker Morphing Liquid CompatGlass Backdrop & Foreground Surface (t785)
 
 /// Mounted right over `sessionContent` (above the transcript, below `composerArea`
-/// and `OnePickerSurface`) so ONE Liquid Glass surface refracts the transcript
+/// and `OnePickerSurface`) so ONE Liquid CompatGlass surface refracts the transcript
 /// without ever blurring the composer's foreground controls or the picker's rows.
 struct OnePickerGlassBackdropModifier: ViewModifier {
   var isEnabled: Bool
@@ -75,12 +75,12 @@ struct OnePickerGlassBackdrop: View {
       )
     }
 
-    GlassEffectContainer(spacing: 0) {
+    GlassEffectContainerShim(spacing: 0) {
       shape
         .fill(.clear)
         .frame(width: rect.width, height: rect.height)
         .openCodeGlass(in: shape)
-        .glassEffectID("one-picker-surface", in: glassNamespace)
+        .glassEffectIDCompat("one-picker-surface", in: glassNamespace)
     }
     .frame(width: rect.width, height: rect.height)
     #if DEBUG
@@ -96,7 +96,7 @@ struct OnePickerGlassBackdrop: View {
 }
 
 /// Foreground content & touch surface of One Picker (drawn above `composerArea`,
-/// over `OnePickerGlassBackdrop`'s single Liquid Glass shape):
+/// over `OnePickerGlassBackdrop`'s single Liquid CompatGlass shape):
 /// - No top header: only a 36×5 pt drag handle to expand or dismiss
 /// - Favorites + Recent up top, followed by server providers
 /// - Native `UIButton` + `UIMenu` (`showsMenuAsPrimaryAction = true`) per adjustable row

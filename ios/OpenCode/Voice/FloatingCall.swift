@@ -3,7 +3,7 @@ import SwiftUI
 import Perception
 
 // Living Orb (the floating call of D-60 option 2, OC-316): the
-// drawer's Call button breaks out into a Liquid Glass orb that floats in
+// drawer's Call button breaks out into a Liquid CompatGlass orb that floats in
 // its own window above the whole app (`FloatingCallWindow`), bottom right
 // over the composer, through the drawer swipe, session switches, Settings and
 // sheets, while the composer stays a composer. The orb floats (Floaty, D-147
@@ -279,7 +279,7 @@ private struct FloatingCallSurface: View {
           .allowsHitTesting(false)
       }
 #endif
-      // One glass, so no `GlassEffectContainer`: inside one, accessibility
+      // One glass, so no `GlassEffectContainerShim`: inside one, accessibility
       // kept every element's first frame, and VoiceOver (and UI tests) found
       // the orb where it first rested after it was dragged or grown.
       ZStack(alignment: .topLeading) {
@@ -287,7 +287,7 @@ private struct FloatingCallSurface: View {
           .frame(width: max(0, frame.width), height: max(0, frame.height))
           // One glass the whole way: switching its variant as the orb starts
           // to grow rebuilt the glass mid-flight and could leave it flat.
-          .glassEffect(.regular, in: shape) // tap-target: ok the floating call's surface, not a control: its buttons own their targets
+          .glassCompat(.regular, in: shape) // tap-target: ok the floating call's surface, not a control: its buttons own their targets
           .shadow(color: .black.opacity((lifted ? 0.32 : 0.2) * (1 - buttonLook)), radius: lifted ? FloatingCallTunables.liftShadow.value : FloatingCallTunables.restShadow.value, y: lifted ? 10 : 4)
           .contentShape(shape)
           // Resting as the orb, a touch holds it from touch-down; grown,
@@ -969,7 +969,7 @@ private struct FloatingCallTag: View {
       .lineLimit(1)
       .padding(.horizontal, 14)
       .frame(height: 36)
-      .glassEffect(.regular, in: .capsule)
+      .glassCompat(.regular, in: .capsule)
       .accessibilityHidden(true)
   }
   }
@@ -1003,7 +1003,7 @@ struct FloatingCallControl: View {
         .opacity(isPlaceholder || !isEnabled ? 0.35 : 1)
         // Mute turning on, or every control dimming as the call ends, eases
         // rather than flipping.
-        .contentTransition(.symbolEffect(.replace))
+        .contentTransition()
         .animation(Motion.swap.animation(reduceMotion: reduceMotion), value: isOn)
         .animation(Motion.swap.animation(reduceMotion: reduceMotion), value: isEnabled)
     }

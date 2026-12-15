@@ -71,7 +71,7 @@ extension HomeView {
     // The buttons are glass, so their bar (and its soft edge) starts part
     // way up them (`DrawerTunables.controlsReach`): rows run on behind their
     // upper part before softening. The buttons draw above their bar.
-    .safeAreaBar(edge: .bottom, spacing: 0) {
+    .safeAreaBarCompat(edge: .bottom, spacing: 0) {
       drawerFloatingControls(width: width, insets: insets, footerBottom: footerBottom, customBottom: customBottom)
         .padding(.top, -drawerControlsReach)
     }
@@ -446,14 +446,14 @@ private struct DrawerFooterTrailing: View {
     WithPerceptionTracking {
     let showsCall = store.drawerShowsCallButton
     let size = DrawerTunables.footerHeight.value
-    GlassEffectContainer(spacing: 0) {
+    GlassEffectContainerShim(spacing: 0) {
       HStack(spacing: 0) {
         if showsCall {
           DrawerCallButton(store: store)
             .frame(width: size, height: size)
             .openCodeTapTarget()
             // tap-target: ok the button fills its half (`contentShape(.rect)`).
-            .glassEffect(.regular.interactive(), in: .capsule)
+            .glassCompat(.regular.interactive(), in: .capsule)
             .glassEffectUnion(id: "footer", namespace: glass)
             .transition(.opacity)
         }
@@ -461,7 +461,7 @@ private struct DrawerFooterTrailing: View {
           .frame(width: size, height: size)
           .openCodeTapTarget()
           // tap-target: ok the button fills its square (`contentShape(.rect)`).
-          .glassEffect(.regular.interactive(), in: .capsule)
+          .glassCompat(.regular.interactive(), in: .capsule)
           .glassEffectUnion(id: "footer", namespace: glass)
           // The call's half stands left of Settings: the orb breaks out of
           // it, and a call ending with the drawer open lands there.
@@ -535,7 +535,7 @@ struct DrawerCallButton: View {
     } label: {
       Image(systemName: live ? "phone.badge.waveform.fill" : "phone.fill")
         .foregroundStyle(live ? AnyShapeStyle(.green) : AnyShapeStyle(disconnected ? .tertiary : .primary))
-        .contentTransition(.symbolEffect(.replace))
+        .contentTransition()
         .font(.body.weight(.semibold))
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

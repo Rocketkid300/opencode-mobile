@@ -20,8 +20,8 @@ struct ShellOutputView: View {
       content
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay(alignment: .bottomTrailing) { jumpToLatest }
-        .safeAreaBar(edge: .top, spacing: 0) { earlierOutputBar }
-        .safeAreaBar(edge: .bottom, spacing: 0) { statusBar }
+        .safeAreaBarCompat(edge: .top, spacing: 0) { earlierOutputBar }
+        .safeAreaBarCompat(edge: .bottom, spacing: 0) { statusBar }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
     }
@@ -87,7 +87,7 @@ struct ShellOutputView: View {
         didCopy = true
       }
       .disabled(store.output.isEmpty)
-      .contentTransition(reducedMotion ? .identity : .symbolEffect(.replace))
+      .contentTransition(reducedMotion ? .identity : )
       .task(id: didCopy) {
         guard didCopy else { return }
         // motion-allow: sleep-visual-timer -- Copied's 1.5 s hold, a dwell

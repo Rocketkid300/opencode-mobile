@@ -2,7 +2,7 @@
 import Foundation
 
 extension MotionXRay {
-  // MARK: - Automated Discontinuity / Morph / Glass / Overdraw Analysis
+  // MARK: - Automated Discontinuity / Morph / CompatGlass / Overdraw Analysis
 
   func analyzeFindings(frames: [FrameLine], jumpThresholdPt: Double = 12.0) -> [FindingRecord] {
     var findings: [FindingRecord] = []
@@ -22,8 +22,8 @@ extension MotionXRay {
         frameIndex: openStart.index, endFrameIndex: openEnd.index,
         wallMs: openStart.wallMs, virtualMs: openStart.virtualMs,
         layerIDs: ["S:plus-menu-surface", "S:photo-sheet-glass", "S:photo-sheet-outgoing", "S:bottom-composer"],
-        layerLabels: ["Plus Menu Overlay", "Photo Sheet · Morph Glass", "Photo Sheet · Outgoing Stand-In (Duplicate Menu Rows)", "Bottom Composer"],
-        title: "Menu → Photos Handoff: 3 Separate Glass Views & Duplicate Menu Rows",
+        layerLabels: ["Plus Menu Overlay", "Photo Sheet · Morph CompatGlass", "Photo Sheet · Outgoing Stand-In (Duplicate Menu Rows)", "Bottom Composer"],
+        title: "Menu → Photos Handoff: 3 Separate CompatGlass Views & Duplicate Menu Rows",
         detail: "Tapping Photos keeps AttachmentMenuOverlay mounted at .menu while fading it out (0.14s), mounts a second full-opacity ComposerMorphSurface on top (continuousGlass=true) containing a duplicate AttachmentMenuRows stand-in that scales to 1.12×, and simultaneously fades the real Bottom Composer to opacity 0 in place over 0.12s (HandsGlassOver).",
         codeLocation: "OpenCode/Session/SessionView+PhotoSheet.swift:61 · OpenCode/Composer/ComposerMorph.swift:524, 697 · OpenCode/Composer/AttachmentMenu.swift:663",
         magnitude: 1.12
@@ -44,7 +44,7 @@ extension MotionXRay {
         layerIDs: ["S:photo-sheet-outgoing", "S:photo-sheet-glass", "S:bottom-composer", "S:photo-flight-0", "S:photo-flight-1"],
         layerLabels: [
           "Photo Sheet · Outgoing Stand-In (Fake 1-Line Composer!)",
-          "Photo Sheet · Morph Glass",
+          "Photo Sheet · Morph CompatGlass",
           "Bottom Composer (Real · +2 Attachment Slots)",
           "Photo Flight #1 (lab-photo-0)",
           "Photo Flight #2 (lab-photo-1)",
@@ -170,8 +170,8 @@ extension MotionXRay {
           findings.append(FindingRecord(
             id: "finding-glass-mode-switch-\(morphName)-\(curr.index)", kind: "glassOpacityFlip", severity: "warning",
             frameIndex: curr.index, wallMs: curr.wallMs, virtualMs: curr.virtualMs,
-            layerIDs: [glassID, "S:bottom-composer"], layerLabels: ["\(morphName) · Morph Glass", "Bottom Composer"],
-            title: "Glass Handoff Mode Flips (\(morphName) continuousGlass: \(m0.continuousGlass) → \(m1.continuousGlass))",
+            layerIDs: [glassID, "S:bottom-composer"], layerLabels: ["\(morphName) · Morph CompatGlass", "Bottom Composer"],
+            title: "CompatGlass Handoff Mode Flips (\(morphName) continuousGlass: \(m0.continuousGlass) → \(m1.continuousGlass))",
             detail: "ComposerMorph(\(morphName)) flipped continuousGlass from \(m0.continuousGlass) to \(m1.continuousGlass) at frame \(curr.index) (progress=\(String(format: "%.3f", m1.progress))), changing glass opacity curve mid-transition.",
             codeLocation: "OpenCode/Session/SessionView+PhotoSheet.swift:78 · OpenCode/Composer/ComposerMorph.swift:662",
             magnitude: 1.0
@@ -187,7 +187,7 @@ extension MotionXRay {
           findings.append(FindingRecord(
             id: "finding-premature-retire-\(morphName)-\(curr.index)", kind: "prematureRetirement", severity: "error",
             frameIndex: curr.index, wallMs: curr.wallMs, virtualMs: curr.virtualMs,
-            layerIDs: [glassID], layerLabels: ["\(morphName) · Morph Glass"],
+            layerIDs: [glassID], layerLabels: ["\(morphName) · Morph CompatGlass"],
             title: "Animation Retires Before Spring Settles (\(morphName) at progress=\(String(format: "%.3f", m1.progress)))",
             detail: String(
               format: "ComposerMorph(%@) retired settleTask / reset source at frame %d while spring progress was still %.3f, snapping sourceRect by %.1fpt and stretchedRect by %.1fpt.",
@@ -373,7 +373,7 @@ extension MotionXRay {
         id: "finding-overdraw-hotspot-\(start.index)", kind: "overdrawHotspot", severity: "warning",
         frameIndex: start.index, endFrameIndex: end.index, wallMs: start.wallMs, virtualMs: start.virtualMs,
         layerIDs: overdrawLayerIDs, layerLabels: overdrawLayerLabels,
-        title: "Glass & Blur Overdraw Hot Spot (\(peakOverdrawCount)× Stacked Surfaces)",
+        title: "CompatGlass & Blur Overdraw Hot Spot (\(peakOverdrawCount)× Stacked Surfaces)",
         detail: "\(peakOverdrawCount) overlapping glass/blur/morph surfaces render simultaneously over the same screen region across frames \(start.index)–\(end.index): \(overdrawLayerLabels.joined(separator: ", ")).",
         codeLocation: "OpenCode/Session/SessionView+PhotoSheet.swift:57 · OpenCode/Composer/ComposerMorph.swift:662",
         magnitude: Double(peakOverdrawCount)
@@ -381,7 +381,7 @@ extension MotionXRay {
     }
     }
 
-    // 6A. Glass visible without its content (`emptyGlassSurface`, e.g. t785-r10-4.8s)
+    // 6A. CompatGlass visible without its content (`emptyGlassSurface`, e.g. t785-r10-4.8s)
     var glassIDsWithChildren: Set<String> = []
     for f in frames {
       for l in f.layers where !l.isGlass {
@@ -408,7 +408,7 @@ extension MotionXRay {
             virtualMs: f.virtualMs,
             layerIDs: [g.id] + children.map(\.id),
             layerLabels: [g.label] + children.map(\.label),
-            title: "Glass Visible Without Content: \(g.label)",
+            title: "CompatGlass Visible Without Content: \(g.label)",
             detail: String(
               format: "Frame %d: %@ draws at opacity %.2f (%.0f×%.0fpt) while its interior content max opacity is %.2f.",
               f.index, g.id, g.effectiveOpacity, g.frame[2], g.frame[3], maxChildOpacity
@@ -442,7 +442,7 @@ extension MotionXRay {
             virtualMs: f.virtualMs,
             layerIDs: [c.id, pid],
             layerLabels: [c.label, parent?.label ?? pid],
-            title: "Content Drawn Without Its Glass: \(c.label)",
+            title: "Content Drawn Without Its CompatGlass: \(c.label)",
             detail: String(
               format: "Frame %d: %@ draws at opacity %.2f while its backing glass %@ is at opacity %.2f.",
               f.index, c.id, c.effectiveOpacity, pid, pOp
@@ -469,7 +469,7 @@ extension MotionXRay {
               virtualMs: f.virtualMs,
               layerIDs: [c.id, g.id],
               layerLabels: [c.label, g.label],
-              title: "Content Protrudes Outside Its Glass: \(c.label)",
+              title: "Content Protrudes Outside Its CompatGlass: \(c.label)",
               detail: String(
                 format: "Frame %d: %@ extends %.1fpt beyond its backing glass %@.",
                 f.index, c.id, protrusion, g.id
@@ -577,12 +577,12 @@ extension MotionXRay {
     if let range = out.range(of: #"\s*\([0-9]+(\.[0-9]+)?pt\)"#, options: .regularExpression) {
       out.removeSubrange(range)
     }
-    if out.contains("Glass Layer (") { return "Photo Sheet · Glass Layer" }
+    if out.contains("CompatGlass Layer (") { return "Photo Sheet · CompatGlass Layer" }
     if out.hasPrefix("Transcript · ") && (out.contains("SDF") || out.contains("GlassGroup") || out.contains("VisualEffect") || out.contains("Backdrop")) {
-      return "Transcript · Backdrop Glass"
+      return "Transcript · Backdrop CompatGlass"
     }
     if out.hasPrefix("Header · ") && (out.contains("SDF") || out.contains("Backdrop") || out.contains("Inherited")) {
-      return "Header · Backdrop Glass"
+      return "Header · Backdrop CompatGlass"
     }
     if out.hasPrefix("Backdrop Blur · ") { return "Backdrop Blur" }
     return out

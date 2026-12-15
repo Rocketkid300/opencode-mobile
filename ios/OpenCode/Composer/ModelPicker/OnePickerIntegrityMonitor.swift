@@ -5,7 +5,7 @@ import QuartzCore
 import UIKit
 
 #if DEBUG
-// MARK: - Frame-by-Frame Glass & Label Integrity Monitor (`-lab-glass-trace`)
+// MARK: - Frame-by-Frame CompatGlass & Label Integrity Monitor (`-lab-glass-trace`)
 
 /// Samples every live display frame while One Picker (and any presented `UIMenu`
 /// level menu) is open or morphing, catching:

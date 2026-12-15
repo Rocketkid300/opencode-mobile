@@ -36,7 +36,7 @@ struct RequestReviewView: View {
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
       }
-      .defaultScrollAnchor(.top, for: .alignment)
+      .defaultScrollAnchorCompat(.top)
       .scrollDismissesKeyboard(.interactively)
       .background(Color(.systemBackground))
       .safeAreaInset(edge: .bottom, spacing: 0) { actions }

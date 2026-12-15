@@ -551,7 +551,7 @@ private struct PlusMenuWindowContent: View {
 
   var body: some View {
     // Opening grows from the + frame; closing collapses back into it, like
-    // ChatGPT's (Kit: “it does open and it does close back”). Glass ignores
+    // ChatGPT's (Kit: “it does open and it does close back”). CompatGlass ignores
     // opacity, so leaving at the + frame's size read as a pop (Kit: “it still
     // does pop out instead of fading”): it shrinks on into the + glyph's
     // centre and leaves there, under the + as it pops back.
@@ -568,10 +568,10 @@ private struct PlusMenuWindowContent: View {
         // Opacity doesn't fade system glass; removing the effect with the
         // materialize transition does, on the same spring as the rows. The
         // rows sit above the container so the glass never samples them.
-        GlassEffectContainer(spacing: 0) {
+        GlassEffectContainerShim(spacing: 0) {
           if glassShown {
             Color.clear
-              .glassEffect(.regular, in: .rect(cornerRadius: radius))
+              .glassCompat(.regular, in: .rect(cornerRadius: radius))
               .glassEffectTransition(.materialize)
           }
         }

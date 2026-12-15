@@ -196,7 +196,7 @@ private struct PanelStage: View {
           .allowsHitTesting(isOpen)
           .accessibilityHidden(true)
           .onTapGesture { set(false) }
-        GlassEffectContainer {
+        GlassEffectContainerShim {
           if isOpen {
             panel
           } else {
@@ -217,8 +217,8 @@ private struct PanelStage: View {
       Image(systemName: "plus")
         .font(.title3.weight(.medium))
         .frame(width: 48, height: 48)
-        .glassEffect(.regular.interactive(), in: .circle)
-        .glassEffectID("panel", in: glass)
+        .glassCompat(.regular.interactive(), in: .circle)
+        .glassEffectIDCompat("panel", in: glass)
         .glassEffectTransition(reduceMotion ? .materialize : .matchedGeometry)
         .openCodeTapTarget(minSize: 48)
     }
@@ -247,8 +247,8 @@ private struct PanelStage: View {
     }
     .padding(.vertical, 8)
     .frame(width: 216, alignment: .leading)
-    .glassEffect(.regular, in: shape)
-    .glassEffectID("panel", in: glass)
+    .glassCompat(.regular, in: shape)
+    .glassEffectIDCompat("panel", in: glass)
     .glassEffectTransition(reduceMotion ? .materialize : .matchedGeometry)
     .onAppear { rowsIn = true }
     .onDisappear { rowsIn = false }

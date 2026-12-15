@@ -3,7 +3,7 @@ import SwiftUI
 import Perception
 
 /// The drawer's search: one glass circle at rest that stretches leftward into
-/// the search field while a circular Liquid Glass × button buds off its
+/// the search field while a circular Liquid CompatGlass × button buds off its
 /// trailing edge. Tapping × or pressing Escape clears the query, dismisses the
 /// keyboard, and merges the × back into the search button. Under Reduce Motion
 /// the two states cross-fade in place.
@@ -25,7 +25,7 @@ struct DrawerSearchPill: View {
   private static let glyphWidth: CGFloat = 20
   /// Space between the open search field capsule and the circular × button.
   private static let cancelGap: CGFloat = 10
-  /// Merge threshold for `GlassEffectContainer` so the × droplet fuses with
+  /// Merge threshold for `GlassEffectContainerShim` so the × droplet fuses with
   /// and separates from the search capsule during the morph.
   private static let glassSpacing: CGFloat = 12
 
@@ -42,7 +42,7 @@ struct DrawerSearchPill: View {
   var body: some View {
     WithPerceptionTracking {
     let isSearching = state.isSearching
-    GlassEffectContainer(spacing: Self.glassSpacing) {
+    GlassEffectContainerShim(spacing: Self.glassSpacing) {
       HStack(spacing: Self.cancelGap) {
         searchCapsule(isSearching: isSearching)
         if isSearching {
@@ -151,7 +151,7 @@ struct DrawerSearchPill: View {
     // rest, say) is new glass, which dematerializes and appears again
     // rather than morphing.
     .openCodeGlass(in: .capsule, interactive: true)
-    .glassEffectID("search", in: glassNamespace)
+    .glassEffectIDCompat("search", in: glassNamespace)
     .glassEffectTransition(reducedMotion ? .materialize : .matchedGeometry)
     .openCodeTapTarget(minSize: Self.size)
     // The button at rest; opened, the magnifier and the field's padding
@@ -184,7 +184,7 @@ struct DrawerSearchPill: View {
         .foregroundStyle(.primary)
         .frame(width: Self.size, height: Self.size)
         .openCodeGlass(in: .circle, interactive: true)
-        .glassEffectID("cancel", in: glassNamespace)
+        .glassEffectIDCompat("cancel", in: glassNamespace)
         .glassEffectTransition(reducedMotion ? .materialize : .matchedGeometry)
         .openCodeTapTarget(minSize: Self.size)
     }
@@ -213,10 +213,7 @@ private struct DrawerSearchField: View {
       .onAppear {
         if !isFocused.wrappedValue { isFocused.wrappedValue = true }
       }
-      .onKeyPress(.escape) {
-        onEscape()
-        return .handled
-      }
+      .modifier(EscapeKeyHandler(onEscape: onEscape))
       .accessibilityLabel("Search sessions")
   }
   }
@@ -279,5 +276,22 @@ struct DrawerSearchFocusHitTesting: ViewModifier {
 
   func body(content: Content) -> some View {
     content.allowsHitTesting(!state.isFocused)
+  }
+}
+
+/// `.onKeyPress(.escape)` (iOS 17+) behind an availability check; pre-17 the
+/// hardware Escape key has no effect on iOS.
+private struct EscapeKeyHandler: ViewModifier {
+  let onEscape: () -> Void
+
+  func body(content: Content) -> some View {
+    if #available(iOS 17.0, *) {
+      content.onKeyPress(.escape) {
+        onEscape()
+        return .handled
+      }
+    } else {
+      content
+    }
   }
 }

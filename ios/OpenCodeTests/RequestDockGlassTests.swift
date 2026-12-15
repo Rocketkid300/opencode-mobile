@@ -11,7 +11,7 @@ import UIKit
 /// keeps from the transcript's bottom inset, which rides the glass.
 @MainActor
 struct RequestDockGlassTests {
-  private static let session = OpenCodeSession(id: "ses_glass", title: "Glass", projectID: "proj", directory: "/tmp/glass", updatedAt: .now)
+  private static let session = OpenCodeSession(id: "ses_glass", title: "CompatGlass", projectID: "proj", directory: "/tmp/glass", updatedAt: .now)
   private static let other = OpenCodeSession(id: "ses_glass_other", title: "Other", projectID: "proj", directory: "/tmp/glass", updatedAt: .now)
 
   private static func question(_ id: String, sessionID: String) -> OpenCodeFormRequest {

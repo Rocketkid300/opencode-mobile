@@ -52,7 +52,7 @@ extension MotionXRay {
         cornerRadius: cornerRadius,
         blurRadius: round2(blur),
         isGlass: isGlass,
-        glassMaterial: isGlass ? "Liquid Glass (composer capsule)" : nil,
+        glassMaterial: isGlass ? "Liquid CompatGlass (composer capsule)" : nil,
         filters: blur > 0.01 ? ["gaussianBlur(\(round2(blur)))"] : [],
         tunableAttribution: tunables,
         solverAttribution: "AutocompleteSimulation",
@@ -63,7 +63,7 @@ extension MotionXRay {
 
     emitted.append(record(
       id: "S:autocomplete-glass",
-      label: "Autocomplete · Composer Glass Growth",
+      label: "Autocomplete · Composer CompatGlass Growth",
       rect: CGRect(x: originX, y: composerTop - Double(frame.glassLift), width: composerRect[2], height: Double(frame.glassLift)),
       isGlass: true,
       tunables: ["composer.autocomplete.open.duration", "composer.autocomplete.close.duration", "composer.autocomplete.reflow.duration"],

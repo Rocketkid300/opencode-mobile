@@ -90,6 +90,12 @@ REWRITES = {
         (re.compile(r"\.buttonStyle\(\.glassProminent\)"), ".buttonStyleGlassProminentCompat()"),
         (re.compile(r"\.buttonStyle\(\.glass\)"), ".buttonStyleGlassCompat()"),
         (re.compile(r"\bGlassEffectContainer\b"), "GlassEffectContainerShim"),
+        (re.compile(r"\.glassEffectID\("), ".glassEffectIDCompat("),
+        # The Glass value type is iOS-26-only; call sites hold `.regular`,
+        # `.identity`, `.tint(...)`, `.interactive()` values (see
+        # VoiceView.swift:417, FloatingCall.swift:286). CompatGlass mirrors
+        # that surface. Lookbehind keeps the shim's own names intact.
+        (re.compile(r"(?<!Compat)\bGlass\b(?!Effect)"), "CompatGlass"),
     ],
     "navigation": [
         (re.compile(r"\bNavigationStack\b"), "CompatNavigationStack"),

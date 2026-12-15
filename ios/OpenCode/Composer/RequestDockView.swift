@@ -823,14 +823,7 @@ private struct FadingScroll<Content: View>: View {
     }
     .scrollBounceBehavior(.basedOnSize)
     .scrollIndicators(.hidden)
-    .onScrollGeometryChange(for: Edges.self) { geometry in
-      let offset = geometry.contentOffset.y + geometry.contentInsets.top
-      let range = geometry.contentSize.height - geometry.containerSize.height
-      return Edges(top: offset > 1, bottom: range - offset > 1, scrolls: range > 1)
-    } action: { _, edges in
-      // A question that fits never fades, even mid-transition.
-      self.edges = height <= cap && !edges.scrolls ? Edges() : edges
-    }
+    .modifier(EdgesWatcher(height: height, cap: cap, edges: $edges))
     .mask {
       VStack(spacing: 0) {
         LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
@@ -850,3 +843,26 @@ private struct FadingScroll<Content: View>: View {
 }
 
 /// A choice: its mark on the title's baseline, the title 12 pt after it.
+
+/// `.onScrollGeometryChange` (iOS 18+) behind an availability check; pre-18
+/// the fade mask rests fully open.
+private struct EdgesWatcher: ViewModifier {
+  let height: CGFloat
+  let cap: CGFloat
+  @Binding var edges: Edges
+
+  func body(content: Content) -> some View {
+    if #available(iOS 18.0, *) {
+      content.onScrollGeometryChange(for: Edges.self) { geometry in
+        let offset = geometry.contentOffset.y + geometry.contentInsets.top
+        let range = geometry.contentSize.height - geometry.containerSize.height
+        return Edges(top: offset > 1, bottom: range - offset > 1, scrolls: range > 1)
+      } action: { _, edges in
+        // A question that fits never fades, even mid-transition.
+        self.edges = height <= cap && !edges.scrolls ? Edges() : edges
+      }
+    } else {
+      content
+    }
+  }
+}

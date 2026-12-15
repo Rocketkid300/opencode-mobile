@@ -470,7 +470,7 @@ private struct BackgroundWorkPresentation: ViewModifier {
         .accessibilityHidden(true)
       // Kept while the capsule's glass leaves with the work, so it goes
       // inside the container, never with it.
-      GlassEffectContainer {
+      GlassEffectContainerShim {
         ZStack(alignment: .topLeading) {
           if let capsule {
             glass(capsule: capsule, live: live != nil, active: active, hasWork: hasWork, isPanel: isPanel, drag: drag, in: proxy)
@@ -557,8 +557,8 @@ private struct BackgroundWorkPresentation: ViewModifier {
       .frame(height: height)
       // A word leaving fades where it stood; never past the glass.
       .clipShape(shape)
-      .glassEffect(.regular.interactive(), in: shape)
-      .glassEffectID("background-work", in: glassNamespace)
+      .glassCompat(.regular.interactive(), in: shape)
+      .glassEffectIDCompat("background-work", in: glassNamespace)
       // Arriving or leaving with the work, it materializes in place.
       .glassEffectTransition(reducedMotion || !hasWork ? .materialize : .matchedGeometry)
       .padding(.vertical, BackgroundWorkMotion.capsuleInset)
@@ -618,8 +618,8 @@ private struct BackgroundWorkPresentation: ViewModifier {
       .scaleEffect(scale, anchor: .topLeading)
       .frame(width: placed.width, height: placed.height, alignment: .topLeading)
       .clipShape(shape)
-      .glassEffect(.regular, in: shape)
-      .glassEffectID("background-work", in: glassNamespace)
+      .glassCompat(.regular, in: shape)
+      .glassEffectIDCompat("background-work", in: glassNamespace)
       // With no capsule left to land in, the panel's glass leaves in place.
       .glassEffectTransition(reducedMotion || !store.hasBackgroundWork || isCovered ? .materialize : .matchedGeometry)
       .contentShape(shape)
@@ -902,12 +902,9 @@ struct BackgroundWorkPanel: View {
       }
       .scrollDisabled(!isScrollable)
       .scrollBounceBehavior(.basedOnSize)
-      .onScrollGeometryChange(for: CGFloat.self) {
-        $0.contentOffset.y + $0.contentInsets.top
-      } action: { _, offset in
-        scrollOffset = offset
+      .modifier(ScrollOffsetWatcher(offset: $scrollOffset, onOffset: { offset in
         if isLive { onScrollOffset(offset) }
-      }
+      }))
     }
   }
   }

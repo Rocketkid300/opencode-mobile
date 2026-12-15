@@ -143,7 +143,7 @@ final class OnePickerController {
     return self.stepFrame(dt: tick.dt)
   }
 
-  /// True whenever One Picker owns the single Liquid Glass surface on screen.
+  /// True whenever One Picker owns the single Liquid CompatGlass surface on screen.
   var handsComposerGlass: Bool { isShown }
 
   private func syncObservedPhase() {
@@ -202,10 +202,10 @@ final class OnePickerController {
         let cls = String(describing: type(of: l))
         let inWin = p.convert(p.bounds, to: winPres)
         if inWin.width > 120, inWin.height >= 40, inWin.height <= maxH,
-           (cls.contains("Glass") || cls.contains("Backdrop") || cls.contains("SDF") || abs(inWin.height - pose.rect.height) < 220) {
-          if best == nil || cls.contains("Glass") || cls.contains("Backdrop") {
+           (cls.contains("CompatGlass") || cls.contains("Backdrop") || cls.contains("SDF") || abs(inWin.height - pose.rect.height) < 220) {
+          if best == nil || cls.contains("CompatGlass") || cls.contains("Backdrop") {
             best = inWin.offsetBy(dx: windowFrameInSpace.minX, dy: windowFrameInSpace.minY)
-            if cls.contains("Glass") || cls.contains("Backdrop") { break }
+            if cls.contains("CompatGlass") || cls.contains("Backdrop") { break }
           }
         }
         if let subs = l.sublayers { stack.append(contentsOf: subs) }

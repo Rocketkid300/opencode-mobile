@@ -128,12 +128,24 @@ struct MediaCarouselStrip<Item: Identifiable, Content: View>: View {
       }
       .id(stripID)
       .scrollIndicators(.hidden)
-      .onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.x }) { _, _ in
-        MediaCarouselVisibility.notifyScroll()
-      }
+      .modifier(ScrollNotifyWatcher())
     }
     .frame(height: cardHeight)
     .padding(.horizontal, -gutter)
   }
+  }
+}
+
+/// `.onScrollGeometryChange` (iOS 18+) behind an availability check; pre-18
+/// the visibility notices are not streamed.
+private struct ScrollNotifyWatcher: ViewModifier {
+  func body(content: Content) -> some View {
+    if #available(iOS 18.0, *) {
+      content.onScrollGeometryChange(for: CGFloat.self, of: { $0.contentOffset.x }) { _, _ in
+        MediaCarouselVisibility.notifyScroll()
+      }
+    } else {
+      content
+    }
   }
 }

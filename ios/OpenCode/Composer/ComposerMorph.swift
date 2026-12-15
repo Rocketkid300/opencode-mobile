@@ -446,7 +446,7 @@ nonisolated struct ComposerMorphGeometry: Equatable {
     return shown ? landsOn ?? source : source
   }
 
-  /// Glass opacity for a morphing sheet. Continuous-glass morphs (opening the
+  /// CompatGlass opacity for a morphing sheet. Continuous-glass morphs (opening the
   /// photo sheet from the + menu or folding back onto it with Back) stay at 1
   /// from `.armed` through `.open` so the menu bubble and Photos row never
   /// vanish on the tap frame; downward dismissals fade out across the full
@@ -865,12 +865,12 @@ private struct MorphBody<Content: View>: View, Animatable {
         // the fold's spring while the content fades. Its container holds only
         // the glass: a container draws its glass over its other views, which
         // blurred the whole grid under it (Kit: “why is that all blurry”).
-        GlassEffectContainer(spacing: 0) {
+        GlassEffectContainerShim(spacing: 0) {
           if !dismissesDown || progress > ComposerMorphTunables.photoGlassOut.value {
             shape
               .fill(.clear)
               .frame(width: stretchedRect.width, height: stretchedRect.height)
-              .glassEffect(.regular, in: shape)
+              .glassCompat(.regular, in: shape)
               .glassEffectTransition(.materialize)
           }
         }

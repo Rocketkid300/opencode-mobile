@@ -337,17 +337,17 @@ struct ShareDictationHoldLayer: View {
     }
   }
 
-  /// Glass above the mic while holding; filled when armed.
+  /// CompatGlass above the mic while holding; filled when armed.
   private func lockTarget(_ p: ShareDictationPose) -> some View {
     ZStack {
       Circle().fill(.clear)
-        .glassEffect(.regular, in: .circle)
+        .glassCompat(.regular, in: .circle)
       Circle().fill(p.lockArmed ? Color(.label) : Color(.tertiarySystemFill))
         .opacity(p.lockArmed ? 1 : 0) // tap-target: ok the lock target's armed fill, decoration inside its target
       Image(systemName: p.lockArmed ? "lock.fill" : "lock.open.fill")
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(p.lockArmed ? Color(.systemBackground) : Color.secondary)
-        .contentTransition(.symbolEffect(.replace))
+        .contentTransition()
     }
     .frame(width: DictationHoldGeometry.targetDiameter, height: DictationHoldGeometry.targetDiameter)
     .scaleEffect(p.lockArmed && !p.reducedMotion ? 1.1 : 1)

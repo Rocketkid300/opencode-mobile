@@ -27,7 +27,7 @@ extension MotionXRay {
         depth: 3, zOrder: 30, frame: comp.composerRect,
         opacity: compOpacity, effectiveOpacity: compOpacity,
         cornerRadius: Double(ComposerTunables.cornerRadius.value),
-        isGlass: true, glassMaterial: "Liquid Glass (.openCodeGlass)",
+        isGlass: true, glassMaterial: "Liquid CompatGlass (.openCodeGlass)",
         tunableAttribution: ["composer.cornerRadius", "composer.morph.close.duration", "composer.flight.row.duration"],
         solverAttribution: "HandsGlassOver(open=\(comp.handsGlassOverOpen), delay=\(comp.closeDelay)s)",
         sourceLocation: "OpenCode/Session/SessionView+Composer.swift:412 · OpenCode/Composer/ComposerMorph.swift:517",
@@ -124,7 +124,7 @@ extension MotionXRay {
         depth: 5, zOrder: 105, frame: footRect,
         opacity: round3(contentShowing), effectiveOpacity: round3(contentShowing),
         ty: morph.drag, cornerRadius: morph.bottomRadius, clipsToBounds: false,
-        blurRadius: round2(contentBlurVal), isGlass: true, glassMaterial: "Liquid Glass Interactive Circles",
+        blurRadius: round2(contentBlurVal), isGlass: true, glassMaterial: "Liquid CompatGlass Interactive Circles",
         filters: Self.gaussianBlurFilters(contentBlurVal),
         tunableAttribution: ["composer.morph.contentIn.duration", "composer.morph.contentOut.duration"],
         solverAttribution: "MorphFootPlacement(progress=\(String(format: "%.2f", morph.progress)))",
@@ -225,19 +225,19 @@ extension MotionXRay {
     let glassRect = morph.stretchedRect
     return LayerRecord(
       id: "S:\(morph.name)-glass",
-      label: "\(titlePrefix) · Morph Glass (\(morph.continuousGlass ? "Continuous Opaque" : "Cross-Fade 0..10%"))",
+      label: "\(titlePrefix) · Morph CompatGlass (\(morph.continuousGlass ? "Continuous Opaque" : "Cross-Fade 0..10%"))",
       group: group,
       viewClass: "ComposerMorphSurface",
-      layerClass: "MorphBody.Glass",
+      layerClass: "MorphBody.CompatGlass",
       swiftUIName: morph.name == "photo-sheet" ? "MorphBody.openCodeGlass" : "MorphBody.openCodeGlass(\(morph.name))",
       accessibilityID: "\(morph.name)-glass",
       textSnippet: String(format: "progress=%.2f fade=%.2f", morph.progress, morph.fade),
-      lineage: ["UIWindow(0)", "SessionView", "ComposerMorphSurface(\(morph.name))", "MorphBody.Glass"],
+      lineage: ["UIWindow(0)", "SessionView", "ComposerMorphSurface(\(morph.name))", "MorphBody.CompatGlass"],
       depth: 4, zOrder: zOrder, frame: glassRect,
       opacity: morph.fade, effectiveOpacity: morph.fade, ty: morph.drag,
       cornerRadius: morph.topRadius, maskFrame: glassRect, maskCornerRadius: morph.topRadius,
       isGlass: true,
-      glassMaterial: "Liquid Glass (UnevenRoundedRectangle \(Int(morph.topRadius))/\(Int(morph.bottomRadius)))",
+      glassMaterial: "Liquid CompatGlass (UnevenRoundedRectangle \(Int(morph.topRadius))/\(Int(morph.bottomRadius)))",
       tunableAttribution: tunables,
       solverAttribution: "ComposerMorph(\(morph.name), progress=\(String(format: "%.2f", morph.progress)))",
       sourceLocation: sourceLocation,
@@ -301,15 +301,15 @@ extension MotionXRay {
       return ("Photo Sheet", "Photo Sheet · \(itemLabel)", ["composer.morph.photoOpen.duration", "composer.morph.contentIn.duration"], "ComposerMorph(photo-sheet)", "OpenCode/Composer/PlusMenu/PlusPhotoSheet.swift:285")
     }
     if ax == "attachment-menu" || lineageText.contains("attachment-menu") {
-      let itemLabel = textSnippet ?? (isGlass ? "Plus Menu Glass" : viewClass)
+      let itemLabel = textSnippet ?? (isGlass ? "Plus Menu CompatGlass" : viewClass)
       return ("Plus Menu", "Plus Menu · \(itemLabel)", ["composer.plus.open.duration", "composer.plus.open.bounce", "composer.plus.menuBlur"], "AttachmentMenuOverlay", "OpenCode/Composer/AttachmentMenu.swift:649")
     }
     if ax.contains("model-list") || ax.contains("model-picker") || lineageText.contains("ModelListPanel") {
-      let itemLabel = textSnippet ?? (ax.isEmpty ? (isGlass ? "Model Picker Glass" : viewClass) : ax)
+      let itemLabel = textSnippet ?? (ax.isEmpty ? (isGlass ? "Model Picker CompatGlass" : viewClass) : ax)
       return ("Model Picker", "Model Picker · \(itemLabel)", ["composer.morph.open.duration", "composer.morph.close.duration"], "ComposerMorph(model-sheet)", "OpenCode/Session/SessionView+ModelPicker.swift:71 · OpenCode/Composer/ModelPicker/ModelPickerOverlays.swift:1")
     }
     if ax.contains("level") || lineageText.contains("ModelLevelOverlay") {
-      let itemLabel = textSnippet ?? (ax.isEmpty ? (isGlass ? "Level Scrubber Glass" : viewClass) : ax)
+      let itemLabel = textSnippet ?? (ax.isEmpty ? (isGlass ? "Level Scrubber CompatGlass" : viewClass) : ax)
       return ("Level Scrubber", "Level Scrubber · \(itemLabel)", ["composer.level.style", "composer.level.blurRadius"], "ModelLevelOverlay", "OpenCode/Composer/ModelPicker/ModelPickerOverlays.swift:1302")
     }
     if viewClass.contains("Drawer") || lineageText.contains("SessionDrawerContainer") || ax.contains("drawer") {
@@ -317,7 +317,7 @@ extension MotionXRay {
       return ("Drawer", "Drawer · \(itemLabel)", ["drawer.card.omega", "drawer.card.zeta", "drawer.edge.fade"], "SessionDrawerContainer.DrawerSpring", "OpenCode/Drawer/SessionDrawerContainer.swift:1")
     }
     if ax.contains("composer") || lineageText.contains("session-composer") || ax == "attachment-menu-button" {
-      let sub = textSnippet ?? (ax.isEmpty ? (isGlass ? "Composer Glass" : viewClass) : ax)
+      let sub = textSnippet ?? (ax.isEmpty ? (isGlass ? "Composer CompatGlass" : viewClass) : ax)
       return ("Bottom Composer", "Composer · \(sub)", ["composer.cornerRadius", "composer.morph.close.duration", "composer.flight.row.duration"], "SessionView.composerBar", "OpenCode/Session/SessionView+Composer.swift:412")
     }
 
@@ -326,7 +326,7 @@ extension MotionXRay {
       let mRect = CGRect(x: morph.stretchedRect[0], y: morph.stretchedRect[1], width: morph.stretchedRect[2], height: morph.stretchedRect[3])
       if mRect.insetBy(dx: -12, dy: -12).intersects(winRect) && winRect.minY >= mRect.minY - 24 {
         if isGlass && abs(winRect.width - mRect.width) < 16 && abs(winRect.height - mRect.height) < 24 {
-          return ("Photo Sheet", "Photo Sheet · Glass Layer (\(layerClass))", ["composer.morph.photoOpen.duration", "composer.morph.photoReturn.duration"], "ComposerMorph(photo-sheet).Glass", "OpenCode/Composer/ComposerMorph.swift:662")
+          return ("Photo Sheet", "Photo Sheet · CompatGlass Layer (\(layerClass))", ["composer.morph.photoOpen.duration", "composer.morph.photoReturn.duration"], "ComposerMorph(photo-sheet).CompatGlass", "OpenCode/Composer/ComposerMorph.swift:662")
         }
         if blurRadius > 0.1 {
           return ("Photo Sheet", "Photo Sheet · Blurred Layer (\(String(format: "%.1fpt", blurRadius)))", ["composer.morph.contentBlur", "composer.morph.outgoingBlur"], "MorphReveal / MorphDissolve", "OpenCode/Composer/ComposerMorph.swift:733")
@@ -338,7 +338,7 @@ extension MotionXRay {
       return ("Header", "Header · \(textSnippet ?? axID ?? viewClass)", ["header.blur"], nil, "OpenCode/Session/SessionView+Header.swift:1")
     }
     if winRect.minY >= 740 {
-      return ("Bottom Composer", "Bottom Bar · \(textSnippet ?? axID ?? (isGlass ? "Glass Surface" : viewClass))", ["composer.cornerRadius"], nil, "OpenCode/Session/SessionView+Composer.swift:412")
+      return ("Bottom Composer", "Bottom Bar · \(textSnippet ?? axID ?? (isGlass ? "CompatGlass Surface" : viewClass))", ["composer.cornerRadius"], nil, "OpenCode/Session/SessionView+Composer.swift:412")
     }
     if isGlass && winRect.width >= 380 && winRect.height >= 400 {
       return ("Backdrop", "Backdrop Blur · \(layerClass)", ["composer.morph.photoBackdropBlur"], "ComposerMorphBackdrop", "OpenCode/Composer/ComposerMorph.swift:542")
@@ -388,14 +388,14 @@ extension MotionXRay {
   static func detectGlass(
     layer: CALayer, pres: CALayer, viewClass: String, layerClass: String, filters: [String]
   ) -> (Bool, String?) {
-    if layerClass.contains("Backdrop") || viewClass.contains("Backdrop") || layerClass.contains("SDF") || viewClass.contains("Glass") {
+    if layerClass.contains("Backdrop") || viewClass.contains("Backdrop") || layerClass.contains("SDF") || viewClass.contains("CompatGlass") {
       return (true, "\(layerClass) (\(viewClass))")
     }
     if viewClass.contains("VisualEffect") {
       return (true, viewClass)
     }
     if filters.contains(where: { $0.contains("luminance") || $0.contains("colorSaturate") || $0.contains(" vibrant") }) {
-      return (true, "Filter Glass (\(filters.joined(separator: "+")))")
+      return (true, "Filter CompatGlass (\(filters.joined(separator: "+")))")
     }
     return (false, nil)
   }

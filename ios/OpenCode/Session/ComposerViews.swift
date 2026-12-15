@@ -695,7 +695,7 @@ struct ComposerControlLabel: View {
         Image(systemName: systemImage)
           .font(font)
           .imageScale(imageScale)
-          .contentTransition(reducedMotion ? .identity : .symbolEffect(.replace))
+          .contentTransition(reducedMotion ? .identity : )
           // Body grows 28 / 17 by Accessibility 1, where the glyph stops.
           .offset(y: -glyphRise * min(textScale, 28.0 / 17))
       }
@@ -955,14 +955,7 @@ struct HorizontalScrollEdgeFade: ViewModifier {
 
   private func faded(_ content: Content) -> some View {
     content
-      .onScrollGeometryChange(for: Overflow.self) { geometry in
-        let offset = geometry.contentOffset.x + geometry.contentInsets.leading
-        let hidden = geometry.contentSize.width + geometry.contentInsets.leading + geometry.contentInsets.trailing
-          - geometry.containerSize.width - offset
-        return Overflow(leading: offset > 1, trailing: hidden > 1)
-      } action: { _, now in
-        withAnimation(Motion.swap.animation(reduceMotion: reduceMotion)) { overflow = now }
-      }
+      .modifier(OverflowWatcher(reduceMotion: reduceMotion, overflow: $overflow))
       .mask {
         HStack(spacing: 0) {
           LinearGradient(colors: [.black.opacity(overflow.leading ? 0 : 1), .black], startPoint: .leading, endPoint: .trailing)
@@ -972,5 +965,27 @@ struct HorizontalScrollEdgeFade: ViewModifier {
             .frame(width: width)
         }
       }
+  }
+}
+
+/// `.onScrollGeometryChange` (iOS 18+) behind an availability check; pre-18
+/// the fade mask rests fully open.
+private struct OverflowWatcher: ViewModifier {
+  let reduceMotion: Bool
+  @Binding var overflow: Overflow
+
+  func body(content: Content) -> some View {
+    if #available(iOS 18.0, *) {
+      content.onScrollGeometryChange(for: Overflow.self) { geometry in
+        let offset = geometry.contentOffset.x + geometry.contentInsets.leading
+        let hidden = geometry.contentSize.width + geometry.contentInsets.leading + geometry.contentInsets.trailing
+          - geometry.containerSize.width - offset
+        return Overflow(leading: offset > 1, trailing: hidden > 1)
+      } action: { _, now in
+        withAnimation(Motion.swap.animation(reduceMotion: reduceMotion)) { overflow = now }
+      }
+    } else {
+      content
+    }
   }
 }

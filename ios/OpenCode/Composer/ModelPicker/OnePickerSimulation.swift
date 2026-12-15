@@ -94,7 +94,7 @@ nonisolated enum OnePickerCatalog {
 
 // MARK: - Pure 120 Hz Analytical Morph & Keyboard Simulation
 
-/// Pure value-type simulation for One Picker's Liquid Glass morph, detents,
+/// Pure value-type simulation for One Picker's Liquid CompatGlass morph, detents,
 /// interactive drag, and bottom-search keyboard ride. Tested directly at 120 Hz
 /// in `ModelPickerTests` to guarantee zero single-frame jumps and stationary
 /// edge stability (`1/64 pt` two-edge snapping).

@@ -496,27 +496,33 @@ private struct PlusPop: ViewModifier {
   }
 
   func body(content: Content) -> some View {
-    content.keyframeAnimator(initialValue: Frame(), trigger: pops) { content, frame in
-      content.scaleEffect(frame.scale).opacity(frame.opacity)
-    } keyframes: { _ in
-      // Held under the folding glass until it arrives, then in on `microIn`
-      // (its fade on `swap`'s entrance).
-      let delay = ComposerMorph.wallSeconds(Motion.panelClose.curve().duration * PlusMenuTunables.plusPopLead)
-      let pop = Motion.microIn.curve()
-      let settle = ComposerMorph.wallSeconds(pop.duration)
-      let fade = ComposerMorph.wallSeconds(Motion.swap.curve().duration)
-      KeyframeTrack(\.scale) {
-        MoveKeyframe(PlusMenuTunables.plusPop.value)
-        LinearKeyframe(PlusMenuTunables.plusPop.value, duration: delay)
-        // motion-allow: raw-spring -- `microIn`'s own spring, stretched by render-time slow motion
-        SpringKeyframe(1, duration: settle, spring: Spring(duration: settle, bounce: pop.bounce))
+    if #available(iOS 17.0, *) {
+      content.keyframeAnimator(initialValue: Frame(), trigger: pops) { content, frame in
+        content.scaleEffect(frame.scale).opacity(frame.opacity)
+      } keyframes: { _ in
+        // Held under the folding glass until it arrives, then in on `microIn`
+        // (its fade on `swap`'s entrance).
+        let delay = ComposerMorph.wallSeconds(Motion.panelClose.curve().duration * PlusMenuTunables.plusPopLead)
+        let pop = Motion.microIn.curve()
+        let settle = ComposerMorph.wallSeconds(pop.duration)
+        let fade = ComposerMorph.wallSeconds(Motion.swap.curve().duration)
+        KeyframeTrack(\.scale) {
+          MoveKeyframe(PlusMenuTunables.plusPop.value)
+          LinearKeyframe(PlusMenuTunables.plusPop.value, duration: delay)
+          // motion-allow: raw-spring -- `microIn`'s own spring, stretched by render-time slow motion
+          SpringKeyframe(1, duration: settle, spring: Spring(duration: settle, bounce: pop.bounce))
+        }
+        KeyframeTrack(\.opacity) {
+          MoveKeyframe(0)
+          LinearKeyframe(0, duration: delay)
+          // motion-allow: raw-spring -- `swap`'s entrance, critically damped and stretched by slow motion
+          SpringKeyframe(1, duration: fade, spring: Spring(duration: fade, bounce: 0))
+        }
       }
-      KeyframeTrack(\.opacity) {
-        MoveKeyframe(0)
-        LinearKeyframe(0, duration: delay)
-        // motion-allow: raw-spring -- `swap`'s entrance, critically damped and stretched by slow motion
-        SpringKeyframe(1, duration: fade, spring: Spring(duration: fade, bounce: 0))
-      }
+    } else {
+      // iOS 15/16: keyframeAnimator is iOS 17+; the resting appearance
+      // (fully visible, un-scaled) is the correct pre-animation state.
+      content
     }
   }
 }

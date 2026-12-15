@@ -175,7 +175,7 @@ struct ImageDrawingEditor: View {
           .accessibilityIdentifier("image-drawing-add")
       }
       .labelStyle(.iconOnly)
-      .buttonStyle(.glass)
+      .buttonStyleGlassCompat()
       .buttonBorderShape(.circle)
       .controlSize(.large)
       .padding(.horizontal, 16)

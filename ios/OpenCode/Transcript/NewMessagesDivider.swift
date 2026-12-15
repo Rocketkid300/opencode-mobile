@@ -14,6 +14,27 @@ struct NewMessagesDivider: View {
   var glowStart: Date?
 
   var body: some View {
+    if #available(iOS 17.0, *) {
+      glowRule
+    } else {
+      // iOS 15/16: keyframeAnimator is iOS 17+; the divider renders in its
+      // resting state (no glow pass).
+      restingRule
+    }
+    .padding(.vertical, TranscriptMetrics.sectionHalf)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("New messages")
+    .accessibilityIdentifier("transcript-new-messages")
+  }
+
+  private var restingRule: some View {
+    TranscriptRule(labelStyle: AnyShapeStyle(.secondary)) {
+      Text("New")
+    }
+  }
+
+  @available(iOS 17.0, *)
+  private var glowRule: some View {
     TranscriptRule(labelStyle: AnyShapeStyle(.secondary)) {
       Text("New")
     }
@@ -30,9 +51,5 @@ struct NewMessagesDivider: View {
       MoveKeyframe(glowStart == nil ? 0 : TranscriptTunables.dividerGlowLift.value)
       CubicKeyframe(0, duration: TranscriptTunables.dividerGlowDuration.value)
     }
-    .padding(.vertical, TranscriptMetrics.sectionHalf)
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel("New messages")
-    .accessibilityIdentifier("transcript-new-messages")
   }
 }

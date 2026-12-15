@@ -1,6 +1,5 @@
 import Foundation
 import Security
-import Synchronization
 
 /// Either the real keychain (identified by its service name) or an in-memory
 /// dictionary for tests, so a test run can never read or clobber real secrets.

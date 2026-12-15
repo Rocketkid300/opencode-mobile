@@ -2,7 +2,6 @@ import ComposableArchitecture
 import CoreLocation
 import MapKit
 import SwiftUI
-import Synchronization
 
 /// A location shared from the composer's + menu: one fix and its nearest
 /// address. It travels as a tagged block at the top of the prompt's text,

@@ -1,4 +1,4 @@
-import Synchronization
+
 import UIKit
 
 /// Runs a cache's purge on every memory warning for as long as the cache

@@ -1,7 +1,7 @@
 import AVFoundation
 import ComposableArchitecture
 import Photos
-import Synchronization
+
 import UIKit
 
 /// How much of the photo library the app may read.

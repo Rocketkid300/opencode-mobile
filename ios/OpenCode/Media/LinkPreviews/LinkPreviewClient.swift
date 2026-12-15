@@ -1,7 +1,7 @@
 import ComposableArchitecture
 import CryptoKit
 import Foundation
-import Synchronization
+
 import UIKit
 
 /// First-party metadata for recognised links, and domain-only site icons.

@@ -1,6 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
-import Synchronization
+
 import UIKit
 
 /// The composer's + button. A tap opens the attachment menu

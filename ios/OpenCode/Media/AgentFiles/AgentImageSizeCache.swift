@@ -1,6 +1,6 @@
 import CryptoKit
 import Foundation
-import Synchronization
+
 import UIKit
 
 /// Shapes of images read before, so a preview opens at its own shape

@@ -3,7 +3,7 @@ import AVFoundation
 import ComposableArchitecture
 import os
 import Speech
-import Synchronization
+
 import UIKit
 
 /// On-device dictation via the iOS 26 SpeechAnalyzer engine (the one behind

@@ -2,7 +2,7 @@ import ComposableArchitecture
 import Dependencies
 import Foundation
 import Sharing
-import Synchronization
+
 import UIKit
 
 nonisolated struct CachedHomeSnapshot: Codable, Equatable, Sendable {

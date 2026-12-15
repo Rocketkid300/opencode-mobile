@@ -20,14 +20,20 @@
 
 set -euo pipefail
 
-# --- Environment-specific variables (EDIT AFTER DEVICE DISCOVERY) ----------
-DEVICE_USER=""            # e.g. mobile
-DEVICE_HOST=""            # e.g. 192.168.1.42
+# --- Environment-specific variables ---------------------------------------
+# Verified 2026-12-15 against the iPhone 7 Plus (iOS 15.8.3, Dopamine
+# rootless): SSH answers on root@192.168.1.2:22 with legacy algorithms
+# (host key type ssh-rsa only). Publickey auth is NOT yet authorized on the
+# device — one-time fix: append the Arch host's ~/.ssh/*.pub to the device's
+# authorized_keys (interactive step on the device, never via chat).
+DEVICE_USER="root"
+DEVICE_HOST="192.168.1.2"
 DEVICE_PORT="22"
 VAR_JB="/var/jb"          # Dopamine rootless prefix
 TROLLSTORE_CLI="$VAR_JB/usr/bin/trollstore"  # VERIFY on device
 IPA_PATH=""               # local artifact, e.g. artifacts/OpenCode-9.0.0.ipa
-SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new)
+SSH_OPTS=(-o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new
+  -o HostKeyAlgorithms=+ssh-rsa -o PubkeyAcceptedAlgorithms=+ssh-rsa)
 
 ssh_device() { ssh "${SSH_OPTS[@]}" -p "$DEVICE_PORT" "$DEVICE_USER@$DEVICE_HOST" "$@"; }
 scp_device() { scp -P "$DEVICE_PORT" "${SSH_OPTS[@]}" "$1" "$DEVICE_USER@$DEVICE_HOST:$2"; }

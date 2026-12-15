@@ -1,4 +1,4 @@
-import Observation
+import Perception
 import SwiftUI
 import UIKit
 
@@ -16,7 +16,7 @@ struct TranscriptSelectionBlockScope: Equatable {
 /// readers or layout reports per paragraph. Outside the list (no arming),
 /// leaves always report.
 @MainActor
-@Observable
+@Perceptible
 final class TranscriptSelectionArming {
   nonisolated deinit {}
   private(set) var items: Set<String> = []

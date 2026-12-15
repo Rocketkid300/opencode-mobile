@@ -166,15 +166,15 @@ struct FloatingCallDrift: Equatable {
 /// A plain object stepping at the display's rate; it tells the surface where
 /// the orb came to rest and lets go.
 @MainActor
-@Observable
+@Perceptible
 final class FloatingCallFloatMotion {
   /// The orb's centre while it's held or drifting; nil at rest.
   private(set) var position: CGPoint?
   private(set) var isHeld = false
-  @ObservationIgnored private var drift = FloatingCallDrift(position: .zero)
-  @ObservationIgnored private var bounds: (@MainActor () -> (rest: CGRect, reach: CGRect))?
-  @ObservationIgnored private var rested: (@MainActor (CGPoint) -> Void)?
-  @ObservationIgnored private var link: MotionDisplayLink?
+  @PerceptionIgnored private var drift = FloatingCallDrift(position: .zero)
+  @PerceptionIgnored private var bounds: (@MainActor () -> (rest: CGRect, reach: CGRect))?
+  @PerceptionIgnored private var rested: (@MainActor (CGPoint) -> Void)?
+  @PerceptionIgnored private var link: MotionDisplayLink?
 
   /// How fast it drifts now, in points per second.
   var velocity: CGVector { position == nil || isHeld ? .zero : drift.velocity }

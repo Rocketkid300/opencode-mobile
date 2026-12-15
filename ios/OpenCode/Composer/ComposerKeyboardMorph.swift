@@ -230,7 +230,7 @@ struct ComposerKeyboardReveal: ViewModifier {
 
 /// Public layout-guide geometry, including interactive dismissal and reversals.
 /// No timer guesses and no second spring following the system's spring.
-@MainActor @Observable
+@MainActor @Perceptible
 final class ComposerKeyboardProgress {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   private(set) var progress: CGFloat = 0
@@ -239,19 +239,19 @@ final class ComposerKeyboardProgress {
   /// The window's bottom safe area (never the keyboard's): 0 where there's
   /// no home indicator, which the resting bottom gap mustn't reach past.
   private(set) var windowBottom: CGFloat?
-  @ObservationIgnored weak var marker: UIView?
-  @ObservationIgnored weak var window: UIWindow?
+  @PerceptionIgnored weak var marker: UIView?
+  @PerceptionIgnored weak var window: UIWindow?
   /// The field wants the keys (`ComposerKeyboardProbe`'s `focused`).
-  @ObservationIgnored var focusIntent = false
-  @ObservationIgnored private var travel: CGFloat = 0
-  @ObservationIgnored private var quietFrames = 0
-  @ObservationIgnored private var lastY: CGFloat?
+  @PerceptionIgnored var focusIntent = false
+  @PerceptionIgnored private var travel: CGFloat = 0
+  @PerceptionIgnored private var quietFrames = 0
+  @PerceptionIgnored private var lastY: CGFloat?
   /// Frames sampled since the last wake.
-  @ObservationIgnored private(set) var ticks = 0
+  @PerceptionIgnored private(set) var ticks = 0
   /// Until then UIKit is animating the keys and the animation owns progress.
-  @ObservationIgnored private var animatedUntil: CFTimeInterval = 0
-  @ObservationIgnored private var animations = 0
-  @ObservationIgnored private lazy var link = MotionDisplayLink(surface: "composer.keyboard") { [weak self] _ in
+  @PerceptionIgnored private var animatedUntil: CFTimeInterval = 0
+  @PerceptionIgnored private var animations = 0
+  @PerceptionIgnored private lazy var link = MotionDisplayLink(surface: "composer.keyboard") { [weak self] _ in
     self?.sample() ?? .stop
   }
   var isSampling: Bool { link.isRunning }

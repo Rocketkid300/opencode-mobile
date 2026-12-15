@@ -88,7 +88,7 @@ nonisolated extension DependencyValues {
 /// runs the checks, and applies each status change at its moment on the
 /// trace, animated. View-local and short-lived; nothing here outlives Settings
 /// but the last round trip per server and the machine names found.
-@MainActor @Observable
+@MainActor @Perceptible
 final class ConnectionMonitor {
   private(set) var health: ConnectionHealth
   /// The server's version, from its last answer.
@@ -101,21 +101,21 @@ final class ConnectionMonitor {
   private(set) var isDiagnosing = false
   /// The server a switch landed on, checked from its arrival; the card names
   /// it on its first beat, when the status leaves Switching.
-  @ObservationIgnored private var arrivedServer: OpenCodeServer?
+  @PerceptionIgnored private var arrivedServer: OpenCodeServer?
 
-  @ObservationIgnored @Dependency(\.connectionProbe) private var probe
-  @ObservationIgnored @Dependency(\.connectionDoctor) private var doctor
+  @PerceptionIgnored @Dependency(\.connectionProbe) private var probe
+  @PerceptionIgnored @Dependency(\.connectionDoctor) private var doctor
   /// Whether the card is under Reduce Motion: every change below animates on
   /// its role, which becomes `Motion.reduced` when it is.
-  @ObservationIgnored var reduceMotion = false
-  @ObservationIgnored private var wake: Task<Void, Never>?
-  @ObservationIgnored private var checks: [Int: Task<Void, Never>] = [:]
-  @ObservationIgnored private var diagnosisTask: Task<Void, Never>?
+  @PerceptionIgnored var reduceMotion = false
+  @PerceptionIgnored private var wake: Task<Void, Never>?
+  @PerceptionIgnored private var checks: [Int: Task<Void, Never>] = [:]
+  @PerceptionIgnored private var diagnosisTask: Task<Void, Never>?
   /// Views running checks: the card, and the server page pushed from it.
-  @ObservationIgnored private var runners = 0
+  @PerceptionIgnored private var runners = 0
   private var isRunning: Bool { runners > 0 }
 #if DEBUG
-  @ObservationIgnored private(set) var lab: ConnectionLabScenario? = nil
+  @PerceptionIgnored private(set) var lab: ConnectionLabScenario? = nil
 #endif
 
   /// The last averaged round trip per server, so reopening Settings shows a number at once.

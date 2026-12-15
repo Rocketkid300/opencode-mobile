@@ -160,7 +160,7 @@ extension VoiceCallRows {
 /// is covered by the glass, never cut away. Opening carries the incoming
 /// speed and settles with a touch of give; folding is quicker and doesn't
 /// bounce. Both retarget mid-flight with their velocity.
-@MainActor @Observable
+@MainActor @Perceptible
 final class VoiceCallRowsPanel {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   /// Drawn: the live rows plus any still folding away.
@@ -170,11 +170,11 @@ final class VoiceCallRowsPanel {
   /// The room the track holds under a request, animated with `room` so a
   /// live request rides with the glass when a track starts or stops under it.
   private(set) var trackRoom: CGFloat = 0
-  @ObservationIgnored private var live = VoiceCallRows()
-  @ObservationIgnored private var heights: [Row: CGFloat] = [:]
-  @ObservationIgnored private var target: CGFloat = 0
-  @ObservationIgnored private var trackTarget: CGFloat = 0
-  @ObservationIgnored private var dropTask: Task<Void, Never>?
+  @PerceptionIgnored private var live = VoiceCallRows()
+  @PerceptionIgnored private var heights: [Row: CGFloat] = [:]
+  @PerceptionIgnored private var target: CGFloat = 0
+  @PerceptionIgnored private var trackTarget: CGFloat = 0
+  @PerceptionIgnored private var dropTask: Task<Void, Never>?
 
   enum Row: Hashable { case request, track }
 

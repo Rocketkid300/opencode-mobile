@@ -56,7 +56,7 @@ nonisolated enum TitleLoadingTunables {
 
 #if !APP_STORE
 /// The playground's Title Loading replay: titles load as if syncing while it runs.
-@MainActor @Observable
+@MainActor @Perceptible
 final class TitleLoadingReplay {
   static let shared = TitleLoadingReplay()
   private(set) var isLoading = false

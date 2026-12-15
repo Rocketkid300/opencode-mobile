@@ -65,7 +65,7 @@ enum ComposerFileRouting {
 
 /// Stages picked files off the main actor. Unlike image imports, file
 /// imports don't supersede one another; each finishes on its own.
-@MainActor @Observable
+@MainActor @Perceptible
 final class ComposerFileImporter {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   private var active = 0

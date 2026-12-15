@@ -1,7 +1,7 @@
 import AVFoundation
 import ComposableArchitecture
 import Foundation
-import Observation
+import Perception
 import SwiftUI
 import Testing
 import UIKit
@@ -715,7 +715,7 @@ struct InlineAudioPlayerControllerTests {
     handles.items[0].callbacks.onReady(16)
 
     let invalidated = LockIsolated(false)
-    withObservationTracking {
+    withPerceptionTracking {
       _ = controller.snapshot(for: keyB)
     } onChange: {
       invalidated.setValue(true)

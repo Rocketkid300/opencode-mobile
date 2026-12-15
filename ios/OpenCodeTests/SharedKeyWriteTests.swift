@@ -1,6 +1,6 @@
 import ComposableArchitecture
 import Foundation
-import Observation
+import Perception
 import Sharing
 
 import Testing
@@ -137,7 +137,7 @@ struct SharedKeyWriteTests {
   /// Whether anything `read` touches changed while `body` ran.
   private func notifies(_ read: @escaping () -> Void, during body: () async -> Void) async -> Bool {
     let changed = Mutex(false)
-    withObservationTracking(read) { changed.withLock { $0 = true } }
+    withPerceptionTracking(read) { changed.withLock { $0 = true } }
     await body()
     return changed.withLock { $0 }
   }

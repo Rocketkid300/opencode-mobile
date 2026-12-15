@@ -21,10 +21,10 @@ extension MediaZoomSourceView {
   }
 }
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class MediaZoomSources {
   static let shared = MediaZoomSources()
-  @ObservationIgnored private let views = NSHashTable<UIView>.weakObjects()
+  @PerceptionIgnored private let views = NSHashTable<UIView>.weakObjects()
   /// The media up full screen.
   private(set) var hiddenID: String?
 
@@ -200,12 +200,12 @@ extension View {
 
 /// What the presentation needs from the full-screen content, and what the
 /// content needs from the presentation.
-@MainActor @Observable
+@MainActor @Perceptible
 final class MediaViewerState {
   /// What's on screen, for the flight back into the transcript.
   private(set) var sourceID: String?
   /// The image on screen, flown in and out in place of the content.
-  @ObservationIgnored private(set) var image: UIImage?
+  @PerceptionIgnored private(set) var image: UIImage?
   /// A zoomed-in image pans instead of dismissing.
   var isZoomed = false
   /// Close and the page position step aside while a drag dismisses.
@@ -218,17 +218,17 @@ final class MediaViewerState {
   var mediaHidden = false
   /// Where each page lays its image out, by media ID, so flights land
   /// exactly on it.
-  @ObservationIgnored var mediaFrames: [String: CGRect] = [:]
+  @PerceptionIgnored var mediaFrames: [String: CGRect] = [:]
   var mediaFrame: CGRect? { sourceID.flatMap { mediaFrames[$0] } }
   /// The badges drawn on each source's corners, by media ID, carried by
   /// the flight.
-  @ObservationIgnored var flightAccessories: @MainActor (String) -> [MediaFlightAccessory] = { _ in [] }
-  @ObservationIgnored var dismiss: () -> Void = {}
+  @PerceptionIgnored var flightAccessories: @MainActor (String) -> [MediaFlightAccessory] = { _ in [] }
+  @PerceptionIgnored var dismiss: () -> Void = {}
   /// Puts the media away without flying it home, for media that's gone
   /// (a composer photo removed from the viewer).
-  @ObservationIgnored var discard: () -> Void = {}
-  @ObservationIgnored fileprivate var onShow: () -> Void = {}
-  @ObservationIgnored fileprivate var onStatusBarChange: () -> Void = {}
+  @PerceptionIgnored var discard: () -> Void = {}
+  @PerceptionIgnored fileprivate var onShow: () -> Void = {}
+  @PerceptionIgnored fileprivate var onStatusBarChange: () -> Void = {}
 
   init(sourceID: String?) {
     self.sourceID = sourceID

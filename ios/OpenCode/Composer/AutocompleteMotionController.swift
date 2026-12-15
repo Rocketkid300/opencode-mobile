@@ -1,6 +1,6 @@
 import CoreGraphics
 import Foundation
-import Observation
+import Perception
 import QuartzCore
 import SwiftUI
 import UIKit
@@ -8,29 +8,29 @@ import UIKit
 /// Drives `AutocompleteSimulation` at 60–120 Hz on a `CADisplayLink` and records
 /// per-frame glass traces for `-lab-glass-trace`.
 @MainActor
-@Observable
+@Perceptible
 final class AutocompleteMotionController {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   private(set) var currentFrame: AutocompleteSimulation.Frame
-  @ObservationIgnored private(set) var simulation: AutocompleteSimulation
+  @PerceptionIgnored private(set) var simulation: AutocompleteSimulation
   private(set) var traceSummary = ""
 
-  @ObservationIgnored private var link: CADisplayLink?
-  @ObservationIgnored private var lastTimestamp: CFTimeInterval?
-  @ObservationIgnored private var isFrameFlushScheduled = false
-  @ObservationIgnored private var deferredFrame: AutocompleteSimulation.Frame?
-  @ObservationIgnored var composerWidth: CGFloat = 350
-  @ObservationIgnored var composerHeight: CGFloat = 100
-  @ObservationIgnored var displayScale: CGFloat = max(UITraitCollection.current.displayScale, 1)
-  @ObservationIgnored private var lastChooseGeneration = 0
-  @ObservationIgnored var chipSlotProvider: ((UUID) -> CGRect?)?
-  @ObservationIgnored var onChipFlightLanded: (() -> Void)?
+  @PerceptionIgnored private var link: CADisplayLink?
+  @PerceptionIgnored private var lastTimestamp: CFTimeInterval?
+  @PerceptionIgnored private var isFrameFlushScheduled = false
+  @PerceptionIgnored private var deferredFrame: AutocompleteSimulation.Frame?
+  @PerceptionIgnored var composerWidth: CGFloat = 350
+  @PerceptionIgnored var composerHeight: CGFloat = 100
+  @PerceptionIgnored var displayScale: CGFloat = max(UITraitCollection.current.displayScale, 1)
+  @PerceptionIgnored private var lastChooseGeneration = 0
+  @PerceptionIgnored var chipSlotProvider: ((UUID) -> CGRect?)?
+  @PerceptionIgnored var onChipFlightLanded: (() -> Void)?
 
   // Per-frame glass trace (`-lab-glass-trace`).
-  @ObservationIgnored private var tracePhase = ""
-  @ObservationIgnored private var traceStartedAt: CFTimeInterval = 0
-  @ObservationIgnored private var traceSamples: [(lift: CGFloat, height: CGFloat, ms: Double)] = []
-  @ObservationIgnored private var tracePhases: [String] = []
+  @PerceptionIgnored private var tracePhase = ""
+  @PerceptionIgnored private var traceStartedAt: CFTimeInterval = 0
+  @PerceptionIgnored private var traceSamples: [(lift: CGFloat, height: CGFloat, ms: Double)] = []
+  @PerceptionIgnored private var tracePhases: [String] = []
 
   init() {
     let sim = AutocompleteSimulation()
@@ -142,7 +142,7 @@ final class AutocompleteMotionController {
 
   /// Publishes `nextFrame` when it differs from `currentFrame`. When `deferPublish`
   /// is set (such as from `.onChange(of: store.autocomplete)` mid-reducer), the
-  /// `@Observable` write is coalesced onto the main runloop right after the
+  /// `@Perceptible` write is coalesced onto the main runloop right after the
   /// active reducer and `UpdateGroup` unwind, avoiding a synchronous nested
   /// `GraphHost.flushTransactions()` on a phone's 1 MB main-thread stack.
   @discardableResult

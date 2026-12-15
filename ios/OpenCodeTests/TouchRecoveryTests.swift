@@ -340,7 +340,7 @@ struct TouchRecoveryTests {
     #expect(fixture.model.dismissals == 1)
   }
 
-  @Observable final class SheetModel {
+  @Perceptible final class SheetModel {
     var isPresented = false
     var dismissals = 0
   }

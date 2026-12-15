@@ -1,9 +1,9 @@
 import Foundation
-import Observation
+import Perception
 import UIKit
 import UniformTypeIdentifiers
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class ShareModel {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
 
@@ -42,7 +42,7 @@ final class ShareModel {
   private let credentials: ShareCredentials?
   private let store: ShareHandoffStore?
   private let sender: (OpenCodeServer) -> ShareSender
-  @ObservationIgnored var onDictationSendReady: (() -> Void)?
+  @PerceptionIgnored var onDictationSendReady: (() -> Void)?
   var images: [SharedImage] = []
   var files: [ComposerStagedFile] = []
   /// Shared text and links, in the order they were shared.

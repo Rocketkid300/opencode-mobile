@@ -99,7 +99,7 @@ struct ComposerExpansion {
 
 /// How far an expansion's glass reaches (the model value it animates to).
 @MainActor
-@Observable
+@Perceptible
 final class ComposerExpansionReach {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   var value: CGFloat = 0

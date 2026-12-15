@@ -44,7 +44,7 @@ enum OnePickerPerfProbe {
 /// glass, the panel's frame and the composer's fade), so 120 Hz steps never
 /// invalidate `SessionView`, the composer or the catalog.
 @MainActor
-@Observable
+@Perceptible
 final class OnePickerMotion {
   nonisolated deinit {}
 
@@ -56,7 +56,7 @@ final class OnePickerMotion {
 }
 
 @MainActor
-@Observable
+@Perceptible
 final class OnePickerController {
   nonisolated deinit {}
 
@@ -75,16 +75,16 @@ final class OnePickerController {
 
   /// Stepped every frame, so unobserved: views read the coarse mirrors below
   /// (`isShown`, `isOpen`, `detent`, `isDragging`), set only when they change.
-  @ObservationIgnored private(set) var simulation = OnePickerSimulation() {
+  @PerceptionIgnored private(set) var simulation = OnePickerSimulation() {
     didSet { syncObservedPhase() }
   }
   /// Unobserved; leaves read it through `motion`.
-  @ObservationIgnored private(set) var pose = OnePickerController.idlePose {
+  @PerceptionIgnored private(set) var pose = OnePickerController.idlePose {
     didSet {
       if motion.pose != pose { motion.pose = pose }
     }
   }
-  @ObservationIgnored let motion = OnePickerMotion(pose: OnePickerController.idlePose)
+  @PerceptionIgnored let motion = OnePickerMotion(pose: OnePickerController.idlePose)
 
   private(set) var isShown = false
   private(set) var isOpen = false
@@ -97,7 +97,7 @@ final class OnePickerController {
   /// Sections frozen during fold-out so nothing shifts while closing.
   var frozenSections: [ModelPickerSection]?
   /// The list's catalog, kept across openings (`OnePickerCatalogPrewarm`).
-  @ObservationIgnored let catalogCache = OnePickerCatalogCache()
+  @PerceptionIgnored let catalogCache = OnePickerCatalogCache()
   /// Incremented on each open from closed so the collection view starts at top.
   private(set) var openGeneration: Int = 0
   /// Incremented on every open and close so `-lab-glass-trace` refreshes both phases.
@@ -105,40 +105,40 @@ final class OnePickerController {
   private(set) var thresholdHapticCount: Int = 0
 
   /// Chip & composer frames in `AttachmentMenuAnchors.space`.
-  @ObservationIgnored var chipFrame: CGRect = .zero
-  @ObservationIgnored var latestViewportInSpace = CGRect(x: 0, y: 0, width: 402, height: 874)
-  @ObservationIgnored var openedFromComposer: CGRect = .zero
-  @ObservationIgnored var restingBottomComposer: CGRect = .zero
+  @PerceptionIgnored var chipFrame: CGRect = .zero
+  @PerceptionIgnored var latestViewportInSpace = CGRect(x: 0, y: 0, width: 402, height: 874)
+  @PerceptionIgnored var openedFromComposer: CGRect = .zero
+  @PerceptionIgnored var restingBottomComposer: CGRect = .zero
 
   /// Whether the search bar inside One Picker holds keyboard focus.
   var searchFocused = false
   /// Whether the composer's message field had focus when One Picker opened.
   var restoresComposerFocus = false
   /// Set when closing transfers responder directly from Search back to the composer.
-  @ObservationIgnored var handedKeyboardToComposer = false
+  @PerceptionIgnored var handedKeyboardToComposer = false
 
-  @ObservationIgnored var onDidSettleClosed: (() -> Void)?
+  @PerceptionIgnored var onDidSettleClosed: (() -> Void)?
   #if DEBUG
-  @ObservationIgnored var transcriptVisualOffset: (() -> CGFloat?)?
+  @PerceptionIgnored var transcriptVisualOffset: (() -> CGFloat?)?
   let integrityMonitor = OnePickerIntegrityMonitor()
   #endif
 
-  @ObservationIgnored private var keyboardObserver: NSObjectProtocol?
-  @ObservationIgnored private weak var keyboardCurveProbe: UIView?
-  @ObservationIgnored weak var composerProbeView: UIView?
-  @ObservationIgnored weak var keyboardGuideMarkerView: UIView?
+  @PerceptionIgnored private var keyboardObserver: NSObjectProtocol?
+  @PerceptionIgnored private weak var keyboardCurveProbe: UIView?
+  @PerceptionIgnored weak var composerProbeView: UIView?
+  @PerceptionIgnored weak var keyboardGuideMarkerView: UIView?
   #if DEBUG
-  @ObservationIgnored weak var glassHostView: UIView?
-  @ObservationIgnored weak var glassProbeView: UIView?
-  @ObservationIgnored weak var chipProbeView: UIView?
+  @PerceptionIgnored weak var glassHostView: UIView?
+  @PerceptionIgnored weak var glassProbeView: UIView?
+  @PerceptionIgnored weak var chipProbeView: UIView?
   #endif
-  @ObservationIgnored private var awaitsKeyboardCloseSync = false
-  @ObservationIgnored private(set) var ignoresDragUntilRelease = false
-  @ObservationIgnored private var closeSyncWaitElapsed: CGFloat = 0
-  @ObservationIgnored var windowFrameInSpace: CGRect = .zero
-  @ObservationIgnored private var windowCoordinateSpace: UICoordinateSpace?
-  @ObservationIgnored private var launchGeneration: Int = 0
-  @ObservationIgnored private lazy var displayLink = MotionDisplayLink(surface: "onePicker.morph") { [weak self] tick in
+  @PerceptionIgnored private var awaitsKeyboardCloseSync = false
+  @PerceptionIgnored private(set) var ignoresDragUntilRelease = false
+  @PerceptionIgnored private var closeSyncWaitElapsed: CGFloat = 0
+  @PerceptionIgnored var windowFrameInSpace: CGRect = .zero
+  @PerceptionIgnored private var windowCoordinateSpace: UICoordinateSpace?
+  @PerceptionIgnored private var launchGeneration: Int = 0
+  @PerceptionIgnored private lazy var displayLink = MotionDisplayLink(surface: "onePicker.morph") { [weak self] tick in
     guard let self else { return .stop }
     return self.stepFrame(dt: tick.dt)
   }
@@ -178,7 +178,7 @@ final class OnePickerController {
   func liveComposerPresentationRectInSpace() -> CGRect? {
     composerRectSource?() ?? presentationRectInSpace(of: composerProbeView, minWidth: 40, minHeight: 20)
   }
-  @ObservationIgnored var composerRectSource: (() -> CGRect?)?
+  @PerceptionIgnored var composerRectSource: (() -> CGRect?)?
 
   func liveKeyboardGuideBottomInSpace() -> CGFloat? {
     guard let marker = keyboardGuideMarkerView, let window = marker.window else { return nil }

@@ -1,6 +1,6 @@
 import ComposableArchitecture
 import Foundation
-import Observation
+import Perception
 import Testing
 @testable import OpenCode
 
@@ -338,7 +338,7 @@ struct DiagnosticsRecorderTests {
     let env = SessionHeaderStyle.Environment(osVersion: "27.0")
     let resolved = SessionHeaderStyle.shipped.resolved(for: env)
     let invalidations = LockIsolated(0)
-    withObservationTracking {
+    withPerceptionTracking {
       _ = recorder.lastHeaderResolution
     } onChange: {
       invalidations.withValue { $0 += 1 }
@@ -348,7 +348,7 @@ struct DiagnosticsRecorderTests {
     #expect(recorder.lastHeaderResolution?.environment == env)
     #expect(recorder.lastHeaderResolution?.resolved == resolved)
 
-    withObservationTracking {
+    withPerceptionTracking {
       _ = recorder.lastHeaderResolution
     } onChange: {
       invalidations.withValue { $0 += 1 }

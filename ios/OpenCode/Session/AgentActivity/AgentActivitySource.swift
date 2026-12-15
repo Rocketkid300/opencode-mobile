@@ -619,7 +619,7 @@ nonisolated enum AgentActivityShowcase {
 /// `.showcase` plays the showcase, `.live` lets go, and `.preview` toggles a
 /// 120 pt glyph over the session.
 @MainActor
-@Observable
+@Perceptible
 final class AgentActivityLab {
   static let shared = AgentActivityLab()
 

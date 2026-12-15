@@ -17,7 +17,7 @@ struct ComposerGeometryScope<Content: View>: View {
   }
 }
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class ComposerMeasuredGeometry {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   var height: CGFloat = 0
@@ -26,7 +26,7 @@ final class ComposerMeasuredGeometry {
 /// Photo-only geometry is observed by the overlay/composer scopes. Keeping
 /// these as root @State made every close mutation rebuild SessionView, including
 /// its transcript and header, during Observation's synchronous transaction flush.
-@MainActor @Observable
+@MainActor @Perceptible
 final class PhotoSheetPresentation {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   var source = CGRect.zero

@@ -1,5 +1,5 @@
 import ComposableArchitecture
-import Observation
+import Perception
 import SwiftUI
 import UIKit
 
@@ -326,7 +326,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
     dirty = []
 
     if part.contains(.reveal) {
-      let (offset, progress) = withObservationTracking {
+      let (offset, progress) = withPerceptionTracking {
         (timeReveal.offset, timeReveal.progress)
       } onChange: { [weak self] in self?.changed(.reveal) }
       // A reveal that ended while the drawer was shut is over before it
@@ -338,7 +338,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
     if part.contains(.shortcuts) || !hasApplied {
       let catchUpFallback = model.shortcuts.showsCatchUp
       let whatsNewFallback = model.shortcuts.showsWhatsNew
-      let now = withObservationTracking {
+      let now = withPerceptionTracking {
         // Read the slots whatever the fallback says: before its first sync
         // the motion reads nothing observable, and the sync that mounts
         // Catch Up has to bring the list back here.
@@ -360,7 +360,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
     let lifted = liftedID
     let mounted = self.mounted
     builds += 1
-    let (next, shortcutInputs) = withObservationTracking {
+    let (next, shortcutInputs) = withPerceptionTracking {
       let state = store.state
       let model = DrawerListModel.build(
         state: state, inputs: inputs, liftedID: lifted,

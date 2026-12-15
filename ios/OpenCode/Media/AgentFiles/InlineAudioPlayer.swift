@@ -361,10 +361,10 @@ private final class AVInlineAudioHandle: InlineAudioPlayerHandle {
 
 // MARK: - Single-active inline audio controller
 
-/// Plain `@MainActor @Observable` playback coordinator for transcript audio cards.
+/// Plain `@MainActor @Perceptible` playback coordinator for transcript audio cards.
 /// Lives outside TCA stores so periodic time updates and scrubber drags never flood reducers.
 /// At most one clip plays at a time; starting clip B automatically pauses clip A.
-@MainActor @Observable
+@MainActor @Perceptible
 final class InlineAudioPlayerController {
   fileprivate static let shared = InlineAudioPlayerController()
 
@@ -500,21 +500,21 @@ final class InlineAudioPlayerController {
   private var failedKeys: Set<Key> = []
 
   /// Lazy provider of tool-call fallback paths from the visible transcript (called only on tap).
-  @ObservationIgnored var fallbackPathsProvider: (@MainActor () -> [String])?
+  @PerceptionIgnored var fallbackPathsProvider: (@MainActor () -> [String])?
 
-  @ObservationIgnored private let audioOwner: AudioSessionOwner
-  @ObservationIgnored private let audio: MediaPlaybackAudio
-  @ObservationIgnored private let haptics: HapticsClient
-  @ObservationIgnored private let backend: InlineAudioPlayerBackend
-  @ObservationIgnored private let teardownBox = TeardownBox()
-  @ObservationIgnored private var activeHandle: (any InlineAudioPlayerHandle)?
-  @ObservationIgnored private var activeSourceContext: (file: AgentFileReference, server: OpenCodeServer, directory: String?, fallbackPaths: [String])?
-  @ObservationIgnored private var activeDidFallbackFromStreaming = false
-  @ObservationIgnored private var activeWantsToPlay = false
-  @ObservationIgnored private var activeIsReady = false
-  @ObservationIgnored private var generation = 0
-  @ObservationIgnored private var activationToken = 0
-  @ObservationIgnored private var scrubbingKey: Key?
+  @PerceptionIgnored private let audioOwner: AudioSessionOwner
+  @PerceptionIgnored private let audio: MediaPlaybackAudio
+  @PerceptionIgnored private let haptics: HapticsClient
+  @PerceptionIgnored private let backend: InlineAudioPlayerBackend
+  @PerceptionIgnored private let teardownBox = TeardownBox()
+  @PerceptionIgnored private var activeHandle: (any InlineAudioPlayerHandle)?
+  @PerceptionIgnored private var activeSourceContext: (file: AgentFileReference, server: OpenCodeServer, directory: String?, fallbackPaths: [String])?
+  @PerceptionIgnored private var activeDidFallbackFromStreaming = false
+  @PerceptionIgnored private var activeWantsToPlay = false
+  @PerceptionIgnored private var activeIsReady = false
+  @PerceptionIgnored private var generation = 0
+  @PerceptionIgnored private var activationToken = 0
+  @PerceptionIgnored private var scrubbingKey: Key?
 
   init(
     audioOwner: AudioSessionOwner? = nil,

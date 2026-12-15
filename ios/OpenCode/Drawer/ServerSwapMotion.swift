@@ -37,7 +37,7 @@ extension ServerSwapTarget {
 /// everything leaving on `collapse`, and the underline fades on `dim`. Only
 /// the chain's lag (`ServerFlowTunables.chainLag`) is its own. Under Reduce
 /// Motion nothing travels, so each runs on `Motion.reduced`, a cross-fade.
-@MainActor @Observable
+@MainActor @Perceptible
 final class ServerSwapMotion {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
 
@@ -62,7 +62,7 @@ final class ServerSwapMotion {
   private(set) var underlineFill: CGFloat = 0
 
   /// Called each frame the rows move.
-  @ObservationIgnored var onFrame: (() -> Void)?
+  @PerceptionIgnored var onFrame: (() -> Void)?
 
   private struct Entry {
     let id: String
@@ -75,15 +75,15 @@ final class ServerSwapMotion {
     var opacity: CGFloat { ServerSwapMotion.opacity(at: position.value) }
   }
 
-  @ObservationIgnored private var entries: [Entry] = []
-  @ObservationIgnored private var chains: [String: [SpringSolver]] = [:]
-  @ObservationIgnored private var widths: [String: CGFloat] = [:]
-  @ObservationIgnored private var widthSpring: SpringSolver?
-  @ObservationIgnored private var cue = SpringSolver(.dim, positionEpsilon: 0.002, velocityEpsilon: 0.02)
-  @ObservationIgnored private var fill = SpringSolver(.layout, positionEpsilon: 0.002, velocityEpsilon: 0.02)
-  @ObservationIgnored private var reduceMotion = false
-  @ObservationIgnored private(set) var shown: ServerSwapTarget?
-  @ObservationIgnored private var link: MotionDisplayLink?
+  @PerceptionIgnored private var entries: [Entry] = []
+  @PerceptionIgnored private var chains: [String: [SpringSolver]] = [:]
+  @PerceptionIgnored private var widths: [String: CGFloat] = [:]
+  @PerceptionIgnored private var widthSpring: SpringSolver?
+  @PerceptionIgnored private var cue = SpringSolver(.dim, positionEpsilon: 0.002, velocityEpsilon: 0.02)
+  @PerceptionIgnored private var fill = SpringSolver(.layout, positionEpsilon: 0.002, velocityEpsilon: 0.02)
+  @PerceptionIgnored private var reduceMotion = false
+  @PerceptionIgnored private(set) var shown: ServerSwapTarget?
+  @PerceptionIgnored private var link: MotionDisplayLink?
 
   /// A position this far from rest is fully faded.
   nonisolated static let fadeAt: CGFloat = 0.7

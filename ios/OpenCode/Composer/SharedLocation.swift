@@ -677,7 +677,7 @@ nonisolated private final class SharedLocationSnapshots: @unchecked Sendable {
 /// (`-lab-location-trace` or `-lab-location-fixture`), recording `(scale,
 /// opacity, height, resolvedProgress, ms)` across entrance, location
 /// resolution, and removal (`location-attachment-trace`).
-@MainActor @Observable
+@MainActor @Perceptible
 final class LocationAttachmentTrace {
   nonisolated struct Sample: Equatable, Sendable {
     var scale: CGFloat
@@ -696,9 +696,9 @@ final class LocationAttachmentTrace {
   }
 
   private(set) var summary = ""
-  @ObservationIgnored private(set) var samples: [Sample] = []
-  @ObservationIgnored private var started: CFTimeInterval = 0
-  @ObservationIgnored private var isActive = false
+  @PerceptionIgnored private(set) var samples: [Sample] = []
+  @PerceptionIgnored private var started: CFTimeInterval = 0
+  @PerceptionIgnored private var isActive = false
 
   func begin() {
     guard Self.isEnabled || isActive else { return }

@@ -41,7 +41,7 @@ nonisolated enum PhotoFlightTunables {
 /// The flights in the air, on one display link. A plain object: it moves
 /// image layers directly each frame and changes observable state only when
 /// a flight starts or lands (what the composer and the tiles hide).
-@MainActor @Observable
+@MainActor @Perceptible
 final class PhotoFlights {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   /// Attachments whose flight hasn't landed: drawn by the flight, not the composer.
@@ -72,43 +72,43 @@ final class PhotoFlights {
     var isEphemeral = false
   }
 
-  @ObservationIgnored private var sources: [String: Source] = [:]
-  @ObservationIgnored var sheetViewport: CGRect = .zero
+  @PerceptionIgnored private var sources: [String: Source] = [:]
+  @PerceptionIgnored var sheetViewport: CGRect = .zero
   /// Each thumbnail's laid-out frame (window points), by attachment.
-  @ObservationIgnored private var slots: [UUID: CGRect] = [:]
+  @PerceptionIgnored private var slots: [UUID: CGRect] = [:]
   /// Each reserved attachment's owning import batch.
-  @ObservationIgnored private var reservationBatches: [UUID: UUID] = [:]
+  @PerceptionIgnored private var reservationBatches: [UUID: UUID] = [:]
   /// The attachments in the composer, in order.
-  @ObservationIgnored private var present: [UUID] = []
-  @ObservationIgnored private var rowChangedAt: CFTimeInterval = 0
+  @PerceptionIgnored private var present: [UUID] = []
+  @PerceptionIgnored private var rowChangedAt: CFTimeInterval = 0
   /// The message field rides with the thumbnails: how far its drawn place is
   /// from its laid-out one is how far theirs is (a keyboard carrying them).
-  @ObservationIgnored weak var anchor: UIView?
-  @ObservationIgnored private(set) var flights: [Flight] = []
-  @ObservationIgnored private var link: CADisplayLink?
-  @ObservationIgnored private var revealLink: CADisplayLink?
-  @ObservationIgnored private var lastTimestamp: CFTimeInterval?
-  @ObservationIgnored private var lastPeriod: CFTimeInterval = 0
+  @PerceptionIgnored weak var anchor: UIView?
+  @PerceptionIgnored private(set) var flights: [Flight] = []
+  @PerceptionIgnored private var link: CADisplayLink?
+  @PerceptionIgnored private var revealLink: CADisplayLink?
+  @PerceptionIgnored private var lastTimestamp: CFTimeInterval?
+  @PerceptionIgnored private var lastPeriod: CFTimeInterval = 0
   /// The flights are drawn in a window of their own over the app's and the
   /// keyboard's, so the keyboard rising never covers one; shown only while
   /// something flies.
-  @ObservationIgnored private var window: UIWindow?
-  @ObservationIgnored private var canvas: PhotoFlightCanvas?
-  @ObservationIgnored private var importing = false
+  @PerceptionIgnored private var window: UIWindow?
+  @PerceptionIgnored private var canvas: PhotoFlightCanvas?
+  @PerceptionIgnored private var importing = false
   /// The composer's frame (window points), laid out in the same pass as the
   /// thumbnails, so the two always agree.
-  @ObservationIgnored private var composerFrame: CGRect = .zero
+  @PerceptionIgnored private var composerFrame: CGRect = .zero
   /// Where the composer will rest (window points) while the keyboard comes
   /// back: until it's there, slots are aimed at where they'll be with it,
   /// never at where the composer waits under the sheet.
-  @ObservationIgnored private(set) var restingComposer: CGRect?
-  @ObservationIgnored private var restingSince: CFTimeInterval = 0
+  @PerceptionIgnored private(set) var restingComposer: CGRect?
+  @PerceptionIgnored private var restingSince: CFTimeInterval = 0
   /// How long a flight waits for the composer to come to rest before it
   /// follows the composer where it is.
   static let restingPatience: CFTimeInterval = 1.2
   /// Every drawn frame of this batch, while Motion Watch or the lab trace
   /// listens (`PhotoFlightAudit`); nothing is kept otherwise.
-  @ObservationIgnored private var recorder: PhotoFlightRecorder?
+  @PerceptionIgnored private var recorder: PhotoFlightRecorder?
 
   /// The thumbnails' size and corners (`SessionView.attachmentThumbnail`).
   static let slotSide: CGFloat = 76

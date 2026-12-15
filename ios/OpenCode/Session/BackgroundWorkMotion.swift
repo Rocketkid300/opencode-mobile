@@ -280,13 +280,13 @@ nonisolated struct BackgroundWorkDrag: Equatable, Sendable {
 /// Drives interactive dragging, 120 Hz `SpringSolver` return-to-open, threshold
 /// haptics, and mid-return regrab on `BackgroundWorkPresentation`.
 @MainActor
-@Observable
+@Perceptible
 final class BackgroundWorkDragController {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   private(set) var drag = BackgroundWorkDrag()
-  @ObservationIgnored private var returnSolver = SpringSolver(.release, positionEpsilon: 0.15, velocityEpsilon: 2.0)
-  @ObservationIgnored private var returnLink: MotionDisplayLink?
-  @ObservationIgnored private let haptics: HapticsClient
+  @PerceptionIgnored private var returnSolver = SpringSolver(.release, positionEpsilon: 0.15, velocityEpsilon: 2.0)
+  @PerceptionIgnored private var returnLink: MotionDisplayLink?
+  @PerceptionIgnored private let haptics: HapticsClient
 
   init(haptics: HapticsClient? = nil) {
     if let haptics {

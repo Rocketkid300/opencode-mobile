@@ -72,19 +72,19 @@ enum FloatingCallTouchArea: Equatable {
 /// the experiment. The drawer reports its Call button and the session screen
 /// its composer (in screen space); the overlay reads them.
 @MainActor
-@Observable
+@Perceptible
 final class FloatingCallCenter {
   static let shared = FloatingCallCenter()
 
   /// Where the drawer's Call button was when it was tapped: the break-out
   /// starts there. Taken once; a call started any other way appears at its
   /// rest, or out of the drawer's button while the drawer is open.
-  @ObservationIgnored var breakoutFrom: CGRect?
+  @PerceptionIgnored var breakoutFrom: CGRect?
   /// A circle on the drawer's Call button glyph, where it stands while the
   /// drawer offers or shows a call; nil otherwise.
-  @ObservationIgnored var drawerCallButton: CGRect?
+  @PerceptionIgnored var drawerCallButton: CGRect?
   /// The phone's drawer is open over the session: its composer is out of sight.
-  @ObservationIgnored var isDrawerOpen = false
+  @PerceptionIgnored var isDrawerOpen = false
   /// Where a call ending now lands: with the drawer open its Call button;
   /// otherwise nowhere, so the call fades where it rests. The session
   /// screen has no call button.
@@ -112,7 +112,7 @@ final class FloatingCallCenter {
   /// room for it while it rests on the composer (`orbClearance`).
   var place: FloatingCallPlace?
   /// The overlay's width, to tell a composer at rest from one sliding with the drawer.
-  @ObservationIgnored var screenWidth: CGFloat = 0
+  @PerceptionIgnored var screenWidth: CGFloat = 0
   /// A hung-up call's shape is still on its way into the call button: its
   /// window keeps it until it lands, however soon the call itself goes.
   var isLanding = false
@@ -121,7 +121,7 @@ final class FloatingCallCenter {
   /// tunes it live instead of a preview).
   private(set) var hasCall = false
   /// The scenes' anchors floating a call: one closing leaves the others'.
-  @ObservationIgnored private var callAnchors: Set<ObjectIdentifier> = []
+  @PerceptionIgnored private var callAnchors: Set<ObjectIdentifier> = []
 
   func noteCall(_ has: Bool, in anchor: ObjectIdentifier) {
     if has { callAnchors.insert(anchor) } else { callAnchors.remove(anchor) }

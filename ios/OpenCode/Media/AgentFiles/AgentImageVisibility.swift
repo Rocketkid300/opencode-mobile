@@ -186,7 +186,7 @@ final class AgentImageRowAnchor {
 /// everything below an image holds still on screen while the row's edge
 /// eases, as the rows below do. Block IDs run in reading order within a row.
 @MainActor
-@Observable
+@Perceptible
 final class AgentImageRowGrowth {
   /// Growth still to come per image block, as drawn: the shares following
   /// the row's growth, plus changes it hasn't measured yet.
@@ -194,13 +194,13 @@ final class AgentImageRowGrowth {
   /// Shares following the row's current growth, as they were when it was
   /// last rebased, and how much it had still to grow then: each eases by the
   /// row's own progress, whatever its sign.
-  @ObservationIgnored private var following: [Int: CGFloat] = [:]
-  @ObservationIgnored private var followingNow: [Int: CGFloat] = [:]
-  @ObservationIgnored private var baseRemaining: CGFloat?
+  @PerceptionIgnored private var following: [Int: CGFloat] = [:]
+  @PerceptionIgnored private var followingNow: [Int: CGFloat] = [:]
+  @PerceptionIgnored private var baseRemaining: CGFloat?
   /// Changes reported that no growth of the row has taken up yet: held whole.
-  @ObservationIgnored private var unmeasured: [Int: CGFloat] = [:]
-  @ObservationIgnored private var unmeasuredSince: TimeInterval?
-  @ObservationIgnored private var growthBegan: TimeInterval = -.infinity
+  @PerceptionIgnored private var unmeasured: [Int: CGFloat] = [:]
+  @PerceptionIgnored private var unmeasuredSince: TimeInterval?
+  @PerceptionIgnored private var growthBegan: TimeInterval = -.infinity
 
   /// A report this soon after a growth began belongs to it.
   static let joinWindow: TimeInterval = 0.1

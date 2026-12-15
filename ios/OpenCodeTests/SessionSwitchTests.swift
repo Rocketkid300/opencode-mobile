@@ -724,7 +724,7 @@ struct SessionSwitchTests {
       cachedItems: [.userText(id: "c1", text: "Cached")]
     )
     var invalidated = false
-    withObservationTracking {
+    withPerceptionTracking {
       _ = detail.isTranscriptLoading
     } onChange: {
       MainActor.assumeIsolated { invalidated = true }
@@ -1095,11 +1095,11 @@ struct SessionSwitchTests {
     picker.handedKeyboardToComposer = true
     #expect(picker.simulation.phase == .closed)
     picker.reset()
-    #expect(!picker.handedKeyboardToComposer, "OnePickerController.reset() must clear transient @ObservationIgnored state even when phase is .closed")
+    #expect(!picker.handedKeyboardToComposer, "OnePickerController.reset() must clear transient @PerceptionIgnored state even when phase is .closed")
 
     let inlinePhotos = InlinePhotoSelection()
     var invalidated = false
-    withObservationTracking {
+    withPerceptionTracking {
       _ = inlinePhotos.items
     } onChange: {
       MainActor.assumeIsolated { invalidated = true }

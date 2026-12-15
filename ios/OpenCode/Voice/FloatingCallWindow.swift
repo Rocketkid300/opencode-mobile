@@ -4,7 +4,7 @@ import UIKit
 
 /// The call the floating window shows, while it floats.
 @MainActor
-@Observable
+@Perceptible
 final class FloatingCallWindowContent {
   var call: StoreOf<VoiceFeature>? {
     didSet { if let call { last = call } }
@@ -16,10 +16,10 @@ final class FloatingCallWindowContent {
   var scenePhase: ScenePhase = .active
   /// What takes touches in this window; everything else reaches the app
   /// beneath. Each scene's window has its own.
-  @ObservationIgnored var touchArea: FloatingCallTouchArea = .none
+  @PerceptionIgnored var touchArea: FloatingCallTouchArea = .none
   /// The window floating the call: its scene's keyboard is the one that
   /// matters, measured in its space.
-  @ObservationIgnored weak var hostWindow: UIWindow?
+  @PerceptionIgnored weak var hostWindow: UIWindow?
 }
 
 extension EnvironmentValues {

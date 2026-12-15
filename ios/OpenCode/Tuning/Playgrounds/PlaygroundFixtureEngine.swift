@@ -1,7 +1,7 @@
 #if !APP_STORE
 import ComposableArchitecture
 import Foundation
-import Observation
+import Perception
 import Sharing
 
 import SwiftUI
@@ -10,7 +10,7 @@ import UIKit
 /// Self-contained in-process fixture engine implementing `OpenCodeClient` over
 /// deterministic Swift fixture data and a broadcast `OpenCodeServerEvent` stream.
 @MainActor
-@Observable
+@Perceptible
 final class PlaygroundFixtureEngine {
   nonisolated static let server = OpenCodeServer(
     url: "https://playground.opencode.invalid",
@@ -126,13 +126,13 @@ final class PlaygroundFixtureEngine {
   }
   nonisolated static let replayDidChange = Notification.Name("OpenCodePlaygroundReplayDidChange")
 
-  @ObservationIgnored nonisolated let eventSubscribers = LockIsolated<[UUID: AsyncThrowingStream<OpenCodeServerEvent, any Error>.Continuation]>([:])
-  @ObservationIgnored var activeReplayTask: Task<Void, Never>?
-  @ObservationIgnored var audioAnimationTask: Task<Void, Never>?
-  @ObservationIgnored var panelTask: Task<Void, Never>?
-  @ObservationIgnored var shellStartTime = Date.now
-  @ObservationIgnored var replayCounter = 0
-  @ObservationIgnored var transcriptPreset: TranscriptPlaygroundPreset = .allRows
+  @PerceptionIgnored nonisolated let eventSubscribers = LockIsolated<[UUID: AsyncThrowingStream<OpenCodeServerEvent, any Error>.Continuation]>([:])
+  @PerceptionIgnored var activeReplayTask: Task<Void, Never>?
+  @PerceptionIgnored var audioAnimationTask: Task<Void, Never>?
+  @PerceptionIgnored var panelTask: Task<Void, Never>?
+  @PerceptionIgnored var shellStartTime = Date.now
+  @PerceptionIgnored var replayCounter = 0
+  @PerceptionIgnored var transcriptPreset: TranscriptPlaygroundPreset = .allRows
   /// Optional deterministic seed for scenario replays; when set, fixture dates
   /// and counters are anchored to `PlaygroundScenario.baseDate(seed:)`.
   var activeSeed: UInt64?
@@ -155,7 +155,7 @@ final class PlaygroundFixtureEngine {
   var pendingInputsBySession: [String: [OpenCodePendingInput]] = [:]
   var pendingRequestsBySession: [String: OpenCodePendingRequests] = [:]
   var seededAttentionIDs: Set<String> = []
-  @ObservationIgnored nonisolated let isOfflineFlag = LockIsolated(false)
+  @PerceptionIgnored nonisolated let isOfflineFlag = LockIsolated(false)
   var isOffline: Bool {
     get { isOfflineFlag.value }
     set { isOfflineFlag.setValue(newValue) }

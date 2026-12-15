@@ -5,7 +5,7 @@ import SwiftUI
 /// The newest photos for the New Plus Menu (OC-354), shared by the photo
 /// sheet and the recent strip a hold on + shows, and the photos picked in
 /// the sheet, in tap order.
-@MainActor @Observable
+@MainActor @Perceptible
 final class PlusPhotoLibrary {
   struct ThumbnailCacheKey: Hashable, Sendable {
     let id: String
@@ -33,24 +33,24 @@ final class PlusPhotoLibrary {
   static let maxCachedThumbnails = 72
   static let gridThumbnailSide: CGFloat = 140
 
-  @ObservationIgnored @Dependency(\.photoLibrary) private var dependencyClient
-  @ObservationIgnored private var clientOverride: PhotoLibraryClient?
+  @PerceptionIgnored @Dependency(\.photoLibrary) private var dependencyClient
+  @PerceptionIgnored private var clientOverride: PhotoLibraryClient?
   private var client: PhotoLibraryClient { clientOverride ?? dependencyClient }
-  @ObservationIgnored @Dependency(\.openURL) private var openURL
-  @ObservationIgnored @Dependency(\.haptics) private var haptics
-  @ObservationIgnored nonisolated(unsafe) private var watch: Task<Void, Never>?
-  @ObservationIgnored nonisolated(unsafe) private var warmupTask: Task<Void, Never>?
-  @ObservationIgnored nonisolated(unsafe) private var primeTask: Task<Void, Never>?
-  @ObservationIgnored private let memoryWarning = MemoryWarningObserver()
-  @ObservationIgnored private var generation: UInt64 = 0
-  @ObservationIgnored private var contentGeneration: UInt64 = 0
-  @ObservationIgnored private var reloadGeneration: UInt64 = 0
+  @PerceptionIgnored @Dependency(\.openURL) private var openURL
+  @PerceptionIgnored @Dependency(\.haptics) private var haptics
+  @PerceptionIgnored nonisolated(unsafe) private var watch: Task<Void, Never>?
+  @PerceptionIgnored nonisolated(unsafe) private var warmupTask: Task<Void, Never>?
+  @PerceptionIgnored nonisolated(unsafe) private var primeTask: Task<Void, Never>?
+  @PerceptionIgnored private let memoryWarning = MemoryWarningObserver()
+  @PerceptionIgnored private var generation: UInt64 = 0
+  @PerceptionIgnored private var contentGeneration: UInt64 = 0
+  @PerceptionIgnored private var reloadGeneration: UInt64 = 0
   private var photosByID: [String: LibraryPhoto] = [:]
   /// The newest photos as read, videos included; `photos` is what's shown.
-  @ObservationIgnored private var fetched: [LibraryPhoto] = []
-  @ObservationIgnored private var includesVideos = true
-  @ObservationIgnored private var thumbnails: [ThumbnailCacheKey: UIImage] = [:]
-  @ObservationIgnored private var thumbnailOrder: [ThumbnailCacheKey] = []
+  @PerceptionIgnored private var fetched: [LibraryPhoto] = []
+  @PerceptionIgnored private var includesVideos = true
+  @PerceptionIgnored private var thumbnails: [ThumbnailCacheKey: UIImage] = [:]
+  @PerceptionIgnored private var thumbnailOrder: [ThumbnailCacheKey] = []
 
   var canRead: Bool { access.canRead }
 
@@ -529,11 +529,11 @@ struct PlusPhotoSheetDetent: Equatable, Sendable {
 /// Cancels tile and camera taps while a sheet drag is in flight and for 80 ms
 /// after it ends, without sticking if a drag begins and ends within one frame
 /// or clearing mid-drag if a second drag starts within 80 ms.
-@MainActor @Observable
+@MainActor @Perceptible
 final class PlusPhotoSheetTapSuppression {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   private(set) var isSuppressed = false
-  @ObservationIgnored private var tapSuppressionTask: Task<Void, Never>?
+  @PerceptionIgnored private var tapSuppressionTask: Task<Void, Never>?
 
   func beginDrag() {
     tapSuppressionTask?.cancel()

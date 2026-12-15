@@ -49,7 +49,7 @@ struct VideoFrameCaptureTests {
     // A playable audio-only asset becomes ready but cannot supply a video frame.
     let url = try #require(Bundle.main.url(forResource: "send", withExtension: "caf"))
     let ready = XCTestExpectation(description: "Draw observes the ready item")
-    withObservationTracking { _ = playback.isItemReady } onChange: { ready.fulfill() }
+    withPerceptionTracking { _ = playback.isItemReady } onChange: { ready.fulfill() }
     playback.player.isMuted = true
     playback.player.replaceCurrentItem(with: AVPlayerItem(url: url))
     let result = await XCTWaiter.fulfillment(of: [ready], timeout: 5)

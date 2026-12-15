@@ -1,7 +1,7 @@
 import CryptoKit
 import Foundation
 import ImageIO
-import Observation
+import Perception
 
 import UIKit
 
@@ -24,7 +24,7 @@ nonisolated struct AgentImageSighting: Hashable, Sendable {
 /// again there too, and a read that failed on the way is retried with
 /// backoff while it's on screen.
 @MainActor
-@Observable
+@Perceptible
 final class AgentImagePreviews {
   static let shared = AgentImagePreviews(
     shouldDeferPrefetch: { NetworkPathMonitor.shared.shouldDeferLargePrefetch }
@@ -116,47 +116,47 @@ final class AgentImagePreviews {
   /// Called before an entry's change reaches any view when it changes the
   /// layout (a shape becoming known, a file turning out missing), so the
   /// list can ease the rows it's in.
-  @ObservationIgnored var onLayoutChange: ((Key) -> Void)?
-  @ObservationIgnored private var images = NSCache<NSString, UIImage>()
+  @PerceptionIgnored var onLayoutChange: ((Key) -> Void)?
+  @PerceptionIgnored private var images = NSCache<NSString, UIImage>()
   /// Pixels on screen now: the cache may let go of anything else.
-  @ObservationIgnored private var pinned: [Key: UIImage] = [:]
-  @ObservationIgnored private var requests: [Key: URLRequest] = [:]
-  @ObservationIgnored private var interest: [Key: Int] = [:]
-  @ObservationIgnored private var queue: [Key] = []
+  @PerceptionIgnored private var pinned: [Key: UIImage] = [:]
+  @PerceptionIgnored private var requests: [Key: URLRequest] = [:]
+  @PerceptionIgnored private var interest: [Key: Int] = [:]
+  @PerceptionIgnored private var queue: [Key] = []
   /// Markers in view (not just in the margin) per key: their reads go first.
-  @ObservationIgnored private var inView: [Key: Int] = [:]
-  @ObservationIgnored private var reads: [Key: Read] = [:]
-  @ObservationIgnored private var nextReadID = 0
+  @PerceptionIgnored private var inView: [Key: Int] = [:]
+  @PerceptionIgnored private var reads: [Key: Read] = [:]
+  @PerceptionIgnored private var nextReadID = 0
   /// Sightings a read has answered: they don't read again.
-  @ObservationIgnored private var fresh: Set<AgentImageSighting> = []
+  @PerceptionIgnored private var fresh: Set<AgentImageSighting> = []
   /// Sightings waiting for a read that starts after they were seen.
-  @ObservationIgnored private var unanswered: [Key: Set<AgentImageSighting>] = [:]
-  @ObservationIgnored private var validators: [Key: AgentImageValidators] = [:]
-  @ObservationIgnored private var failures: [Key: Int] = [:]
-  @ObservationIgnored private var retries: [Key: Task<Void, Never>] = [:]
+  @PerceptionIgnored private var unanswered: [Key: Set<AgentImageSighting>] = [:]
+  @PerceptionIgnored private var validators: [Key: AgentImageValidators] = [:]
+  @PerceptionIgnored private var failures: [Key: Int] = [:]
+  @PerceptionIgnored private var retries: [Key: Task<Void, Never>] = [:]
   /// Sightings a failed read didn't answer: the retry reads for them.
-  @ObservationIgnored private var retrying: [Key: Set<AgentImageSighting>] = [:]
-  @ObservationIgnored private let sizes: AgentImageSizeCache
-  @ObservationIgnored private let loader: Loader
-  @ObservationIgnored private let prober: Prober
+  @PerceptionIgnored private var retrying: [Key: Set<AgentImageSighting>] = [:]
+  @PerceptionIgnored private let sizes: AgentImageSizeCache
+  @PerceptionIgnored private let loader: Loader
+  @PerceptionIgnored private let prober: Prober
   /// Keys probed this run: each is probed once (a new place rechecks with its read).
-  @ObservationIgnored private var probed: Set<Key> = []
-  @ObservationIgnored private var deadlines: [Key: Task<Void, Never>] = [:]
+  @PerceptionIgnored private var probed: Set<Key> = []
+  @PerceptionIgnored private var deadlines: [Key: Task<Void, Never>] = [:]
   /// Counts what full reads learned about each file's shape (a header, the
   /// whole file, a 404), so a probe that started before never overrides it.
   /// Galleries (a reply's block) that have shown something: they keep it
   /// while an image named later fetches its shape, across cell reloads.
-  @ObservationIgnored private var presented: Set<String> = []
-  @ObservationIgnored private var presentedOrder: [String] = []
-  @ObservationIgnored private var readEvents = 0
-  @ObservationIgnored private var lastReadEvent: [Key: Int] = [:]
-  @ObservationIgnored private let decoder: Decoder
-  @ObservationIgnored private let sleep: Sleep
-  @ObservationIgnored private let shouldDeferPrefetch: @Sendable () -> Bool
-  @ObservationIgnored private var constrainedOrder: [Key] = []
-  @ObservationIgnored private var constrainedRetries: [Key: Int] = [:]
-  @ObservationIgnored private var constrainedSightings: [Key: Set<AgentImageSighting>] = [:]
-  @ObservationIgnored private var pathTask: Task<Void, Never>?
+  @PerceptionIgnored private var presented: Set<String> = []
+  @PerceptionIgnored private var presentedOrder: [String] = []
+  @PerceptionIgnored private var readEvents = 0
+  @PerceptionIgnored private var lastReadEvent: [Key: Int] = [:]
+  @PerceptionIgnored private let decoder: Decoder
+  @PerceptionIgnored private let sleep: Sleep
+  @PerceptionIgnored private let shouldDeferPrefetch: @Sendable () -> Bool
+  @PerceptionIgnored private var constrainedOrder: [Key] = []
+  @PerceptionIgnored private var constrainedRetries: [Key: Int] = [:]
+  @PerceptionIgnored private var constrainedSightings: [Key: Set<AgentImageSighting>] = [:]
+  @PerceptionIgnored private var pathTask: Task<Void, Never>?
 
   init(
     sizes: AgentImageSizeCache = .live,
@@ -267,9 +267,9 @@ final class AgentImagePreviews {
 
   /// When a tile's pixel fade began, by media ID and arrival, kept here so a
   /// reloaded cell carries on (or shows settled pixels) rather than fading again.
-  @ObservationIgnored private var fadeStarts: [String: TimeInterval] = [:]
+  @PerceptionIgnored private var fadeStarts: [String: TimeInterval] = [:]
 
-  @ObservationIgnored private var tilesShown: [String: TimeInterval] = [:]
+  @PerceptionIgnored private var tilesShown: [String: TimeInterval] = [:]
 
   /// When the tile `mediaID` was first drawn this run (now, the first time).
   func tileFirstShown(_ mediaID: String, now: TimeInterval) -> TimeInterval {
@@ -293,8 +293,8 @@ final class AgentImagePreviews {
   /// Lists whose session is still opening: a gallery that couldn't show at
   /// its first sight waits for the opening to settle, then enters on the
   /// row's growth, rather than changing rows while the list lands.
-  @ObservationIgnored private let entranceHolds = NSHashTable<AnyObject>.weakObjects()
-  @ObservationIgnored private var publishedEntranceHold = false
+  @PerceptionIgnored private let entranceHolds = NSHashTable<AnyObject>.weakObjects()
+  @PerceptionIgnored private var publishedEntranceHold = false
   private var entranceHoldsRevision = 0
   var holdsEntrances: Bool {
     let _ = entranceHoldsRevision
@@ -319,7 +319,7 @@ final class AgentImagePreviews {
 
   /// Whether every image at `place` had a shape the first time it was drawn
   /// (remembered shapes): such a gallery shows from the first frame.
-  @ObservationIgnored private var firstSight: [String: Bool] = [:]
+  @PerceptionIgnored private var firstSight: [String: Bool] = [:]
 
   func readyAtFirstSight(_ place: String, ready: Bool) -> Bool {
     if let known = firstSight[place] { return known }
@@ -348,11 +348,11 @@ final class AgentImagePreviews {
   /// after its first before deciding their arrangement.
   static var bentoGather: Duration { shapeDeadline }
 
-  @ObservationIgnored private var bentos: [String: [BentoBatch]] = [:]
-  @ObservationIgnored private var bentoOrder: [String] = []
+  @PerceptionIgnored private var bentos: [String: [BentoBatch]] = [:]
+  @PerceptionIgnored private var bentoOrder: [String] = []
   /// When each gallery's undecided images were first seen.
-  @ObservationIgnored private var gatheringSince: [String: TimeInterval] = [:]
-  @ObservationIgnored private var gatherWakes: [String: Task<Void, Never>] = [:]
+  @PerceptionIgnored private var gatheringSince: [String: TimeInterval] = [:]
+  @PerceptionIgnored private var gatherWakes: [String: Task<Void, Never>] = [:]
   /// Bumped when a gallery's gathering ends with nothing else changing, so
   /// it decides (galleries read it).
   private(set) var bentoRevision = 0

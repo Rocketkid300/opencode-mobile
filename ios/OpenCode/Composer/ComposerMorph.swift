@@ -114,7 +114,7 @@ nonisolated enum ComposerMorphTunables {
 /// Whether a morph is open, and where it grows from. A plain object: the
 /// surface reads it, and only the surface redraws as a finger drags it.
 @MainActor
-@Observable
+@Perceptible
 final class ComposerMorph {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   /// `armed`: drawn on its source, its content built but not yet shown,
@@ -132,7 +132,7 @@ final class ComposerMorph {
   private(set) var bottomOpen = false
   /// Bumped on every open, close and reset: deferred work from an earlier
   /// one checks it and does nothing (`after`).
-  @ObservationIgnored private(set) var generation = 0
+  @PerceptionIgnored private(set) var generation = 0
   /// Open, its fold starting on the next turn (`launchThenFold`).
   private(set) var foldPending = false
 

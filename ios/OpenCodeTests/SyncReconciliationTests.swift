@@ -1,6 +1,6 @@
 import ComposableArchitecture
 import Foundation
-import Observation
+import Perception
 import Testing
 @testable import OpenCode
 
@@ -13,7 +13,7 @@ struct SyncReconciliationTests {
     var state = syncState([.userText(id: "u", text: "Hi"), first, notice, last])
     let original = state.items
     let writes = LockIsolated(0)
-    withObservationTracking { _ = state.items } onChange: { writes.withValue { $0 += 1 } }
+    withPerceptionTracking { _ = state.items } onChange: { writes.withValue { $0 += 1 } }
     let feature = SessionFeature()
     feature.applyAuthoritativeMessage([first, last], messageID: "m", to: &state)
     #expect(writes.value == 0, "Equal REST settlement must not enter the observed items mutation accessor")
@@ -28,7 +28,7 @@ struct SyncReconciliationTests {
     #expect(sameStorage(merged, items), "An identical window must reuse the loaded buffer, not rebuild history")
     var state = syncState(items)
     let writes = LockIsolated(0)
-    withObservationTracking { _ = state.items } onChange: { writes.withValue { $0 += 1 } }
+    withPerceptionTracking { _ = state.items } onChange: { writes.withValue { $0 += 1 } }
     SessionFeature().acceptWindow(window, into: &state)
     #expect(writes.value == 0)
     #expect(sameStorage(state.items, items))
@@ -40,7 +40,7 @@ struct SyncReconciliationTests {
     state.optimisticPromptIDs = ["prompt"]
     state.echoedPromptIDs = ["prompt"]
     let writes = LockIsolated(0)
-    withObservationTracking { _ = state.items } onChange: { writes.withValue { $0 += 1 } }
+    withPerceptionTracking { _ = state.items } onChange: { writes.withValue { $0 += 1 } }
     SessionFeature().applyAuthoritativeMessage([prompt], messageID: "prompt", to: &state)
     #expect(writes.value == 0)
     #expect(state.optimisticPromptIDs.isEmpty)

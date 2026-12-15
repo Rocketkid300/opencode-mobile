@@ -4,7 +4,7 @@ import UIKit
 // MARK: - Inline audio card (Option B1 — Refined Hairline)
 
 /// Full-width inline audio player rendered under assistant paragraphs for `.audio` files.
-/// Pure SwiftUI leaf: receives `Equatable` values, a plain `@Observable` controller from
+/// Pure SwiftUI leaf: receives `Equatable` values, a plain `@Perceptible` controller from
 /// the environment, and an `onOpen` closure (no TCA stores or `@Dependency` in cells).
 struct InlineAudioCard: View {
   let file: AgentFileReference

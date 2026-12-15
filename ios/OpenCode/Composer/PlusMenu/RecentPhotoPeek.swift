@@ -6,7 +6,7 @@ import SwiftUI
 /// along it picks one (a selection tick at each), and letting go adds it.
 /// Letting go off the strip adds nothing. Only shown when the library is
 /// already readable, so a hold never raises the access alert.
-@MainActor @Observable
+@MainActor @Perceptible
 final class RecentPhotoPeek {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   private(set) var isShown = false
@@ -21,7 +21,7 @@ final class RecentPhotoPeek {
     let frame: CGRect
   }
 
-  @ObservationIgnored @Dependency(\.haptics) private var haptics
+  @PerceptionIgnored @Dependency(\.haptics) private var haptics
 
   static let spacing: CGFloat = 8
   /// Between the composer's top and the strip's bottom.

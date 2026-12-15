@@ -1,6 +1,6 @@
 import Dependencies
 import Foundation
-import Observation
+import Perception
 
 /// What changed in a `TuningStore`, for the remote link.
 nonisolated enum TuningEvent: Equatable, Sendable {
@@ -38,7 +38,7 @@ nonisolated enum TuningEvent: Equatable, Sendable {
 /// time they're read while tuning is on, so the panel and the tune page list
 /// exactly what this build uses. Overrides persist across launches. Readable
 /// from any thread; SwiftUI bodies that read a value observe it.
-nonisolated final class TuningStore: Observable, Sendable {
+nonisolated final class TuningStore: Perceptible, Sendable {
   static let shared = TuningStore(defaults: .standard)
   static let storageKey = "tuning-overrides"
   static let hiddenGroupsKey = "tuning-hidden-groups"
@@ -66,7 +66,7 @@ nonisolated final class TuningStore: Observable, Sendable {
 
   private let enabled = Atomic<Bool>(false)
   private let state: Mutex<State>
-  private let registrar = ObservationRegistrar()
+  private let registrar = PerceptionRegistrar()
   private nonisolated(unsafe) let defaults: UserDefaults?
   let appBuild: String
 

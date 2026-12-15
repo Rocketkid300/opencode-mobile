@@ -37,40 +37,40 @@ extension EnvironmentValues {
 }
 
 @MainActor
-@Observable
+@Perceptible
 final class SessionScrollEdgeBridge {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
-  @ObservationIgnored let sendTransition = ComposerSendTransition()
-  @ObservationIgnored weak var scrollView: UIScrollView? {
+  @PerceptionIgnored let sendTransition = ComposerSendTransition()
+  @PerceptionIgnored weak var scrollView: UIScrollView? {
     didSet { onScrollViewChange?(scrollView) }
   }
-  @ObservationIgnored var onScrollViewChange: ((UIScrollView?) -> Void)?
+  @PerceptionIgnored var onScrollViewChange: ((UIScrollView?) -> Void)?
   /// The queued pill above the composer, in window coordinates, while it
   /// shows: steering messages moved to the queue and queued sends fly into it.
-  @ObservationIgnored var queuedPillFrame: CGRect?
+  @PerceptionIgnored var queuedPillFrame: CGRect?
   /// The composer capsule, in window coordinates: where a send the composer
   /// didn't snapshot (dictation's ↑, a send that waited for uploads) flies
   /// from, since the dictation bar takes the capsule's place.
-  @ObservationIgnored var composerFrame: CGRect?
+  @PerceptionIgnored var composerFrame: CGRect?
   /// Reports when `ComposerTopEdge` moves in the layout pass where SwiftUI
   /// updates the composer's top edge on screen.
-  @ObservationIgnored var onComposerTopMoved: (() -> Void)?
+  @PerceptionIgnored var onComposerTopMoved: (() -> Void)?
   /// Zero-height probe at the top edge of the composer's `safeAreaInset`
   /// stack, for measuring presentation-layer lock-step against transcript rows.
-  @ObservationIgnored weak var composerTopView: UIView?
+  @PerceptionIgnored weak var composerTopView: UIView?
   /// Holds and releases the transcript's bottom obstruction in place while a
   /// keyboard-replacing picker (`OnePickerSurface`) occupies the keyboard region.
-  @ObservationIgnored var onHoldKeyboardPlace: (() -> Void)?
-  @ObservationIgnored var onReleaseKeyboardPlace: ((_ expectingKeyboardReturn: Bool, _ animated: Bool) -> Void)?
+  @PerceptionIgnored var onHoldKeyboardPlace: (() -> Void)?
+  @PerceptionIgnored var onReleaseKeyboardPlace: ((_ expectingKeyboardReturn: Bool, _ animated: Bool) -> Void)?
   /// Playground hooks to trigger real UIKit disclosure and browse-to-jump
   /// motions on the live collection view.
-  @ObservationIgnored var onToggleSampleDisclosure: (() -> Void)?
-  @ObservationIgnored var onScrollUpForJump: (() -> Void)?
+  @PerceptionIgnored var onToggleSampleDisclosure: (() -> Void)?
+  @PerceptionIgnored var onScrollUpForJump: (() -> Void)?
   /// A vertical drag on a control floating over the transcript, which the
   /// transcript scrolls with (`passesDragsToTranscript`).
-  @ObservationIgnored var onBorrowedDrag: ((TranscriptListViewController.BorrowedDragEvent) -> Void)?
-  @ObservationIgnored private var workingRunStamps: [String: TimeInterval] = [:]
-  @ObservationIgnored private var workingRunOrder: [String] = []
+  @PerceptionIgnored var onBorrowedDrag: ((TranscriptListViewController.BorrowedDragEvent) -> Void)?
+  @PerceptionIgnored private var workingRunStamps: [String: TimeInterval] = [:]
+  @PerceptionIgnored private var workingRunOrder: [String] = []
   /// How far content has scrolled under the header, capped where the
   /// backdrop is fully revealed, so it doesn't change while reading.
   private(set) var scrolledUnderHeader: CGFloat = 0

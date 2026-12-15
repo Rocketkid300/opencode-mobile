@@ -1042,7 +1042,7 @@ struct CatchUpTests {
 
     // 2. Prefetching the Catch Up preview session ("newer") bumps previewRevision and notifies observers.
     let observedPrefetch = LockIsolated(false)
-    _ = withObservationTracking {
+    _ = withPerceptionTracking {
       previews.store(for: newer, in: store.state)
     } onChange: {
       observedPrefetch.setValue(true)
@@ -1060,7 +1060,7 @@ struct CatchUpTests {
 
     // 3. Refreshing the cached transcript for "newer" bumps previewRevision again and updates the preview store.
     let observedRefresh = LockIsolated(false)
-    _ = withObservationTracking {
+    _ = withPerceptionTracking {
       previews.store(for: newer, in: store.state)
     } onChange: {
       observedRefresh.setValue(true)

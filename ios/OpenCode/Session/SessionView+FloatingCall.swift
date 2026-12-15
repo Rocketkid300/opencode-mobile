@@ -76,7 +76,7 @@ extension RequestDockCall {
 /// (narrower on an iPad's wide pane). They change every frame the composer
 /// rides the keyboard, so only the `OrbClearance` leaves observe them, never
 /// `SessionView` (as `PhotoSheetPresentation` keeps the photo sheet's).
-@MainActor @Observable
+@MainActor @Perceptible
 final class OrbClearanceGeometry {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   var composer: CGRect = .zero

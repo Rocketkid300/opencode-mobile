@@ -1,13 +1,13 @@
 #if !APP_STORE
 import ComposableArchitecture
 import Foundation
-import Observation
+import Perception
 import Sharing
 
 /// Owns the isolated TCA store, in-memory storage dependencies, and lifecycle
 /// token for an active Playground session so nothing touches real user state.
 @MainActor
-@Observable
+@Perceptible
 final class PlaygroundSessionHost {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   let token = UUID()

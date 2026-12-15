@@ -49,6 +49,10 @@ let swiftMath = PackageRef("SwiftMath", url: "https://github.com/mgriebling/Swif
 // (Synchronization.Atomic is iOS 18+; swift-atomics has the same member
 // surface and runs on iOS 12+).
 let swiftAtomics = PackageRef("Atomics", url: "https://github.com/apple/swift-atomics", .exact("1.2.0"))
+// Backing for the Observation shim: swift-perception (already resolved via
+// TCA) backports Observable/ObservationRegistrar/WithPerceptionTracking to
+// iOS 15. Direct dependency so the app can `import Perception`.
+let swiftPerception = PackageRef("Perception", url: "https://github.com/pointfreeco/swift-perception", .exact("2.0.12"))
 let runeKit = PackageRef("RuneKit", path: "Vendor/RuneKit")
 let scrawlKit = PackageRef("ScrawlKit", path: "Vendor/ScrawlKit")
 let hotReloadKit = PackageRef(
@@ -93,7 +97,7 @@ let openCodeShare = ExtensionTarget(
         "OpenCodeShare/OpenCodeShare.entitlements",
         asserting: [appGroup.capability]
     ),
-    packages: [swiftAtomics.product()],
+    packages: [swiftAtomics.product(), swiftPerception.product()],
     settings: signing
         <> versioning
         <> swift6Main
@@ -172,6 +176,7 @@ var openCode = AppTarget(
         webRTC.product(),
         swiftMath.product(),
         swiftAtomics.product(),
+        swiftPerception.product(),
         runeKit.product("RuneMermaidKit"),
         runeKit.product("RuneSVGKit"),
     ] + (appStore ? [] : [scrawlKit.product()]),

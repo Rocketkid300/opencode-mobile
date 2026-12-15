@@ -6,7 +6,7 @@ import SwiftUI
 ///
 /// Disclosure lives outside the row so a cell reload or reuse never collapses
 /// a group the reader opened.
-@MainActor @Observable
+@MainActor @Perceptible
 final class TranscriptDisclosureState {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   var toolGroups: Set<String> = []
@@ -21,14 +21,14 @@ final class TranscriptDisclosureState {
   /// `-lab-expand-tools` opens Used N groups by default, for captures.
   static let labExpandsTools = ProcessInfo.processInfo.arguments.contains("-lab-expand-tools")
 #endif
-  @ObservationIgnored private let haptics: HapticsClient
+  @PerceptionIgnored private let haptics: HapticsClient
   /// The list's: runs a toggle in a row as one motion (see
   /// `TranscriptListViewController.toggleDisclosure`). Without it the
   /// change lands at once.
-  @ObservationIgnored var animateToggle: ((_ entryID: String, _ opening: Bool, _ crossFades: Bool, _ toggle: () -> Void) -> Void)?
+  @PerceptionIgnored var animateToggle: ((_ entryID: String, _ opening: Bool, _ crossFades: Bool, _ toggle: () -> Void) -> Void)?
   /// The last toggle of each id, so a band can draw itself on the same
   /// spring the list moves the row's edge on (see `BandMotion`).
-  @ObservationIgnored var motions: [String: BandMotion] = [:]
+  @PerceptionIgnored var motions: [String: BandMotion] = [:]
 
   init(haptics: HapticsClient? = nil) {
     if let haptics {

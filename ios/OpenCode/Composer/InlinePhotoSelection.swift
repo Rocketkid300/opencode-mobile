@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 /// attachments. Every picked item gets a stable ID that becomes its image
 /// attachment's or video upload's ID, so either side can remove the other:
 /// deselecting removes the chip, and removing the chip deselects the item.
-@MainActor @Observable
+@MainActor @Perceptible
 final class InlinePhotoSelection {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   struct Pick: Equatable {
@@ -23,12 +23,12 @@ final class InlinePhotoSelection {
   /// Bound to the picker. Ordered as the user tapped.
   var items: [PhotosPickerItem] = []
 
-  @ObservationIgnored private var ids: [PhotosPickerItem: UUID] = [:]
-  @ObservationIgnored private var reconciled: [PhotosPickerItem] = []
+  @PerceptionIgnored private var ids: [PhotosPickerItem: UUID] = [:]
+  @PerceptionIgnored private var reconciled: [PhotosPickerItem] = []
   /// IDs that have shown up as composer attachments at least once.
-  @ObservationIgnored private var landed: Set<UUID> = []
+  @PerceptionIgnored private var landed: Set<UUID> = []
   /// IDs deselected before their import finished; removed once they arrive.
-  @ObservationIgnored private var unlandedRemovals: Set<UUID> = []
+  @PerceptionIgnored private var unlandedRemovals: Set<UUID> = []
 
   var selectedImages: [Pick] {
     items.compactMap(pick).filter { !$0.isVideo }

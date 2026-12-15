@@ -1,6 +1,6 @@
 import ComposableArchitecture
 import CoreGraphics
-import Observation
+import Perception
 import SwiftUI
 import Testing
 import UIKit
@@ -62,7 +62,7 @@ struct ComposerCatchUpClearanceTests {
   }
 }
 
-@MainActor @Observable
+@MainActor @Perceptible
 private final class PillJump {
   var shown = false
 }

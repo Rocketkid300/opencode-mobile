@@ -58,7 +58,7 @@ enum GlyphAdvanceProbe {
 /// by frame, so UI tests can check where it travels. Liquid Glass draws each
 /// shape as an SDF element layer; SwiftUI moves it every frame, so its
 /// geometry is the shape actually on screen.
-@MainActor @Observable
+@MainActor @Perceptible
 final class GlassMorphTrace {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   static let isEnabled = ProcessInfo.processInfo.arguments.contains("-lab-glass-trace")
@@ -69,35 +69,35 @@ final class GlassMorphTrace {
   /// `open: x,y,w,h@ms x,y,w,h@ms …|close: …`, in window points, each frame
   /// stamped with its display callback's time since the phase began.
   private(set) var summary = ""
-  @ObservationIgnored private var link: CADisplayLink?
-  @ObservationIgnored private var phase = ""
-  @ObservationIgnored private var started: CFTimeInterval = 0
-  @ObservationIgnored private var tracked: CGRect?
-  @ObservationIgnored private var path: [(rect: CGRect, time: CFTimeInterval)] = []
-  @ObservationIgnored private var phases: [String] = []
+  @PerceptionIgnored private var link: CADisplayLink?
+  @PerceptionIgnored private var phase = ""
+  @PerceptionIgnored private var started: CFTimeInterval = 0
+  @PerceptionIgnored private var tracked: CGRect?
+  @PerceptionIgnored private var path: [(rect: CGRect, time: CFTimeInterval)] = []
+  @PerceptionIgnored private var phases: [String] = []
   /// Where the morph happens, and the glass seen there each frame: the
   /// area of every glass shape inside it, weighted by its opacity.
-  @ObservationIgnored private var region: CGRect = .null
-  @ObservationIgnored private var coverage: [CGFloat] = []
+  @PerceptionIgnored private var region: CGRect = .null
+  @PerceptionIgnored private var coverage: [CGFloat] = []
   /// Display callbacks so far, and the one the shape was first found on.
-  @ObservationIgnored private var ticks = 0
-  @ObservationIgnored private var lockedAt: Int?
+  @PerceptionIgnored private var ticks = 0
+  @PerceptionIgnored private var lockedAt: Int?
   /// The first match keeps only `from`'s leading edge, top and height: a
   /// shape that resizes sideways (the capsule's counts) starts at either width.
-  @ObservationIgnored private var matchesCorner = false
+  @PerceptionIgnored private var matchesCorner = false
   /// The most the followed shape's edges move, summed, between two frames.
-  @ObservationIgnored private var maxStep: CGFloat = 160
+  @PerceptionIgnored private var maxStep: CGFloat = 160
   /// Measures, each frame, how far the brightest ink beside the followed
   /// shape (its words) reaches past its trailing edge.
-  @ObservationIgnored private var probesInk = false
-  @ObservationIgnored private var overflow: [CGFloat] = []
+  @PerceptionIgnored private var probesInk = false
+  @PerceptionIgnored private var overflow: [CGFloat] = []
   /// Follows the glyphs' steps (`GlyphAdvanceProbe`), per group (the
   /// capsule's glyph, the panel's rows): the callbacks that found each had
   /// moved since the last.
-  @ObservationIgnored private var followsGlyphs = false
-  @ObservationIgnored private var glyphSteps: [String: Int] = [:]
-  @ObservationIgnored private var glyphMoves: [String: [CFTimeInterval]] = [:]
-  @ObservationIgnored private var glyphCallbacks: [CFTimeInterval] = []
+  @PerceptionIgnored private var followsGlyphs = false
+  @PerceptionIgnored private var glyphSteps: [String: Int] = [:]
+  @PerceptionIgnored private var glyphMoves: [String: [CFTimeInterval]] = [:]
+  @PerceptionIgnored private var glyphCallbacks: [CFTimeInterval] = []
 
   /// Starts following the glass shape closest to `from`, and measuring the
   /// followed glass inside `region` (`<phase>-coverage: min area,frames,
@@ -287,7 +287,7 @@ final class GlassMorphTrace {
 /// `-lab-expand-trace`: follows the composer's height and its bottom accessory
 /// row (the `+`, model chip, and thinking-level control) frame by frame as the
 /// composer expands on focus and collapses on unfocus (`composer-expand-trace`).
-@MainActor @Observable
+@MainActor @Perceptible
 final class ComposerExpandTrace {
   enum Role: String {
     case composer, plus, model, level, input, mic, send, placeholder, bar, capsule
@@ -320,17 +320,17 @@ final class ComposerExpandTrace {
   private static let quoteBridge: Void = LabDarwinNotifications.forward([quoteFocusName]) { _ in quoteFocusNotification }
 
   private(set) var summary = ""
-  @ObservationIgnored private var views: [Role: WeakView] = [:]
-  @ObservationIgnored private var alphas: [Role: CGFloat] = [:]
-  @ObservationIgnored private var rowRevealAlpha: CGFloat?
-  @ObservationIgnored private var link: CADisplayLink?
-  @ObservationIgnored private var phase = ""
-  @ObservationIgnored private var started: CFTimeInterval = 0
-  @ObservationIgnored private var samples: [Sample] = []
-  @ObservationIgnored private var phases: [String] = []
-  @ObservationIgnored private var restingSample: Sample?
-  @ObservationIgnored weak var textInput: UITextView?
-  @ObservationIgnored private var sendTrace = LabTraceWindow(identifier: "composer-send-trace", label: "Composer send trace")
+  @PerceptionIgnored private var views: [Role: WeakView] = [:]
+  @PerceptionIgnored private var alphas: [Role: CGFloat] = [:]
+  @PerceptionIgnored private var rowRevealAlpha: CGFloat?
+  @PerceptionIgnored private var link: CADisplayLink?
+  @PerceptionIgnored private var phase = ""
+  @PerceptionIgnored private var started: CFTimeInterval = 0
+  @PerceptionIgnored private var samples: [Sample] = []
+  @PerceptionIgnored private var phases: [String] = []
+  @PerceptionIgnored private var restingSample: Sample?
+  @PerceptionIgnored weak var textInput: UITextView?
+  @PerceptionIgnored private var sendTrace = LabTraceWindow(identifier: "composer-send-trace", label: "Composer send trace")
 
   private struct WeakView {
     weak var view: UIView?

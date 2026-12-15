@@ -1,6 +1,6 @@
 import ComposableArchitecture
 import Foundation
-import Observation
+import Perception
 import SwiftUI
 import Testing
 import UIKit
@@ -239,7 +239,7 @@ struct RequestPanelFitTests {
     #expect(bottom - top >= 2 * 44, "Both actions are drawn whole (\(bottom - top) pt)")
   }
 
-  @Observation.Observable
+  @Perceptible
   final class Keyboard {
     var room: CGFloat = 700
     var measured: CGFloat = 0

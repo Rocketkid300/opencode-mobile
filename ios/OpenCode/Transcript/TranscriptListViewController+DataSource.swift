@@ -1,4 +1,4 @@
-import Observation
+import Perception
 import SwiftUI
 import UIKit
 
@@ -8,7 +8,7 @@ import UIKit
 /// and text with a fade under way (`ArrivingText`) read `isPaused`, so settled text and
 /// code cells never observe it. The list's own motion follows it (`landOffscreenMotion`).
 @MainActor
-@Observable
+@Perceptible
 final class TranscriptTimelineGate {
   nonisolated deinit {}
   var isPaused = false

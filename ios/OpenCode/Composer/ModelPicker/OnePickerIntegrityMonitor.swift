@@ -1,6 +1,6 @@
 import CoreGraphics
 import Foundation
-import Observation
+import Perception
 import QuartzCore
 import UIKit
 
@@ -13,7 +13,7 @@ import UIKit
 /// 2. `contentOutsideOrWithoutGlass`: content visible without backing glass or protruding outside it
 /// 3. `overlappingLabelCrossfade`: snapshot cross-dissolves (`_UIReplicantView`) or overlapping labels
 @MainActor
-@Observable
+@Perceptible
 final class OnePickerIntegrityMonitor {
   nonisolated deinit {}
 
@@ -22,12 +22,12 @@ final class OnePickerIntegrityMonitor {
   private(set) var menuFramesObserved: Int = 0
   private(set) var maxSimultaneousPickerGlassCount: Int = 0
 
-  @ObservationIgnored private var seenViolations: Set<String> = []
-  @ObservationIgnored private var emptyPlatterStreak: Int = 0
-  @ObservationIgnored private var recentPoseRects: [CGRect] = []
-  @ObservationIgnored private var lastSampledBottom: (y: CGFloat, time: CFTimeInterval)?
-  @ObservationIgnored private weak var controller: OnePickerController?
-  @ObservationIgnored private lazy var link = MotionDisplayLink(surface: "onePicker.integrity") { [weak self] _ in
+  @PerceptionIgnored private var seenViolations: Set<String> = []
+  @PerceptionIgnored private var emptyPlatterStreak: Int = 0
+  @PerceptionIgnored private var recentPoseRects: [CGRect] = []
+  @PerceptionIgnored private var lastSampledBottom: (y: CGFloat, time: CFTimeInterval)?
+  @PerceptionIgnored private weak var controller: OnePickerController?
+  @PerceptionIgnored private lazy var link = MotionDisplayLink(surface: "onePicker.integrity") { [weak self] _ in
     guard let self else { return .stop }
     return self.sampleTick()
   }

@@ -2,12 +2,12 @@
 import ComposableArchitecture
 import Dependencies
 import Foundation
-import Observation
+import Perception
 
 /// Synchronously delivers remote playground commands from `TuningFeature` to
 /// the mounted `PlaygroundHostView` (even when a command opens the playground
 /// and configures/replays it in the same turn).
-nonisolated final class PlaygroundCommandCenter: Observable, Sendable {
+nonisolated final class PlaygroundCommandCenter: Perceptible, Sendable {
   fileprivate static let live = PlaygroundCommandCenter()
   static let didEnqueue = Notification.Name("OpenCodePlaygroundCommandDidEnqueue")
 
@@ -18,7 +18,7 @@ nonisolated final class PlaygroundCommandCenter: Observable, Sendable {
   }
 
   private let state = Mutex(State())
-  private let registrar = ObservationRegistrar()
+  private let registrar = PerceptionRegistrar()
 
   var commandGeneration: Int {
     registrar.access(self, keyPath: \.commandGeneration)

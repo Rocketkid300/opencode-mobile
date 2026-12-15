@@ -342,14 +342,14 @@ nonisolated struct ViewerFile: Equatable, Sendable {
 }
 
 /// The lifetime of one playback and its audio session follows the loaded content.
-@MainActor @Observable final class FilePlayback: Equatable {
+@MainActor @Perceptible final class FilePlayback: Equatable {
   nonisolated static func == (lhs: FilePlayback, rhs: FilePlayback) -> Bool { lhs === rhs }
 
   let player: AVPlayer
   let loader: StreamingFileLoader?
   private(set) var isItemReady = false
   private(set) var failure: AgentFileError?
-  @ObservationIgnored private var observations = Set<AnyCancellable>()
+  @PerceptionIgnored private var observations = Set<AnyCancellable>()
   private let holder: AudioSessionOwner.Holder
   private let audio: MediaPlaybackAudio
 

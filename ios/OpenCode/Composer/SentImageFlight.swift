@@ -4,7 +4,7 @@ import UIKit
 /// Window-space copies owned by one send, independent of cell reuse and server
 /// attachment IDs. The outgoing order is the wire order; probes use that index
 /// after the server replaces the phone's UUIDs.
-@MainActor @Observable
+@MainActor @Perceptible
 final class SentImageFlight {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   struct Tile {
@@ -41,19 +41,19 @@ final class SentImageFlight {
     1.0 / max(1, window.traitCollection.displayScale) + 0.01
   }
 
-  @ObservationIgnored private var sources: [UUID: WeakSource] = [:]
-  @ObservationIgnored private var rememberedOrigins: [RememberedOrigin] = []
-  @ObservationIgnored private var prepared: [Tile] = []
-  @ObservationIgnored private(set) var didSkipAllPrepared = false
-  @ObservationIgnored private var flights: [String: Flight] = [:]
-  @ObservationIgnored private(set) var reducesMotion = false
+  @PerceptionIgnored private var sources: [UUID: WeakSource] = [:]
+  @PerceptionIgnored private var rememberedOrigins: [RememberedOrigin] = []
+  @PerceptionIgnored private var prepared: [Tile] = []
+  @PerceptionIgnored private(set) var didSkipAllPrepared = false
+  @PerceptionIgnored private var flights: [String: Flight] = [:]
+  @PerceptionIgnored private(set) var reducesMotion = false
   /// Only send boundaries invalidate SwiftUI; per-frame geometry stays private.
   private(set) var isSending = false
   var preparedSnapshot: UIView? { prepared.first?.view }
   var isActive: Bool { !prepared.isEmpty || !flights.isEmpty }
 #if DEBUG
   private let traces = ProcessInfo.processInfo.arguments.contains("-lab-sent-image-trace")
-  @ObservationIgnored private var traceWindow = LabTraceWindow(identifier: "sent-image-trace", label: "Sent image flight trace")
+  @PerceptionIgnored private var traceWindow = LabTraceWindow(identifier: "sent-image-trace", label: "Sent image flight trace")
 #endif
 
   private struct WeakSource { weak var view: UIView? }

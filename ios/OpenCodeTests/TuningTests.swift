@@ -1,7 +1,7 @@
 import ComposableArchitecture
 import CoreGraphics
 import Foundation
-import Observation
+import Perception
 import SwiftUI
 import Testing
 import UIKit
@@ -320,7 +320,7 @@ struct TuningStoreTests {
     if scenario.initiallyEnabled { store.setEnabled(true) }
     if let initialValue = scenario.initialValue { store.set("drawer.edge.fade", to: initialValue) }
     let changed = LockIsolated(0)
-    withObservationTracking {
+    withPerceptionTracking {
       _ = Knobs.fade.read(store)
     } onChange: {
       changed.withValue { $0 += 1 }
@@ -1013,7 +1013,7 @@ struct TuningPanelGroupTests {
     defer { defaults.removePersistentDomain(forName: suite) }
     let first = TuningStore(defaults: defaults)
     let changed = LockIsolated(0)
-    withObservationTracking { _ = first.hiddenGroups } onChange: { changed.withValue { $0 += 1 } }
+    withPerceptionTracking { _ = first.hiddenGroups } onChange: { changed.withValue { $0 += 1 } }
     first.setHidden("drawer", true)
     first.setHidden("drawer", true)
     #expect(changed.value == 1)
@@ -1034,7 +1034,7 @@ struct TuningPanelGroupTests {
     let store = TuningStore(defaults: nil)
     #expect(store.context == .session)
     let changed = LockIsolated(0)
-    withObservationTracking { _ = store.context } onChange: { changed.withValue { $0 += 1 } }
+    withPerceptionTracking { _ = store.context } onChange: { changed.withValue { $0 += 1 } }
     store.setContext(.drawer)
     store.setContext(.drawer)
     #expect(store.context == .drawer)

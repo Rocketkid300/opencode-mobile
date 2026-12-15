@@ -433,7 +433,7 @@ struct NativeMermaidCard: View {
       isStreaming: isStreaming,
       widthBucket: NativeMermaidCache.widthBucket(width)
     )
-    // Short-circuit before reading `@Observable timelineGate.isPaused` so settled cards
+    // Short-circuit before reading `@Perceptible timelineGate.isPaused` so settled cards
     // never register Observation tracking on drawer/sheet/background transitions.
     let isScopeAnimating = animationEndTime != nil && controller.scope == scope
     let paused = !isScopeAnimating || timelineGate?.isPaused == true

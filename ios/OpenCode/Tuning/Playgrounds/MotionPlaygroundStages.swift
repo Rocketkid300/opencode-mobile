@@ -1,5 +1,5 @@
 #if !APP_STORE
-import Observation
+import Perception
 import SwiftUI
 import UIKit
 
@@ -103,15 +103,15 @@ struct ReleaseStage: View {
 
 /// The card's position, a plain object stepping `SpringSolver` on a
 /// `MotionDisplayLink` (motion at the display's rate stays out of state).
-@MainActor @Observable
+@MainActor @Perceptible
 final class ReleaseModel {
   /// `0` left, `1` right: where it rests.
   var side: CGFloat = 0
   /// Drawn position as a fraction of the travel, banded past the ends.
   private(set) var position: CGFloat = 0
-  @ObservationIgnored private var solver: SpringSolver?
-  @ObservationIgnored private var link: MotionDisplayLink?
-  @ObservationIgnored private var travel: CGFloat = 1
+  @PerceptionIgnored private var solver: SpringSolver?
+  @PerceptionIgnored private var link: MotionDisplayLink?
+  @PerceptionIgnored private var travel: CGFloat = 1
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
 
   func offset(travel: CGFloat) -> CGFloat { position * travel }

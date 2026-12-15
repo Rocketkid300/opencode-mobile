@@ -362,7 +362,7 @@ struct DrawerActivityTests {
     // 1. A 2-hop grandchild starting walks the full knownParents chain, copies both
     //    hops into activeSessionParents, and updates observed busy state for root.
     let observedRootBusy = LockIsolated(false)
-    _ = withObservationTracking {
+    _ = withPerceptionTracking {
       store.state.busySessionIDs
     } onChange: {
       observedRootBusy.setValue(true)
@@ -388,7 +388,7 @@ struct DrawerActivityTests {
     // 2. Starting a subagent row that is itself listed in state.sessions updates
     //    observed busy state even though its parent root is already busy.
     let observedListedSubStart = LockIsolated(false)
-    _ = withObservationTracking {
+    _ = withPerceptionTracking {
       store.state.busySessionIDs
     } onChange: {
       observedListedSubStart.setValue(true)
@@ -438,7 +438,7 @@ struct DrawerActivityTests {
     }
 
     let observedRootBusy = LockIsolated(false)
-    _ = withObservationTracking {
+    _ = withPerceptionTracking {
       store.state.busySessionIDs
     } onChange: {
       observedRootBusy.setValue(true)
@@ -459,7 +459,7 @@ struct DrawerActivityTests {
     #expect(observedRootBusy.value)
     #expect(store.state.indicator(for: root) == .running)
     let observedAfterDelete = LockIsolated(false)
-    _ = withObservationTracking {
+    _ = withPerceptionTracking {
       store.state.busySessionIDs
     } onChange: {
       observedAfterDelete.setValue(true)

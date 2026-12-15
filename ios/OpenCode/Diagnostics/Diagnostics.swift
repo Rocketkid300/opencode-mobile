@@ -1,6 +1,6 @@
 import Dependencies
 import Foundation
-import Observation
+import Perception
 import OSLog
 
 nonisolated enum DiagnosticsErrorCategory: Equatable, Codable, Sendable, CustomStringConvertible {
@@ -112,7 +112,7 @@ nonisolated struct DiagnosticsEvent: Equatable, Codable, Identifiable, Sendable 
 /// Events contain timing and routing metadata only; headers and bodies have no
 /// place in this model. The one exception is a voice turn's excerpt, kept only
 /// while Include Transcripts is on.
-nonisolated final class DiagnosticsRecorder: Observable, @unchecked Sendable {
+nonisolated final class DiagnosticsRecorder: Perceptible, @unchecked Sendable {
   static let shared: DiagnosticsRecorder = {
     // The unit-test host keeps the opt-in default and writes no journal.
     guard InternalBuild.isEnabled, !isTesting else { return DiagnosticsRecorder() }
@@ -164,7 +164,7 @@ nonisolated final class DiagnosticsRecorder: Observable, @unchecked Sendable {
 
   private let lock: OSAllocatedUnfairLock<State>
   private let notifier = CoalescedNotifier(DiagnosticsRecorder.didChange)
-  private let registrar = ObservationRegistrar()
+  private let registrar = PerceptionRegistrar()
   private let maximumEvents: Int
   private let retentionSeconds: TimeInterval
   private let monotonicNow: @Sendable () -> TimeInterval

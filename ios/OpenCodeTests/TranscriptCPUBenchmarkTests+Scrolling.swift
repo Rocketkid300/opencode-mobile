@@ -239,7 +239,7 @@ extension TranscriptCPUBenchmarkTests {
         func armChromeObservation() {
           guard chromeNeedsRearm, let d = appState.home?.sessionDetail else { return }
           chromeNeedsRearm = false
-          withObservationTracking {
+          withPerceptionTracking {
             _ = d.errorMessage
             _ = d.isTranscriptLoading
             _ = d.hasBackgroundWork

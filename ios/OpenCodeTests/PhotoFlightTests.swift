@@ -516,9 +516,9 @@ nonisolated private func kinds(_ samples: [PhotoFlightSample]) -> [MotionFinding
       #expect(library.photos.map(\.id) == ["p1"])
       #expect(library.cacheKey(for: "p1", side: 64, scale: 2).modified == modifiedDate1)
 
-      // Reading cacheKey(for:side:scale:) is tracked by @Observable so RecentPhotoPeekTile restarts on modification.
+      // Reading cacheKey(for:side:scale:) is tracked by @Perceptible so RecentPhotoPeekTile restarts on modification.
       let observedChange = LockIsolated(false)
-      withObservationTracking {
+      withPerceptionTracking {
         _ = library.cacheKey(for: "p1", side: 64, scale: 2)
       } onChange: {
         observedChange.setValue(true)

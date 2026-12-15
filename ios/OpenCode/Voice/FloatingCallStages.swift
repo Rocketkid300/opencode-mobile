@@ -1,5 +1,5 @@
 import CoreGraphics
-import Observation
+import Perception
 import SwiftUI
 
 // One Shape (D-138 option 2, OC-577): the orb's own glass and dot field grow
@@ -83,7 +83,7 @@ nonisolated enum FloatingCallConnectTunables {
 /// the phone glyph shows while the button does. Events fire at their own
 /// time within a frame, so it moves alike at any frame rate.
 @MainActor
-@Observable
+@Perceptible
 final class FloatingCallConnectMotion {
   /// The shape while it lifts out of the call button or swells on connect;
   /// nil while it rests.
@@ -99,26 +99,26 @@ final class FloatingCallConnectMotion {
 #if DEBUG
   /// `-lab-stage-trace`'s steps so far, set as a lift settles.
   private(set) var labTrace: String?
-  @ObservationIgnored private var traces = false
+  @PerceptionIgnored private var traces = false
 #endif
 
   private enum Pending { case lift, grow }
 
-  @ObservationIgnored private var x = SpringSolver(FloatingCallConnectTunables.lift)
-  @ObservationIgnored private var y = SpringSolver(FloatingCallConnectTunables.lift)
-  @ObservationIgnored private var width = SpringSolver(FloatingCallConnectTunables.grow)
-  @ObservationIgnored private var height = SpringSolver(FloatingCallConnectTunables.grow)
-  @ObservationIgnored private var reveal = SpringSolver(FloatingCallConnectTunables.reveal)
-  @ObservationIgnored private var pending: [(at: Double, what: Pending)] = []
-  @ObservationIgnored private var lifted = false
-  @ObservationIgnored private var grown = false
-  @ObservationIgnored private var connected = false
-  @ObservationIgnored private var returning = false
+  @PerceptionIgnored private var x = SpringSolver(FloatingCallConnectTunables.lift)
+  @PerceptionIgnored private var y = SpringSolver(FloatingCallConnectTunables.lift)
+  @PerceptionIgnored private var width = SpringSolver(FloatingCallConnectTunables.grow)
+  @PerceptionIgnored private var height = SpringSolver(FloatingCallConnectTunables.grow)
+  @PerceptionIgnored private var reveal = SpringSolver(FloatingCallConnectTunables.reveal)
+  @PerceptionIgnored private var pending: [(at: Double, what: Pending)] = []
+  @PerceptionIgnored private var lifted = false
+  @PerceptionIgnored private var grown = false
+  @PerceptionIgnored private var connected = false
+  @PerceptionIgnored private var returning = false
   /// Driving the shape's frame: lifting, or swelling on connect.
-  @ObservationIgnored private var active = false
-  @ObservationIgnored private var rest: @MainActor () -> CGRect = { .zero }
-  @ObservationIgnored private var time = 0.0
-  @ObservationIgnored private var link: MotionDisplayLink?
+  @PerceptionIgnored private var active = false
+  @PerceptionIgnored private var rest: @MainActor () -> CGRect = { .zero }
+  @PerceptionIgnored private var time = 0.0
+  @PerceptionIgnored private var link: MotionDisplayLink?
 
   /// Now, on the clock the display link and the orb's field step on.
   static var now: Double { AnimationTimeScale.shared.now() }
@@ -488,7 +488,7 @@ nonisolated enum FloatingCallMath {
 /// is the stage geometry at `progress`, plus an offset that decays to zero:
 /// a hang-up re-bases onto the call button and keeps its position and speed.
 @MainActor
-@Observable
+@Perceptible
 final class FloatingCallStageMotion {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   private(set) var progress: CGFloat = 0
@@ -516,15 +516,15 @@ final class FloatingCallStageMotion {
   var isActive: Bool { progress != 0 || target != .orb || isDragging || landing != nil || reduced != nil }
 
   private enum Reduced: Equatable { case stage, end }
-  @ObservationIgnored private var reduced: Reduced?
-  @ObservationIgnored private var reducedTime: CGFloat = 0
-  @ObservationIgnored private var spring = SpringSolver(.surface, positionEpsilon: 0.0005, velocityEpsilon: 0.005)
-  @ObservationIgnored private var offsets = Array(repeating: SpringSolver(.flight, positionEpsilon: 0.05, velocityEpsilon: 1), count: 4)
-  @ObservationIgnored private var fadesOnLanding = false
+  @PerceptionIgnored private var reduced: Reduced?
+  @PerceptionIgnored private var reducedTime: CGFloat = 0
+  @PerceptionIgnored private var spring = SpringSolver(.surface, positionEpsilon: 0.0005, velocityEpsilon: 0.005)
+  @PerceptionIgnored private var offsets = Array(repeating: SpringSolver(.flight, positionEpsilon: 0.05, velocityEpsilon: 1), count: 4)
+  @PerceptionIgnored private var fadesOnLanding = false
   /// Where the landing is now: the call button, read each frame.
-  @ObservationIgnored private var landingTarget: (@MainActor () -> CGRect?)?
-  @ObservationIgnored private var anchor: (finger: CGFloat, lift: CGFloat)?
-  @ObservationIgnored private var link: MotionDisplayLink?
+  @PerceptionIgnored private var landingTarget: (@MainActor () -> CGRect?)?
+  @PerceptionIgnored private var anchor: (finger: CGFloat, lift: CGFloat)?
+  @PerceptionIgnored private var link: MotionDisplayLink?
 
   /// The shape now.
   func frame(in geometry: FloatingCallStageGeometry) -> CGRect {

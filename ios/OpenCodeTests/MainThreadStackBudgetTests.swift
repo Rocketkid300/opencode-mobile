@@ -168,7 +168,7 @@ struct MainThreadStackBudgetTests {
   @Test func autocompleteMotionControllerCoalescesDeferredFramePublishOffReducerStack() {
     let controller = AutocompleteMotionController()
     let invalidations = LockIsolated(0)
-    withObservationTracking {
+    withPerceptionTracking {
       _ = controller.currentFrame
     } onChange: {
       invalidations.withValue { $0 += 1 }
@@ -185,7 +185,7 @@ struct MainThreadStackBudgetTests {
     )
     #expect(invalidations.value == 0)
 
-    // Opening with deferFramePublish defers the @Observable currentFrame mutation
+    // Opening with deferFramePublish defers the @Perceptible currentFrame mutation
     // until the main runloop block runs after the caller unwinds.
     let openState = ComposerAutocompleteState(
       activeTrigger: AutocompleteTrigger(mode: .mention, query: "", key: "at:0", utf16Start: 0, utf16End: 1),
@@ -202,7 +202,7 @@ struct MainThreadStackBudgetTests {
       reducedMotion: false,
       deferFramePublish: true
     )
-    #expect(invalidations.value == 0, "Deferred sync must not mutate @Observable currentFrame synchronously on the caller's stack")
+    #expect(invalidations.value == 0, "Deferred sync must not mutate @Perceptible currentFrame synchronously on the caller's stack")
     #expect(!controller.currentFrame.isOpen)
 
     RunLoop.main.run(until: Date().addingTimeInterval(0.01))

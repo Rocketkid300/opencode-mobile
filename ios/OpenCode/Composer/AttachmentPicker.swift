@@ -258,7 +258,7 @@ enum AttachmentMenuItem: Hashable, CaseIterable {
 /// plays the menu's haptics, each once: a light impact as the menu opens, a
 /// selection tick as the finger reaches each row, and a light impact as a
 /// release chooses one. Closing plays nothing, like the system's menus.
-@MainActor @Observable
+@MainActor @Perceptible
 final class AttachmentMenuPress {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   enum Outcome: Equatable {
@@ -278,9 +278,9 @@ final class AttachmentMenuPress {
   /// the session draws: each read is a round trip to the pasteboard server.
   private(set) var pasteboardHasImages = false
 
-  @ObservationIgnored @Dependency(\.haptics) private var haptics
-  @ObservationIgnored @Dependency(\.pasteboard) private var pasteboard
-  @ObservationIgnored private var touch: Touch?
+  @PerceptionIgnored @Dependency(\.haptics) private var haptics
+  @PerceptionIgnored @Dependency(\.pasteboard) private var pasteboard
+  @PerceptionIgnored private var touch: Touch?
 
   private struct Touch {
     var wasOpen: Bool
@@ -378,7 +378,7 @@ final class AttachmentMenuPress {
 /// screen's `AttachmentMenuAnchors.space`. Measured after layout rather than
 /// read as preferences: the overlay must not depend on the composer's layout
 /// while the composer's text view takes focus mid-update.
-@MainActor @Observable
+@MainActor @Perceptible
 final class AttachmentMenuAnchors {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   nonisolated static let space = "attachment-menu"

@@ -1,4 +1,4 @@
-import Observation
+import Perception
 import SwiftUI
 import UIKit
 
@@ -140,25 +140,25 @@ nonisolated struct DrawerShortcutSlot: Equatable, Sendable {
 /// Steps `Catch Up` and `What’s New` on a shared 120 Hz `MotionDisplayLink`
 /// so their height, insets, scale, and blur move on one spring with the
 /// session rows below them.
-@MainActor @Observable
+@MainActor @Perceptible
 final class DrawerShortcutMotion {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   var catchUp = DrawerShortcutSlot()
   var whatsNew = DrawerShortcutSlot()
-  @ObservationIgnored var displayedCatchUpCount = 1
-  @ObservationIgnored var displayedCanMarkAllRead = false
+  @PerceptionIgnored var displayedCatchUpCount = 1
+  @PerceptionIgnored var displayedCanMarkAllRead = false
   /// When the drawer first showed Catch Up finished (virtual reference
   /// time): the row's clock, kept until new unread puts the count back.
   private(set) var finishStart: TimeInterval?
   /// The finish the row has played. Search, a hidden drawer, or the row
   /// folding and coming back resume its clock and never start it again.
-  @ObservationIgnored private(set) var playedFinish: Int?
+  @PerceptionIgnored private(set) var playedFinish: Int?
 
-  @ObservationIgnored private var displayLink: MotionDisplayLink?
-  @ObservationIgnored private var hasSyncedInitial = false
-  @ObservationIgnored private var lastServerID: String?
-  @ObservationIgnored private var lastSearchEmpty = true
-  @ObservationIgnored private var lastSettingsShown = false
+  @PerceptionIgnored private var displayLink: MotionDisplayLink?
+  @PerceptionIgnored private var hasSyncedInitial = false
+  @PerceptionIgnored private var lastServerID: String?
+  @PerceptionIgnored private var lastSearchEmpty = true
+  @PerceptionIgnored private var lastSettingsShown = false
 
   init() {
     displayLink = MotionDisplayLink(surface: "drawer.shortcuts") { [weak self] tick in

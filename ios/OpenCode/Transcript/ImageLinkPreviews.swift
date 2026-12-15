@@ -27,7 +27,7 @@ struct BlockImageLinks: View {
 }
 
 @MainActor
-@Observable
+@Perceptible
 final class ImageLinkThumbnailModel {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   var image: UIImage?

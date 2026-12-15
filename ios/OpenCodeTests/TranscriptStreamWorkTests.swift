@@ -1,6 +1,6 @@
 import ComposableArchitecture
 import Foundation
-import Observation
+import Perception
 import Testing
 @testable import OpenCode
 
@@ -154,7 +154,7 @@ struct TranscriptStreamWorkTests {
     let view = transcript(store)
     let cache = SessionTranscriptView.ProjectionCache()
     let changed = LockIsolated(false)
-    withObservationTracking {
+    withPerceptionTracking {
       _ = view.configuration(using: cache)
       _ = store.familySessions
       _ = store.requestDock
@@ -203,7 +203,7 @@ struct TranscriptStreamWorkTests {
   @Test func anUnchangedSessionReadLeavesTheFamilyUntouched() {
     var state = SessionFeature.State(server: server, session: session, cachedItems: [])
     let changed = LockIsolated(false)
-    withObservationTracking { _ = state.familySessions } onChange: { changed.setValue(true) }
+    withPerceptionTracking { _ = state.familySessions } onChange: { changed.setValue(true) }
     state.updateObservedSession(session)
     #expect(!changed.value)
     var renamed = session

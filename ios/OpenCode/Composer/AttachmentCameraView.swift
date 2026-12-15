@@ -335,7 +335,7 @@ struct AttachmentFocusIndicator: View {
   }
 }
 
-@Observable
+@Perceptible
 final class AttachmentCameraState {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   var message: String? = "Opening camera…"
@@ -352,9 +352,9 @@ final class AttachmentCameraState {
   var focusMark: AttachmentFocusMark?
   var isFocusLocked = false
   var onCapture: ((Data) -> Void)?
-  @ObservationIgnored var reduceMotion = false
+  @PerceptionIgnored var reduceMotion = false
   #if DEBUG || PERF
-  @ObservationIgnored var usesLabFixture = false
+  @PerceptionIgnored var usesLabFixture = false
   #endif
   private var generation: UUID?
 
@@ -362,7 +362,7 @@ final class AttachmentCameraState {
   /// Made the first time something needs it (the preview, activating):
   /// the + sheet's resting viewfinder pauses and closes without one, so a
   /// session screen never builds an `AVCaptureSession` it doesn't open.
-  @ObservationIgnored private var madeCapture: AttachmentCaptureSession?
+  @PerceptionIgnored private var madeCapture: AttachmentCaptureSession?
   var hasCaptureSession: Bool { madeCapture != nil }
   fileprivate var capture: AttachmentCaptureSession {
     if let madeCapture { return madeCapture }

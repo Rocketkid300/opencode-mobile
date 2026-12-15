@@ -10,7 +10,7 @@ import UIKit
 /// and immediately sets each cell's `transform.ty = spring.value - cell.untransformedMinY`
 /// so no row or header jumps on zone entry, slot change, or drop commit.
 @MainActor
-@Observable
+@Perceptible
 final class DrawerPinDrag: NSObject, UIDropInteractionDelegate {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   #if DEBUG
@@ -33,10 +33,10 @@ final class DrawerPinDrag: NSObject, UIDropInteractionDelegate {
 
   var traceSummary = "frames=0 maxJump=0.00 maxSingleFrameDelta=0.00 maxCommitJump=0.00 maxZoneJump=0.00 maxDisplacement=0.00"
 
-  @ObservationIgnored private var displayLink: MotionDisplayLink?
-  @ObservationIgnored weak var activeCollectionView: UICollectionView?
-  @ObservationIgnored private var collectionDropInteraction: UIDropInteraction?
-  @ObservationIgnored var emptyZoneHostingController: UIHostingController<DrawerEmptyPinDropZone>?
+  @PerceptionIgnored private var displayLink: MotionDisplayLink?
+  @PerceptionIgnored weak var activeCollectionView: UICollectionView?
+  @PerceptionIgnored private var collectionDropInteraction: UIDropInteraction?
+  @PerceptionIgnored var emptyZoneHostingController: UIHostingController<DrawerEmptyPinDropZone>?
 
   var isDisplayLinkRunning: Bool {
     displayLink?.isRunning == true
@@ -53,83 +53,83 @@ final class DrawerPinDrag: NSObject, UIDropInteractionDelegate {
     collectionDropInteraction = drop
   }
 
-  @ObservationIgnored var activeSessionID: String?
-  @ObservationIgnored var startedInPinned = false
-  @ObservationIgnored var pinnedIDs: [String] = []
-  @ObservationIgnored var otherPinnedIDs: [String] = []
-  @ObservationIgnored var recentIDs: [String] = []
-  @ObservationIgnored var recentInsertionIndex = 0
-  @ObservationIgnored var showsShortcuts = false
-  @ObservationIgnored var reducedMotion = false
+  @PerceptionIgnored var activeSessionID: String?
+  @PerceptionIgnored var startedInPinned = false
+  @PerceptionIgnored var pinnedIDs: [String] = []
+  @PerceptionIgnored var otherPinnedIDs: [String] = []
+  @PerceptionIgnored var recentIDs: [String] = []
+  @PerceptionIgnored var recentInsertionIndex = 0
+  @PerceptionIgnored var showsShortcuts = false
+  @PerceptionIgnored var reducedMotion = false
 
-  @ObservationIgnored var hoverTarget: HoverTarget = .recent
-  @ObservationIgnored var initialFingerY: CGFloat = 0
-  @ObservationIgnored var lastFingerY: CGFloat = 0
-  @ObservationIgnored var hasRevealedEmptyZone = false
-  @ObservationIgnored var hasCommittedDrop = false
-  @ObservationIgnored var isLandingPlatter = false
-  @ObservationIgnored var isCancellingEmptyZone = false
-  @ObservationIgnored private var hasNotifiedDropReleased = false
+  @PerceptionIgnored var hoverTarget: HoverTarget = .recent
+  @PerceptionIgnored var initialFingerY: CGFloat = 0
+  @PerceptionIgnored var lastFingerY: CGFloat = 0
+  @PerceptionIgnored var hasRevealedEmptyZone = false
+  @PerceptionIgnored var hasCommittedDrop = false
+  @PerceptionIgnored var isLandingPlatter = false
+  @PerceptionIgnored var isCancellingEmptyZone = false
+  @PerceptionIgnored private var hasNotifiedDropReleased = false
 
-  @ObservationIgnored var cachedTopMinY: CGFloat = 0
-  @ObservationIgnored var cachedFirstPinnedMinY: CGFloat = 0
-  @ObservationIgnored var cachedFirstRecentMinY: CGFloat = 0
-  @ObservationIgnored var cachedHeaderHeight: CGFloat = 56
+  @PerceptionIgnored var cachedTopMinY: CGFloat = 0
+  @PerceptionIgnored var cachedFirstPinnedMinY: CGFloat = 0
+  @PerceptionIgnored var cachedFirstRecentMinY: CGFloat = 0
+  @PerceptionIgnored var cachedHeaderHeight: CGFloat = 56
 
-  @ObservationIgnored var cellSprings: [ItemKey: SpringSolver] = [:]
-  @ObservationIgnored var emptyZoneSpring = SpringSolver(.layout)
-  @ObservationIgnored var hoverSpring = SpringSolver(.swap)
+  @PerceptionIgnored var cellSprings: [ItemKey: SpringSolver] = [:]
+  @PerceptionIgnored var emptyZoneSpring = SpringSolver(.layout)
+  @PerceptionIgnored var hoverSpring = SpringSolver(.swap)
 
-  @ObservationIgnored var onZoneCrossed: ((Bool) -> Void)?
-  @ObservationIgnored var onSlotChanged: (() -> Void)?
-  @ObservationIgnored var onDropReleased: ((String, Int?) -> Void)?
-  @ObservationIgnored var onDrop: ((String, Int?) -> Void)?
-  @ObservationIgnored var onSetLifted: ((String?) -> Void)?
-  @ObservationIgnored private var landingFallback: DispatchWorkItem?
+  @PerceptionIgnored var onZoneCrossed: ((Bool) -> Void)?
+  @PerceptionIgnored var onSlotChanged: (() -> Void)?
+  @PerceptionIgnored var onDropReleased: ((String, Int?) -> Void)?
+  @PerceptionIgnored var onDrop: ((String, Int?) -> Void)?
+  @PerceptionIgnored var onSetLifted: ((String?) -> Void)?
+  @PerceptionIgnored private var landingFallback: DispatchWorkItem?
 
   // Trace metrics
-  @ObservationIgnored var frameCount = 0
-  @ObservationIgnored var maxSingleFrameDelta: CGFloat = 0
-  @ObservationIgnored var maxStepChange: CGFloat = 0
-  @ObservationIgnored var maxZoneJump: CGFloat = 0
-  @ObservationIgnored var maxCommitJump: CGFloat = 0
-  @ObservationIgnored var maxDisplacement: CGFloat = 0
-  @ObservationIgnored var initialRowY: [String: CGFloat] = [:]
-  @ObservationIgnored var lastRowY: [String: CGFloat] = [:]
-  @ObservationIgnored var lastRowStep: [String: CGFloat] = [:]
-  @ObservationIgnored var dragSession: (any UIDragSession)?
-  @ObservationIgnored var followFrames: [DrawerDragFrame] = []
-  @ObservationIgnored var followGrab: CGPoint?
-  @ObservationIgnored var followRunning = DrawerDragAudit.Summary()
-  @ObservationIgnored var followStart: CFTimeInterval = 0
-  @ObservationIgnored var followMissingFrames = 0
-  @ObservationIgnored var followLiftedHost = "none"
+  @PerceptionIgnored var frameCount = 0
+  @PerceptionIgnored var maxSingleFrameDelta: CGFloat = 0
+  @PerceptionIgnored var maxStepChange: CGFloat = 0
+  @PerceptionIgnored var maxZoneJump: CGFloat = 0
+  @PerceptionIgnored var maxCommitJump: CGFloat = 0
+  @PerceptionIgnored var maxDisplacement: CGFloat = 0
+  @PerceptionIgnored var initialRowY: [String: CGFloat] = [:]
+  @PerceptionIgnored var lastRowY: [String: CGFloat] = [:]
+  @PerceptionIgnored var lastRowStep: [String: CGFloat] = [:]
+  @PerceptionIgnored var dragSession: (any UIDragSession)?
+  @PerceptionIgnored var followFrames: [DrawerDragFrame] = []
+  @PerceptionIgnored var followGrab: CGPoint?
+  @PerceptionIgnored var followRunning = DrawerDragAudit.Summary()
+  @PerceptionIgnored var followStart: CFTimeInterval = 0
+  @PerceptionIgnored var followMissingFrames = 0
+  @PerceptionIgnored var followLiftedHost = "none"
   /// Where the row was put as the drag began: the first frame may still show it there.
-  @ObservationIgnored var followLiftCenter: CGPoint?
-  @ObservationIgnored var followSummary = ""
+  @PerceptionIgnored var followLiftCenter: CGPoint?
+  @PerceptionIgnored var followSummary = ""
   /// How the last drag ended, for the trace: `drop`, `cancel`, `landed`.
-  @ObservationIgnored var followEnd = "none"
-  @ObservationIgnored var autoScrolled: CGFloat = 0
+  @PerceptionIgnored var followEnd = "none"
+  @PerceptionIgnored var autoScrolled: CGFloat = 0
   /// The lifted row this drag draws itself, above the drawer's chrome.
-  @ObservationIgnored weak var liftedOverlayView: UIView?
-  @ObservationIgnored var fingerMarker: UIView?
+  @PerceptionIgnored weak var liftedOverlayView: UIView?
+  @PerceptionIgnored var fingerMarker: UIView?
   /// The dragged row as the drawer draws it (`DrawerPinDrag+Lifted`).
-  @ObservationIgnored var liftedRow: DrawerLiftedRow?
+  @PerceptionIgnored var liftedRow: DrawerLiftedRow?
   /// A row's menu is open (`DrawerRowInteraction`): the list keeps what it
   /// shows until the menu has folded away, so no row moves under the menu's
   /// fading glass. A change made meanwhile (Pin, Unpin) applies then.
-  @ObservationIgnored var holdsList = false
+  @PerceptionIgnored var holdsList = false
   /// The held row's bitmap, handed over by the row as its drag begins.
-  @ObservationIgnored var liftImage: UIImage?
-  @ObservationIgnored var liftRaised = true
+  @PerceptionIgnored var liftImage: UIImage?
+  @PerceptionIgnored var liftRaised = true
   /// Where the finger first touched the held row, in the row's coordinates.
-  @ObservationIgnored var liftTouch: CGPoint?
+  @PerceptionIgnored var liftTouch: CGPoint?
   /// The row's centre in its list cell, untransformed.
-  @ObservationIgnored var liftedRowOffset: CGPoint = .zero
+  @PerceptionIgnored var liftedRowOffset: CGPoint = .zero
   /// The drag can leave the app to make a window (iPad).
-  @ObservationIgnored var allowsDragOut = false
-  @ObservationIgnored var showsSystemPreview = false
-  @ObservationIgnored var systemPreview: (() -> UIDragPreview?)?
+  @PerceptionIgnored var allowsDragOut = false
+  @PerceptionIgnored var showsSystemPreview = false
+  @PerceptionIgnored var systemPreview: (() -> UIDragPreview?)?
   /// Internal builds: each hold's trail, for the Troubleshooting export.
   let diagnostics = DrawerDragDiagnostics()
 

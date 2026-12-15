@@ -3,7 +3,7 @@ import SwiftUI
 /// The camera viewfinder opened from the photo sheet's camera button:
 /// inactive while browsing photos so opening the sheet never starts
 /// `AVCaptureSession`, and expanded from the button's measured tile on tap.
-@MainActor @Observable
+@MainActor @Perceptible
 final class PlusCameraPresentation {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   var tile: CGRect = .zero

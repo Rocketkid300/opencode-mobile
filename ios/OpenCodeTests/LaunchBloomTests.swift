@@ -197,7 +197,7 @@ struct LaunchBloomTests {
 
     func rerendersOnDelta(_ launch: LaunchBloomController) -> Bool {
       let changed = LockIsolated(false)
-      _ = withObservationTracking {
+      _ = withPerceptionTracking {
         AppView.coldLaunchContentReady(store, launch: launch)
       } onChange: {
         changed.setValue(true)

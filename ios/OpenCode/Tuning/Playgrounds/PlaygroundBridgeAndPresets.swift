@@ -1,7 +1,7 @@
 #if !APP_STORE
 import ComposableArchitecture
 import Foundation
-import Observation
+import Perception
 import Sharing
 
 import SwiftUI
@@ -10,7 +10,7 @@ import UIKit
 /// Bridge between playground control bars and view-local state inside
 /// `SessionView` and `TranscriptListViewController`. Nil in normal app runs.
 @MainActor
-@Observable
+@Perceptible
 final class ComposerPlaygroundBridge {
   enum Command: Equatable {
     case setFocus(Bool)
@@ -39,7 +39,7 @@ final class ComposerPlaygroundBridge {
   private(set) var commandGeneration = 0
   private(set) var drawerRequestGeneration = 0
   private(set) var requestedDrawerOpen = false
-  @ObservationIgnored private var pendingCommands: [Command] = []
+  @PerceptionIgnored private var pendingCommands: [Command] = []
 
   func send(_ command: Command) {
     pendingCommands.append(command)

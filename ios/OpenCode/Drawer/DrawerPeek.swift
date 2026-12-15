@@ -81,7 +81,7 @@ enum DrawerTimestamp {
 /// How far a sideways drag on the open drawer has slid the session rows,
 /// uncovering their times. Only the rows read it, so a drag never
 /// invalidates the drawer around them.
-@MainActor @Observable
+@MainActor @Perceptible
 final class DrawerTimeReveal {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   /// The rows' slide; zero under Reduce Motion, where the times fade in place.
@@ -168,7 +168,7 @@ enum DrawerRevealPhase: Equatable {
 /// keyboard's top edge, above `.safeAreaBar`, inverting the pocket mid-list—
 /// with `DrawerFooterBackdrop` at the drawer's bottom while any keyboard is
 /// on screen.
-@MainActor @Observable
+@MainActor @Perceptible
 final class DrawerKeyboardMonitor {
   static let shared = DrawerKeyboardMonitor()
 
@@ -235,7 +235,7 @@ final class DrawerKeyboardMonitor {
 /// ever been laid out since launch, so a test can tell they never rose with
 /// the keyboard, even for a frame.
 #if DEBUG || PERF
-@Observable
+@Perceptible
 final class DrawerControlsTrace {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   static let isTraced = ProcessInfo.processInfo.arguments.contains("-lab-drawer-controls-trace")

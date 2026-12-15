@@ -42,16 +42,16 @@ struct ComposerKeyboardStepHold: ViewModifier {
   }
 }
 
-@MainActor @Observable
+@MainActor @Perceptible
 final class ComposerKeyboardStep {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   /// Added beneath the composer: what the keyboard's top moved that the
   /// composer hasn't followed yet.
   private(set) var hold: CGFloat = 0
-  @ObservationIgnored weak var anchor: UIView?
-  @ObservationIgnored private var spring = SpringSolver(.layout)
-  @ObservationIgnored private var seeds = ComposerKeyboardStepSeeds()
-  @ObservationIgnored private lazy var link = MotionDisplayLink(surface: "composer.keyboardStep") { [weak self] tick in
+  @PerceptionIgnored weak var anchor: UIView?
+  @PerceptionIgnored private var spring = SpringSolver(.layout)
+  @PerceptionIgnored private var seeds = ComposerKeyboardStepSeeds()
+  @PerceptionIgnored private lazy var link = MotionDisplayLink(surface: "composer.keyboardStep") { [weak self] tick in
     self?.advance(tick.dt) ?? .stop
   }
 

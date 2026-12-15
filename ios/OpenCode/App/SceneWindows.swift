@@ -246,24 +246,24 @@ enum SceneWindows {
 /// Resolved on first use, then changed only by the roster: SwiftUI builds
 /// and throws away `@State` initial values on every view update.
 @MainActor
-@Observable
+@Perceptible
 final class WindowStore: WindowRosterMember {
-  @ObservationIgnored private(set) var role: WindowRoster.Role?
-  @ObservationIgnored private(set) var store: StoreOf<AppFeature>?
+  @PerceptionIgnored private(set) var role: WindowRoster.Role?
+  @PerceptionIgnored private(set) var store: StoreOf<AppFeature>?
   /// The session the window was opened on, until its Home shows it.
-  @ObservationIgnored var pendingTarget: SessionWindowTarget?
+  @PerceptionIgnored var pendingTarget: SessionWindowTarget?
   /// This window's identity for its store's reducers: the primary's store
   /// uses the app's (`SceneWindow.liveValue`).
-  @ObservationIgnored private(set) var sceneWindow = SceneWindow()
-  @ObservationIgnored weak var scene: UIWindowScene? {
+  @PerceptionIgnored private(set) var sceneWindow = SceneWindow()
+  @PerceptionIgnored weak var scene: UIWindowScene? {
     didSet { if scene != nil { wasAttached = true } }
   }
-  @ObservationIgnored private(set) var wasAttached = false
-  @ObservationIgnored private var primaryStore: StoreOf<AppFeature>?
-  @ObservationIgnored private var restoredTarget: SessionWindowTarget?
-  @ObservationIgnored let roster: WindowRoster
-  @ObservationIgnored private let appWideWork: AppWideWork
-  @ObservationIgnored private let makeStore: @MainActor (SessionWindowTarget?, SceneWindow) -> StoreOf<AppFeature>
+  @PerceptionIgnored private(set) var wasAttached = false
+  @PerceptionIgnored private var primaryStore: StoreOf<AppFeature>?
+  @PerceptionIgnored private var restoredTarget: SessionWindowTarget?
+  @PerceptionIgnored let roster: WindowRoster
+  @PerceptionIgnored private let appWideWork: AppWideWork
+  @PerceptionIgnored private let makeStore: @MainActor (SessionWindowTarget?, SceneWindow) -> StoreOf<AppFeature>
   /// Bumped after the roster changes the window, so its root redraws.
   private var revision = 0
 
@@ -467,10 +467,10 @@ private struct WindowSceneProbe: UIViewRepresentable {
 /// Lab: makes SwiftUI build a window's root state again (see
 /// `SceneWindows.labDisconnect`).
 @MainActor
-@Observable
+@Perceptible
 private final class LabWindowReset {
   fileprivate static let shared = LabWindowReset()
-  @ObservationIgnored var pending = false
+  @PerceptionIgnored var pending = false
   private(set) var generation = 0
 
   func rebuildIfPending() {

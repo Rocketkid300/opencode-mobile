@@ -142,7 +142,7 @@ enum ComposerImageSource {
 
 /// Runs one image import at a time; starting another or cancelling
 /// supersedes the current one, whose late results are discarded.
-@MainActor @Observable
+@MainActor @Perceptible
 final class ComposerImageImporter {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   struct Result {

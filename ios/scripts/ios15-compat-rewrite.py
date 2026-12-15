@@ -60,12 +60,16 @@ REWRITES = {
     ],
     "observation": [
         (re.compile(r"^import Observation\b", re.M), "import Perception"),
+        (re.compile(r"@\bObservation\.Observable\b"), "@Perceptible"),
         (re.compile(r"@\bObservable\b"), "@Perceptible"),
         (re.compile(r"@\bObservationIgnored\b"), "@PerceptionIgnored"),
         (re.compile(r"\bObservationRegistrar\("), "PerceptionRegistrar("),
         (re.compile(r"\bwithObservationTracking\b"), "withPerceptionTracking"),
-        # Marker conformance: `: Observable` / `Observable,` needs the macro for
-        # tracking; report instead of silently degrading (handled in review pass).
+        # Marker conformance on hand-rolled registrar classes (TuningStore,
+        # PlaygroundCommandCenter, DiagnosticsRecorder): their manual
+        # access/withMutation calls carry the instrumentation, so the
+        # marker swap is safe without the @Perceptible macro.
+        (re.compile(r":\s*Observable\b(?!\.)"), ": Perceptible"),
     ],
     "clock": [
         (re.compile(r"\bContinuousClock\b"), "CompatContinuousClock"),

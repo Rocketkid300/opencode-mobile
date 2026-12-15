@@ -24,7 +24,7 @@ enum DrawerPerfProbe {
 /// header edge fade range. Only `DrawerHeaderBackdrop` reads it, so scrolling
 /// the list never invalidates `HomeView`, `SessionDrawerContainer`, or the
 /// drawer's `List` and rows.
-@MainActor @Observable
+@MainActor @Perceptible
 final class DrawerHeaderScrollState {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   var scrolledUnderHeader: CGFloat = 0

@@ -589,7 +589,7 @@ struct SessionKeyboardShortcutsTests {
       // Computing the shortcut snapshot under Inbox Sidebar must NOT subscribe
       // to @Shared(.cachedTranscriptSnapshots) or state.projects.
       let invalidated = LockIsolated(false)
-      let snap = withObservationTracking {
+      let snap = withPerceptionTracking {
         SessionKeyboardShortcuts.snapshot(
           state: store.state,
           isSearching: false,

@@ -220,7 +220,7 @@ private struct DrawerSearchField: View {
 /// Whether the drawer's search is open or focused: observed inside the drawer's
 /// own hosting controller, so opening and closing animate there without
 /// rebuilding `HomeView`.
-@Observable
+@Perceptible
 final class DrawerSearchState {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   var isSearching = false

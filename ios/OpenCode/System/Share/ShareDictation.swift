@@ -1,6 +1,6 @@
 import AVFAudio
 import Foundation
-import Observation
+import Perception
 
 // Compiled into both OpenCode and OpenCodeShare (no TCA, Dependencies or Sharing).
 // Holds the shared App Group switch, PCM conversion, pre-model audio buffering, transcript joining, and the observable dictation controller.
@@ -481,7 +481,7 @@ struct ShareDictationClient {
 /// lock or left to cancel; a tap locks hands-free. The words stay here,
 /// never in the draft, until Stop or Send lands them after what was typed;
 /// Cancel leaves the draft exactly as it was.
-@MainActor @Observable
+@MainActor @Perceptible
 final class ShareDictationController {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
 
@@ -529,16 +529,16 @@ final class ShareDictationController {
 
   let isEnabled: Bool
   /// What the scope and the hold circle follow (`\.dictationLevels`).
-  @ObservationIgnored let levels = DictationLevels()
-  @ObservationIgnored private let client: ShareDictationClient
-  @ObservationIgnored private var readDraft: () -> String
-  @ObservationIgnored private var writeDraft: (String) -> Void
-  @ObservationIgnored private var onSendReady: () -> Void
-  @ObservationIgnored private var streamTask: Task<Void, Never>?
-  @ObservationIgnored private var generation = 0
-  @ObservationIgnored private var activeID: Int?
+  @PerceptionIgnored let levels = DictationLevels()
+  @PerceptionIgnored private let client: ShareDictationClient
+  @PerceptionIgnored private var readDraft: () -> String
+  @PerceptionIgnored private var writeDraft: (String) -> Void
+  @PerceptionIgnored private var onSendReady: () -> Void
+  @PerceptionIgnored private var streamTask: Task<Void, Never>?
+  @PerceptionIgnored private var generation = 0
+  @PerceptionIgnored private var activeID: Int?
   /// The words heard so far: never in the draft until the recording ends.
-  @ObservationIgnored private var transcript = ""
+  @PerceptionIgnored private var transcript = ""
   /// The app the sheet is over is in front. Away from it, letting go never
   /// sends and a send waiting on its last words leaves them in the draft,
   /// as the composer does when the app leaves (`DictationFeature.State.enterBackground`).

@@ -199,7 +199,7 @@ struct TranscriptBenchmarkTests {
     // 4. Chrome properties do not register observation on `items` during streaming deltas.
     var chromeInvalidated = false
     if let detail = store.state.sessionDetail {
-      withObservationTracking {
+      withPerceptionTracking {
         _ = detail.errorMessage
         _ = detail.isTranscriptLoading
         _ = detail.hasBackgroundWork

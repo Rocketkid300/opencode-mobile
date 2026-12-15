@@ -10,7 +10,11 @@ let hotReload = Env.flag("HOT_RELOAD")
 let appStore = Env.flag("APP_STORE")
 let appStoreConditions: Settings = appStore ? .compilationConditions(["APP_STORE"]) : Settings([])
 
-let platform = Platform.iOS("26.0")
+// Stage 1 of the iOS 15 backport (docs/IOS15_PROJECT_PATCH.md): the 16.0
+// floor where stdlib Duration/Clock compile natively. Stage 2 lowers to 15.0
+// together with the CompatClock shim. Single source of deployment truth for
+// every target (Keel maps this to IPHONEOS_DEPLOYMENT_TARGET).
+let platform = Platform.iOS("16.0")
 let signing = Settings.signing(team: "5NZ4Q7NXJ4")
 /// TestFlight builds stay on 9.0.0, far above any App Store version: Apple closes a version
 /// to new uploads once the App Store approves it, and TestFlight has to keep uploading.
@@ -31,12 +35,20 @@ let notifyKeychain = KeychainGroup("ai.opencode.mobilecode.notification-keys")
 
 let tca = PackageRef(
     "ComposableArchitecture",
-    url: "https://github.com/pointfreeco/swift-composable-architecture",
-    .exact("1.26.2"),
+    // iOS 15 backport: our fork of tag 1.26.2 with the platform floor lowered
+    // to .iOS(.v15) (commit 1ca47ee; observation machinery keeps its
+    // PerceptionRegistrar fallback below iOS 17). Pinned by immutable
+    // revision. Upstream: pointfreeco/swift-composable-architecture.
+    url: "https://github.com/Rocketkid300/swift-composable-architecture",
+    .revision("1ca47eef79d3ac494481b6805f5bd8652212065b"),
     traits: ["ComposableArchitecture2Deprecations"]
 )
 let webRTC = PackageRef("WebRTC", url: "https://github.com/stasel/WebRTC", .exact("154.0.0"))
 let swiftMath = PackageRef("SwiftMath", url: "https://github.com/mgriebling/SwiftMath", .exact("1.7.3"))
+// Backing for Core/Compat/CompatConcurrency.swift's Atomic shim
+// (Synchronization.Atomic is iOS 18+; swift-atomics has the same member
+// surface and runs on iOS 12+).
+let swiftAtomics = PackageRef("Atomics", url: "https://github.com/apple/swift-atomics", .exact("1.2.0"))
 let runeKit = PackageRef("RuneKit", path: "Vendor/RuneKit")
 let scrawlKit = PackageRef("ScrawlKit", path: "Vendor/ScrawlKit")
 let hotReloadKit = PackageRef(
@@ -81,6 +93,7 @@ let openCodeShare = ExtensionTarget(
         "OpenCodeShare/OpenCodeShare.entitlements",
         asserting: [appGroup.capability]
     ),
+    packages: [swiftAtomics.product()],
     settings: signing
         <> versioning
         <> swift6Main
@@ -158,6 +171,7 @@ var openCode = AppTarget(
         tca.product(),
         webRTC.product(),
         swiftMath.product(),
+        swiftAtomics.product(),
         runeKit.product("RuneMermaidKit"),
         runeKit.product("RuneSVGKit"),
     ] + (appStore ? [] : [scrawlKit.product()]),

@@ -1278,6 +1278,7 @@
         Group {
           if #available(iOS 17.0, *) {
             Circle()
+              .fill(Color.scrawlRed)
               .phaseAnimator(reduceMotion ? [true] : [true, false]) { dot, bright in
                 dot.scaleEffect(bright ? 1 : 0.78).opacity(bright ? 1 : 0.55)
               } animation: { _ in
@@ -1286,9 +1287,9 @@
           } else {
             // phaseAnimator is iOS 17+; pre-17 the dot rests at full size.
             Circle()
+              .fill(Color.scrawlRed)
           }
         }
-        .fill(Color.scrawlRed)
         .frame(width: 8, height: 8)
         .accessibilityHidden(true)
       }

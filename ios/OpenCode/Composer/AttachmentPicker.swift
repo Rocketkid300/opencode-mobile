@@ -48,7 +48,7 @@ struct AttachmentPickerButton: View {
   var popsOnClose = false
 
   /// How long a touch rests on + before the menu opens under it.
-  static var holdDuration: Duration { .seconds(PlusMenuTunables.holdDuration.value) }
+  static var holdDuration: CompatDuration { .seconds(PlusMenuTunables.holdDuration.value) }
   /// Moving this far before the hold elapses opens the menu at once.
   private static let dragDistance: CGFloat = 10
 
@@ -171,7 +171,7 @@ struct AttachmentPickerButton: View {
           if !isOpen {
             hold = Task { @MainActor in
               // motion-allow: sleep-visual-timer -- the press-and-hold threshold before the menu opens under the finger
-              try? await Task.sleep(for: Self.holdDuration)
+              try? await CompatTask.sleep(for: Self.holdDuration)
               guard !Task.isCancelled else { return }
               openByHold()
             }

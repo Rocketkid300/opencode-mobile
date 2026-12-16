@@ -631,14 +631,14 @@ nonisolated enum LinkPreviewFixtures {
 /// its card keeps the globe). `-lab-link-preview-icons NO` serves none.
 nonisolated enum LinkPreviewLab {
   static let isEnabled = ProcessInfo.processInfo.arguments.contains("-lab-link-previews")
-  static let delay = Duration.milliseconds(UserDefaults.standard.integer(forKey: "lab-link-preview-delay").nonZero ?? 700)
+  static let delay = CompatDuration.milliseconds(UserDefaults.standard.integer(forKey: "lab-link-preview-delay").nonZero ?? 700)
   static let servesIcons = UserDefaults.standard.object(forKey: "lab-link-preview-icons") == nil
     || UserDefaults.standard.bool(forKey: "lab-link-preview-icons")
 
   private static let icons = SiteIconLoader(
     fetch: { request in
       await LinkPreviewLabGate.shared.wait()
-      try await Task.sleep(for: delay)
+      try await CompatTask.sleep(for: delay)
       let url = request.url!
       let icon = servesIcons && url.host() == SiteIconService.host ? LinkPreviewFixtures.iconData(for: url.lastPathComponent) : nil
       let response = HTTPURLResponse(url: url, statusCode: icon == nil ? 404 : 200, httpVersion: nil, headerFields: nil)!
@@ -651,7 +651,7 @@ nonisolated enum LinkPreviewLab {
     cached: { _ in nil },
     load: { target in
       await LinkPreviewLabGate.shared.wait()
-      try? await Task.sleep(for: delay)
+      try? await CompatTask.sleep(for: delay)
       return LinkPreviewFixtures.load(for: target)
     },
     cachedIcon: { icons.cached($0) },

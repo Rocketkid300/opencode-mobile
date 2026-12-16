@@ -161,7 +161,7 @@ struct RequestDockView: View {
       // Only the live screen, never an inert Catch Up preview.
       guard id != nil, store.isVisible, UIAccessibility.isVoiceOverRunning else { return }
       Task { @MainActor in
-        try? await Task.sleep(for: .milliseconds(400))
+        try? await CompatTask.sleep(for: .milliseconds(400))
         arrivalFocused = true
       }
     }
@@ -601,7 +601,7 @@ struct RequestDockView: View {
     guard field.type != .multiselect, let autoAdvance else { return }
     Task { @MainActor in
       // motion-allow: sleep-visual-timer -- a beat to see the pick before the page moves on
-      try? await Task.sleep(for: .milliseconds(reducedMotion ? 120 : 280))
+      try? await CompatTask.sleep(for: .milliseconds(reducedMotion ? 120 : 280))
       // Only if the pick still stands and nothing is being dictated.
       guard store.dockRequestID == form.id, store.questionPageIndices[form.id] ?? 0 == autoAdvance - 1,
             !responding(form.id), !store.hasLiveDictation, store.dictationHold == nil,

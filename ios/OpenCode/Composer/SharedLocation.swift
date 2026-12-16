@@ -93,18 +93,18 @@ nonisolated enum LocationClientError: Error, Equatable, LocalizedError {
 nonisolated struct LocationClient: Sendable {
   /// Maximum time `.locationTapped` waits for the compact map snapshot before
   /// delivering the resolved fix and letting the map finish loading in place.
-  nonisolated static let defaultPrefetchTimeout: Duration = .milliseconds(1200)
+  nonisolated static let defaultPrefetchTimeout: CompatDuration = .milliseconds(1200)
 
   var current: @Sendable () async throws -> SharedLocation
   var snapshot: @Sendable @MainActor (_ location: SharedLocation, _ size: CGSize, _ scale: CGFloat, _ dark: Bool) async -> UIImage? = { _, _, _, _ in nil }
   var cachedSnapshot: @Sendable @MainActor (_ location: SharedLocation, _ size: CGSize, _ scale: CGFloat, _ dark: Bool) -> UIImage? = { _, _, _, _ in nil }
-  var prefetchTimeout: Duration = Self.defaultPrefetchTimeout
+  var prefetchTimeout: CompatDuration = Self.defaultPrefetchTimeout
 
   /// Pre-renders the composer's compact map snapshot before the location
   /// response lands so the card reveals with its map already in cache, bounded
   /// by `timeout` (`1.2 s` default) so slow MapKit tiles never hold the card on
   /// "Finding Location…".
-  nonisolated func prefetchCompactSnapshot(_ location: SharedLocation, timeout: Duration? = nil) async {
+  nonisolated func prefetchCompactSnapshot(_ location: SharedLocation, timeout: CompatDuration? = nil) async {
     let limit = timeout ?? prefetchTimeout
     let snapshotTask = Task { @MainActor in
       await self.loadCompactSnapshot(location)
@@ -112,7 +112,7 @@ nonisolated struct LocationClient: Sendable {
     let gate = OneShotRequestGate<Bool>()
     let timeoutTask = Task {
       do {
-        try await Task.sleep(for: limit)
+        try await CompatTask.sleep(for: limit)
         gate.cancel()
       } catch {}
     }
@@ -189,8 +189,8 @@ private enum LiveLocation {
   /// Good enough to name a street; the first fix is often coarse.
   static let wantedAccuracy: CLLocationAccuracy = 65
   /// How long to wait for that before taking the best fix so far.
-  static let settle: Duration = .seconds(4)
-  static let timeout: Duration = .seconds(15)
+  static let settle: CompatDuration = .seconds(4)
+  static let timeout: CompatDuration = .seconds(15)
 
   static func current() async throws -> SharedLocation {
     // Asks for When In Use the first time; a session keeps it for this use.
@@ -223,7 +223,7 @@ private enum LiveLocation {
   }
 
   private static func bestFix() async throws -> CLLocation {
-    let started = ContinuousClock.now
+    let started = CompatContinuousClock.now
     var best: CLLocation?
     for try await update in CLLocationUpdate.liveUpdates() {
       if update.authorizationDenied || update.authorizationDeniedGlobally || update.authorizationRestricted {
@@ -233,7 +233,7 @@ private enum LiveLocation {
         if best == nil || fix.horizontalAccuracy < best!.horizontalAccuracy { best = fix }
         if fix.horizontalAccuracy <= wantedAccuracy { return fix }
       }
-      let waited = ContinuousClock.now - started
+      let waited = CompatContinuousClock.now - started
       if let best, waited >= settle { return best }
       if waited >= timeout { break }
     }
@@ -602,7 +602,7 @@ nonisolated enum LabLocationFixture {
   static func current() async throws -> SharedLocation {
     let ms = delayMilliseconds
     if ms > 0 {
-      try await Task.sleep(for: .milliseconds(ms))
+      try await CompatTask.sleep(for: .milliseconds(ms))
     }
     return spot
   }

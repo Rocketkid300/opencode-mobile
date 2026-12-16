@@ -319,10 +319,10 @@ final class ComposerMorph {
   }
 
   /// Runs `work` after `delay` unless the morph opened, closed or reset meanwhile.
-  func after(_ delay: Duration, _ work: @escaping @MainActor () -> Void) {
+  func after(_ delay: CompatDuration, _ work: @escaping @MainActor () -> Void) {
     let expected = generation
     Task { @MainActor [weak self] in
-      try? await Task.sleep(for: delay)
+      try? await CompatTask.sleep(for: delay)
       guard let self, self.generation == expected else { return }
       work()
     }

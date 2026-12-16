@@ -70,10 +70,10 @@ actor LiveDictation {
 
   /// Settle wait before one reconfigure-and-retry after a transient audio
   /// startup failure (e.g. `com.apple.coreaudio.avfaudio` `1852797029`).
-  static let captureRetryDelay: Duration = .milliseconds(150)
+  static let captureRetryDelay: CompatDuration = .milliseconds(150)
 
   private let engine: DictationEngine
-  private let retrySleep: @Sendable (Duration) async throws -> Void
+  private let retrySleep: @Sendable (CompatDuration) async throws -> Void
   private var current: Recording?
   /// Stopped recordings still finalizing, by press: a cancel (a call
   /// starting) discards them too.
@@ -90,7 +90,7 @@ actor LiveDictation {
 
   init(
     engine: DictationEngine,
-    retrySleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+    retrySleep: @escaping @Sendable (CompatDuration) async throws -> Void = { try await CompatTask.sleep(for: $0) }
   ) {
     self.engine = engine
     self.retrySleep = retrySleep

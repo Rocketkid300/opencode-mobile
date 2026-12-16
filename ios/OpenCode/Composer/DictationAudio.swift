@@ -207,7 +207,7 @@ nonisolated final class DictationAudio: @unchecked Sendable {
     var generation: @Sendable () -> Int
     /// Seconds on a monotonic clock.
     var uptime: @Sendable () -> TimeInterval
-    var sleep: @Sendable (Duration) async throws -> Void
+    var sleep: @Sendable (CompatDuration) async throws -> Void
     var notifications: NotificationCenter
     /// Where the session is changed, in order. `nil` changes it on the
     /// calling thread.
@@ -223,7 +223,7 @@ nonisolated final class DictationAudio: @unchecked Sendable {
         session: LiveDictationAudioSession(),
         generation: { AudioSessionGeneration.value },
         uptime: { ProcessInfo.processInfo.systemUptime },
-        sleep: { try await Task.sleep(for: $0) },
+        sleep: { try await CompatTask.sleep(for: $0) },
         notifications: .default,
         queue: DispatchQueue(label: "ai.opencode.dictation-audio", qos: .userInitiated),
         log: { line in

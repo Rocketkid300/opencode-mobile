@@ -29,7 +29,7 @@ final class MermaidRenderer: NSObject, WKNavigationDelegate {
   static let shared = MermaidRenderer()
 
   /// How long the web view outlives the last render.
-  var idleTimeout: Duration = .seconds(30)
+  var idleTimeout: CompatDuration = .seconds(30)
 
   /// Diagrams by source and theme. Small: PDFs of a few kilobytes.
   private var diagrams: [MermaidCacheKey: Result<MermaidDiagram, Error>] = [:]
@@ -196,7 +196,7 @@ final class MermaidRenderer: NSObject, WKNavigationDelegate {
   private func scheduleIdle() {
     idle?.cancel()
     idle = Task { [weak self] in
-      try? await Task.sleep(for: self?.idleTimeout ?? .zero)
+      try? await CompatTask.sleep(for: self?.idleTimeout ?? .zero)
       guard !Task.isCancelled, let self, self.pending == 0 else { return }
       self.reset()
     }
@@ -209,7 +209,7 @@ final class MermaidRenderer: NSObject, WKNavigationDelegate {
     // A render stuck in the page takes the page with it, which fails the
     // call below rather than leaving the queue waiting.
     let timeout = Task { @MainActor [weak self] in
-      try? await Task.sleep(for: .seconds(15))
+      try? await CompatTask.sleep(for: .seconds(15))
       guard !Task.isCancelled, let self, self.webView === webView else { return }
       webView.stopLoading()
       self.reset()

@@ -6,10 +6,10 @@ final class ComposerFocusRestore {
   nonisolated deinit {}  // swiftlang/swift#88036; see ConnectionMonitor
   private var task: Task<Void, Never>?
 
-  func schedule(after delay: Duration, _ restore: @escaping @MainActor () -> Void) {
+  func schedule(after delay: CompatDuration, _ restore: @escaping @MainActor () -> Void) {
     cancel()
     task = Task { [weak self] in
-      try? await Task.sleep(for: delay)
+      try? await CompatTask.sleep(for: delay)
       guard !Task.isCancelled else { return }
       self?.task = nil
       restore()

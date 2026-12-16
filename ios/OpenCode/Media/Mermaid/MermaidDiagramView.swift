@@ -242,7 +242,7 @@ struct MermaidDiagramCard: View {
       } catch {
         // Interrupted (or the page couldn't load): once more, then code.
         guard !Task.isCancelled else { return }
-        if attempt == 0 { try? await Task.sleep(for: .seconds(1)) }
+        if attempt == 0 { try? await CompatTask.sleep(for: .seconds(1)) }
       }
     }
     guard !Task.isCancelled else { return }

@@ -38,20 +38,20 @@ final class AgentImagePreviews {
   static let maxPixelSize = 2048
   /// A read nobody waits on stops this long after, so a cell reused
   /// mid-scroll doesn't restart it.
-  static let releaseDelay: Duration = .milliseconds(500)
+  static let releaseDelay: CompatDuration = .milliseconds(500)
   /// Waits before another try at a read that failed on the way.
-  static let retryDelays: [Duration] = [.seconds(2), .seconds(8), .seconds(30)]
+  static let retryDelays: [CompatDuration] = [.seconds(2), .seconds(8), .seconds(30)]
 
   typealias Loader = @Sendable (URLRequest, AgentImageValidators?, @escaping @Sendable (CGSize) -> Void) async throws -> AgentImageResponse
   typealias Decoder = @Sendable (Data) async -> UIImage?
-  typealias Sleep = @Sendable (Duration) async throws -> Void
+  typealias Sleep = @Sendable (CompatDuration) async throws -> Void
   typealias Prober = @Sendable (URLRequest, String?) async throws -> AgentImageProbeResult
 
   /// How long an image whose shape isn't known stays out of the layout
   /// before a placeholder stands in. This bounds the blank wait even when
   /// the server sends no header. `testNamedImagesOnASlowLink` measures the
   /// actual probe latency separately from the fixture's response delay.
-  static let shapeDeadline: Duration = {
+  static let shapeDeadline: CompatDuration = {
 #if DEBUG
     // Lab tests that watch a held image for longer stretch it.
     let arguments = ProcessInfo.processInfo.arguments
@@ -164,7 +164,7 @@ final class AgentImagePreviews {
       try await AgentImageDownload.load(request, validators: validators, maxBytes: AgentImagePreviews.maxBytes, onSize: onSize)
     },
     decoder: @escaping Decoder = { await AgentImagePreviews.decode($0, maxPixelSize: AgentImagePreviews.maxPixelSize) },
-    sleep: @escaping Sleep = { try await Task.sleep(for: $0) },
+    sleep: @escaping Sleep = { try await CompatTask.sleep(for: $0) },
     prober: @escaping Prober = { try await AgentImageProbe.load($0, entityTag: $1) },
     shouldDeferPrefetch: @escaping @Sendable () -> Bool = { false },
     pathUpdates: @escaping @Sendable () -> AsyncStream<NetworkPathMonitor.Snapshot> = { NetworkPathMonitor.shared.updates() }
@@ -346,7 +346,7 @@ final class AgentImagePreviews {
 
   /// How long a gallery whose block is still streaming gathers images named
   /// after its first before deciding their arrangement.
-  static var bentoGather: Duration { shapeDeadline }
+  static var bentoGather: CompatDuration { shapeDeadline }
 
   @PerceptionIgnored private var bentos: [String: [BentoBatch]] = [:]
   @PerceptionIgnored private var bentoOrder: [String] = []
@@ -534,7 +534,7 @@ final class AgentImagePreviews {
     if entries[key] == nil { entries[key] = entry(key) }
     let known = entry(key).size != nil
     let tag = known ? sizes.entityTag(for: key) : nil
-    let started = ContinuousClock.now
+    let started = CompatContinuousClock.now
     let since = readEvents
     var request = request
     request.allowsConstrainedNetworkAccess = isAllowed(key)
@@ -570,7 +570,7 @@ final class AgentImagePreviews {
     lastReadEvent[key] = readEvents
   }
 
-  private func probed(_ key: Key, _ result: AgentImageProbeResult, since: Int, after elapsed: Duration) {
+  private func probed(_ key: Key, _ result: AgentImageProbeResult, since: Int, after elapsed: CompatDuration) {
     let ms = Int(elapsed.components.seconds * 1000 + elapsed.components.attoseconds / 1_000_000_000_000_000)
     let entry = self.entry(key)
     // A full read heard from the file since this probe started: it's newer.

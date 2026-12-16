@@ -96,7 +96,7 @@ nonisolated extension DictationClient: DependencyKey {
               if let script {
                 let words = script.split(separator: " ")
                 for index in words.indices {
-                  try? await Task.sleep(for: .milliseconds(index == 0 ? 450 : 130))
+                  try? await CompatTask.sleep(for: .milliseconds(index == 0 ? 450 : 130))
                   guard !Task.isCancelled else { return }
                   DictationLevels.shared.set(.random(in: 0.3...0.9))
                   current.withValue {
@@ -111,7 +111,7 @@ nonisolated extension DictationClient: DependencyKey {
               }
               let count = ProcessInfo.processInfo.environment["OPENCODE_LAB_DICTATION_SENTENCES"].flatMap(Int.init) ?? 14
               for index in 1...max(1, count) {
-                try? await Task.sleep(for: .milliseconds(250))
+                try? await CompatTask.sleep(for: .milliseconds(250))
                 guard !Task.isCancelled else { return }
                 DictationLevels.shared.set(.random(in: 0.25...0.9))
                 current.withValue {
@@ -121,7 +121,7 @@ nonisolated extension DictationClient: DependencyKey {
                   $0 = run
                 }
               }
-              try? await Task.sleep(for: .milliseconds(250))
+              try? await CompatTask.sleep(for: .milliseconds(250))
               guard !Task.isCancelled else { return }
               finalize()
             }
@@ -167,7 +167,7 @@ nonisolated extension DependencyValues {
 /// `dictation_<step>_ms` and as signpost events for Instruments.
 nonisolated enum DictationLatency {
   private struct Press {
-    var touchDown: ContinuousClock.Instant
+    var touchDown: CompatContinuousClock.Instant
     var marks: [String: Int] = [:]
   }
 
@@ -177,7 +177,7 @@ nonisolated enum DictationLatency {
   private static let logged: Set<String> = ["session_active", "mic_live"]
 
   /// The finger landed on the mic: a new press's clock starts.
-  static func touchDown(at instant: ContinuousClock.Instant = .now) {
+  static func touchDown(at instant: CompatContinuousClock.Instant = .now) {
     press.withLock { $0 = Press(touchDown: instant) }
     signposter.emitEvent("touch_down")
   }
@@ -196,7 +196,7 @@ nonisolated enum DictationLatency {
     let elapsed: Int? = press.withLock { press in
       if press == nil { press = Press(touchDown: .now) }
       guard press?.marks[name] == nil, let start = press?.touchDown else { return nil }
-      let duration = ContinuousClock.now - start
+      let duration = CompatContinuousClock.now - start
       let milliseconds = Int(duration.components.seconds * 1_000 + duration.components.attoseconds / 1_000_000_000_000_000)
       press?.marks[name] = milliseconds
       return milliseconds

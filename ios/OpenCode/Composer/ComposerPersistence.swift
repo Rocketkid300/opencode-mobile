@@ -104,7 +104,7 @@ nonisolated extension ComposerPersistence: DependencyKey, TestDependencyKey {
   }
 
   static func inMemory(
-    debounce: Duration = .milliseconds(500),
+    debounce: CompatDuration = .milliseconds(500),
     now: @escaping @Sendable () -> Date = { Date() }
   ) -> Self {
     make(storage: .inMemory(), debounce: debounce, now: now)
@@ -112,7 +112,7 @@ nonisolated extension ComposerPersistence: DependencyKey, TestDependencyKey {
 
   static func make(
     storage: ComposerPersistenceStorage,
-    debounce: Duration = .milliseconds(500),
+    debounce: CompatDuration = .milliseconds(500),
     now: @escaping @Sendable () -> Date = { Date() }
   ) -> Self {
     let writer = ComposerPersistenceWriter(storage: storage, debounce: debounce, now: now)
@@ -263,7 +263,7 @@ private nonisolated final class ComposerPersistenceWriter: Sendable {
   }
 
   private let storage: ComposerPersistenceStorage
-  private let debounce: Duration
+  private let debounce: CompatDuration
   private let now: @Sendable () -> Date
   private let state = Mutex(WriterState())
   /// One flush writes at a time, so a clean can't delete a blob a later
@@ -272,7 +272,7 @@ private nonisolated final class ComposerPersistenceWriter: Sendable {
 
   init(
     storage: ComposerPersistenceStorage,
-    debounce: Duration,
+    debounce: CompatDuration,
     now: @escaping @Sendable () -> Date
   ) {
     self.storage = storage
@@ -853,7 +853,7 @@ private nonisolated final class ComposerPersistenceWriter: Sendable {
       guard state.generation == generation else { return }
       state.pendingTask?.cancel()
       state.pendingTask = Task { [weak self] in
-        try? await Task.sleep(for: debounce)
+        try? await CompatTask.sleep(for: debounce)
         guard !Task.isCancelled else { return }
         self?.flushIfGenerationMatches(generation)
       }

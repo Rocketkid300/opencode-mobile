@@ -525,7 +525,7 @@ final class AttachmentCameraState {
     capture.focus(at: devicePoint, lock: lock, generation: generation)
     Task { @MainActor [weak self] in
       // motion-allow: sleep-visual-timer -- the focus square's dwell, as long as the system Camera's
-      try? await Task.sleep(for: .seconds(lock ? 1.6 : 1.1))
+      try? await CompatTask.sleep(for: .seconds(lock ? 1.6 : 1.1))
       if self?.focusMark?.id == mark.id { self?.focusMark = nil }
     }
   }

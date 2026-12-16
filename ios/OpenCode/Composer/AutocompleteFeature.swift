@@ -210,10 +210,10 @@ nonisolated extension ComposerAutocompleteAction {
 
 /// Pure reducer helpers for Composer Autocomplete, called from `SessionFeature`.
 enum ComposerAutocompleteReducer {
-  static let fileSearchDebounce: Duration = .milliseconds(120)
+  static let fileSearchDebounce: CompatDuration = .milliseconds(120)
   static let fileSearchLimit = 20
   /// Desktop waits this long before a typed session search; an empty one goes at once.
-  static let sessionSearchDebounce: Duration = .milliseconds(100)
+  static let sessionSearchDebounce: CompatDuration = .milliseconds(100)
   static let sessionSearchLimit = 50
 
   static func directoryKey(for directory: String?) -> String {
@@ -230,7 +230,7 @@ enum ComposerAutocompleteReducer {
   >(
     in state: inout SessionFeature.State,
     client: OpenCodeClient,
-    clock: any Clock<Duration>,
+    clock: any CompatClock<CompatDuration>,
     cancelCatalogID: CancelCatalog,
     cancelCommandsID: CancelCommands,
     cancelFilesID: CancelFiles,
@@ -436,7 +436,7 @@ enum ComposerAutocompleteReducer {
     _ action: ComposerAutocompleteAction,
     in state: inout SessionFeature.State,
     client: OpenCodeClient,
-    clock: any Clock<Duration>,
+    clock: any CompatClock<CompatDuration>,
     uuid: () -> UUID,
     haptics: HapticsClient,
     cancelCatalogID: CancelCatalog,
@@ -637,7 +637,7 @@ enum ComposerAutocompleteReducer {
   >(
     id: String,
     in state: inout SessionFeature.State,
-    clock: any Clock<Duration>,
+    clock: any CompatClock<CompatDuration>,
     uuid: () -> UUID,
     haptics: HapticsClient,
     cancelFilesID: CancelFiles,
@@ -670,7 +670,7 @@ enum ComposerAutocompleteReducer {
       wasSearchingSessions ? .cancel(id: cancelSessionsID) : .none
     )
     if item.kind == .command, ComposerAutocompleteTunables.commandAction.value == .run {
-      let delay = Duration.seconds(max(0.01, ComposerAutocompleteTunables.runDelay.value))
+      let delay = CompatDuration.seconds(max(0.01, ComposerAutocompleteTunables.runDelay.value))
       return .merge(
         cancelEffect,
         .run { send in

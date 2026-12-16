@@ -137,7 +137,7 @@ struct PastedTextViewer: View {
         .task(id: copied) {
           guard copied else { return }
           // motion-allow: sleep-visual-timer -- how long the copied tick stays up to be read, then resets itself
-          try? await Task.sleep(for: .seconds(1.5))
+          try? await CompatTask.sleep(for: .seconds(1.5))
           copied = false
         }
         .task {

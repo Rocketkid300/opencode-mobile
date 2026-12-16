@@ -724,7 +724,7 @@ private struct AgentImageWaiting: View {
       .opacity(slow ? 1 : 0)
       .task {
         // motion-allow: sleep-visual-timer -- a dwell, not an exit: only a read slower than this shows the spinner
-        try? await Task.sleep(for: .milliseconds(900))
+        try? await CompatTask.sleep(for: .milliseconds(900))
         withAnimation(Motion.swap.animation(reduceMotion: reduceMotion)) { slow = true }
       }
       .accessibilityHidden(true)

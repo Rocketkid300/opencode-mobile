@@ -55,11 +55,13 @@ extension StoreOf<HomeFeature> {
 extension View {
   /// The Settings page the action on `entryID`'s page asked for, pushed over it.
   func whatsNewSettingsPage(_ store: StoreOf<HomeFeature>, over entryID: String) -> some View {
-    navigationDestination(item: Binding(
-      get: { store.whatsNew.settingsPage?.entryID == entryID ? store.whatsNew.settingsPage?.destination : nil },
-      set: { if $0 == nil, store.whatsNew.settingsPage?.entryID == entryID { store.send(.whatsNew(.settingsPageClosed)) } }
-    )) { destination in
-      WhatsNewSettingsPage(destination: destination, store: store)
+    navigationDestination(isPresented: Binding(
+      get: { store.whatsNew.settingsPage?.entryID == entryID && store.whatsNew.settingsPage?.destination != nil },
+      set: { if !$0, store.whatsNew.settingsPage?.entryID == entryID { store.send(.whatsNew(.settingsPageClosed)) } }
+    )) {
+      if let destination = store.whatsNew.settingsPage?.destination {
+        WhatsNewSettingsPage(destination: destination, store: store)
+      }
     }
   }
 }

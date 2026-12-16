@@ -12,7 +12,7 @@ struct MotionPlaygroundView: View {
   @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
 
   var body: some View {
-    NavigationStack {
+    CompatNavigationStack {
       ScrollView {
         VStack(spacing: 28) {
           Toggle("Reduce Motion", isOn: $reduceMotion)

@@ -158,7 +158,7 @@ struct AllExperimentsTests {
   @Test func allSwitchingTheLiveActivityOffEndsIt() async {
     var state = HomeFeature.State(server: server, snapshot: .init(projects: [], sessions: [], activeSessionIDs: []))
     state.sessionActivity = SessionLiveActivity.Tracked(
-      attributes: SessionActivityAttributes(serverKey: "s", sessionID: "ses_1"),
+      attributes: SessionActivityData(serverKey: "s", sessionID: "ses_1"),
       content: .init(title: "Run", phase: .working, startedAt: Date(timeIntervalSince1970: 0))
     )
     let pushes = LockIsolated<[SessionActivityAttributes.ContentState?]>([])

@@ -822,16 +822,15 @@ struct FullscreenViewer: View {
     Group {
       if !store.allowsRemove, !store.documents.isEmpty || store.preview.pages.count == 1,
          let root = store.state.filePage(at: 0), root.file?.reference.zoomSourceID == root.id {
-        NavigationStack(path: Binding(
+        CompatNavigationStack(path: Binding(
           get: { Array(store.documents.indices) },
           set: { store.send(.popToDepth($0.count)) }
         )) {
           filePage(root, isRoot: true)
-            .navigationDestination(for: Int.self) { index in
-              if let page = store.state.filePage(at: index + 1) {
-                filePage(page, isRoot: false, pagesVisuals: index + 1 == store.documents.count && store.preview.pages.count > 1)
-              }
-            }
+        } destination: { index in
+          if let page = store.state.filePage(at: index + 1) {
+            filePage(page, isRoot: false, pagesVisuals: index + 1 == store.documents.count && store.preview.pages.count > 1)
+          }
         }
         .accessibilityIdentifier("agent-file-viewer")
       } else {
@@ -902,7 +901,7 @@ struct FullscreenViewer: View {
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(background)
-    .containerBackground(background, for: .navigation)
+    .containerBackgroundCompat(background, for: .navigation)
     .transformEnvironment(\.colorScheme) { if page.kind.isMedia { $0 = .dark } }
     .navigationBarTitleDisplayMode(.inline)
     .toolbar {
@@ -910,7 +909,7 @@ struct FullscreenViewer: View {
       if isRoot { ToolbarItem(placement: .cancellationAction) { close(isFile: true) } }
       ToolbarItemGroup(placement: .primaryAction) { actions(page) }
     }
-    .toolbar(controlsVisible ? .visible : .hidden, for: .navigationBar)
+    .toolbarVisibilityCompat(controlsVisible ? .visible : .hidden, for: .navigationBar)
   }
 
   private func fileContent(_ page: Page, file: ViewerFile, server: OpenCodeServer) -> some View {

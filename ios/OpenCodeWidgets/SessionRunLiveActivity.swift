@@ -9,6 +9,7 @@ import WidgetKit
 /// session, what the agent is on and for how long, then Done with the
 /// reply's opening line or Needs your input. Tapping it opens the session,
 /// where a pending request docks. No message text while it works.
+@available(iOS 16.1, *)
 struct SessionRunLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: SessionActivityAttributes.self) { context in
@@ -55,7 +56,7 @@ struct SessionRunLiveActivity: Widget {
 /// worked reads as its last known state, without a timer that would claim
 /// it's still going.
 struct SessionRunDisplay {
-  typealias Phase = SessionActivityAttributes.ContentState.Phase
+  typealias Phase = SessionContentState.Phase
 
   var title: String
   var phase: Phase
@@ -64,7 +65,7 @@ struct SessionRunDisplay {
   var startedAt: Date
   var isStale: Bool
 
-  init(_ content: SessionActivityAttributes.ContentState, isStale: Bool) {
+  init(_ content: SessionContentState, isStale: Bool) {
     title = content.title
     phase = content.phase
     step = content.step
@@ -165,4 +166,5 @@ private struct SessionRunGlyph: View {
   }
 }
 
-private let previewAttributes = SessionActivityAttributes(serverKey: "preview", sessionID: "ses_preview")
+@available(iOS 16.1, *)
+private let previewAttributes = SessionActivityData(serverKey: "preview", sessionID: "ses_preview").activityAttributes

@@ -438,9 +438,9 @@ struct HomeFeature {
     /// composer on screen (about to be replaced) takes none of them.
     var shareNavigationTarget: SharedDraftTarget?
     /// What the voice call's Live Activity last showed.
-    var voiceCallActivity: VoiceCallActivityAttributes.ContentState?
+    var voiceCallActivity: VoiceCallContentState?
     /// What the recording's Live Activity last showed.
-    var dictationActivity: DictationActivityAttributes.ContentState?
+    var dictationActivity: DictationContentState?
     /// The run a send from this phone started, as its Live Activity follows
     /// it (Session Live Activity, Experimental).
     var sessionActivity: SessionLiveActivity.Tracked?

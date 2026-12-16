@@ -250,7 +250,7 @@ private struct MermaidSourceView: View {
   let viewer: MediaViewerState
 
   var body: some View {
-    NavigationStack {
+    CompatNavigationStack {
       ScrollView([.vertical, .horizontal]) {
         Text(OpenCodeMarkdownBlock.HighlightedCode(source: source, language: "mermaid").text)
           .font(TranscriptMetrics.codeFont)

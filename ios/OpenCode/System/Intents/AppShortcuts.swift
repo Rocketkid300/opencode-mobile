@@ -1,6 +1,7 @@
 import AppIntents
 import Foundation
 
+@available(iOS 16.0, *)
 nonisolated enum DeliveryOption: String, AppEnum {
   case steer, queue
 
@@ -20,6 +21,7 @@ nonisolated enum DeliveryOption: String, AppEnum {
 
 /// Sends a typed or dictated message to a session from Siri, Shortcuts or
 /// the Action button, without opening the app.
+@available(iOS 16.0, *)
 struct AskOpenCodeIntent: AppIntent {
   static let title: LocalizedStringResource = "Ask OpenCode"
   static let description = IntentDescription("Sends a message to an OpenCode session without opening the app.")
@@ -51,57 +53,65 @@ struct AskOpenCodeIntent: AppIntent {
 
 /// Works in Siri and Spotlight without any setup. Settings › Controls &
 /// Shortcuts lists one phrase of each that every build has: keep it in step.
+@available(iOS 16.0, *)
 nonisolated struct OpenCodeShortcuts: AppShortcutsProvider {
   static var appShortcuts: [AppShortcut] {
-    AppShortcut(
-      intent: AskOpenCodeIntent(),
-      phrases: [
-        "Ask \(.applicationName)",
-        "Send a message to \(.applicationName)",
-        "Tell \(.applicationName)",
-      ],
-      shortTitle: "Ask OpenCode",
-      systemImageName: "text.bubble"
-    )
-    AppShortcut(
-      intent: StartVoiceCallIntent(),
-      phrases: [
-        "Start a voice call in \(.applicationName)",
-        "Call \(.applicationName)",
-        "Talk to \(.applicationName)",
-        "Call \(.applicationName) about \(\.$session)",
-      ],
-      shortTitle: "Start Voice Call",
-      systemImageName: "waveform"
-    )
+    var shortcuts = [
+      AppShortcut(
+        intent: AskOpenCodeIntent(),
+        phrases: [
+          "Ask \(.applicationName)",
+          "Send a message to \(.applicationName)",
+          "Tell \(.applicationName)",
+        ],
+        shortTitle: "Ask OpenCode",
+        systemImageName: "text.bubble"
+      ),
+      AppShortcut(
+        intent: StartVoiceCallIntent(),
+        phrases: [
+          "Start a voice call in \(.applicationName)",
+          "Call \(.applicationName)",
+          "Talk to \(.applicationName)",
+          "Call \(.applicationName) about \(\.$session)",
+        ],
+        shortTitle: "Start Voice Call",
+        systemImageName: "waveform"
+      ),
+      AppShortcut(
+        intent: NewSessionIntent(),
+        phrases: [
+          "New \(.applicationName) session",
+          "Start a new session in \(.applicationName)",
+          "New \(.applicationName) session in \(\.$project)",
+        ],
+        shortTitle: "New Session",
+        systemImageName: "square.and.pencil"
+      ),
+      AppShortcut(
+        intent: OpenSessionIntent(),
+        phrases: [
+          "Open \(\.$target) in \(.applicationName)",
+          "Show \(\.$target) in \(.applicationName)",
+        ],
+        shortTitle: "Open Session",
+        systemImageName: "bubble.left"
+      ),
+    ]
 #if !APP_STORE
-    AppShortcut(
-      intent: StartBackgroundVoiceCallIntent(),
-      phrases: [
-        "Start a background call in \(.applicationName)",
-      ],
-      shortTitle: "Background Call",
-      systemImageName: "button.programmable"
-    )
+    if #available(iOS 18.0, *) {
+      shortcuts.append(
+        AppShortcut(
+          intent: StartBackgroundVoiceCallIntent(),
+          phrases: [
+            "Start a background call in \(.applicationName)",
+          ],
+          shortTitle: "Background Call",
+          systemImageName: "button.programmable"
+        )
+      )
+    }
 #endif
-    AppShortcut(
-      intent: NewSessionIntent(),
-      phrases: [
-        "New \(.applicationName) session",
-        "Start a new session in \(.applicationName)",
-        "New \(.applicationName) session in \(\.$project)",
-      ],
-      shortTitle: "New Session",
-      systemImageName: "square.and.pencil"
-    )
-    AppShortcut(
-      intent: OpenSessionIntent(),
-      phrases: [
-        "Open \(\.$target) in \(.applicationName)",
-        "Show \(\.$target) in \(.applicationName)",
-      ],
-      shortTitle: "Open Session",
-      systemImageName: "bubble.left"
-    )
+    return shortcuts
   }
 }

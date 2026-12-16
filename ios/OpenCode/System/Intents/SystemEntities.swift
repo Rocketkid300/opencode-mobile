@@ -10,10 +10,7 @@ import Foundation
 /// A session, or one of two choices that aren't one yet: **Last Viewed
 /// Session** and **New Session**. Real sessions are server-scoped
 /// (`<serverKey>:<sessionID>`).
-nonisolated struct SessionEntity: AppEntity, IndexedEntity {
-  static let typeDisplayRepresentation: TypeDisplayRepresentation = "Session"
-  static let defaultQuery = SessionQuery()
-
+nonisolated struct SessionEntity {
   static let lastViewedID = "last-viewed"
   static let newSessionID = "new-session"
 
@@ -21,23 +18,6 @@ nonisolated struct SessionEntity: AppEntity, IndexedEntity {
   var title: String
   /// The project, or for a choice, what it currently means.
   var detail: String?
-
-  var displayRepresentation: DisplayRepresentation {
-    DisplayRepresentation(
-      title: "\(title)",
-      subtitle: detail.map { "\($0)" },
-      image: .init(systemName: id == Self.newSessionID ? "square.and.pencil" : "bubble.left")
-    )
-  }
-
-  /// Titles and project names only.
-  var attributeSet: CSSearchableItemAttributeSet {
-    let attributes = CSSearchableItemAttributeSet(contentType: .content)
-    attributes.title = title
-    attributes.displayName = title
-    attributes.contentDescription = detail
-    return attributes
-  }
 
   init(id: String, title: String, detail: String?) {
     self.id = id
@@ -73,6 +53,33 @@ nonisolated struct SessionEntity: AppEntity, IndexedEntity {
   }
 }
 
+@available(iOS 16.0, *)
+nonisolated extension SessionEntity: AppEntity {
+  static let typeDisplayRepresentation: TypeDisplayRepresentation = "Session"
+  static var defaultQuery: SessionQuery { SessionQuery() }
+
+  var displayRepresentation: DisplayRepresentation {
+    DisplayRepresentation(
+      title: "\(title)",
+      subtitle: detail.map { "\($0)" },
+      image: .init(systemName: id == Self.newSessionID ? "square.and.pencil" : "bubble.left")
+    )
+  }
+}
+
+@available(iOS 18.0, *)
+nonisolated extension SessionEntity: IndexedEntity {
+  /// Titles and project names only.
+  var attributeSet: CSSearchableItemAttributeSet {
+    let attributes = CSSearchableItemAttributeSet(contentType: .content)
+    attributes.title = title
+    attributes.displayName = title
+    attributes.contentDescription = detail
+    return attributes
+  }
+}
+
+@available(iOS 16.0, *)
 nonisolated struct SessionQuery: EntityStringQuery {
   func entities(for identifiers: [String]) async throws -> [SessionEntity] {
     SessionDirectory.forQueries().sessionEntities(for: identifiers)
@@ -91,17 +98,10 @@ nonisolated struct SessionQuery: EntityStringQuery {
   }
 }
 
-nonisolated struct ProjectEntity: AppEntity {
-  static let typeDisplayRepresentation: TypeDisplayRepresentation = "Project"
-  static let defaultQuery = ProjectQuery()
-
+nonisolated struct ProjectEntity {
   /// `<serverKey>:<projectID>`.
   var id: String
   var name: String
-
-  var displayRepresentation: DisplayRepresentation {
-    DisplayRepresentation(title: "\(name)", image: .init(systemName: "folder"))
-  }
 
   init(id: String, name: String) {
     self.id = id
@@ -113,6 +113,17 @@ nonisolated struct ProjectEntity: AppEntity {
   }
 }
 
+@available(iOS 16.0, *)
+nonisolated extension ProjectEntity: AppEntity {
+  static let typeDisplayRepresentation: TypeDisplayRepresentation = "Project"
+  static var defaultQuery: ProjectQuery { ProjectQuery() }
+
+  var displayRepresentation: DisplayRepresentation {
+    DisplayRepresentation(title: "\(name)", image: .init(systemName: "folder"))
+  }
+}
+
+@available(iOS 16.0, *)
 nonisolated struct ProjectQuery: EntityStringQuery {
   func entities(for identifiers: [String]) async throws -> [ProjectEntity] {
     SessionDirectory.forQueries().projectEntities(for: identifiers)

@@ -99,7 +99,7 @@ struct PastedTextViewer: View {
   @Environment(\.mediaViewer) private var viewer
 
   var body: some View {
-    NavigationStack {
+    CompatNavigationStack {
       content
         .background(Color(.systemBackground))
         .navigationBarTitleDisplayMode(.inline)

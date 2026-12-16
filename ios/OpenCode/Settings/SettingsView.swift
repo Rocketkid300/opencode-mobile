@@ -42,7 +42,7 @@ struct SessionSettingsView: View {
 
   var body: some View {
     WithPerceptionTracking {
-    NavigationStack {
+    CompatNavigationStack {
       page
         .toolbar {
           ToolbarItem(placement: .topBarLeading) {

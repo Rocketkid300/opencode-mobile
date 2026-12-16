@@ -72,7 +72,8 @@ nonisolated final class MotionWatch: @unchecked Sendable {
   }
 
   private let active = Atomic<Bool>(false)
-  private let lock: OSAllocatedUnfairLock<State>
+  // Compat Mutex (iOS 15 backport): was the iOS 16+ allocated unfair lock.
+  private let lock: Mutex<State>
   private let notifier = CoalescedNotifier(MotionWatch.didChange)
   private let defaults: UserDefaults?
   private let recorder: DiagnosticsRecorder
@@ -108,7 +109,7 @@ nonisolated final class MotionWatch: @unchecked Sendable {
     let stored = defaults?.object(forKey: Self.defaultsKey) as? Bool
     let initial = enabled ?? (Self.labEnabled || (stored ?? false))
     let overrideAvailable = enabled != nil ? true : nil
-    lock = OSAllocatedUnfairLock(initialState: State(enabled: initial, isAvailableOverride: overrideAvailable))
+    lock = Mutex(State(enabled: initial, isAvailableOverride: overrideAvailable))
     let isCurrentlyActive = initial && (overrideAvailable ?? Self.isAvailable)
     active.store(isCurrentlyActive, ordering: .relaxed)
   }

@@ -2,22 +2,38 @@ import ActivityKit
 import AppIntents
 import Foundation
 
+nonisolated struct VoiceCallContentState: Codable, Hashable, Sendable {
+  enum Phase: String, Codable, Hashable, Sendable {
+    case connecting, live, reconnecting, ended
+  }
+
+  var phase: Phase
+  var isMuted: Bool
+  /// When the call first connected; the system counts the timer from here.
+  var startedAt: Date?
+}
+
+nonisolated struct VoiceCallActivityData: Codable, Hashable, Sendable {
+  var serverID: String
+  var sessionID: String
+}
+
 /// Compiled into the app and the widget extension: ActivityKit matches the
 /// activity by this type, and the widget's buttons name the intents.
+@available(iOS 16.1, *)
 nonisolated struct VoiceCallActivityAttributes: ActivityAttributes {
-  nonisolated struct ContentState: Codable, Hashable, Sendable {
-    enum Phase: String, Codable, Hashable, Sendable {
-      case connecting, live, reconnecting, ended
-    }
-
-    var phase: Phase
-    var isMuted: Bool
-    /// When the call first connected; the system counts the timer from here.
-    var startedAt: Date?
-  }
+  typealias ContentState = VoiceCallContentState
 
   var serverID: String
   var sessionID: String
+}
+
+extension VoiceCallActivityData {
+  /// The ActivityKit attributes this data starts an activity with.
+  @available(iOS 16.1, *)
+  var activityAttributes: VoiceCallActivityAttributes {
+    VoiceCallActivityAttributes(serverID: serverID, sessionID: sessionID)
+  }
 }
 
 nonisolated enum VoiceCallCommand: Equatable, Sendable {
@@ -29,6 +45,7 @@ nonisolated enum VoiceCallCommand: Equatable, Sendable {
 // VoiceLiveActivityClient: the compat helpers send `self`/state across
 // await boundaries, which strict concurrency only allows for Sendable
 // content states (run 49709910168 diagnostics).
+@available(iOS 16.1, *)
 extension Activity where Attributes.ContentState: Sendable {
   nonisolated static func endAll() async {
     for activity in activities {
@@ -101,16 +118,29 @@ nonisolated final class LiveActivityCommands<Command: Sendable>: Sendable {
   }
 }
 
-private nonisolated let sharedVoiceCallCommands = LiveActivityCommands<VoiceCallCommand>(
-  endActivities: Activity<VoiceCallActivityAttributes>.endAll
-)
+@available(iOS 16.1, *)
+private enum LiveVoiceCallCommands {
+  static let instance = LiveActivityCommands<VoiceCallCommand>(
+    endActivities: Activity<VoiceCallActivityAttributes>.endAll
+  )
+}
+
+private enum FallbackVoiceCallCommands {
+  static let instance = LiveActivityCommands<VoiceCallCommand>()
+}
 
 typealias VoiceCallCommands = LiveActivityCommands<VoiceCallCommand>
 
 nonisolated extension LiveActivityCommands where Command == VoiceCallCommand {
-  static var shared: LiveActivityCommands<VoiceCallCommand> { sharedVoiceCallCommands }
+  static var shared: LiveActivityCommands<VoiceCallCommand> {
+    if #available(iOS 16.1, *) {
+      return LiveVoiceCallCommands.instance
+    }
+    return FallbackVoiceCallCommands.instance
+  }
 }
 
+@available(iOS 17.0, *)
 nonisolated struct EndVoiceCallIntent: LiveActivityIntent {
   static let title: LocalizedStringResource = "End Call"
   static let isDiscoverable = false
@@ -121,6 +151,7 @@ nonisolated struct EndVoiceCallIntent: LiveActivityIntent {
   }
 }
 
+@available(iOS 17.0, *)
 nonisolated struct ToggleVoiceMuteIntent: LiveActivityIntent {
   static let title: LocalizedStringResource = "Mute or Unmute Call"
   static let isDiscoverable = false

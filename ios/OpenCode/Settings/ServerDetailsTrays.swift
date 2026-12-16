@@ -10,7 +10,7 @@ struct ServerDetailsTray: View {
 
   var body: some View {
     WithPerceptionTracking {
-    NavigationStack {
+    CompatNavigationStack {
       switch tray {
       case .mcp: MCPServersTray(store: store)
       case .accounts: AccountsTray(accounts: store.capabilities?.accounts ?? [])
@@ -54,7 +54,9 @@ struct MCPServersTray: View {
     let connected = servers.filter { $0.status == .connected }.count
     List {
       ForEach(servers) { mcp in
-        NavigationLink(value: mcp.name) {
+        NavigationLink {
+          MCPServerTray(store: store, name: mcp.name)
+        } label: {
           MCPServerRow(mcp: mcp) {
             if let action = ServerDetailsFeature.Action.primaryAction(for: mcp) { store.send(action) }
           }
@@ -64,11 +66,8 @@ struct MCPServersTray: View {
     }
     .animation(Motion.layout.animation(reduceMotion: reduceMotion), value: servers)
     .navigationTitle("MCP Servers")
-    .navigationSubtitle("\(connected) of \(servers.count) connected")
+    .navigationSubtitleCompat("\(connected) of \(servers.count) connected")
     .navigationBarTitleDisplayMode(.inline)
-    .navigationDestination(for: String.self) { name in
-      MCPServerTray(store: store, name: name)
-    }
     .toolbar { CloseButton() }
   }
   }
@@ -287,7 +286,7 @@ struct AccountsTray: View {
       if accounts.isEmpty { ContentUnavailableView("No Accounts", systemImage: "person.crop.circle") }
     }
     .navigationTitle("Accounts")
-    .navigationSubtitle("Sign-ins this server holds")
+    .navigationSubtitleCompat("Sign-ins this server holds")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar { CloseButton() }
   }
@@ -347,7 +346,7 @@ struct SkillsTray: View {
     }
     .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search Skills")
     .navigationTitle("Skills")
-    .navigationSubtitle("\(skills.count) on this server")
+    .navigationSubtitleCompat("\(skills.count) on this server")
     .navigationBarTitleDisplayMode(.inline)
     .toolbar { CloseButton() }
   }

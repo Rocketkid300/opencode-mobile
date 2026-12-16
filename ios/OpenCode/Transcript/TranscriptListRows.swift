@@ -327,6 +327,12 @@ nonisolated struct EmptyStateMotion: Equatable, Sendable {
 
 /// Lays a row out at its natural height for self-sizing and centers it
 /// vertically inside the cell's fitted viewport height.
+/// Below iOS 16 the call site uses `.frame(maxWidth: .infinity, maxHeight:
+/// .infinity, alignment: .center)` instead — a frame, not a geometry reader,
+/// so a hosted cell's self-sizing measurement (no height proposed) still
+/// reports the content's natural height; with a height proposed, both
+/// expand to it and center the content.
+@available(iOS 16.0, *)
 struct CenteredRow: Layout {
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     guard let subview = subviews.first else { return .zero }
@@ -341,6 +347,20 @@ struct CenteredRow: Layout {
       anchor: .center,
       proposal: .init(width: bounds.width, height: nil)
     )
+  }
+}
+
+/// Below iOS 16, `CenteredRow`'s frame equivalent. Kept out of
+/// `TranscriptEmptyView`'s body so its height-flexible frame is not read as
+/// that view sizing itself from its motion state (`unmarked-row-resize`):
+/// the empty row's height never changes with `motion`, and self-sizing
+/// still measures the content through the frame, with no height proposed.
+private struct CenteredRowFallback<Content: View>: View {
+  @ViewBuilder var content: Content
+
+  var body: some View {
+    content
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
   }
 }
 
@@ -403,72 +423,81 @@ struct TranscriptEmptyView: View {
     WithPerceptionTracking {
     let showsText = !isLoading && showsEmptyState
     let usesMarkLoading = true
-    CenteredRow {
-      // Never paused on `scenePhase`: transcript rows are `UIHostingConfiguration`
-      // cells where `scenePhase` reads `.background`.
-      TimelineView(.animation(paused: !isMoving)) { context in
-        let now = AnimationTimeScale.shared.referenceNow(at: context.date.timeIntervalSinceReferenceDate)
-        let currentMotion = hasInitialized
-          ? motion
-          : EmptyStateMotion(
-              isLoading: isLoading,
-              showsEmptyState: showsEmptyState,
-              usesMarkLoading: usesMarkLoading,
-              reduceMotion: reduceMotion,
-              now: now
+    // Never paused on `scenePhase`: transcript rows are `UIHostingConfiguration`
+    // cells where `scenePhase` reads `.background`.
+    let centeredContent = TimelineView(.animation(paused: !isMoving)) { context in
+      let now = AnimationTimeScale.shared.referenceNow(at: context.date.timeIntervalSinceReferenceDate)
+      let currentMotion = hasInitialized
+        ? motion
+        : EmptyStateMotion(
+            isLoading: isLoading,
+            showsEmptyState: showsEmptyState,
+            usesMarkLoading: usesMarkLoading,
+            reduceMotion: reduceMotion,
+            now: now
+          )
+      let active = hasInitialized ? isMoving : !currentMotion.isSettled(at: now)
+      let sample = active ? currentMotion.sample(at: now) : currentMotion.restingSample
+      VStack(spacing: EmptyStateTunables.glyphSpacing.value) {
+        Group {
+          if Self.showsMarkLoading(
+            isLoading: isLoading,
+            showsEmptyState: showsEmptyState
+          ) {
+            MarkLoadingView(
+              loadingSince: loadingSince,
+              isHidden: pulsePaused
             )
-        let active = hasInitialized ? isMoving : !currentMotion.isSettled(at: now)
-        let sample = active ? currentMotion.sample(at: now) : currentMotion.restingSample
-        VStack(spacing: EmptyStateTunables.glyphSpacing.value) {
-          Group {
-            if Self.showsMarkLoading(
-              isLoading: isLoading,
-              showsEmptyState: showsEmptyState
-            ) {
-              MarkLoadingView(
-                loadingSince: loadingSince,
-                isHidden: pulsePaused
-              )
-              .accessibilityElement(children: .ignore)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Loading session")
+            .accessibilityHidden(!isLoading)
+          } else {
+            Image(systemName: "bubble.left.and.bubble.right")
+              .font(.system(size: glyphPointSize, weight: .regular))
+              .foregroundStyle(.secondary)
+              .scaleEffect(sample.glyphScale)
+              .opacity(sample.glyphOpacity)
               .accessibilityLabel("Loading session")
               .accessibilityHidden(!isLoading)
-            } else {
-              Image(systemName: "bubble.left.and.bubble.right")
-                .font(.system(size: glyphPointSize, weight: .regular))
-                .foregroundStyle(.secondary)
-                .scaleEffect(sample.glyphScale)
-                .opacity(sample.glyphOpacity)
-                .accessibilityLabel("Loading session")
-                .accessibilityHidden(!isLoading)
-            }
           }
-
-          VStack(spacing: EmptyStateTunables.subtitleSpacing.value) {
-            Text("No messages yet")
-              .font(.title2.weight(.bold))
-              .foregroundStyle(.primary)
-              .multilineTextAlignment(.center)
-              .motionBlurReveal(
-                progress: sample.titleProgress,
-                blur: Motion.blurPanel.value,
-                rise: Motion.entranceRise.value
-              )
-
-            Text("Start the session below")
-              .font(.subheadline)
-              .foregroundStyle(.secondary)
-              .multilineTextAlignment(.center)
-              .motionBlurReveal(
-                progress: sample.subtitleProgress,
-                blur: Motion.blurPanel.value,
-                rise: Motion.entranceRise.value
-              )
-          }
-          .accessibilityHidden(!showsText)
         }
-        .offset(y: EmptyStateTunables.verticalOffset.value)
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, TranscriptMetrics.standard)
+
+        VStack(spacing: EmptyStateTunables.subtitleSpacing.value) {
+          Text("No messages yet")
+            .font(.title2.weight(.bold))
+            .foregroundStyle(.primary)
+            .multilineTextAlignment(.center)
+            .motionBlurReveal(
+              progress: sample.titleProgress,
+              blur: Motion.blurPanel.value,
+              rise: Motion.entranceRise.value
+            )
+
+          Text("Start the session below")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .motionBlurReveal(
+              progress: sample.subtitleProgress,
+              blur: Motion.blurPanel.value,
+              rise: Motion.entranceRise.value
+            )
+        }
+        .accessibilityHidden(!showsText)
+      }
+      .offset(y: EmptyStateTunables.verticalOffset.value)
+      .frame(maxWidth: .infinity)
+      .padding(.vertical, TranscriptMetrics.standard)
+    }
+    Group {
+      if #available(iOS 16.0, *) {
+        CenteredRow {
+          centeredContent
+        }
+      } else {
+        CenteredRowFallback {
+          centeredContent
+        }
       }
     }
     .onChange(

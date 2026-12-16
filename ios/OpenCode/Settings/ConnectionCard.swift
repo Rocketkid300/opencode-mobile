@@ -166,21 +166,37 @@ struct ConnectionCard: View {
   /// truncating first. At accessibility sizes the status stacks under it.
   private var text: some View {
     let stacked = dynamicTypeSize.isAccessibilitySize
-    let line = stacked
-      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-      : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
+    // AnyLayout is iOS 16+; stacked is known at build time, so the choice
+    // is a plain branch (same layouts, spacing, and per-child modifiers).
     return VStack(alignment: .leading, spacing: 2) {
-      line {
-        Text(monitor.name)
-          .font(.headline)
-          .foregroundStyle(.primary)
-          .lineLimit(stacked ? 3 : 1)
-          .truncationMode(.tail)
-          .frame(maxWidth: stacked ? nil : .infinity, alignment: .leading)
-          .contentTransition(.interpolate)
-        ConnectionStatusLabel(presentation: presentation, style: ConnectionStatusPresentation.Style.current)
-          .fixedSize(horizontal: !stacked, vertical: false)
-          .layoutPriority(1)
+      Group {
+        if stacked {
+          VStack(alignment: .leading, spacing: 2) {
+            Text(monitor.name)
+              .font(.headline)
+              .foregroundStyle(.primary)
+              .lineLimit(stacked ? 3 : 1)
+              .truncationMode(.tail)
+              .frame(maxWidth: stacked ? nil : .infinity, alignment: .leading)
+              .contentTransition(.interpolate)
+            ConnectionStatusLabel(presentation: presentation, style: ConnectionStatusPresentation.Style.current)
+              .fixedSize(horizontal: !stacked, vertical: false)
+              .layoutPriority(1)
+          }
+        } else {
+          HStack(alignment: .center, spacing: 10) {
+            Text(monitor.name)
+              .font(.headline)
+              .foregroundStyle(.primary)
+              .lineLimit(stacked ? 3 : 1)
+              .truncationMode(.tail)
+              .frame(maxWidth: stacked ? nil : .infinity, alignment: .leading)
+              .contentTransition(.interpolate)
+            ConnectionStatusLabel(presentation: presentation, style: ConnectionStatusPresentation.Style.current)
+              .fixedSize(horizontal: !stacked, vertical: false)
+              .layoutPriority(1)
+          }
+        }
       }
       address
     }

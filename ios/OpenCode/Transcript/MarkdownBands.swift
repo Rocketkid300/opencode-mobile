@@ -134,6 +134,11 @@ struct BandTraceProbe: UIViewRepresentable {
 }
 
 /// Short cells keep their natural width; longer ones wrap at `maxWidth`.
+/// Below iOS 16 the call site uses `.frame(maxWidth:alignment:)` with the
+/// same cap instead, which is equivalent: with no width proposed (the grid's
+/// measuring pass) both report `min(naturalWidth, maxWidth)`, and at that
+/// width both wrap the cell the same way.
+@available(iOS 16.0, *)
 private struct CappedWidthLayout: Layout {
   let maxWidth: CGFloat
 
@@ -229,24 +234,35 @@ struct MarkdownTable: View {
   }
 
   private func cell(_ text: AttributedString, isHeader: Bool) -> some View {
-    CappedWidthLayout(maxWidth: 220) {
-      Group {
-        if InlineMath.contains(text) {
-          InlineMath.text(style.styled(text, tonesBody: false), fontSize: InlineMath.fontSize(.subheadline, dynamicTypeSize))
-            .accessibilityLabel(InlineMath.spoken(text))
+    Group {
+      if #available(iOS 16.0, *) {
+        CappedWidthLayout(maxWidth: 220) {
+          cellContent(text, isHeader: isHeader)
+        }
+      } else {
+        cellContent(text, isHeader: isHeader)
+          .frame(maxWidth: 220, alignment: .leading)
+      }
+    }
+  }
+
+  private func cellContent(_ text: AttributedString, isHeader: Bool) -> some View {
+    Group {
+      if InlineMath.contains(text) {
+        InlineMath.text(style.styled(text, tonesBody: false), fontSize: InlineMath.fontSize(.subheadline, dynamicTypeSize))
+          .accessibilityLabel(InlineMath.spoken(text))
+      } else {
+        let styled = style.styled(text, tonesBody: false)
+        if let shown = SessionLinkText.present(styled, targets: sessionLinks.targets)?.text {
+          (SessionChipText.text(shown) { Text($0) } ?? Text(shown)).sessionChips(shown)
         } else {
-          let styled = style.styled(text, tonesBody: false)
-          if let shown = SessionLinkText.present(styled, targets: sessionLinks.targets)?.text {
-            (SessionChipText.text(shown) { Text($0) } ?? Text(shown)).sessionChips(shown)
-          } else {
-            Text(styled)
-          }
+          Text(styled)
         }
       }
-        .font(Self.cellFont(isHeader: isHeader))
-        .monospacedDigit()
-        .foregroundStyle(isHeader ? AnyShapeStyle(ThemePalette.secondaryText) : AnyShapeStyle(ThemePalette.text))
     }
+    .font(Self.cellFont(isHeader: isHeader))
+    .monospacedDigit()
+    .foregroundStyle(isHeader ? AnyShapeStyle(ThemePalette.secondaryText) : AnyShapeStyle(ThemePalette.text))
   }
 }
 

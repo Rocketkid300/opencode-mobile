@@ -244,7 +244,9 @@ nonisolated private enum SystemIntegrationEffects {
         await index(server, previous: previous)
         // Siri's phrases offer the sessions and projects, not their order.
         if previous.map({ Set($0.sessions) }) != Set(server.sessions) || previous?.projects != server.projects {
-          OpenCodeShortcuts.updateAppShortcutParameters()
+          if #available(iOS 16.0, *) {
+            OpenCodeShortcuts.updateAppShortcutParameters()
+          }
         }
       }
       updateControls(directory)
@@ -268,8 +270,10 @@ nonisolated private enum SystemIntegrationEffects {
     let controls = directory.forControls
     guard store.load() != controls else { return }
     store.save(controls)
-    for kind in OpenCodeControlKind.sessionControls {
-      ControlCenter.shared.reloadControls(ofKind: kind)
+    if #available(iOS 18.0, *) {
+      for kind in OpenCodeControlKind.sessionControls {
+        ControlCenter.shared.reloadControls(ofKind: kind)
+      }
     }
   }
 
@@ -290,8 +294,13 @@ nonisolated private enum SystemIntegrationEffects {
 
   static func searchableItem(_ session: SessionDirectory.Session, serverKey: String) -> CSSearchableItem {
     let entity = SessionEntity(session, serverKey: serverKey)
-    let attributes = entity.attributeSet
-    attributes.associateAppEntity(entity)
+    let attributes = CSSearchableItemAttributeSet(contentType: .content)
+    attributes.title = entity.title
+    attributes.displayName = entity.title
+    attributes.contentDescription = entity.detail
+    if #available(iOS 18.0, *) {
+      attributes.associateAppEntity(entity)
+    }
     return CSSearchableItem(uniqueIdentifier: entity.id, domainIdentifier: serverKey, attributeSet: attributes)
   }
 

@@ -6,6 +6,7 @@ import WidgetKit
 // iOS 15/16 backport: context.isStale (16.2+) read as false; .fill.tertiary (17+)
 // approximated with secondary opacity; Button(intent:) gated to iOS 17+.
 
+@available(iOS 16.1, *)
 struct VoiceCallLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: VoiceCallActivityAttributes.self) { context in
@@ -42,11 +43,11 @@ struct VoiceCallLiveActivity: Widget {
 struct CallDisplay {
   static let red = Color(red: 1, green: 66 / 255, blue: 69 / 255)
 
-  var state: VoiceCallActivityAttributes.ContentState.Phase
+  var state: VoiceCallContentState.Phase
   var isMuted: Bool
   var startedAt: Date?
 
-  init(_ content: VoiceCallActivityAttributes.ContentState, isStale: Bool) {
+  init(_ content: VoiceCallContentState, isStale: Bool) {
     isMuted = content.isMuted
     startedAt = content.startedAt
     state = isStale ? .ended : content.phase
@@ -204,10 +205,12 @@ private struct OpenCodeMark: View {
 
 
 
+@available(iOS 16.1, *)
 private extension VoiceCallActivityAttributes {
   static let preview = Self(serverID: "preview", sessionID: "preview")
 }
 
+@available(iOS 16.1, *)
 private extension VoiceCallActivityAttributes.ContentState {
   static let live = Self(phase: .live, isMuted: false, startedAt: .now.addingTimeInterval(-754))
   static let muted = Self(phase: .live, isMuted: true, startedAt: .now.addingTimeInterval(-754))

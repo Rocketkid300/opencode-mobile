@@ -5,7 +5,7 @@ import UIKit
 
 /// How a recording reads on the Lock Screen and in the Dynamic Island.
 enum DictationLiveActivity {
-  typealias Content = DictationActivityAttributes.ContentState
+  typealias Content = DictationContentState
 
   /// The part of the screen's recording the activity shows; observing only
   /// this keeps every transcript update from re-running the mapping.
@@ -37,14 +37,14 @@ enum DictationLiveActivity {
 nonisolated struct DictationLiveActivityClient: Sendable {
   /// Shows `content` in the recording's one activity, starting it if
   /// needed; nil ends it at once. `attributes` are only read on a start.
-  var update: @Sendable (DictationActivityAttributes.ContentState?, DictationActivityAttributes?) async -> Void
+  var update: @Sendable (DictationContentState?, DictationActivityData?) async -> Void
   /// Activities a previous launch left behind; no recording survives a relaunch.
   var endAll: @Sendable () async -> Void
   /// Button taps from the activity.
   var commands: @Sendable () -> AsyncStream<DictationCommand>
   /// Settings' sample in the same activity; false when it couldn't start.
   /// It never replaces a recording's, and a recording replaces it.
-  var showSample: @Sendable (DictationActivityAttributes.ContentState) async -> Bool = { _ in false }
+  var showSample: @Sendable (DictationContentState) async -> Bool = { _ in false }
   /// Ends the sample, if it's still the one showing.
   var endSample: @Sendable () async -> Void = {}
   /// Whether Live Activities are on for the app: now, then again each time
@@ -53,22 +53,32 @@ nonisolated struct DictationLiveActivityClient: Sendable {
 }
 
 nonisolated extension DictationLiveActivityClient: DependencyKey {
-  static let liveValue = Self(
-    update: { content, attributes in await LiveDictationActivity.shared.enqueue(.update(content, attributes)) },
-    endAll: { await LiveDictationActivity.shared.enqueue(.endAll) },
-    commands: { DictationCommands.shared.stream() },
-    showSample: { content in await LiveDictationActivity.shared.showSample(content) },
-    endSample: { await LiveDictationActivity.shared.enqueue(.endSample) },
-    enablement: {
-      AsyncStream { continuation in
-        continuation.yield(ActivityAuthorizationInfo().areActivitiesEnabled)
-        nonisolated(unsafe) let observer = NotificationCenter.default.addObserver(
-          forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
-        ) { _ in continuation.yield(ActivityAuthorizationInfo().areActivitiesEnabled) }
-        continuation.onTermination = { _ in NotificationCenter.default.removeObserver(observer) }
-      }
+  static var liveValue: Self {
+    if #available(iOS 16.1, *) {
+      return Self(
+        update: { content, attributes in await LiveDictationActivity.shared.enqueue(.update(content, attributes)) },
+        endAll: { await LiveDictationActivity.shared.enqueue(.endAll) },
+        commands: { DictationCommands.shared.stream() },
+        showSample: { content in await LiveDictationActivity.shared.showSample(content) },
+        endSample: { await LiveDictationActivity.shared.enqueue(.endSample) },
+        enablement: {
+          AsyncStream { continuation in
+            continuation.yield(ActivityAuthorizationInfo().areActivitiesEnabled)
+            nonisolated(unsafe) let observer = NotificationCenter.default.addObserver(
+              forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+            ) { _ in continuation.yield(ActivityAuthorizationInfo().areActivitiesEnabled) }
+            continuation.onTermination = { _ in NotificationCenter.default.removeObserver(observer) }
+          }
+        }
+      )
     }
-  )
+    return Self(
+      update: { _, _ in },
+      endAll: {},
+      commands: { AsyncStream { $0.finish() } },
+      enablement: { AsyncStream { $0.yield(false); $0.finish() } }
+    )
+  }
 
   static let testValue = Self(
     update: { _, _ in },
@@ -88,14 +98,15 @@ nonisolated extension DependencyValues {
 /// overtakes the update before it. Like the call's, it pushes only when
 /// what it shows changes; a heartbeat moves the stale date so a recording
 /// still running never reads as stopped.
+@available(iOS 16.1, *)
 @MainActor
 final class LiveDictationActivity {
-  typealias Content = DictationActivityAttributes.ContentState
+  typealias Content = DictationContentState
 
   fileprivate static let shared = LiveDictationActivity()
 
   enum Request {
-    case update(Content?, DictationActivityAttributes?)
+    case update(Content?, DictationActivityData?)
     case endAll
     case refresh
     case sample(Content)
@@ -132,7 +143,7 @@ final class LiveDictationActivity {
       guard activityID == nil || isSample else { return }
       await endActivity()
       do {
-        let id = try System.request(DictationActivityAttributes(serverID: "", isSample: true), content)
+        let id = try System.request(DictationActivityData(serverID: "", isSample: true).activityAttributes, content)
         activityID = id
         isSample = true
         sampleShown = true
@@ -156,7 +167,7 @@ final class LiveDictationActivity {
       }
       guard !isDeclined, let attributes else { return }
       do {
-        let id = try System.request(attributes, content)
+        let id = try System.request(attributes.activityAttributes, content)
         activityID = id
         record("dictation_activity_started", "id=\(id)")
         runner.startHeartbeat { await self.apply(.refresh) }

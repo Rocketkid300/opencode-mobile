@@ -4,7 +4,7 @@ import Testing
 @testable import OpenCode
 
 struct DictationLiveActivityTests {
-  typealias Content = DictationActivityAttributes.ContentState
+  typealias Content = DictationContentState
 
   private let server = OpenCodeServer(url: "http://127.0.0.1:9", username: "opencode", password: "pw")
   private let first = OpenCodeSession(id: "ses_first", title: "First", projectID: "p", directory: "/work", updatedAt: Date(timeIntervalSince1970: 2_000))
@@ -154,6 +154,7 @@ struct DictationLiveActivityTests {
 
   @Test
   func theStopIntentSendsItsCommand() async throws {
+    guard #available(iOS 17.0, *) else { return }
     var commands = DictationCommands.shared.stream().makeAsyncIterator()
     _ = try await StopDictationIntent().perform()
     #expect(await commands.next() == .stop)

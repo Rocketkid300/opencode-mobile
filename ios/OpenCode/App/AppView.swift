@@ -70,7 +70,7 @@ struct AppView: View {
     .applyAppAppearance()
     // Over Home too: the drawer adds and edits servers without leaving it.
     .sheet(isPresented: $store.isEditingServer) {
-      NavigationStack {
+      CompatNavigationStack {
         ScrollViewReader { proxy in
           ScrollView {
             credentialForm
@@ -234,7 +234,7 @@ struct AppView: View {
   }
 
   private var connectionView: some View {
-    NavigationStack {
+    CompatNavigationStack {
       ScrollView {
         VStack(alignment: .leading, spacing: 28) {
           VStack(alignment: .leading, spacing: 14) {

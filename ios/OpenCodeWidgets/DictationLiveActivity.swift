@@ -12,6 +12,7 @@ import WidgetKit
 /// transcript: the Lock Screen is for anyone to see. Settings' sample must
 /// never look like recording: a blue `sparkles` instead of the red mic,
 /// “Sample” for “Recording”, and a neutral End (“End sample”) for red Stop.
+@available(iOS 16.1, *)
 struct DictationLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: DictationActivityAttributes.self) { context in
@@ -62,12 +63,13 @@ struct RecordingDisplay {
   var isRecording: Bool
   var isSample = false
 
-  init(_ content: DictationActivityAttributes.ContentState, isStale: Bool) {
+  init(_ content: DictationContentState, isStale: Bool) {
     title = content.title
     startedAt = content.startedAt
     isRecording = !isStale
   }
 
+  @available(iOS 16.1, *)
   init(_ context: ActivityViewContext<DictationActivityAttributes>, isStale: Bool) {
     self.init(context.state, isStale: isStale)
     isSample = context.attributes.isSample == true

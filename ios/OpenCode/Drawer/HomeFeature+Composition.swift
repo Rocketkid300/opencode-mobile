@@ -395,7 +395,7 @@ extension HomeFeature {
       let content = DictationLiveActivity.content(for: recording, previous: state.dictationActivity, now: now)
       if content != state.dictationActivity {
         state.dictationActivity = content
-        let attributes = recording.map { DictationActivityAttributes(serverID: $0.serverID) }
+        let attributes = recording.map { DictationActivityData(serverID: $0.serverID) }
         let dictationLiveActivity = dictationLiveActivity
         effects.append(.run { _ in await dictationLiveActivity.update(content, attributes) })
       }

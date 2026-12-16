@@ -6,7 +6,7 @@ import UIKit
 
 /// How a voice call reads on the Lock Screen and in the Dynamic Island.
 enum VoiceLiveActivity {
-  typealias Content = VoiceCallActivityAttributes.ContentState
+  typealias Content = VoiceCallContentState
 
   /// The part of a call the activity shows; observing only this keeps the
   /// call's captions and audio traffic from re-running the mapping.
@@ -52,8 +52,8 @@ enum VoiceLiveActivity {
     )
   }
 
-  static func attributes(for call: Call) -> VoiceCallActivityAttributes {
-    VoiceCallActivityAttributes(serverID: call.serverID, sessionID: call.sessionID)
+  static func attributes(for call: Call) -> VoiceCallActivityData {
+    VoiceCallActivityData(serverID: call.serverID, sessionID: call.sessionID)
   }
 }
 
@@ -61,7 +61,7 @@ nonisolated struct VoiceLiveActivityClient: Sendable {
   /// Shows `content` in the call's one activity, starting it if needed; nil
   /// dismisses it at once and an ended state dismisses it after a moment.
   /// `attributes` are only read when an activity starts.
-  var update: @Sendable (VoiceCallActivityAttributes.ContentState?, VoiceCallActivityAttributes?) async -> Void
+  var update: @Sendable (VoiceCallContentState?, VoiceCallActivityData?) async -> Void
   /// Activities a previous launch left behind; no call survives a relaunch.
   var endAll: @Sendable () async -> Void
   /// Button taps from the activity.
@@ -69,20 +69,25 @@ nonisolated struct VoiceLiveActivityClient: Sendable {
   /// A background Start Voice Call intent's activity, shown as Connecting
   /// before the app starts the call: an `AudioRecordingIntent` must have one
   /// before the mic opens. False when it couldn't start.
-  var prestart: @Sendable (VoiceCallActivityAttributes) async -> Bool = { _ in false }
+  var prestart: @Sendable (VoiceCallActivityData) async -> Bool = { _ in false }
   /// Waits up to `timeout` for the call to take over the prestarted
   /// activity, ending it and returning false if the call never starts.
   var awaitCall: @Sendable (Duration) async -> Bool = { _ in false }
 }
 
 nonisolated extension VoiceLiveActivityClient: DependencyKey {
-  static let liveValue = Self(
-    update: { content, attributes in await LiveVoiceActivity.shared.enqueue(.update(content, attributes)) },
-    endAll: { await LiveVoiceActivity.shared.enqueue(.endAll) },
-    commands: { VoiceCallCommands.shared.stream() },
-    prestart: { attributes in await LiveVoiceActivity.shared.prestart(attributes) },
-    awaitCall: { timeout in await LiveVoiceActivity.shared.awaitCall(timeout: timeout) }
-  )
+  static var liveValue: Self {
+    if #available(iOS 16.1, *) {
+      return Self(
+        update: { content, attributes in await LiveVoiceActivity.shared.enqueue(.update(content, attributes)) },
+        endAll: { await LiveVoiceActivity.shared.enqueue(.endAll) },
+        commands: { VoiceCallCommands.shared.stream() },
+        prestart: { attributes in await LiveVoiceActivity.shared.prestart(attributes) },
+        awaitCall: { timeout in await LiveVoiceActivity.shared.awaitCall(timeout: timeout) }
+      )
+    }
+    return testValue
+  }
 
   static let testValue = Self(
     update: { _, _ in },
@@ -122,8 +127,9 @@ nonisolated struct LiveActivityStatus: Equatable, Sendable {
 /// diagnostics timeline, so a phone report shows why an activity didn't show.
 @MainActor
 final class LiveVoiceActivity {
-  typealias Content = VoiceCallActivityAttributes.ContentState
+  typealias Content = VoiceCallContentState
 
+  @available(iOS 16.1, *)
   fileprivate static let shared = LiveVoiceActivity(system: .live)
 
   /// An activity's `ActivityState`.
@@ -140,7 +146,7 @@ final class LiveVoiceActivity {
     var areActivitiesEnabled: () -> Bool
     /// Nil once the system no longer knows the activity.
     var state: (String) -> State?
-    var request: (VoiceCallActivityAttributes, Content, Date) throws -> String
+    var request: (VoiceCallActivityData, Content, Date) throws -> String
     var update: (String, Content, Date) async -> Void
     var end: (String, Content) async -> Void
     var endAll: () async -> Void
@@ -156,7 +162,7 @@ final class LiveVoiceActivity {
   }
 
   enum Request {
-    case update(Content?, VoiceCallActivityAttributes?)
+    case update(Content?, VoiceCallActivityData?)
     case endAll
     /// The heartbeat: what shows now, with a later stale date.
     case refresh
@@ -166,7 +172,7 @@ final class LiveVoiceActivity {
     case enablementChanged(Bool)
     case stateChanged(activityID: String, State)
     /// A background intent's Connecting activity, before the call exists.
-    case prestart(VoiceCallActivityAttributes)
+    case prestart(VoiceCallActivityData)
     /// The call never took the prestarted activity over.
     case prestartExpired
   }
@@ -182,7 +188,7 @@ final class LiveVoiceActivity {
   /// The live call the activity shows; nil once it ended.
   private var content: Content?
   /// The call's attributes, kept to retry a start that failed.
-  private var attributes: VoiceCallActivityAttributes?
+  private var attributes: VoiceCallActivityData?
   /// The user swiped the activity away; don't bring it back during this call.
   private var dismissedByUser = false
   /// Why this call's activity couldn't start, and whether Settings allowed
@@ -228,7 +234,7 @@ final class LiveVoiceActivity {
 
   /// Shows Connecting for a call a background intent is about to start.
   /// A call already showing counts as started.
-  func prestart(_ attributes: VoiceCallActivityAttributes) async -> Bool {
+  func prestart(_ attributes: VoiceCallActivityData) async -> Bool {
     await enqueue(.prestart(attributes))
     return prestartStarted
   }
@@ -321,7 +327,7 @@ final class LiveVoiceActivity {
     }
   }
 
-  private func show(_ content: Content, attributes: VoiceCallActivityAttributes?) async {
+  private func show(_ content: Content, attributes: VoiceCallActivityData?) async {
     // A rejoin while “Call ended” still shows takes the activity back.
     cancelPendingEnd()
     let wasShowingCall = self.content != nil
@@ -485,7 +491,7 @@ final class LiveVoiceActivity {
   }
 
   nonisolated static func describe(_ error: any Error) -> String {
-    if let error = error as? ActivityAuthorizationError { return "ActivityAuthorizationError.\(error)" }
+    if #available(iOS 16.1, *), let authError = error as? ActivityAuthorizationError { return "ActivityAuthorizationError.\(authError)" }
     let error = error as NSError
     return "\(error.domain) \(error.code)"
   }
@@ -538,6 +544,7 @@ final class LiveActivityRunner {
 }
 
 nonisolated extension LiveVoiceActivity.State {
+  @available(iOS 16.1, *)
   init(_ state: ActivityState) {
     switch state {
     case .active: self = .active
@@ -549,6 +556,7 @@ nonisolated extension LiveVoiceActivity.State {
   }
 }
 
+@available(iOS 16.1, *)
 extension Activity where Attributes.ContentState: Sendable {
   nonisolated static func find(id: String) -> Activity<Attributes>? {
     activities.first { $0.id == id }
@@ -610,13 +618,16 @@ extension Activity where Attributes.ContentState: Sendable {
 }
 
 extension LiveVoiceActivity.System {
+  @available(iOS 16.1, *)
   static var live: Self {
     // One instance: only one ActivityAuthorizationInfo reports enablement changes.
     let authorization = ActivityAuthorizationInfo()
     return Self(
       areActivitiesEnabled: { authorization.areActivitiesEnabled },
       state: Activity<VoiceCallActivityAttributes>.state(id:),
-      request: Activity<VoiceCallActivityAttributes>.request(_:_:staleDate:),
+      request: { data, content, staleDate in
+        try Activity<VoiceCallActivityAttributes>.request(data.activityAttributes, content, staleDate: staleDate)
+      },
       update: Activity<VoiceCallActivityAttributes>.update(id:_:staleDate:),
       end: Activity<VoiceCallActivityAttributes>.end(id:_:),
       endAll: Activity<VoiceCallActivityAttributes>.endAll,

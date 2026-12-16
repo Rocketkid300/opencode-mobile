@@ -22,7 +22,7 @@ struct PairingScannerView: View {
   }
 
   var body: some View {
-    NavigationStack {
+    CompatNavigationStack {
       ZStack {
         Color.black.ignoresSafeArea()
 
@@ -65,9 +65,9 @@ struct PairingScannerView: View {
           }
         }
       }
-      .toolbarColorScheme(.dark, for: .navigationBar)
-      .toolbarBackground(.visible, for: .navigationBar)
-      .toolbarBackground(Color.black, for: .navigationBar)
+      .toolbarColorSchemeCompat(.dark, for: .navigationBar)
+      .toolbarBackgroundCompat(.visible, for: .navigationBar)
+      .toolbarBackgroundCompat(Color.black, for: .navigationBar)
       .alert("Nothing to Paste", isPresented: $pasteFailed) {
         Button("OK", role: .cancel) {}
       } message: {

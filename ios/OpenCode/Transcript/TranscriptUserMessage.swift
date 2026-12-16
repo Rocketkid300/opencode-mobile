@@ -392,53 +392,61 @@ struct TranscriptMessageRow: View {
   }
 
   var body: some View {
-    TopAnchoredRow {
-      Group {
-        if let userMessage {
-          let canRevertOwnMessage = entry != nil && failure == nil && deliveryNote == nil && userMessage.pending == nil && !userMessage.isFromAgent && userMessage.canRestoreToComposer && showsEditActions
-          let id = userMessage.id
-          TranscriptUserMessageView(
-            message: userMessage, onPreviewImage: onPreviewImage, onOpenFile: onOpenFile,
-            onCopy: { send(.copyTextTapped($0)) },
-            onRevertToHere: canRevertOwnMessage ? { send(.revertToHereTapped(id)) } : nil,
-            revealArrival: revealArrival,
-            failedSend: failure.map { failure in
-              let id = userMessage.id
-              return TranscriptFailedSend(
-                failure: failure,
-                move: { send(.failedSendMoveTapped(id)) },
-                retry: { send(.failedSendRetryTapped(id)) },
-                edit: { send(.failedSendEditTapped(id)) },
-                delete: { send(.failedSendDeleteTapped(id)) }
-              )
-            },
-            deliveryNote: deliveryNote,
-            pendingActions: pendingActions,
-            fold: fold(for: userMessage.id),
-            run: run
-          )
-        } else if let entry {
-          TranscriptEntryView(
-            entry: entry,
-            rowID: rowID,
-            server: server,
-            sessionID: sessionID,
-            directory: directory,
-            runErrorActions: runErrorActions,
-            subagents: subagents,
-            isGrowing: isGrowing,
-            onPreviewImage: onPreviewImage,
-            onOpenFile: onOpenFile,
-            disclosure: disclosure,
-            send: send
-          )
-        } else if let queued {
-          TranscriptQueuedInputView(input: queued)
-        }
+    let rowContent = Group {
+      if let userMessage {
+        let canRevertOwnMessage = entry != nil && failure == nil && deliveryNote == nil && userMessage.pending == nil && !userMessage.isFromAgent && userMessage.canRestoreToComposer && showsEditActions
+        let id = userMessage.id
+        TranscriptUserMessageView(
+          message: userMessage, onPreviewImage: onPreviewImage, onOpenFile: onOpenFile,
+          onCopy: { send(.copyTextTapped($0)) },
+          onRevertToHere: canRevertOwnMessage ? { send(.revertToHereTapped(id)) } : nil,
+          revealArrival: revealArrival,
+          failedSend: failure.map { failure in
+            let id = userMessage.id
+            return TranscriptFailedSend(
+              failure: failure,
+              move: { send(.failedSendMoveTapped(id)) },
+              retry: { send(.failedSendRetryTapped(id)) },
+              edit: { send(.failedSendEditTapped(id)) },
+              delete: { send(.failedSendDeleteTapped(id)) }
+            )
+          },
+          deliveryNote: deliveryNote,
+          pendingActions: pendingActions,
+          fold: fold(for: userMessage.id),
+          run: run
+        )
+      } else if let entry {
+        TranscriptEntryView(
+          entry: entry,
+          rowID: rowID,
+          server: server,
+          sessionID: sessionID,
+          directory: directory,
+          runErrorActions: runErrorActions,
+          subagents: subagents,
+          isGrowing: isGrowing,
+          onPreviewImage: onPreviewImage,
+          onOpenFile: onOpenFile,
+          disclosure: disclosure,
+          send: send
+        )
+      } else if let queued {
+        TranscriptQueuedInputView(input: queued)
       }
-      .padding(.top, insets.top)
-      .padding(.bottom, insets.bottom)
-      .transcriptRowActions(server: server, directory: directory, send: send, onOpenFile: onOpenFile)
+    }
+    .padding(.top, insets.top)
+    .padding(.bottom, insets.bottom)
+    .transcriptRowActions(server: server, directory: directory, send: send, onOpenFile: onOpenFile)
+    Group {
+      if #available(iOS 16.0, *) {
+        TopAnchoredRow {
+          rowContent
+        }
+      } else {
+        rowContent
+          .frame(maxWidth: .infinity, alignment: .topLeading)
+      }
     }
   }
 }
@@ -447,6 +455,11 @@ struct TranscriptMessageRow: View {
 /// While the list animates a cell to a new height, the hosted content is
 /// already laid out for the new one; centred in the old frame it would jump
 /// up and slide back. Pinned, it stays put while the cell's edge moves.
+/// Below iOS 16 call sites use `.frame(maxWidth: .infinity, alignment:
+/// .topLeading)` instead: no `maxHeight`, so the natural-height report
+/// self-sizing relies on (it asks with no height) is preserved, and the
+/// content stays pinned to the top either way.
+@available(iOS 16.0, *)
 struct TopAnchoredRow: Layout {
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     guard let subview = subviews.first else { return .zero }

@@ -244,13 +244,22 @@ extension View {
 // MARK: - Audit 2026-12-16 additions (surfaces the first census missed)
 
 /// Two-parameter `onGeometryChange` (old/new values) is iOS 18+; the
-/// one-parameter form is back-deployed to iOS 16 and the ~63 one-parameter
-/// call sites stay native at the Stage-1 floor. This shim layers old-value
-/// tracking on the native one-parameter form via `@State`. Only 2 call sites
-/// use the two-parameter form (AttachmentPicker's anchor sampler,
+/// one-parameter form is back-deployed to iOS 16 only — NOT iOS 15 — so
+/// below 16 this shim cannot forward to it. Only 2 call sites use the
+/// two-parameter form (AttachmentPicker's anchor sampler,
 /// SessionView+PhotoSheet's detent tracker); both were renamed to
-/// `onGeometryChangeCompat`. The first observed value sets the baseline
-/// without firing, matching the native "fire only on change" contract.
+/// `onGeometryChangeCompat`. Above 16 the shim layers old-value tracking
+/// on the native one-parameter form via `@State`, exactly as before, and
+/// the first observed value sets the baseline without firing. Below 16,
+/// `CompatBackgroundGeometryChangeModifier` (CompatLayout.swift) measures
+/// through a background `GeometryReader` instead; that lane has no prior
+/// baseline, so it fires on the first measurement with `(new, new)` and
+/// then only on change. The lanes therefore differ only in that first
+/// fire: harmless for both current call sites (PhotoSheet guards
+/// `oldSize != newSize`; the anchor sampler's resting case requires a
+/// viewport change, and its following case writes the correct first
+/// frame).
+@available(iOS 16.0, *)
 private struct OnGeometryChangeCompatModifier<Value: Equatable>: ViewModifier {
   var transform: (GeometryProxy) -> Value
   var action: (Value, Value) -> Void
@@ -268,12 +277,17 @@ private struct OnGeometryChangeCompatModifier<Value: Equatable>: ViewModifier {
 }
 
 extension View {
+  @ViewBuilder
   public func onGeometryChangeCompat<Value: Equatable>(
     for type: Value.Type = Value.self,
     _ transform: @escaping (GeometryProxy) -> Value,
     action: @escaping (_ oldValue: Value, _ newValue: Value) -> Void
   ) -> some View {
-    modifier(OnGeometryChangeCompatModifier(transform: transform, action: action))
+    if #available(iOS 16.0, *) {
+      modifier(OnGeometryChangeCompatModifier(transform: transform, action: action))
+    } else {
+      modifier(CompatBackgroundGeometryChangeModifier(transform: transform, action: action))
+    }
   }
 
   /// Replaces `.scrollBounceBehavior(_:axes:)` (iOS 16.4+). Below 16.4 the

@@ -20,7 +20,7 @@ struct RequestReviewView: View {
 
   var body: some View {
     WithPerceptionTracking {
-    NavigationStack {
+    CompatNavigationStack {
       ScrollView {
         VStack(alignment: .leading, spacing: 16) {
           if let form {

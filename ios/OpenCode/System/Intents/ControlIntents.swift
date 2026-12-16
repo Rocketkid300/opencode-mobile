@@ -44,6 +44,7 @@ nonisolated struct OpenCodeControlInfo: Identifiable, Sendable {
 
 /// Which session a Start Call or Open Session control is for. Unset means
 /// Last Viewed Session, the query's default.
+@available(iOS 18.0, *)
 struct SessionControlConfiguration: ControlConfigurationIntent {
   static let title: LocalizedStringResource = "Choose Session"
   static let isDiscoverable = false
@@ -62,6 +63,7 @@ struct SessionControlConfiguration: ControlConfigurationIntent {
   }
 }
 
+@available(iOS 16.0, *)
 struct StartCallControlIntent: AppIntent {
   static let title: LocalizedStringResource = "Start Call"
   static let description = IntentDescription("Starts a voice call in the session the control is set up for.")
@@ -87,6 +89,7 @@ struct StartCallControlIntent: AppIntent {
   }
 }
 
+@available(iOS 16.0, *)
 struct OpenSessionControlIntent: AppIntent {
   static let title: LocalizedStringResource = "Open Session"
   static let description = IntentDescription("Opens the session the control is set up for.")
@@ -110,6 +113,7 @@ struct OpenSessionControlIntent: AppIntent {
   }
 }
 
+@available(iOS 16.0, *)
 struct NewSessionControlIntent: AppIntent {
   static let title: LocalizedStringResource = "New Session"
   static let description = IntentDescription("Opens a new OpenCode session.")

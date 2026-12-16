@@ -661,9 +661,17 @@ struct RequestDockView: View {
     } footer: {
       // Allow stays in reach: past the floors the rest scrolls above it.
       // Side by side, one size, while the titles fit; stacked at larger sizes.
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: 8) { permissionButtons(permission) }
-        VStack(spacing: 8) { permissionButtons(permission) }
+      Group {
+        if #available(iOS 16.0, *) {
+          ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { permissionButtons(permission) }
+            VStack(spacing: 8) { permissionButtons(permission) }
+          }
+        } else {
+          PermissionButtonsFallback {
+            permissionButtons(permission)
+          }
+        }
       }
       .padding(.top, 10)
       .padding(.bottom, 10)
@@ -863,6 +871,41 @@ private struct EdgesWatcher: ViewModifier {
       }
     } else {
       content
+    }
+  }
+}
+
+/// Below iOS 16 there is no `ViewThatFits`: the permission buttons' row or
+/// stack is the row's ideal width — measured on a hidden fixed-size copy
+/// that is always the row, whatever branch shows, so the decision cannot
+/// chase itself — against the dock's measured width. Until both arrive the
+/// stack shows, `ViewThatFits`' second candidate.
+private struct PermissionButtonsFallback<Content: View>: View {
+  @ViewBuilder var content: Content
+  @State private var idealWidth: CGFloat?
+  @State private var containerWidth: CGFloat?
+
+  private var fitsHorizontally: Bool {
+    guard let idealWidth, let containerWidth else { return false }
+    return idealWidth <= containerWidth
+  }
+
+  var body: some View {
+    Group {
+      if fitsHorizontally {
+        HStack(spacing: 8) { content }
+      } else {
+        VStack(spacing: 8) { content }
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .compatMeasuredWidth { containerWidth = $0 }
+    .background {
+      HStack(spacing: 8) { content }
+        .compatIdealSize { idealWidth = $0.width }
+        .opacity(0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
   }
 }

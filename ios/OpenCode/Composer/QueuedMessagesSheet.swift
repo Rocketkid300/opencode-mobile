@@ -29,7 +29,7 @@ struct QueuedMessagesSheet: View {
   static let estimatedRowHeight: CGFloat = 76
 
   var body: some View {
-    NavigationStack {
+    CompatNavigationStack {
       List {
         ForEach(Array(messages.enumerated()), id: \.element.id) { index, input in
           QueuedMessageRow(

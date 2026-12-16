@@ -76,6 +76,9 @@ struct DraftProjectList: View {
   var onAll: () -> Void
   @Namespace private var highlight
   @State private var order = DraftProjectOrder()
+  /// Heights the <16 fallback rows report (background GeometryReaders),
+  /// keyed by layout slot; the native Layout lane never reads these.
+  @State private var fallbackRowHeights: [Int: CGFloat] = [:]
   @Environment(\.accessibilityReduceMotion) private var reducedMotion
   /// The folders' column, so names line up at every text size.
   @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 22
@@ -86,44 +89,23 @@ struct DraftProjectList: View {
     let chosenIndex = projects.firstIndex(where: isChosen)
     // Folded, the chosen row stays; without one, All Projects (the last) does.
     let kept = chosenIndex ?? projects.count
-    DraftProjectStack(folded: isComposing ? kept : nil) {
-      // Keep the layout slots alive while an old folder fades out: putting
-      // the transition directly under Layout temporarily adds a sixth row.
-      ForEach(Array(projects.enumerated()), id: \.offset) { index, project in
-        let isChosen = index == chosenIndex
-        // Under Reduce Motion the folded list is its own view: just the row.
-        if !(reducedMotion && isComposing) || index == kept {
-          ZStack {
-            Button { isComposing ? onAll() : onPick(project) } label: {
-              row(title: project.name, chosen: isChosen) {
-                ProjectIconTile(project: project, server: server, side: 20, muted: !isChosen)
-              }
+    Group {
+      if #available(iOS 16.0, *) {
+        DraftProjectStack(folded: isComposing ? kept : nil) {
+          // Keep the layout slots alive while an old folder fades out: putting
+          // the transition directly under Layout temporarily adds a sixth row.
+          ForEach(Array(projects.enumerated()), id: \.offset) { index, project in
+            // Under Reduce Motion the folded list is its own view: just the row.
+            if !(reducedMotion && isComposing) || index == kept {
+              projectRow(index, project: project, isChosen: index == chosenIndex, kept: kept)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(project.name)
-            .accessibilityAddTraits(isChosen ? .isSelected : [])
-            .accessibilityHint(isComposing ? "Chooses where the session starts" : "")
-            .accessibilityIdentifier("draft-project-row")
-            .id(project.directory)
-            .transition(.opacity)
           }
-          .modifier(DraftProjectFade(isHidden: isComposing && index != kept, reducedMotion: reducedMotion))
-        }
-      }
-      if !(reducedMotion && isComposing) || kept == projects.count {
-        Button(action: onAll) {
-          row(
-            title: projects.isEmpty ? "Choose Folder…" : "All Projects",
-            chosen: false
-          ) {
-            Image(systemName: projects.isEmpty ? "folder.badge.plus" : "magnifyingglass")
-              .font(.body)
-              .foregroundStyle(.secondary)
+          if !(reducedMotion && isComposing) || kept == projects.count {
+            allProjectsRow(isEmpty: projects.isEmpty, kept: kept, projectCount: projects.count)
           }
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("draft-projects-all")
-        .modifier(DraftProjectFade(isHidden: isComposing && kept != projects.count, reducedMotion: reducedMotion))
+      } else {
+        fallbackProjectStack(projects: projects, kept: kept, chosenIndex: chosenIndex)
       }
     }
     // Under Reduce Motion the folded and full lists are separate views that
@@ -180,6 +162,105 @@ struct DraftProjectList: View {
     }
     .openCodeTapTarget()
   }
+
+  private func projectRow(_ index: Int, project: OpenCodeProject, isChosen: Bool, kept: Int) -> some View {
+    ZStack {
+      Button { isComposing ? onAll() : onPick(project) } label: {
+        row(title: project.name, chosen: isChosen) {
+          ProjectIconTile(project: project, server: server, side: 20, muted: !isChosen)
+        }
+      }
+      .buttonStyle(.plain)
+      .accessibilityLabel(project.name)
+      .accessibilityAddTraits(isChosen ? .isSelected : [])
+      .accessibilityHint(isComposing ? "Chooses where the session starts" : "")
+      .accessibilityIdentifier("draft-project-row")
+      .id(project.directory)
+      .transition(.opacity)
+    }
+    .modifier(DraftProjectFade(isHidden: isComposing && index != kept, reducedMotion: reducedMotion))
+  }
+
+  private func allProjectsRow(isEmpty: Bool, kept: Int, projectCount: Int) -> some View {
+    Button(action: onAll) {
+      row(
+        title: isEmpty ? "Choose Folder…" : "All Projects",
+        chosen: false
+      ) {
+        Image(systemName: isEmpty ? "folder.badge.plus" : "magnifyingglass")
+          .font(.body)
+          .foregroundStyle(.secondary)
+      }
+    }
+    .buttonStyle(.plain)
+    .accessibilityIdentifier("draft-projects-all")
+    .modifier(DraftProjectFade(isHidden: isComposing && kept != projectCount, reducedMotion: reducedMotion))
+  }
+
+  /// A fallback row's measured height; 44 (the rows' minimum height) only
+  /// until its background GeometryReader first reports, the same pass.
+  private func fallbackRowHeight(_ slot: Int) -> CGFloat {
+    fallbackRowHeights[slot] ?? 44
+  }
+
+  private func reportFallbackRowHeight(_ slot: Int, _ height: CGFloat) {
+    guard height > 0, fallbackRowHeights[slot] != height else { return }
+    fallbackRowHeights[slot] = height
+  }
+
+  /// The <16 lane of `DraftProjectStack` (`Layout` is iOS 16+): a
+  /// bottom-leading ZStack whose rows keep their natural heights and are
+  /// offset up by the summed heights below them — the placement
+  /// `placeSubviews` computes. Folded, the kept row's offset is 0 (it sits
+  /// at the bottom) and the container is its height; the other rows keep
+  /// their from-bottom offsets, above the clipped container, while they
+  /// fade. Offsets and the container height change with the fold state, so
+  /// they animate with the transaction that folds the list, as the native
+  /// placements do. Under Reduce Motion only the kept row renders, at slot
+  /// 0 with no rows below it: offset 0 and the total height, as native.
+  @ViewBuilder
+  private func fallbackProjectStack(projects: [OpenCodeProject], kept: Int, chosenIndex: Int?) -> some View {
+    let rendered = Array(projects.enumerated()).filter { !(reducedMotion && isComposing) || $0.offset == kept }
+    let showsAll = !(reducedMotion && isComposing) || kept == projects.count
+    let rowCount = rendered.count + (showsAll ? 1 : 0)
+    let foldedSlot: Int? = isComposing && !reducedMotion ? kept : nil
+    let heights = (0..<rowCount).map { fallbackRowHeight($0) }
+    let belowBySlot = heights.indices.map { slot in heights[(slot + 1)...].reduce(0, +) }
+    let containerHeight = foldedSlot.map { heights[$0] } ?? heights.reduce(0, +)
+    ZStack(alignment: .bottomLeading) {
+      ForEach(Array(rendered.enumerated()), id: \.offset) { ordinal, entry in
+        projectRow(entry.offset, project: entry.element, isChosen: entry.offset == chosenIndex, kept: kept)
+          .offset(y: ordinal == foldedSlot ? 0 : -belowBySlot[ordinal])
+          .modifier(DraftProjectRowHeightReporter(slot: ordinal) { reportFallbackRowHeight($0, $1) })
+      }
+      if showsAll {
+        allProjectsRow(isEmpty: projects.isEmpty, kept: kept, projectCount: projects.count)
+          .offset(y: rendered.count == foldedSlot ? 0 : -belowBySlot[rendered.count])
+          .modifier(DraftProjectRowHeightReporter(slot: rendered.count) { reportFallbackRowHeight($0, $1) })
+      }
+    }
+    .frame(height: containerHeight)
+    .clipped()
+  }
+}
+
+/// Reports a fallback row's laid-out height to the <16 stack, from a
+/// background GeometryReader, so measuring never feeds the row's own layout.
+private struct DraftProjectRowHeightReporter: ViewModifier {
+  var slot: Int
+  var report: (Int, CGFloat) -> Void
+
+  func body(content: Content) -> some View {
+    content.background {
+      GeometryReader { proxy in
+        // 1-param onChange (the iOS 14+ form, as in CompatLayout): the
+        // two-parameter form is iOS 17+.
+        Color.clear
+          .onAppear { report(slot, proxy.size.height) }
+          .onChange(of: proxy.size.height) { newHeight in report(slot, newHeight) }
+      }
+    }
+  }
 }
 
 /// A row folded away: it fades and blurs out where it is, quickly, so it's
@@ -209,6 +290,9 @@ private struct DraftProjectFade: ViewModifier {
 /// rest keep the places they had, measured from the bottom, so while they
 /// fade they ride with the composer instead of being left behind or
 /// dropping. Placement changes animate with the transaction that folds it.
+/// iOS 16+ (`Layout`); below 16 `DraftProjectList.fallbackProjectStack`
+/// reproduces this placement with offsets.
+@available(iOS 16.0, *)
 struct DraftProjectStack: Layout {
   /// The row that stays when folded; nil shows them all.
   var folded: Int?
@@ -233,6 +317,40 @@ struct DraftProjectStack: Layout {
   }
 }
 
+/// A folder push in the Project sheet. The value-based link (with the
+/// typed `CompatNavigationStack` destination) is iOS 16+ and does not
+/// compile below 16 even against the compat stack, so the <16 lane is a
+/// plain link whose `isActive` binding the caller syncs to `routes`:
+/// activation appends the route, deactivation truncates to the current
+/// folder — the stack the ancestor climber (`ancestorTapped`) truncates
+/// is the stack on screen. A plain link without that sync would desync them.
+private struct FolderRouteLink<Label: View, Destination: View>: View {
+  var route: FolderBrowserFeature.Route
+  @Binding var isActive: Bool
+  @ViewBuilder var destination: () -> Destination
+  @ViewBuilder var label: () -> Label
+
+  init(
+    route: FolderBrowserFeature.Route,
+    isActive: Binding<Bool>,
+    @ViewBuilder destination: @escaping () -> Destination,
+    @ViewBuilder label: @escaping () -> Label
+  ) {
+    self.route = route
+    _isActive = isActive
+    self.destination = destination
+    self.label = label
+  }
+
+  var body: some View {
+    if #available(iOS 16.0, *) {
+      NavigationLink(value: route) { label() }
+    } else {
+      NavigationLink(destination: { destination() }, isActive: $isActive) { label() }
+    }
+  }
+}
+
 /// The Project sheet: search, Choose Folder… (the server's folders), then
 /// every project, the chosen one checked. One navigation stack throughout,
 /// so nothing swaps under it while it slides away.
@@ -241,16 +359,15 @@ struct ProjectPickerSheet: View {
 
   var body: some View {
     WithPerceptionTracking {
-    NavigationStack(path: routes) {
+    CompatNavigationStack(path: routes) {
       projectList
-        .navigationDestination(for: FolderBrowserFeature.Route.self) { route in
-          if let browser = store.scope(state: \.folderBrowser, action: \.folderBrowser.presented) {
-            // A climb replaces the folder in place: a fresh view loads it
-            // and clears the search.
-            FolderBrowserView(store: browser, route: route)
-              .id(route)
-          }
-        }
+    } destination: { route in
+      if let browser = store.scope(state: \.folderBrowser, action: \.folderBrowser.presented) {
+        // A climb replaces the folder in place: a fresh view loads it
+        // and clears the search.
+        FolderBrowserView(store: browser, route: route)
+          .id(route)
+      }
     }
     .presentationDetents([.medium, .large])
   }
@@ -267,7 +384,26 @@ struct ProjectPickerSheet: View {
     List {
       if store.folderBrowser != nil {
         Section {
-          NavigationLink(value: FolderBrowserFeature.Route(path: nil)) {
+          FolderRouteLink(
+            route: FolderBrowserFeature.Route(path: nil),
+            isActive: Binding(
+              get: { routes.wrappedValue.first == FolderBrowserFeature.Route(path: nil) },
+              set: { active in
+                if active {
+                  if routes.wrappedValue.first != FolderBrowserFeature.Route(path: nil) {
+                    routes.wrappedValue = [FolderBrowserFeature.Route(path: nil)]
+                  }
+                } else {
+                  routes.wrappedValue = []
+                }
+              }
+            ),
+            destination: {
+              if let browser = store.scope(state: \.folderBrowser, action: \.folderBrowser.presented) {
+                FolderBrowserView(store: browser, route: FolderBrowserFeature.Route(path: nil))
+              }
+            }
+          ) {
             HStack {
               Text("Choose Folder…")
               Spacer()
@@ -361,7 +497,28 @@ struct FolderBrowserView: View {
         switch store.listings[route] {
         case let .loaded(listing)?:
           ForEach(visible(listing.folders), id: \.self) { folder in
-            NavigationLink(value: FolderBrowserFeature.Route(path: folder)) {
+            FolderRouteLink(
+              route: FolderBrowserFeature.Route(path: folder),
+              isActive: Binding(
+                get: {
+                  let routes = store.state.routes
+                  let depth = routes.lastIndex(of: route) ?? 0
+                  return routes.count > depth + 1 && routes[depth + 1] == FolderBrowserFeature.Route(path: folder)
+                },
+                set: { active in
+                  let routes = store.state.routes
+                  let depth = routes.lastIndex(of: route) ?? 0
+                  if active {
+                    store.send(.routesChanged(Array(routes.prefix(depth + 1)) + [FolderBrowserFeature.Route(path: folder)]))
+                  } else {
+                    store.send(.routesChanged(Array(routes.prefix(depth + 1))))
+                  }
+                }
+              ),
+              destination: {
+                FolderBrowserView(store: store, route: FolderBrowserFeature.Route(path: folder))
+              }
+            ) {
               Label(FolderBrowserFeature.name(of: folder), systemImage: "folder")
             }
           }
@@ -387,7 +544,7 @@ struct FolderBrowserView: View {
     .navigationTitle(directory.map(FolderBrowserFeature.name(of:)) ?? "Folder")
     .screenName("Project Picker › Choose Folder")
     .navigationBarTitleDisplayMode(.inline)
-    .toolbarTitleMenu {
+    .toolbarTitleMenuCompat(directory.map(FolderBrowserFeature.name(of:)) ?? "Folder") {
       if let directory {
         ForEach(FolderBrowserFeature.ancestors(of: directory).reversed(), id: \.self) { ancestor in
           Button(FolderBrowserFeature.name(of: ancestor), systemImage: "folder") {

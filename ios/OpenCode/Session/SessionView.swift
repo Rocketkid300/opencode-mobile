@@ -350,8 +350,8 @@ struct SessionView: View {
       // Not for a nudge (the next window carries on) or a call (it takes it).
       if warmNudges == nudge, !hasCall { warmer.cool() }
     }
-    .toolbar(.hidden, for: .navigationBar)
-    .toolbar(.hidden, for: .bottomBar)
+    .toolbarVisibilityCompat(.hidden, for: .navigationBar)
+    .toolbarVisibilityCompat(.hidden, for: .bottomBar)
     .background { SessionTunablesRegistration() }
     .overlay(alignment: .top) {
       SessionHeaderBackdrop(backdrop: resolvedHeader.backdrop, appBlur: resolvedHeader.appBlur, bridge: scrollEdgeBridge)

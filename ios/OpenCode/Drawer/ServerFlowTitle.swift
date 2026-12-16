@@ -44,16 +44,17 @@ struct ServerFlowTitle: View {
 
   var body: some View {
     let presentation = presentation
-    OfferedWidth {
-      if presentation.hasMenu {
-        menu(presentation)
+    Group {
+      if #available(iOS 16.0, *) {
+        OfferedWidth {
+          titleContent(presentation)
+        }
       } else {
-        label(presentation, chevron: false)
-          .accessibilityElement(children: .ignore)
-          .accessibilityLabel(shown.friendlyName)
-          .accessibilityValue(accessibilityValue(presentation))
-          .accessibilityAddTraits(.isHeader)
-          .accessibilityIdentifier("drawer-title")
+        // iOS 15 fallback, equivalent to `OfferedWidth`: takes the offered
+        // width (or the content's own width when none is offered) and lays
+        // the content out from its leading edge.
+        titleContent(presentation)
+          .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { available = $0 }
@@ -61,6 +62,20 @@ struct ServerFlowTitle: View {
       motion.sync(new, animated: old != new, reduceMotion: reducedMotion)
     }
     .animation(Motion.swap.animation(reduceMotion: reducedMotion), value: presentation)
+  }
+
+  @ViewBuilder
+  private func titleContent(_ presentation: DrawerTitle.Presentation) -> some View {
+    if presentation.hasMenu {
+      menu(presentation)
+    } else {
+      label(presentation, chevron: false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(shown.friendlyName)
+        .accessibilityValue(accessibilityValue(presentation))
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityIdentifier("drawer-title")
+    }
   }
 
   private func accessibilityValue(_ presentation: DrawerTitle.Presentation) -> String {
@@ -189,6 +204,10 @@ struct ServerFlowTitle: View {
 /// measured off a flexible frame, a name wider than the room widened the room,
 /// the wider room let the name grow, and a long name never truncated, pushing
 /// itself past the drawer's leading edge and the search button off its trailing one.
+/// Below iOS 16 the call site uses `.frame(maxWidth: .infinity, alignment:
+/// .leading)` instead, which is equivalent — including a nil width proposal,
+/// where both report the content's own width.
+@available(iOS 16.0, *)
 private struct OfferedWidth: Layout {
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let size = subviews.first?.sizeThatFits(proposal) ?? .zero

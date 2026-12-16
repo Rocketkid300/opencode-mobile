@@ -176,6 +176,7 @@ struct SystemEntityQueryTests {
 
   @Test
   func spotlightIndexesOnlyTitlesAndProjects() {
+    guard #available(iOS 18.0, *) else { return }
     let attributes = SessionEntity(directoryServer().sessions[0], serverKey: serverKey).attributeSet
     #expect(attributes.title == "Fix login")
     #expect(attributes.contentDescription == "app")
@@ -247,6 +248,7 @@ struct SessionControlTests {
 
   @Test
   func controlIntentsPostTheirChoice() async throws {
+    guard #available(iOS 16.0, *) else { return }
     // `perform` posts to the shared inbox; read back what it posted.
     var actions = SystemActionInbox.shared.actions().makeAsyncIterator()
     _ = try await StartCallControlIntent(target: "\(serverKey):ses_newer").perform()

@@ -4,6 +4,7 @@ import Foundation
 // App only. Each opens the app, where `perform` runs and hands its action to
 // `SystemActionInbox`. Control Center's buttons use ControlIntents.swift.
 
+@available(iOS 16.0, *)
 struct OpenSessionIntent: OpenIntent {
   static let title: LocalizedStringResource = "Open Session"
   static let description = IntentDescription("Opens a session in OpenCode.")
@@ -24,6 +25,7 @@ struct OpenSessionIntent: OpenIntent {
   }
 }
 
+@available(iOS 16.0, *)
 struct NewSessionIntent: AppIntent {
   static let title: LocalizedStringResource = "New Session"
   static let description = IntentDescription("Starts a new session in OpenCode.")
@@ -47,6 +49,7 @@ struct NewSessionIntent: AppIntent {
 
 /// The Action button's default: a call in the session you were last looking
 /// at. Its Session can instead be New Session or any session.
+@available(iOS 16.0, *)
 struct StartVoiceCallIntent: AppIntent {
   static let title: LocalizedStringResource = "Start Voice Call"
   static let description = IntentDescription("Starts a voice call with OpenCode in a session. Without a session, the call starts in the one you viewed last.")
@@ -81,6 +84,7 @@ struct StartVoiceCallIntent: AppIntent {
 /// the background. Whatever can't run there (the experiment off, a cold
 /// launch, the activity refused, a call that doesn't start in time) opens
 /// the app as Start Voice Call does.
+@available(iOS 18.0, *)
 struct StartBackgroundVoiceCallIntent: AudioRecordingIntent, LiveActivityIntent {
   static let title: LocalizedStringResource = "Start Voice Call in Background"
   static let description = IntentDescription("Starts a voice call with OpenCode without opening the app. The call shows in the Dynamic Island and on the Lock Screen.")
@@ -107,7 +111,7 @@ struct StartBackgroundVoiceCallIntent: AudioRecordingIntent, LiveActivityIntent 
     let activity = VoiceLiveActivityClient.liveValue
     guard ExperimentalFeatures.liveValue(.backgroundCallIntent),
           SystemActionInbox.shared.isListening,
-          await activity.prestart(VoiceCallActivityAttributes(serverID: action.serverKey ?? "", sessionID: ""))
+          await activity.prestart(VoiceCallActivityData(serverID: action.serverKey ?? "", sessionID: ""))
     else {
       AppLog.voice.notice("Background call intent opening the app")
       try await continueInForeground(alwaysConfirm: false)

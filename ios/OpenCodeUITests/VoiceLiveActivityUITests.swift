@@ -181,6 +181,7 @@ final class VoiceLiveActivityUITests: SessionLabUITestCase {
   /// The island's buttons also need `com.apple.linkd` (simslim's `other`
   /// category): without it the system finds no metadata for their intents
   /// and a tap never reaches the app.
+  @available(iOS 16.1, *)
   private func skipUnlessLiveActivitiesCanStart() throws {
     guard ActivityAuthorizationInfo().areActivitiesEnabled else {
       throw XCTSkip("Live Activities can't start here: ActivityKit reads them as off for the test runner, so the system's Live Activity service isn't running (simlanes' slim lanes disable com.apple.liveactivitiesd and com.apple.chronod). Run it on a stock simulator or a device.")

@@ -159,7 +159,62 @@ struct RequestPanelFallback<Column: View, Footer: View>: View {
 /// difference in priority order where they don't (`requestPanelPart`), and
 /// past their floors it scrolls (`RequestPanelFallback`). All in layout:
 /// nothing is measured and fed back.
-struct RequestPanelCap: Layout {
+///
+/// Below iOS 16 there is no `Layout`: the cap is a `frame(maxHeight:)` —
+/// a frame proposes at most the cap where the layout proposes exactly it,
+/// so a part that would grow into exactly the cap may settle a hair lower —
+/// and the laid-out height reaches the gesture from a background measurer
+/// instead of `placeSubviews`, landing after the layout pass at worst.
+struct RequestPanelCap<Content: View>: View {
+  var cap: CGFloat?
+  /// Where the session's glass reads the height laid out (`laidOut`).
+  var gesture: RequestPanelGesture?
+  @ViewBuilder var content: Content
+
+  init(cap: CGFloat? = nil, gesture: RequestPanelGesture? = nil, @ViewBuilder content: () -> Content) {
+    self.cap = cap
+    self.gesture = gesture
+    self.content = content()
+  }
+
+  var body: some View {
+    Group {
+      if #available(iOS 16.0, *) {
+        RequestPanelCapLayout(cap: cap, gesture: gesture) {
+          content
+        }
+      } else {
+        capFallback
+      }
+    }
+  }
+
+  @ViewBuilder
+  private var capFallback: some View {
+    Group {
+      if let cap {
+        content
+          .frame(maxHeight: max(cap, 0), alignment: .topLeading)
+      } else {
+        content
+      }
+    }
+    .background {
+      GeometryReader { proxy in
+        Color.clear
+          .onAppear { gesture?.laidOut = proxy.size.height }
+          .onChange(of: proxy.size.height) { newHeight in
+            gesture?.laidOut = newHeight
+          }
+      }
+    }
+  }
+}
+
+/// The `>= iOS 16` lane of `RequestPanelCap`: proposes exactly `cap`, and
+/// writes the laid-out height to the gesture in `placeSubviews`.
+@available(iOS 16.0, *)
+struct RequestPanelCapLayout: Layout {
   var cap: CGFloat?
   /// Where the session's glass reads the height laid out (`laidOut`).
   var gesture: RequestPanelGesture?

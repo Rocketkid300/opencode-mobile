@@ -224,7 +224,7 @@ struct RollingNumber: View {
           .font(swiftUIFont)
           .contentTransition(.opacity)
           .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
-      } else {
+      } else if #available(iOS 16.0, *) {
         ViewThatFits(in: .horizontal) {
           rollingCanvas(
             swiftUIFont: swiftUIFont,
@@ -237,6 +237,13 @@ struct RollingNumber: View {
             .font(swiftUIFont)
             .contentTransition(.opacity)
         }
+      } else {
+        // Below iOS 16 there is no ViewThatFits: plain text, as in the
+        // degraded branch above (the roll is lost, the text is not).
+        Text(verbatim: text)
+          .font(swiftUIFont)
+          .contentTransition(.opacity)
+          .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
       }
     }
     .accessibilityElement(children: .ignore)

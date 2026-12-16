@@ -338,10 +338,18 @@ extension TranscriptListViewController {
       LabMarks.mark("session_working_visible", sessionID: configuration.sessionID)
       cell.contentConfiguration = hosted(tuning: layoutTuning) {
         // Pinned to the top like message rows, so it grows in clipped.
-        TopAnchoredRow {
-          let activity = configuration.working ?? WorkingActivity(needsInput: configuration.hasPendingRequests)
-          WorkingLineRow(activity: activity)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        Group {
+          if #available(iOS 16.0, *) {
+            TopAnchoredRow {
+              let activity = configuration.working ?? WorkingActivity(needsInput: configuration.hasPendingRequests)
+              WorkingLineRow(activity: activity)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+          } else {
+            WorkingLineRow(activity: configuration.working ?? WorkingActivity(needsInput: configuration.hasPendingRequests))
+              .frame(maxWidth: .infinity, alignment: .leading)
+              .frame(maxWidth: .infinity, alignment: .topLeading)
+          }
         }
         // Cells don't inherit the session's environment. The run's key
         // names the orb, so it keeps its pose across reuse, remounts, and

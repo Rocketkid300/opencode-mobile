@@ -111,17 +111,21 @@ struct ControlsAndShortcutsView: View {
 
   private var liveActivitiesSection: some View {
     Section {
-      Button {
-        store.send(store.sample == .showing ? .endSampleTapped : .showSampleTapped)
-      } label: {
-        SettingsRow(
-          store.sample == .showing ? "End Sample" : "Show a Sample",
-          symbol: "platter.filled.top.iphone", color: .green
-        )
+      if #available(iOS 16.1, *) {
+        Group {
+          Button {
+            store.send(store.sample == .showing ? .endSampleTapped : .showSampleTapped)
+          } label: {
+            SettingsRow(
+              store.sample == .showing ? "End Sample" : "Show a Sample",
+              symbol: "platter.filled.top.iphone", color: .green
+            )
+          }
+          .foregroundStyle(.primary)
+          .disabled(!store.liveActivitiesEnabled || store.sample == .starting)
+          .accessibilityIdentifier("controls-live-activity-sample")
+        }
       }
-      .foregroundStyle(.primary)
-      .disabled(!store.liveActivitiesEnabled || store.sample == .starting)
-      .accessibilityIdentifier("controls-live-activity-sample")
       FeatureRow(
         "Dictation", symbol: "mic.fill", color: .red,
         detail: "Tap the mic to dictate, then lock iPhone or leave the app."
@@ -139,6 +143,9 @@ struct ControlsAndShortcutsView: View {
   }
 
   private var sampleFooter: String {
+    guard #available(iOS 16.1, *) else {
+      return "Live Activities need iOS 16.1"
+    }
     guard store.liveActivitiesEnabled else {
       return "Live Activities are off for OpenCode. Turn them on in Settings › Apps › OpenCode."
     }
@@ -170,13 +177,17 @@ struct ControlsAndShortcutsView: View {
     } footer: {
       Text("Say a phrase to Siri, or add these actions in the Shortcuts app.")
     }
-    Section {
-      ShortcutsLink()
-        .shortcutsLinkStyle(.automaticOutline)
-        .frame(maxWidth: .infinity)
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
-        .accessibilityIdentifier("controls-shortcuts-link")
+    if #available(iOS 16.0, *) {
+      Group {
+        Section {
+          ShortcutsLink()
+            .shortcutsLinkStyle(.automaticOutline)
+            .frame(maxWidth: .infinity)
+            .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets())
+            .accessibilityIdentifier("controls-shortcuts-link")
+        }
+      }
     }
   }
 }

@@ -170,14 +170,24 @@ private struct InlineToolGroupHeaderLabel: View {
     } else {
       let rollingFont = TranscriptMetrics.metaRollingFont
       HStack(alignment: .firstTextBaseline, spacing: 0) {
-        ViewThatFits(in: .horizontal) {
-          RollingNumber(
-            text: header.title,
-            font: rollingFont
-          )
-          Text(verbatim: header.title)
-            .monospacedDigit()
-            .lineLimit(1)
+        Group {
+          if #available(iOS 16.0, *) {
+            ViewThatFits(in: .horizontal) {
+              RollingNumber(
+                text: header.title,
+                font: rollingFont
+              )
+              Text(verbatim: header.title)
+                .monospacedDigit()
+                .lineLimit(1)
+            }
+          } else {
+            // Below iOS 16 there is no ViewThatFits: plain text (the roll
+            // is lost; the header's frame measures the same text).
+            Text(verbatim: header.title)
+              .monospacedDigit()
+              .lineLimit(1)
+          }
         }
         .foregroundStyle(.secondary)
         if header.failed > 0 {

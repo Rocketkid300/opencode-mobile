@@ -375,7 +375,16 @@ private struct TitleBreathing: ViewModifier {
     // would give it a new identity as the look starts and stops.
     let k = Double(min(1, max(0, intensity)))
     let t = Double(elapsed)
-    switch style {
+    // Below iOS 16 there is no TextRenderer: a wave title draws as shimmer
+    // (the `.shimmer` case below); every other style is unchanged.
+    let effectiveStyle: TitleLoadingStyle = {
+      if style == .wave {
+        if #available(iOS 16.0, *) { return .wave }
+        return .shimmer
+      }
+      return style
+    }()
+    switch effectiveStyle {
     case .breathing:
       content.opacity(1 - k * TitleBreath.depth)
     case .shimmer:
@@ -428,11 +437,14 @@ private struct TitleBreathing: ViewModifier {
     case .wave:
       // A travelling wave across the title's letters: each lifts and
       // brightens as a crest passes, left to right, drawn by the title's
-      // own text renderer.
-      content.textRenderer(TitleWaveRenderer(
-        time: t * 1.45 / TitleLoadingTunables.sweepPeriod.value,
-        intensity: k
-      ))
+      // own text renderer. Unreachable below iOS 16, where the dispatch
+      // above maps `.wave` to `.shimmer`.
+      if #available(iOS 16.0, *) {
+        content.textRenderer(TitleWaveRenderer(
+          time: t * 1.45 / TitleLoadingTunables.sweepPeriod.value,
+          intensity: k
+        ))
+      }
     }
   }
 
@@ -489,6 +501,7 @@ private struct TitleBreathing: ViewModifier {
 
 /// D-54 Letter Wave: each glyph's opacity and height follow a cosine wave
 /// travelling left to right.
+@available(iOS 16.0, *)
 nonisolated struct TitleWaveRenderer: TextRenderer {
   var time: Double
   var intensity: Double

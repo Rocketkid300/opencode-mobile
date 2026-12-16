@@ -802,8 +802,32 @@ private struct TuningRow: View {
   }
 }
 
-/// Chips that wrap onto another line rather than scroll.
-private struct TuningChipFlow: Layout {
+/// Chips that wrap onto another line rather than scroll. `Layout` is
+/// iOS 16+; below it the chips stack in one static column (this panel is
+/// developer-only tooling, so the degraded flow needs no wrapping).
+private struct TuningChipFlow<Content: View>: View {
+  var spacing: CGFloat
+  var content: () -> Content
+
+  init(spacing: CGFloat, @ViewBuilder content: @escaping () -> Content) {
+    self.spacing = spacing
+    self.content = content
+  }
+
+  var body: some View {
+    Group {
+      if #available(iOS 16.0, *) {
+        TuningChipLayout(spacing: spacing) { content() }
+      } else {
+        VStack(alignment: .leading, spacing: spacing) { content() }
+      }
+    }
+  }
+}
+
+/// The wrapping flow itself, on iOS 16+ where `Layout` exists.
+@available(iOS 16.0, *)
+private struct TuningChipLayout: Layout {
   var spacing: CGFloat
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

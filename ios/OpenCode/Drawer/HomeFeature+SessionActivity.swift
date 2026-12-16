@@ -73,9 +73,9 @@ extension HomeFeature {
   /// An accepted send from the open screen (or the session a draft's send
   /// created) starts following its run, replacing any run before.
   func startSessionActivity(_ state: inout State, sessionID: String) -> Effect<Action> {
-    guard experimentalFeatures(.sessionLiveActivity) else { return .none }
+    guard #available(iOS 16.1, *), experimentalFeatures(.sessionLiveActivity) else { return .none }
     let title = state.sessionActivityTitle(for: sessionID, fallback: "New session")
-    let attributes = SessionActivityAttributes(
+    let attributes = SessionActivityData(
       serverKey: SessionDirectory.serverKey(for: state.server.persistenceID),
       sessionID: sessionID
     )

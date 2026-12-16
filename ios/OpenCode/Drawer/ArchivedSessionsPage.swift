@@ -14,9 +14,9 @@ struct DrawerNavigation<Root: View>: View {
 
   var body: some View {
     WithPerceptionTracking {
-    NavigationStack {
+    CompatNavigationStack {
       root
-        .toolbar(.hidden, for: .navigationBar)
+        .toolbarVisibilityCompat(.hidden, for: .navigationBar)
         .navigationDestination(
           isPresented: Binding(
             get: { store.inboxSidebarStatus.archived.isShown },

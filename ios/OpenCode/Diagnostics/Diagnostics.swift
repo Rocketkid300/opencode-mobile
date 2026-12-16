@@ -162,7 +162,8 @@ nonisolated final class DiagnosticsRecorder: Perceptible, @unchecked Sendable {
 #endif
   }
 
-  private let lock: OSAllocatedUnfairLock<State>
+  // Compat Mutex (iOS 15 backport): was the iOS 16+ allocated unfair lock.
+  private let lock: Mutex<State>
   private let notifier = CoalescedNotifier(DiagnosticsRecorder.didChange)
   private let registrar = PerceptionRegistrar()
   private let maximumEvents: Int
@@ -201,7 +202,7 @@ nonisolated final class DiagnosticsRecorder: Perceptible, @unchecked Sendable {
     let stored = defaults?.object(forKey: Self.defaultsKey) as? Bool
     let initial = enabled ?? (environmentEnabled || (stored ?? defaultEnabled))
     let transcripts = (defaults?.object(forKey: Self.transcriptsDefaultsKey) as? Bool) ?? defaultEnabled
-    lock = OSAllocatedUnfairLock(initialState: State(enabled: initial, includesTranscripts: transcripts))
+    lock = Mutex(State(enabled: initial, includesTranscripts: transcripts))
     previousRun = journal?.open(recording: initial)
   }
 
@@ -739,7 +740,7 @@ nonisolated final class DiagnosticsRecorder: Perceptible, @unchecked Sendable {
 /// per `DiagnosticsRecorder.notifyInterval` (0.25 s).
 nonisolated struct CoalescedNotifier: Sendable {
   let name: Notification.Name
-  private let pending = OSAllocatedUnfairLock(initialState: false)
+  private let pending = Mutex(false)
 
   init(_ name: Notification.Name = DiagnosticsRecorder.didChange) {
     self.name = name

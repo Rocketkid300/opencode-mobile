@@ -100,9 +100,19 @@ struct ServerDetailsView: View {
             .motionSwapTransition()
         }
         mcpTile
-        AdaptiveTilePair(stacksVertically: dynamicTypeSize >= .xxxLarge) {
-          accountsTile(capabilities.accounts)
-          skillsTile(capabilities.skills)
+        Group {
+          if #available(iOS 16.0, *) {
+            AdaptiveTilePair(stacksVertically: dynamicTypeSize >= .xxxLarge) {
+              accountsTile(capabilities.accounts)
+              skillsTile(capabilities.skills)
+            }
+          } else {
+            AdaptiveTilePairFallback(stacksVertically: dynamicTypeSize >= .xxxLarge) {
+              accountsTile(capabilities.accounts)
+            } second: {
+              skillsTile(capabilities.skills)
+            }
+          }
         }
       }
       .animation(Motion.layout.animation(reduceMotion: reduceMotion), value: store.mcpServers)
@@ -140,19 +150,29 @@ struct ServerDetailsView: View {
         mcpSummary(connected: connected, total: servers.count)
           .frame(maxWidth: .infinity, alignment: .leading)
       } else {
-        ViewThatFits(in: .horizontal) {
-          HStack(alignment: .top, spacing: 12) {
-            mcpSummary(connected: connected, total: servers.count)
-              .fixedSize(horizontal: true, vertical: false)
-            Spacer(minLength: 0)
-            mcpBadgeGrid(shown: shown, totalCount: servers.count, columns: min(badgeCount, 3))
-              .padding(.top, 6)
+        Group {
+          if #available(iOS 16.0, *) {
+            ViewThatFits(in: .horizontal) {
+              HStack(alignment: .top, spacing: 12) {
+                mcpSummary(connected: connected, total: servers.count)
+                  .fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 0)
+                mcpBadgeGrid(shown: shown, totalCount: servers.count, columns: min(badgeCount, 3))
+                  .padding(.top, 6)
+              }
+              VStack(alignment: .leading, spacing: 14) {
+                mcpSummary(connected: connected, total: servers.count)
+                mcpBadgeGrid(shown: shown, totalCount: servers.count, columns: min(badgeCount, 3))
+              }
+              .frame(maxWidth: .infinity, alignment: .leading)
+            }
+          } else {
+            McpTileFallback(columns: min(badgeCount, 3), summary: {
+              mcpSummary(connected: connected, total: servers.count)
+            }, grid: {
+              mcpBadgeGrid(shown: shown, totalCount: servers.count, columns: min(badgeCount, 3))
+            })
           }
-          VStack(alignment: .leading, spacing: 14) {
-            mcpSummary(connected: connected, total: servers.count)
-            mcpBadgeGrid(shown: shown, totalCount: servers.count, columns: min(badgeCount, 3))
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
         }
       }
     }
@@ -256,6 +276,7 @@ struct ServerDetailsView: View {
 /// Places Accounts and Skills in two equal-width, equal-height columns when
 /// both fit comfortably, and stacks them into a single column in narrow
 /// windows or at accessibility Dynamic Type sizes.
+@available(iOS 16.0, *)
 struct AdaptiveTilePair: Layout {
   var spacing: CGFloat = 12
   var minColumnWidth: CGFloat = 156
@@ -314,6 +335,109 @@ struct AdaptiveTilePair: Layout {
   }
 }
 
+/// Below iOS 16 there is no `Layout`: `AdaptiveTilePair`'s width switch read
+/// off a `GeometryReader` instead, the chosen stack sized by its children
+/// (the reader only reports the width). In the two-column case each tile is
+/// framed flexible, so the row divides exactly in half as the layout does;
+/// the tiles' own flexible frames then fill their columns and rows.
+private struct AdaptiveTilePairFallback<First: View, Second: View>: View {
+  var spacing: CGFloat = 12
+  var minColumnWidth: CGFloat = 156
+  var stacksVertically = false
+  @ViewBuilder var first: First
+  @ViewBuilder var second: Second
+
+  init(
+    spacing: CGFloat = 12,
+    minColumnWidth: CGFloat = 156,
+    stacksVertically: Bool = false,
+    @ViewBuilder first: () -> First,
+    @ViewBuilder second: () -> Second
+  ) {
+    self.spacing = spacing
+    self.minColumnWidth = minColumnWidth
+    self.stacksVertically = stacksVertically
+    self.first = first()
+    self.second = second()
+  }
+
+  var body: some View {
+    GeometryReader { proxy in
+      if !stacksVertically && (proxy.size.width - spacing) / 2 >= minColumnWidth {
+        HStack(spacing: spacing) {
+          first
+            .frame(maxWidth: .infinity)
+          second
+            .frame(maxWidth: .infinity)
+        }
+      } else {
+        VStack(spacing: spacing) {
+          first
+          second
+        }
+      }
+    }
+  }
+}
+
+/// Below iOS 16 there is no `ViewThatFits`: the MCP tile's row-or-stack choice
+/// is the summary's ideal width (measured in a hidden fixed-size copy) plus
+/// the badge grid's width by arithmetic — fixed 42 pt columns at 12 pt
+/// spacing — against the tile's measured inner width, the two 12 pt row
+/// spacings around the zero-minimum spacer included. Until both arrive the
+/// stack shows, as `ViewThatFits`' second candidate; neither measurement
+/// depends on the branch chosen, so the decision cannot chase itself.
+private struct McpTileFallback<Summary: View, Grid: View>: View {
+  var columns: Int
+  @ViewBuilder var summary: Summary
+  @ViewBuilder var grid: Grid
+  @State private var summaryIdealWidth: CGFloat?
+  @State private var containerWidth: CGFloat?
+
+  init(
+    columns: Int,
+    @ViewBuilder summary: () -> Summary,
+    @ViewBuilder grid: () -> Grid
+  ) {
+    self.columns = columns
+    self.summary = summary()
+    self.grid = grid()
+  }
+
+  private var gridWidth: CGFloat {
+    let count = max(columns, 1)
+    return CGFloat(count) * 42 + CGFloat(count - 1) * 12
+  }
+
+  private var fitsHorizontally: Bool {
+    guard let summaryIdealWidth, let containerWidth else { return false }
+    return containerWidth >= summaryIdealWidth + gridWidth + 24
+  }
+
+  var body: some View {
+    Group {
+      if fitsHorizontally {
+        HStack(alignment: .top, spacing: 12) {
+          summary
+            .fixedSize(horizontal: true, vertical: false)
+            .compatIdealSize { summaryIdealWidth = $0.width }
+          Spacer(minLength: 0)
+          grid
+            .padding(.top, 6)
+        }
+      } else {
+        VStack(alignment: .leading, spacing: 14) {
+          summary
+            .compatIdealSize { summaryIdealWidth = $0.width }
+          grid
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
+    }
+    .compatMeasuredWidth { containerWidth = $0 }
+  }
+}
+
 private struct AccountAvatarStrip: View {
   let accounts: [OpenCodeAccount]
 
@@ -321,12 +445,20 @@ private struct AccountAvatarStrip: View {
     WithPerceptionTracking {
     let shown = Array(accounts.prefix(5))
     if !shown.isEmpty {
-      ViewThatFits(in: .horizontal) {
-        avatarRow(shown)
-        if shown.count > 4 { avatarRow(Array(shown.prefix(4))) }
-        if shown.count > 3 { avatarRow(Array(shown.prefix(3))) }
-        if shown.count > 2 { avatarRow(Array(shown.prefix(2))) }
-        if shown.count > 1 { avatarRow(Array(shown.prefix(1))) }
+      Group {
+        if #available(iOS 16.0, *) {
+          ViewThatFits(in: .horizontal) {
+            avatarRow(shown)
+            if shown.count > 4 { avatarRow(Array(shown.prefix(4))) }
+            if shown.count > 3 { avatarRow(Array(shown.prefix(3))) }
+            if shown.count > 2 { avatarRow(Array(shown.prefix(2))) }
+            if shown.count > 1 { avatarRow(Array(shown.prefix(1))) }
+          }
+        } else {
+          AvatarStripFallback(total: shown.count) { count in
+            avatarRow(Array(shown.prefix(count)))
+          }
+        }
       }
       .frame(minWidth: 0, maxWidth: .infinity, minHeight: 35, alignment: .leading)
       .clipped()
@@ -343,6 +475,41 @@ private struct AccountAvatarStrip: View {
       }
     }
     .padding(.leading, -2.5)
+  }
+}
+
+/// Below iOS 16 there is no `ViewThatFits`: the avatar strip's largest
+/// fitting prefix by arithmetic against the measured width — each tile is
+/// 35 pt (30 pt tile, 2.5 pt padding a side) at −8 pt overlap, the row's
+/// leading −2.5 pt included — so no content needs measuring. Until the width
+/// arrives the single-avatar row shows, `ViewThatFits`' last candidate.
+private struct AvatarStripFallback<Row: View>: View {
+  let total: Int
+  var row: (Int) -> Row
+  @State private var containerWidth: CGFloat?
+
+  init(total: Int, row: @escaping (Int) -> Row) {
+    self.total = total
+    self.row = row
+  }
+
+  private func rowWidth(_ count: Int) -> CGFloat {
+    -2.5 + CGFloat(count) * 35 - 8 * CGFloat(max(count - 1, 0))
+  }
+
+  private var fittingCount: Int {
+    guard let containerWidth else { return 1 }
+    var count = 1
+    while count < total, rowWidth(count + 1) <= containerWidth {
+      count += 1
+    }
+    return count
+  }
+
+  var body: some View {
+    row(fittingCount)
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .compatMeasuredWidth { containerWidth = $0 }
   }
 }
 
@@ -508,31 +675,54 @@ private struct BigCount: View {
 /// Single-line content that stays crisp when it fits and fades softly at its
 /// trailing edge when it runs past the available width, without inflating its
 /// parent's minimum width.
+/// Below iOS 16 there is no `ViewThatFits`, so one path serves both cases:
+/// fixed-size content, leading-aligned in a full-width clipped frame under
+/// the same gradient. That matches the two candidates here except when
+/// content fits yet ends inside the fade zone (past 0.82 of the width),
+/// where the `ViewThatFits` candidate above stays crisp and unmasked.
 struct TrailingFadeClip<Content: View>: View {
   @ViewBuilder var content: Content
 
   var body: some View {
     WithPerceptionTracking {
-    ViewThatFits(in: .horizontal) {
-      content
-        .fixedSize(horizontal: true, vertical: false)
+    Group {
+      if #available(iOS 16.0, *) {
+        ViewThatFits(in: .horizontal) {
+          content
+            .fixedSize(horizontal: true, vertical: false)
+            .frame(maxWidth: .infinity, alignment: .leading)
+          TrailingFadeLayout {
+            content
+          }
+          .clipped()
+          .mask(
+            LinearGradient(
+              stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.82), .init(color: .clear, location: 1)],
+              startPoint: .leading,
+              endPoint: .trailing
+            )
+          )
+        }
+      } else {
+        ZStack(alignment: .leading) {
+          content.fixedSize(horizontal: true)
+        }
         .frame(maxWidth: .infinity, alignment: .leading)
-      TrailingFadeLayout {
-        content
-      }
-      .clipped()
-      .mask(
-        LinearGradient(
-          stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.82), .init(color: .clear, location: 1)],
-          startPoint: .leading,
-          endPoint: .trailing
+        .clipped()
+        .mask(
+          LinearGradient(
+            stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.82), .init(color: .clear, location: 1)],
+            startPoint: .leading,
+            endPoint: .trailing
+          )
         )
-      )
+      }
     }
   }
   }
 }
 
+@available(iOS 16.0, *)
 private struct TrailingFadeLayout: Layout {
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     guard let subview = subviews.first else { return .zero }

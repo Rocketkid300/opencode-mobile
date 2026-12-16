@@ -20,7 +20,7 @@ struct SessionMediaView: View {
 
   var body: some View {
     WithPerceptionTracking {
-    NavigationStack {
+    CompatNavigationStack {
       content
         .safeAreaInset(edge: .top, spacing: 0) { filterBar }
         .navigationTitle("Media")

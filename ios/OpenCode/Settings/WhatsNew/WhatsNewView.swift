@@ -13,7 +13,7 @@ struct WhatsNewStack: View {
 
   var body: some View {
     WithPerceptionTracking {
-    NavigationStack {
+    CompatNavigationStack {
       WhatsNewList(store: store)
         .toolbar {
           ToolbarItem(placement: .topBarLeading) {

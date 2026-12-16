@@ -520,12 +520,20 @@ struct VoiceCallFailure: View {
         .foregroundStyle(.secondary)
         .textSelection(.enabled)
         .fixedSize(horizontal: false, vertical: true)
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: 10) {
-          failureActions
-        }
-        VStack(alignment: .leading, spacing: 10) {
-          failureActions
+      Group {
+        if #available(iOS 16.0, *) {
+          ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+              failureActions
+            }
+            VStack(alignment: .leading, spacing: 10) {
+              failureActions
+            }
+          }
+        } else {
+          VoiceFailureActionsFallback {
+            failureActions
+          }
         }
       }
     }
@@ -555,6 +563,42 @@ struct VoiceCallFailure: View {
     Button("Try Again") { store.send(.tryAgainTapped) }
       .openCodePrimaryButton()
       .frame(minHeight: 44)
+  }
+}
+
+/// Below iOS 16 there is no `ViewThatFits`: the failure actions' row or
+/// stack is the row's ideal width — measured on a hidden fixed-size copy
+/// that is always the row, whatever branch shows, so the decision cannot
+/// chase itself — against the card's measured inner width (the fallback is
+/// framed to it, as the buttons do not stretch). Until both arrive the
+/// stack shows, `ViewThatFits`' second candidate.
+private struct VoiceFailureActionsFallback<Content: View>: View {
+  @ViewBuilder var content: Content
+  @State private var idealWidth: CGFloat?
+  @State private var containerWidth: CGFloat?
+
+  private var fitsHorizontally: Bool {
+    guard let idealWidth, let containerWidth else { return false }
+    return idealWidth <= containerWidth
+  }
+
+  var body: some View {
+    Group {
+      if fitsHorizontally {
+        HStack(spacing: 10) { content }
+      } else {
+        VStack(alignment: .leading, spacing: 10) { content }
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .compatMeasuredWidth { containerWidth = $0 }
+    .background {
+      HStack(spacing: 10) { content }
+        .compatIdealSize { idealWidth = $0.width }
+        .opacity(0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
   }
 }
 

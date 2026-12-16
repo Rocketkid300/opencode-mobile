@@ -18,7 +18,7 @@ Stages (select with --stage):
                importing Observation directly, and by TCA's Perception path).
   glass        route .glassEffect/.buttonStyle(.glass*) call sites through
                Core/Compat/CompatGlass.swift helpers.
-  navigation   route NavigationStack/.navigationDestination through
+  navigation   route NavigationStack through
                Core/Compat/CompatNavigation.swift shims.
   detents      route .presentationDetents/.presentationDragIndicator/
                .presentationBackground through CompatPresentation.swift.
@@ -26,10 +26,6 @@ Stages (select with --stage):
 Usage (from ios/):
   python3 scripts/ios15-compat-rewrite.py --stage concurrency glass --dry-run
   python3 scripts/ios15-compat-rewrite.py --stage concurrency observation
-
-Stages `clock` and `observation` also add `Core/Compat/*.swift` to each
-target's sources in Project.swift when running without --dry-run
-(--sources flag).
 
 Status: Implementation prepared.
 """
@@ -41,7 +37,7 @@ import os
 import re
 import sys
 
-TARGETS = ["OpenCode", "OpenCodeShare", "OpenCodeNotifications", "OpenCodeWidgets", "OpenCodeTests"]
+TARGETS = ["OpenCode", "OpenCodeShare", "OpenCodeNotifications", "OpenCodeWidgets", "OpenCodeTests", "OpenCodeUITests"]
 
 
 def swift_files():
@@ -72,17 +68,30 @@ REWRITES = {
         (re.compile(r":\s*Observable\b(?!\.)"), ": Perceptible"),
     ],
     "clock": [
+        # Qualified stdlib spellings first, before any bare Duration/Clock rule.
+        (re.compile(r"\bSwift\.DurationProtocol\b"), "CompatDurationProtocol"),
+        (re.compile(r"\bSwift\.Duration\b"), "CompatDuration"),
+        (re.compile(r"\bSwift\.Clock<Duration>"), "CompatClock<CompatDuration>"),
+        (re.compile(r"\bSwift\.ContinuousClock\b"), "CompatContinuousClock"),
         (re.compile(r"\bContinuousClock\b"), "CompatContinuousClock"),
         (re.compile(r"\bany Clock<Duration>\b"), "any CompatClock<CompatDuration>"),
         (re.compile(r"\bAnyClock<Duration>\b"), "AnyClock<CompatDuration>"),
+        (re.compile(r"\bClock<Duration>"), "CompatClock<CompatDuration>"),
         (re.compile(r"\bextension Duration\b"), "extension CompatDuration"),
         (re.compile(r"\bDuration\.zero\b"), "CompatDuration.zero"),
-        (re.compile(r"Task\.sleep\(until:\s*([^,]+),\s*clock:\s*\.continuous\)"),
+        # Task.sleep forms (before bare Duration/Clock; suffix-anchored so
+        # commas inside the until/tolerance arguments don't truncate them).
+        (re.compile(r"Task\.sleep\(until:\s*(.+?),\s*clock:\s*\.continuous,\s*tolerance:\s*(.+)\)"),
+         r"CompatTask.sleep(until: \1, clock: CompatContinuousClock(), tolerance: \2)"),
+        (re.compile(r"Task\.sleep\(until:\s*(.+?),\s*clock:\s*\.continuous\)"),
          r"CompatTask.sleep(until: \1, clock: CompatContinuousClock())"),
+        (re.compile(r"\bTask\.sleep\(for:\s*"), "CompatTask.sleep(for: "),
+        (re.compile(r"\bInstantProtocol\b"), "CompatInstant"),
         # Remaining bare `Duration` type references (order after the above).
-        (re.compile(r"\bDuration\b(?!Protocol)"), "CompatDuration"),
-        (re.compile(r"\bClock<CompatDuration>\b"), "CompatClock<CompatDuration>"),
+        (re.compile(r"(?<![\w.])Duration\b(?!Protocol)"), "CompatDuration"),
+        (re.compile(r"\bClock<CompatDuration>"), "CompatClock<CompatDuration>"),
         (re.compile(r"\bDurationProtocol\b"), "CompatDurationProtocol"),
+        (re.compile(r"\bClock\b(?![<\w])"), "CompatClock"),
     ],
     "glass": [
         (re.compile(r"\.glassEffect\(\s*([^,()]+(?:\([^()]*\))?)\s*,\s*in:\s*"),
@@ -99,7 +108,6 @@ REWRITES = {
     ],
     "navigation": [
         (re.compile(r"\bNavigationStack\b"), "CompatNavigationStack"),
-        (re.compile(r"\.navigationDestination\(for:"), ".navigationDestinationCompat(for:"),
     ],
     "detents": [
         (re.compile(r"\.presentationDetents\("), ".presentationDetentsCompat("),
@@ -111,7 +119,12 @@ REWRITES = {
 # Files where the naive rewrite is wrong and must be reviewed (verified by scan).
 REVIEW_EXCLUSIONS = {
     "glass": ["OpenCode/Core/Glass.swift", "OpenCode/Core/Compat/CompatGlass.swift"],
-    "navigation": ["OpenCode/Core/Compat/CompatNavigation.swift"],
+    "navigation": [
+        "OpenCode/Core/Compat/CompatNavigation.swift",
+        "OpenCode/Session/DraftProjects.swift",
+        "OpenCode/Media/TranscriptImageViewer.swift",
+        "OpenCode/Settings/ServerDetailsTrays.swift",
+    ],
     "clock": ["OpenCode/Core/Compat/CompatClock.swift"],
 }
 
@@ -146,6 +159,11 @@ def main() -> int:
     print("  - TCA view bodies on iOS<17 must run inside WithPerceptionTracking;")
     print("  - NavigationStack(path:) sites need the typed shim initializer review;")
     print("  - UIGlassEffect / UIScrollEdgeElementContainerInteraction sites (2+2).")
+    if "clock" in args.stage:
+        print("  - BackgroundWorkProbe formatted sites "
+              "(OpenCode/Session/BackgroundWorkProbe.swift:94-95, "
+              "`duration.formatted(.time(...))` / `.formatted(.units(...))`): "
+              "FormatStyle APIs are not provided by CompatDuration; hand-convert.")
     return 0
 
 

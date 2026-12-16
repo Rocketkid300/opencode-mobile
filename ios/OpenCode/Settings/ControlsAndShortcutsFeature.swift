@@ -61,7 +61,7 @@ struct ControlsAndShortcutsFeature {
         guard state.liveActivitiesEnabled, state.sample == .idle || state.sample == .failed else { return .none }
         state.sample = .starting
         haptics.play(.tap)
-        let content = DictationActivityAttributes.ContentState(title: Self.sampleTitle, startedAt: now)
+        let content = DictationContentState(title: Self.sampleTitle, startedAt: now)
         let liveActivity = liveActivity
         return .run { send in
           await send(.sampleStarted(await liveActivity.showSample(content)))

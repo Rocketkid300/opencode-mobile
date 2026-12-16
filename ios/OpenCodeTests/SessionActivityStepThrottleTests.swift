@@ -7,9 +7,9 @@ import Testing
 /// everything else goes at once.
 @MainActor
 struct SessionActivityStepThrottleTests {
-  typealias Content = SessionActivityAttributes.ContentState
+  typealias Content = SessionContentState
 
-  private let attributes = SessionActivityAttributes(serverKey: "0123456789ab", sessionID: "ses_run")
+  private let attributes = SessionActivityData(serverKey: "0123456789ab", sessionID: "ses_run")
   private let start = Content(title: "Fix login", phase: .working, startedAt: Date(timeIntervalSince1970: 1))
 
   private func step(_ name: String) -> Content {
@@ -100,7 +100,7 @@ struct SessionActivityStepThrottleTests {
     let sent = LockIsolated<[Content?]>([])
     let throttle = makeThrottle(clock, sent)
     await throttle.update(start, attributes)
-    let other = SessionActivityAttributes(serverKey: "0123456789ab", sessionID: "ses_next")
+    let other = SessionActivityData(serverKey: "0123456789ab", sessionID: "ses_next")
     await throttle.update(step("Read"), other)
     #expect(sent.value == [start, step("Read")])
   }

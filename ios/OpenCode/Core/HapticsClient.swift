@@ -1,6 +1,5 @@
 import AVFoundation
 import ComposableArchitecture
-import os
 import SwiftUI
 import UIKit
 
@@ -468,7 +467,8 @@ nonisolated enum AudioSessionHaptics {
     }
   }
 
-  static let traced = OSAllocatedUnfairLock(initialState: TraceFilter())
+  // Compat Mutex (iOS 15 backport): was the iOS 16+ allocated unfair lock.
+  static let traced = Mutex(TraceFilter())
 
   /// One content-free line: what was asked for, whether the app was active,
   /// and what the audio session was doing.

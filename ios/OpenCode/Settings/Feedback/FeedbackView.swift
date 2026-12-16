@@ -32,7 +32,7 @@ struct FeedbackSheet: View {
 
   var body: some View {
     WithPerceptionTracking {
-    NavigationStack {
+    CompatNavigationStack {
       Group {
         if let form = store.form {
           if case let .sent(emailPending) = form.phase {

@@ -39,10 +39,18 @@
 ///
 /// Same binary layout as the stdlib type: `(seconds: Int64, attoseconds:
 /// Int64)` with 1 attosecond = 10^-18 s.
-public struct CompatDuration: Sendable, Hashable, Comparable, Codable {
+public struct CompatDuration: Sendable, Hashable, Comparable, Codable, CustomStringConvertible {
 
-  public var seconds: Int64
-  public var attoseconds: Int64
+  // Underscore-prefixed backing: the app extension in VoiceCallSounds.swift
+  // (`var seconds: Double` on the rewritten CompatDuration) would collide
+  // with stored `seconds`/`attoseconds` members; readers use `components`.
+  public var _seconds: Int64
+  public var _attoseconds: Int64
+
+  private enum CodingKeys: String, CodingKey {
+    case seconds
+    case attoseconds
+  }
 
   public static let zero = CompatDuration(seconds: 0, attoseconds: 0)
 
@@ -54,61 +62,132 @@ public struct CompatDuration: Sendable, Hashable, Comparable, Codable {
     var a = attoseconds % 1_000_000_000_000_000_000
     if s > 0 && a < 0 { s -= 1; a += 1_000_000_000_000_000_000 }
     if s < 0 && a > 0 { s += 1; a -= 1_000_000_000_000_000_000 }
-    self.seconds = s
-    self.attoseconds = a
+    self._seconds = s
+    self._attoseconds = a
+  }
+
+  public init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    let seconds = try container.decode(Int64.self, forKey: .seconds)
+    let attoseconds = try container.decode(Int64.self, forKey: .attoseconds)
+    self.init(seconds: seconds, attoseconds: attoseconds)
+  }
+
+  public func encode(to encoder: Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encode(_seconds, forKey: .seconds)
+    try container.encode(_attoseconds, forKey: .attoseconds)
+  }
+
+  /// Backing components, mirroring stdlib `Duration.components`.
+  public var components: (seconds: Int64, attoseconds: Int64) { (_seconds, _attoseconds) }
+
+  @inlinable
+  public static func seconds<T: BinaryInteger>(_ value: T) -> CompatDuration {
+    CompatDuration(seconds: Int64(clamping: value), attoseconds: 0)
   }
 
   @inlinable
-  public static func seconds(_ value: some BinaryFloatingPoint & Sendable) -> CompatDuration {
+  public static func seconds<T: BinaryFloatingPoint & Sendable>(_ value: T) -> CompatDuration {
     CompatDuration(seconds: 0, attoseconds: Int64(value * 1_000_000_000_000_000_000))
   }
 
   @inlinable
-  public static func seconds(_ value: Int64) -> CompatDuration {
-    CompatDuration(seconds: value, attoseconds: 0)
+  public static func milliseconds<T: BinaryInteger>(_ value: T) -> CompatDuration {
+    let value = Int64(clamping: value)
+    let (attoseconds, overflow) = value.multipliedReportingOverflow(by: 1_000_000_000_000_000)
+    return CompatDuration(
+      seconds: 0,
+      attoseconds: overflow ? (value > 0 ? Int64.max : Int64.min) : attoseconds
+    )
   }
 
   @inlinable
-  public static func milliseconds(_ value: Int64) -> CompatDuration {
-    CompatDuration(seconds: 0, attoseconds: value * 1_000_000_000_000_000)
-  }
-
-  @inlinable
-  public static func milliseconds(_ value: some BinaryFloatingPoint & Sendable) -> CompatDuration {
+  public static func milliseconds<T: BinaryFloatingPoint & Sendable>(_ value: T) -> CompatDuration {
     CompatDuration(seconds: 0, attoseconds: Int64(value * 1_000_000_000_000_000))
   }
 
   @inlinable
-  public static func microseconds(_ value: Int64) -> CompatDuration {
-    CompatDuration(seconds: 0, attoseconds: value * 1_000_000_000)
+  public static func microseconds<T: BinaryInteger>(_ value: T) -> CompatDuration {
+    let value = Int64(clamping: value)
+    let (attoseconds, overflow) = value.multipliedReportingOverflow(by: 1_000_000_000_000)
+    return CompatDuration(
+      seconds: 0,
+      attoseconds: overflow ? (value > 0 ? Int64.max : Int64.min) : attoseconds
+    )
   }
 
   @inlinable
-  public static func nanoseconds(_ value: Int64) -> CompatDuration {
-    CompatDuration(seconds: 0, attoseconds: value * 1_000_000_000)
+  public static func microseconds<T: BinaryFloatingPoint & Sendable>(_ value: T) -> CompatDuration {
+    CompatDuration(seconds: 0, attoseconds: Int64(value * 1_000_000_000_000))
+  }
+
+  @inlinable
+  public static func nanoseconds<T: BinaryInteger>(_ value: T) -> CompatDuration {
+    let value = Int64(clamping: value)
+    let (attoseconds, overflow) = value.multipliedReportingOverflow(by: 1_000_000_000)
+    return CompatDuration(
+      seconds: 0,
+      attoseconds: overflow ? (value > 0 ? Int64.max : Int64.min) : attoseconds
+    )
+  }
+
+  @inlinable
+  public static func nanoseconds<T: BinaryFloatingPoint & Sendable>(_ value: T) -> CompatDuration {
+    CompatDuration(seconds: 0, attoseconds: Int64(value * 1_000_000_000))
   }
 
   /// Total value in a unit (truncating), for the app's conversions such as
   /// `.diagnosticsMilliseconds` and `Int(((d) / .milliseconds(1)).rounded())`.
   @inlinable
   public func components(in unit: CompatDuration) -> Double {
-    let selfAttos = Double(seconds) * 1_000_000_000_000_000_000 + Double(attoseconds)
-    let unitAttos = Double(unit.seconds) * 1_000_000_000_000_000_000 + Double(unit.attoseconds)
+    let selfAttos = Double(_seconds) * 1_000_000_000_000_000_000 + Double(_attoseconds)
+    let unitAttos = Double(unit._seconds) * 1_000_000_000_000_000_000 + Double(unit._attoseconds)
     return selfAttos / unitAttos
   }
 
+  public var description: String {
+    if self == .zero { return "0 seconds" }
+    // Largest unit first; value via components(in:), trailing zeros trimmed.
+    let units: [(CompatDuration, String)] = [
+      (.seconds(3600), "hours"),
+      (.seconds(60), "minutes"),
+      (.seconds(1), "seconds"),
+      (.milliseconds(1), "milliseconds"),
+      (.microseconds(1), "microseconds"),
+      (.nanoseconds(1), "nanoseconds"),
+      (CompatDuration(seconds: 0, attoseconds: 1), "attoseconds"),
+    ]
+    for (unit, name) in units where abs(components(in: unit)) >= 1 {
+      var text = "\(components(in: unit))"
+      if text.contains(".") {
+        while text.hasSuffix("0") { text.removeLast() }
+        if text.hasSuffix(".") { text.removeLast() }
+      }
+      return "\(text) \(name)"
+    }
+    return "0 seconds"
+  }
+
   public static func < (lhs: CompatDuration, rhs: CompatDuration) -> Bool {
-    (lhs.seconds, lhs.attoseconds) < (rhs.seconds, rhs.attoseconds)
+    (lhs._seconds, lhs._attoseconds) < (rhs._seconds, rhs._attoseconds)
   }
 
   public static func + (l: CompatDuration, r: CompatDuration) -> CompatDuration {
-    CompatDuration(seconds: l.seconds + r.seconds, attoseconds: l.attoseconds + r.attoseconds)
+    CompatDuration(seconds: l._seconds + r._seconds, attoseconds: l._attoseconds + r._attoseconds)
   }
   public static func - (l: CompatDuration, r: CompatDuration) -> CompatDuration {
-    CompatDuration(seconds: l.seconds - r.seconds, attoseconds: l.attoseconds - r.attoseconds)
+    CompatDuration(seconds: l._seconds - r._seconds, attoseconds: l._attoseconds - r._attoseconds)
+  }
+  public static prefix func - (value: CompatDuration) -> CompatDuration {
+    CompatDuration(seconds: -value._seconds, attoseconds: -value._attoseconds)
   }
   public static func * (l: CompatDuration, r: Double) -> CompatDuration {
-    let total = (Double(l.seconds) * 1e18 + Double(l.attoseconds)) * r
+    let total = (Double(l._seconds) * 1e18 + Double(l._attoseconds)) * r
+    return CompatDuration(seconds: 0, attoseconds: Int64(total))
+  }
+  public static func / (l: CompatDuration, r: Double) -> CompatDuration {
+    let total = (Double(l._seconds) * 1e18 + Double(l._attoseconds)) / r
     return CompatDuration(seconds: 0, attoseconds: Int64(total))
   }
   public static func / (l: CompatDuration, r: CompatDuration) -> Double {
@@ -117,6 +196,7 @@ public struct CompatDuration: Sendable, Hashable, Comparable, Codable {
   public static func += (l: inout CompatDuration, r: CompatDuration) { l = l + r }
   public static func -= (l: inout CompatDuration, r: CompatDuration) { l = l - r }
   public static func *= (l: inout CompatDuration, r: Double) { l = l * r }
+  public static func /= (l: inout CompatDuration, r: Double) { l = l / r }
 
   public func rounded() -> Double { components(in: .nanoseconds(1)).rounded() }
 }
@@ -125,10 +205,19 @@ public struct CompatDuration: Sendable, Hashable, Comparable, Codable {
 
 /// Backport of `Swift.DurationProtocol` (iOS 16+).
 public protocol CompatDurationProtocol: Hashable, Comparable {
+  static var zero: Self { get }
   static func seconds(_ value: Int64) -> Self
   static func milliseconds(_ value: Int64) -> Self
   static func microseconds(_ value: Int64) -> Self
   static func nanoseconds(_ value: Int64) -> Self
+  static prefix func - (value: Self) -> Self
+  static func + (l: Self, r: Self) -> Self
+  static func - (l: Self, r: Self) -> Self
+}
+
+extension CompatDurationProtocol {
+  public static func += (l: inout Self, r: Self) { l = l + r }
+  public static func -= (l: inout Self, r: Self) { l = l - r }
 }
 
 extension CompatDuration: CompatDurationProtocol {}
@@ -137,22 +226,33 @@ extension CompatDuration: CompatDurationProtocol {}
 public protocol CompatClock<Duration>: Sendable {
   associatedtype Duration: CompatDurationProtocol
   associatedtype Instant: CompatInstant<Duration>
-  static var now: Instant { get }
   var now: Instant { get }
+  var minimumResolution: Duration { get }
   func sleep(until deadline: Instant, tolerance: Duration?) async throws
-  func sleep(for duration: Duration) async throws
-  func sleep(until deadline: Instant) async throws
+}
+
+extension CompatClock {
+  public func sleep(until deadline: Instant) async throws {
+    try await sleep(until: deadline, tolerance: nil)
+  }
+
+  public func sleep(for duration: Duration) async throws {
+    try await sleep(until: now + duration, tolerance: nil)
+  }
 }
 
 /// Backport of `Clock.Instant` requirements.
 public protocol CompatInstant<Duration>: Sendable, Comparable, Hashable {
   associatedtype Duration: CompatDurationProtocol
-  static var now: Self { get }
   func advanced(by duration: Duration) -> Self
   func duration(to other: Self) -> Duration
-  static func < (lhs: Self, rhs: Self) -> Bool
-  static func + (l: Self, r: Duration) -> Self
-  static func - (l: Self, r: Duration) -> Self
+}
+
+extension CompatInstant {
+  public static func + (l: Self, r: Duration) -> Self { l.advanced(by: r) }
+  public static func - (l: Self, r: Duration) -> Self { l.advanced(by: -r) }
+  public static func += (l: inout Self, r: Duration) { l = l + r }
+  public static func -= (l: inout Self, r: Duration) { l = l - r }
 }
 
 /// Backport of `Swift.ContinuousClock` (iOS 16+). Backed by `mach_absolute_time`
@@ -190,6 +290,7 @@ public struct CompatContinuousClock: Sendable, CompatClock {
 
   public static var now: Instant { Instant.now }
   public var now: Instant { Instant.now }
+  public var minimumResolution: CompatDuration { .nanoseconds(1) }
 
   public init() {}
 

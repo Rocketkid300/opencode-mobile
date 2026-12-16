@@ -6,12 +6,12 @@ import UIKit
 /// How a run started from this phone reads on the Lock Screen and in the
 /// Dynamic Island (Session Live Activity, Experimental).
 enum SessionLiveActivity {
-  typealias Content = SessionActivityAttributes.ContentState
+  typealias Content = SessionContentState
 
   /// What Home tracks for the one run the activity follows: from an
   /// accepted send until it settles or another send takes over.
   struct Tracked: Equatable {
-    var attributes: SessionActivityAttributes
+    var attributes: SessionActivityData
     var content: Content
     /// The agent's latest step, from the session's live events.
     var step: String?
@@ -123,16 +123,21 @@ nonisolated struct SessionLiveActivityClient: Sendable {
   /// other attributes end the last run's activity first. A settled phase
   /// ends it, still showing, a few minutes later; nil ends it at once.
   /// `attributes` are only read on a start.
-  var update: @Sendable (SessionActivityAttributes.ContentState?, SessionActivityAttributes?) async -> Void
+  var update: @Sendable (SessionContentState?, SessionActivityData?) async -> Void
   /// Activities a previous launch left behind: nothing tracks their runs now.
   var endAll: @Sendable () async -> Void
 }
 
 nonisolated extension SessionLiveActivityClient: DependencyKey {
-  static let liveValue = Self(
-    update: { content, attributes in await SessionActivityStepThrottle.shared.update(content, attributes) },
-    endAll: { await LiveSessionActivity.shared.enqueue(.endAll) }
-  )
+  static var liveValue: Self {
+    if #available(iOS 16.1, *) {
+      return Self(
+        update: { content, attributes in await SessionActivityStepThrottle.shared.update(content, attributes) },
+        endAll: { await LiveSessionActivity.shared.enqueue(.endAll) }
+      )
+    }
+    return testValue
+  }
 
   static let testValue = Self(
     update: { _, _ in },
@@ -156,19 +161,21 @@ nonisolated extension DependencyValues {
 /// held step.
 @MainActor
 final class SessionActivityStepThrottle {
-  typealias Content = SessionActivityAttributes.ContentState
-  typealias Send = @MainActor (Content?, SessionActivityAttributes?) async -> Void
+  typealias Content = SessionContentState
+  typealias Send = @MainActor (Content?, SessionActivityData?) async -> Void
 
   fileprivate static let shared = SessionActivityStepThrottle { content, attributes in
-    await LiveSessionActivity.shared.enqueue(.update(content, attributes))
+    if #available(iOS 16.1, *) {
+      await LiveSessionActivity.shared.enqueue(.update(content, attributes))
+    }
   }
 
   nonisolated static let interval: Duration = .milliseconds(1500)
 
   private let clock: any Clock<Duration>
   private let send: Send
-  private var sent: (content: Content?, attributes: SessionActivityAttributes?)?
-  private var held: (content: Content, attributes: SessionActivityAttributes?)?
+  private var sent: (content: Content?, attributes: SessionActivityData?)?
+  private var held: (content: Content, attributes: SessionActivityData?)?
   /// Open from a working update going out until `interval` later.
   private var window: Task<Void, Never>?
 
@@ -190,7 +197,7 @@ final class SessionActivityStepThrottle {
     await deliver(held.content, held.attributes)
   }
 
-  func update(_ content: Content?, _ attributes: SessionActivityAttributes?) async {
+  func update(_ content: Content?, _ attributes: SessionActivityData?) async {
     if window != nil, let content, isStepOnly(content, attributes) {
       held = (content, attributes)
       return
@@ -200,14 +207,14 @@ final class SessionActivityStepThrottle {
   }
 
   /// The same run still working, with only its step changed.
-  private func isStepOnly(_ content: Content, _ attributes: SessionActivityAttributes?) -> Bool {
+  private func isStepOnly(_ content: Content, _ attributes: SessionActivityData?) -> Bool {
     guard let sent, sent.attributes == attributes, var shown = sent.content,
           shown.phase == .working, content.phase == .working else { return false }
     shown.step = content.step
     return shown == content
   }
 
-  private func deliver(_ content: Content?, _ attributes: SessionActivityAttributes?) async {
+  private func deliver(_ content: Content?, _ attributes: SessionActivityData?) async {
     sent = (content, attributes)
     window?.cancel()
     window = content?.phase == .working ? openWindow() : nil
@@ -229,14 +236,15 @@ final class SessionActivityStepThrottle {
 /// overtakes the update before it. While working, a heartbeat moves the
 /// stale date so a run the app still follows never reads as stale; once the
 /// app is suspended nothing updates it until the app runs again.
+@available(iOS 16.1, *)
 @MainActor
 final class LiveSessionActivity {
-  typealias Content = SessionActivityAttributes.ContentState
+  typealias Content = SessionContentState
 
   fileprivate static let shared = LiveSessionActivity()
 
   enum Request {
-    case update(Content?, SessionActivityAttributes?)
+    case update(Content?, SessionActivityData?)
     case endAll
     case refresh
     case finishSettled(activityID: String)
@@ -251,7 +259,7 @@ final class LiveSessionActivity {
 
   private let runner = LiveActivityRunner()
   private var activityID: String?
-  private var attributes: SessionActivityAttributes?
+  private var attributes: SessionActivityData?
   /// The run on show, kept after it ends so its late updates change nothing.
   private var content: Content?
   /// Swiped away, couldn't start, or already ended: not asked again for this run.
@@ -318,7 +326,7 @@ final class LiveSessionActivity {
     // A run that settled before it showed has nothing to follow.
     guard !isDeclined, !content.phase.isSettled, let attributes else { return }
     do {
-      let id = try System.request(attributes, content)
+      let id = try System.request(attributes.activityAttributes, content)
       activityID = id
       record("session_activity_started", "id=\(id)")
       runner.startHeartbeat { await self.apply(.refresh) }

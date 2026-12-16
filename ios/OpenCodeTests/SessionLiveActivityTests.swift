@@ -4,7 +4,7 @@ import Testing
 @testable import OpenCode
 
 struct SessionLiveActivityTests {
-  typealias Content = SessionActivityAttributes.ContentState
+  typealias Content = SessionContentState
   typealias Tracked = SessionLiveActivity.Tracked
 
   private let server = OpenCodeServer(url: "http://127.0.0.1:9", username: "opencode", password: "pw")
@@ -12,8 +12,8 @@ struct SessionLiveActivityTests {
   private let other = OpenCodeSession(id: "ses_other", title: "Other", projectID: "p", directory: "/work", updatedAt: Date(timeIntervalSince1970: 1_000))
   private let t0 = Date(timeIntervalSince1970: 3_000)
 
-  private var attributes: SessionActivityAttributes {
-    SessionActivityAttributes(serverKey: SessionDirectory.serverKey(for: server.persistenceID), sessionID: open.id)
+  private var attributes: SessionActivityData {
+    SessionActivityData(serverKey: SessionDirectory.serverKey(for: server.persistenceID), sessionID: open.id)
   }
 
   private func working(step: String? = nil) -> Content {

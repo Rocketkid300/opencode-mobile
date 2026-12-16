@@ -331,17 +331,26 @@ private struct SessionSheetContent: View {
 
   /// Key and value on one line; stacked at accessibility sizes so the value keeps its room.
   private func detailRow<Value: View>(_ key: String, @ViewBuilder value: () -> Value) -> some View {
-    let layout = dynamicTypeSize.isAccessibilitySize
-      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-      : AnyLayout(HStackLayout(spacing: 10))
-    return layout {
-      Text(key)
-        .foregroundStyle(.secondary)
-        .layoutPriority(1)
-      if !dynamicTypeSize.isAccessibilitySize {
-        Spacer(minLength: 8)
+    // AnyLayout is iOS 16+; the accessibility size is known at build time,
+    // so the stacked/one-line choice is a plain branch (same layouts,
+    // spacing, and the Spacer only on the one-line form).
+    return Group {
+      if dynamicTypeSize.isAccessibilitySize {
+        VStack(alignment: .leading, spacing: 4) {
+          Text(key)
+            .foregroundStyle(.secondary)
+            .layoutPriority(1)
+          value()
+        }
+      } else {
+        HStack(spacing: 10) {
+          Text(key)
+            .foregroundStyle(.secondary)
+            .layoutPriority(1)
+          Spacer(minLength: 8)
+          value()
+        }
       }
-      value()
     }
     .font(.callout)
     .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)

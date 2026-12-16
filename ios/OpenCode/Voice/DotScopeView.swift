@@ -41,7 +41,7 @@ struct DotScopeView: View {
 
   var mode: Mode
   /// Explicit foreground override for hosts (like `OpenCodeShare`) where a
-  /// `UIHostingController` or `NavigationStack` inside an `NSExtension` can
+  /// `UIHostingController` or `CompatNavigationStack` inside an `NSExtension` can
   /// reset system `\.scenePhase` to `.background`. Nil reads `\.scenePhase`.
   var isActive: Bool?
 

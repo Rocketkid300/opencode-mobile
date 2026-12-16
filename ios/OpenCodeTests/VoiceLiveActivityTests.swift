@@ -5,7 +5,7 @@ import Testing
 @testable import OpenCode
 
 struct VoiceLiveActivityTests {
-  typealias Content = VoiceCallActivityAttributes.ContentState
+  typealias Content = VoiceCallContentState
 
   private let server = OpenCodeServer(url: "http://localhost:4096", username: "", password: "")
   private let session = OpenCodeSession(id: "ses_voice", title: "Fix flaky upload test", projectID: "p", directory: "/Users/kit/project", updatedAt: .distantPast)
@@ -214,6 +214,7 @@ struct VoiceLiveActivityTests {
   }
 
   @Test func intentsSendTheirCommand() async throws {
+    guard #available(iOS 17.0, *) else { return }
     var commands = VoiceCallCommands.shared.stream().makeAsyncIterator()
     _ = try await ToggleVoiceMuteIntent().perform()
     _ = try await EndVoiceCallIntent().perform()
@@ -367,8 +368,8 @@ struct VoiceLiveActivityTests {
     }
   }
 
-  private var attributes: VoiceCallActivityAttributes {
-    VoiceCallActivityAttributes(serverID: server.id, sessionID: session.id)
+  private var attributes: VoiceCallActivityData {
+    VoiceCallActivityData(serverID: server.id, sessionID: session.id)
   }
 
   @Test func theHeartbeatStopsWithoutACall() async {
@@ -458,6 +459,7 @@ struct VoiceLiveActivityTests {
   }
 
   @Test func aRefusedPrestartLeavesNothingWaiting() async {
+    guard #available(iOS 16.1, *) else { return }
     let fake = FakeActivities()
     fake.refusal = ActivityAuthorizationError.denied
     let activity = LiveVoiceActivity(system: fake.system(clock: TestClock()))
@@ -478,6 +480,7 @@ struct VoiceLiveActivityTests {
   // MARK: Settings and diagnostics
 
   @Test func aCallAsksEvenWhenSettingsReadsOffAndRecordsWhy() async {
+    guard #available(iOS 16.1, *) else { return }
     let fake = FakeActivities()
     fake.isEnabled = false
     fake.refusal = ActivityAuthorizationError.denied
@@ -509,6 +512,7 @@ struct VoiceLiveActivityTests {
   }
 
   @Test func anUpdateAsksAgainOnceSettingsChanged() async {
+    guard #available(iOS 16.1, *) else { return }
     let fake = FakeActivities()
     fake.isEnabled = false
     fake.refusal = ActivityAuthorizationError.denied
@@ -524,6 +528,7 @@ struct VoiceLiveActivityTests {
   }
 
   @Test func returningToTheForegroundRetriesAFailedStart() async {
+    guard #available(iOS 16.1, *) else { return }
     let fake = FakeActivities()
     // Started in the background: ActivityKit only starts activities in the foreground.
     fake.refusal = ActivityAuthorizationError.visibility
@@ -546,6 +551,7 @@ struct VoiceLiveActivityTests {
   }
 
   @Test func settingsChangesArriveFromTheSystem() async {
+    guard #available(iOS 16.1, *) else { return }
     let fake = FakeActivities()
     fake.isEnabled = false
     fake.refusal = ActivityAuthorizationError.denied

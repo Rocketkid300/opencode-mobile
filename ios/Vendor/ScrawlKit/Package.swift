@@ -9,7 +9,7 @@ let package = Package(
   // sources use Duration/ContinuousClock/OSAllocatedUnfairLock (16.0+).
   // The iOS 15 endgame drops ScrawlKit from the build (the APP_STORE
   // variant already excludes it) rather than porting the strip physics.
-  platforms: [.iOS(.v16_1), .macOS(.v15)],
+  platforms: [.iOS(.v16), .macOS(.v15)],
   products: [
     .library(name: "ScrawlKit", targets: ["ScrawlKit"]),
   ],

@@ -313,8 +313,8 @@ private struct FloatingCallSurface: View {
     }
     .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { keyboardRose($0) }
     .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { keyboardMoved($0) }
-    .onChange(of: screen) { laidOut() }
-    .onChange(of: safeArea) { laidOut() }
+    .onChange(of: screen) { _, _ in laidOut() }
+    .onChange(of: safeArea) { _, _ in laidOut() }
     .onDisappear {
       window?.touchArea = .none
       if center.orbLayout != nil { center.orbLayout = nil }

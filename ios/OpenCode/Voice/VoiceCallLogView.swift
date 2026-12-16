@@ -284,7 +284,7 @@ struct VoiceCallReplayView: View {
         .listStyle(.plain)
         .animation(Motion.layout.animation(reduceMotion: reduceMotion), value: shown.count)
         .onChange(of: shown.count) {
-          guard playing, let last = shown.last else { return }
+          _, _ in guard playing, let last = shown.last else { return }
           withAnimation(Motion.layout.animation(reduceMotion: reduceMotion)) { proxy.scrollTo(last.id, anchor: .bottom) }
         }
         .overlay {
@@ -375,7 +375,7 @@ private struct NativePlayheadScroll: ViewModifier {
     content
       .scrollPosition($scrollPosition)
       .onChange(of: Int(now * 4)) {
-        // Keep the playhead in view while playing.
+        _, _ in // Keep the playhead in view while playing.
         guard playing else { return }
         scrollPosition.scrollTo(x: max(0, x(now) - 120))
       }

@@ -478,7 +478,7 @@ extension SessionView {
       requestPanelMeasures.inputs.capsule = capsule
       syncRequestPanelInputs()
     }
-    .onChange(of: docksRequest) { syncRequestPanelInputs() }
+    .onChange(of: docksRequest) { _, _ in syncRequestPanelInputs() }
     // The glass grows and folds on the panel's springs. A leaving request's
     // room is released once its fold has landed (`requestPanelFolded`): the
     // fold's own completion, so slow motion and a retargeted fold hold it.

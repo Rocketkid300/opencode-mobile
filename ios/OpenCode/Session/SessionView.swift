@@ -394,8 +394,8 @@ struct SessionView: View {
         headerControls(hostsSessionMenu: true)
       }
     }
-    .onChange(of: headerEnvironment, initial: true) { diagnostics.recordHeader(headerEnvironment, resolvedHeader) }
-    .onChange(of: resolvedHeader) { diagnostics.recordHeader(headerEnvironment, resolvedHeader) }
+    .onChange(of: headerEnvironment, initial: true) { _, _ in diagnostics.recordHeader(headerEnvironment, resolvedHeader) }
+    .onChange(of: resolvedHeader) { _, _ in diagnostics.recordHeader(headerEnvironment, resolvedHeader) }
     .sheet(item: activeSheetPicker, onDismiss: {
       store.send(.projectPickerDismissed)
       sessionSheetDismissing = false
@@ -433,7 +433,7 @@ struct SessionView: View {
     }
     // Motion Watch watches the transcript under a sheet arriving or leaving,
     // which otherwise moves nothing that wakes it.
-    .onChange(of: store.activePicker != nil) { TranscriptMotionTrace.sheetWillMove() }
+    .onChange(of: store.activePicker != nil) { _, _ in TranscriptMotionTrace.sheetWillMove() }
     .safeAreaInset(edge: .bottom, spacing: 0) {
       ComposerGeometryScope {
       VStack(spacing: 0) {

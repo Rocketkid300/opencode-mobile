@@ -258,14 +258,14 @@ struct HomeView: View {
       if shown == chosenSessionID { chosenSessionID = nil }
     }
     .onChange(of: store.server.persistenceID) {
-      pinDrag.cancelDrag(immediate: true)
+      _, _ in pinDrag.cancelDrag(immediate: true)
       endSearch()
     }
     .onChange(of: store.isSettingsShown) { _, shown in
       if shown { pinDrag.cancelDrag(immediate: true) }
       if !shown { settingsFocusesServers = false }
     }
-    .onChange(of: store.drawerCloseRequests) { closeSessionDrawer() }
+    .onChange(of: store.drawerCloseRequests) { _, _ in closeSessionDrawer() }
 #if !APP_STORE
     .onChange(of: composerPlaygroundBridge?.drawerRequestGeneration) { _, _ in
       guard let open = composerPlaygroundBridge?.requestedDrawerOpen else { return }

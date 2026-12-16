@@ -253,8 +253,8 @@ private struct RecentPhotoPeekTile: View {
       .animation(Motion.microIn.animation(isHighlighted ? .enter : .exit, reduceMotion: reduceMotion), value: isHighlighted)
       // Its photo in the air: gone from the strip at once.
       .opacity(inFlight ? 0 : 1) // tap-target: ok its photo is in the air for one flight (~0.3 s); the slot comes back on landing
-      .onChange(of: isHighlighted) { report() }
-      .onChange(of: resolvedImage.map(ObjectIdentifier.init)) { report() }
+      .onChange(of: isHighlighted) { _, _ in report() }
+      .onChange(of: resolvedImage.map(ObjectIdentifier.init)) { _, _ in report() }
       .task(id: cacheKey) {
         if let cached { image = cached }
         if let loaded = await load(id, side, scale, { preview in

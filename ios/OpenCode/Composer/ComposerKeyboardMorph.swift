@@ -202,7 +202,7 @@ struct ComposerKeyboardReveal: ViewModifier {
       .allowsHitTesting(pose.expanded && progress > 0.95 && !recording)
       .accessibilityHidden(!pose.expanded || progress <= 0.95 || recording)
       .onAppear { reducedShown = pose.expanded }
-      .onChange(of: pose.reducedMotion) { reducedShown = pose.expanded }
+      .onChange(of: pose.reducedMotion) { _, _ in reducedShown = pose.expanded }
       .onChange(of: pose.expanded) { _, expanded in
         guard pose.reducedMotion else { return }
         generation += 1

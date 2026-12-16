@@ -10,12 +10,32 @@
 import AVFoundation
 
 enum CompatAudioPermission {
-  static var isGranted: Bool {
+  enum Status {
+    case granted
+    case denied
+    case undetermined
+  }
+
+  static var status: Status {
     if #available(iOS 17.0, *) {
-      AVAudioApplication.shared.recordPermission == .granted
+      switch AVAudioApplication.shared.recordPermission {
+      case .granted: .granted
+      case .denied: .denied
+      case .undetermined: .undetermined
+      @unknown default: .denied
+      }
     } else {
-      AVAudioSession.sharedInstance().recordPermission == .granted
+      switch AVAudioSession.sharedInstance().recordPermission {
+      case .granted: .granted
+      case .denied: .denied
+      case .undetermined: .undetermined
+      @unknown default: .denied
+      }
     }
+  }
+
+  static var isGranted: Bool {
+    status == .granted
   }
 
   static func request() async -> Bool {

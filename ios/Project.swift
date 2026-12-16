@@ -97,9 +97,13 @@ let openCodeShare = ExtensionTarget(
         "OpenCode/Voice/DotScopeShaders.metal",
         // iOS 15/16 backport (audit 2026-12-16): shared sources use Mutex and
         // the Compat modifiers (scrollBounceBehaviorCompat in ShareView);
-        // both shims are Foundation/SwiftUI-only and compile in this target.
+        // all shims are Foundation/SwiftUI/AVFoundation-only and compile in
+        // this target. CompatGlass/CompatAudioPermission added when the
+        // Share target's own glass/permission sites surfaced (run 49788424784).
         "OpenCode/Core/Compat/CompatConcurrency.swift",
         "OpenCode/Core/Compat/CompatModifiers.swift",
+        "OpenCode/Core/Compat/CompatGlass.swift",
+        "OpenCode/Core/Compat/CompatAudioPermission.swift",
     ],
     packages: [swiftAtomics.product(), swiftPerception.product()],
     entitlements: .file(

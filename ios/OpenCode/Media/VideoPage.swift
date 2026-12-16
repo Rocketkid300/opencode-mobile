@@ -18,7 +18,7 @@ struct VideoPage: View {
       })
       .simultaneousGesture(TapGesture(count: 2).onEnded { fillsPage.toggle() })
       .onChange(of: fillsPage) { _, fills in onZoomChange(fills) }
-      .onChange(of: player) { fillsPage = false }
+      .onChange(of: player) { _, _ in fillsPage = false }
       .onDisappear {
         if fillsPage { fillsPage = false; onZoomChange(false) }
       }

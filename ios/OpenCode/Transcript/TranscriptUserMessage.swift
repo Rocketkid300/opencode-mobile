@@ -598,9 +598,9 @@ private struct TranscriptUserBubble: View {
           )
       }
     }
-    .onChange(of: itemID) { isSelecting = false }
+    .onChange(of: itemID) { _, _ in isSelecting = false }
     .onChange(of: fold.isExpanded) {
-      if !fold.isExpanded { isSelecting = false }
+      _, _ in if !fold.isExpanded { isSelecting = false }
     }
   }
 

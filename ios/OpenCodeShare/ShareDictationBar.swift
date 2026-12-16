@@ -397,11 +397,18 @@ struct ShareDictationBarPresence: ViewModifier {
     guard leaving || faded else { return }
     generation &+= 1
     let token = generation
-    withAnimation(ShareMotion.microIn(leaving ? .exit : .enter, reduceMotion: reducedMotion), completionCriteria: .removed) {
+    let phase: ShareMotion.Phase = leaving ? .exit : .enter
+    withAnimation(ShareMotion.microIn(phase, reduceMotion: reducedMotion)) {
       faded = leaving
-    } completion: {
-      guard token == generation, leaving else { return }
-      onLeft()
+    }
+    // withAnimation's completion (iOS 17+) emulated by the role's duration.
+    if leaving {
+      Task { @MainActor in
+        // motion-allow: sleep-visual-timer -- lands onLeft when the exit fade ends, the removed-criteria completion's pre-17 stand-in
+        try? await Task.sleep(for: .seconds(ShareMotion.microInDuration(phase, reduceMotion: reducedMotion)))
+        guard token == generation, leaving else { return }
+        onLeft()
+      }
     }
   }
 }

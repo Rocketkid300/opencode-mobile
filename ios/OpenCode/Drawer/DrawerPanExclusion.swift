@@ -61,7 +61,7 @@ private struct DrawerPanExclusionFrame: ViewModifier {
         frame = $0
         record()
       }
-      .onChange(of: isEnabled) { record() }
+      .onChange(of: isEnabled) { _, _ in record() }
       .onDisappear { space?.frames[id] = nil }
   }
 

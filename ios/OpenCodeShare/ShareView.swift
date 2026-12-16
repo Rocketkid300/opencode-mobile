@@ -83,11 +83,28 @@ struct ShareView: View {
   @ViewBuilder
   private var rootContent: some View {
     if model.targets == nil {
-      ContentUnavailableView(
-        "Connect to a Server First",
-        systemImage: "desktopcomputer",
-        description: Text("Open OpenCode and connect to your computer, then share again.")
-      )
+      if #available(iOS 17.0, *) {
+        ContentUnavailableView(
+          "Connect to a Server First",
+          systemImage: "desktopcomputer",
+          description: Text("Open OpenCode and connect to your computer, then share again.")
+        )
+      } else {
+        // ContentUnavailableView is iOS 17+; same words, plain stack.
+        VStack(spacing: 12) {
+          Image(systemName: "desktopcomputer")
+            .font(.largeTitle)
+            .foregroundStyle(.secondary)
+          Text("Connect to a Server First")
+            .font(.headline)
+          Text("Open OpenCode and connect to your computer, then share again.")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding()
+      }
     } else {
       composer
     }
@@ -117,17 +134,23 @@ struct ShareView: View {
     .animation(phaseAnimation, value: model.phase)
     .animation(phaseAnimation, value: model.dictation.errorMessage)
     // Recording folds the composer to its row on `collapse` and opens it on
-    // `layout`; what sits above moves with its edge.
-    .transaction(value: recording) { transaction in
-      let folding = recording
-      // `onChange` below bumps the generation once this change lands.
-      let generation = foldGeneration &+ 1
-      transaction.animation = folding ? ShareMotion.collapse(reduceMotion: reduceMotion) : phaseAnimation
-      transaction.addAnimationCompletion { foldDidLand(recording: folding, generation: generation) }
-    }
-    .onChange(of: recording) {
+    // `layout`; what sits above moves with its edge. Pre-17 stand-in for
+    // `.transaction(value:)` + `addAnimationCompletion`: a value-keyed
+    // animation plus the role's duration as the landing signal.
+    .animation(recording ? ShareMotion.collapse(reduceMotion: reduceMotion) : phaseAnimation, value: recording)
+    .onChange(of: recording) { _, _ in
       foldGeneration &+= 1
       foldLanded = false
+      let folding = recording
+      let generation = foldGeneration
+      let duration = folding
+        ? ShareMotion.collapseDuration(reduceMotion: reduceMotion)
+        : ShareMotion.layoutDuration(reduceMotion: reduceMotion)
+      Task { @MainActor in
+        // motion-allow: sleep-visual-timer -- lands foldDidLand when the fold animation ends, addAnimationCompletion's pre-17 stand-in
+        try? await Task.sleep(for: .seconds(duration))
+        foldDidLand(recording: folding, generation: generation)
+      }
     }
     .onAppear { messageFocused = true }
   }
@@ -450,9 +473,10 @@ struct ShareView: View {
 
   /// The words give way upward to where they went, on the swap's fade in.
   private var sentTransition: AnyTransition {
+    // blurReplace is iOS 17+; opacity is its pre-17 stand-in.
     reduceMotion
       ? ShareMotion.swapTransition(reduceMotion: true)
-      : AnyTransition(.blurReplace(.downUp)).animation(ShareMotion.swap(.enter, reduceMotion: false))
+      : AnyTransition.opacity.animation(ShareMotion.swap(.enter, reduceMotion: false))
   }
 
   /// The sheet moving into its sending, sent, dictating or failed layout.
@@ -709,7 +733,7 @@ private struct ShareTargetChips: View {
       .scrollIndicators(.hidden)
       .allowsHitTesting(!model.isBusy)
       .onAppear { scroll(reader, animated: false) }
-      .onChange(of: model.destination) { scroll(reader, animated: true) }
+      .onChange(of: model.destination) { _, _ in scroll(reader, animated: true) }
     }
   }
 
@@ -808,7 +832,7 @@ private struct ShareSessionSearch: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button("Close", systemImage: "xmark", role: .close, action: onClose)
+          Button("Close", systemImage: "xmark", action: onClose)
         }
       }
     }
@@ -853,7 +877,7 @@ private struct SentPop: ViewModifier {
         // ends): out like a press going down, back on `microIn`.
         KeyframeTrack {
           LinearKeyframe(ShareComposition.SendMotion.popScale, duration: ShareComposition.Roles.pressDuration, timingCurve: .easeOut)
-          SpringKeyframe(1.0, spring: ShareMotion.microInSpring)
+          SpringKeyframe(1.0, spring: Spring(duration: ShareComposition.Roles.microIn.duration, bounce: ShareComposition.Roles.microIn.bounce)) // motion-allow: raw-spring -- microIn's spring, inlined because ShareMotion.microInSpring is now an Animation for the pre-17 floor
         }
       }
     } else {

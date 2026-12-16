@@ -156,11 +156,10 @@ private final class Run {
 
     startTask = Task { [weak self] in
       guard let self else { return }
-      let permitted: Bool = switch AVAudioApplication.shared.recordPermission {
+      let permitted: Bool = switch CompatAudioPermission.status {
       case .granted: true
       case .denied: false
-      case .undetermined: await AVAudioApplication.requestRecordPermission()
-      @unknown default: false
+      case .undetermined: await CompatAudioPermission.request()
       }
       guard !Task.isCancelled, !self.stopping, !self.finished else { return }
       guard permitted else {

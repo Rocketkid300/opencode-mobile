@@ -1002,7 +1002,7 @@ private struct PlusPhotoTile: View {
       placed.frame = frame
       if order != nil { report() }
     }
-    .onChange(of: order) { report() }
+    .onChange(of: order) { _, _ in report() }
     .onDisappear { flights.source(photo.id, nil) }
     .onChange(of: resolvedImage.map(ObjectIdentifier.init), initial: true) { _, imageID in
       if order != nil { report() }

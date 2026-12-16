@@ -37,6 +37,21 @@ enum ShareMotion {
     reduceMotion ? reduced : animation(phase == .enter ? Roles.microIn : Roles.microOut)
   }
 
+  /// Durations of the roles above, for pre-17 animation-completion
+  /// emulation (`withAnimation` completion and `addAnimationCompletion`
+  /// are iOS 17+; callers schedule the completion at this delay instead).
+  static func microInDuration(_ phase: Phase, reduceMotion: Bool) -> TimeInterval {
+    reduceMotion ? Roles.reducedDuration : (phase == .enter ? Roles.microIn : Roles.microOut).duration
+  }
+
+  static func collapseDuration(reduceMotion: Bool) -> TimeInterval {
+    reduceMotion ? Roles.reducedDuration : Roles.collapse.duration
+  }
+
+  static func layoutDuration(reduceMotion: Bool) -> TimeInterval {
+    reduceMotion ? Roles.reducedDuration : Roles.layout.duration
+  }
+
   /// `Motion.swapScale`: what a leaving view shrinks to (1 under Reduce Motion).
   static func swapScale(reduceMotion: Bool) -> CGFloat {
     reduceMotion ? 1 : Roles.swapScale

@@ -184,7 +184,7 @@ struct AppView: View {
     .onChange(of: clientTools, initial: true) { _, tools in
       store.send(.clientTools(.toolsChanged(tools)))
     }
-    .onChange(of: store.errorMessage) { didCopyErrorReport = false }
+    .onChange(of: store.errorMessage) { _, _ in didCopyErrorReport = false }
   }
   }
 

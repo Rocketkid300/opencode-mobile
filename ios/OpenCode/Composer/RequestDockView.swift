@@ -169,7 +169,7 @@ struct RequestDockView: View {
       if idle, let id = store.dockRequestID, store.requestDock.requestFailures[id] == .reply { sentAction = nil }
     }
     .onChange(of: live?.id) {
-      // Another request docked, or none: a drag or settle under way was
+      _, _ in // Another request docked, or none: a drag or settle under way was
       // the last one's.
       drag = nil
       panelGesture.reset()

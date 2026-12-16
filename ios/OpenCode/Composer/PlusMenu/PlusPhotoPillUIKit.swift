@@ -204,7 +204,7 @@ final class PhotoPillView: UIView, UIContextMenuInteractionDelegate {
     glass.onActivate = { [weak self] in self?.onTap() }
     glass.showsLargeContentViewer = true
     glass.addInteraction(UILargeContentViewerInteraction())
-    registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: PhotoPillView, _) in
+    registerForTraitChangesCompat([UITraitPreferredContentSizeCategory.self]) { (self: PhotoPillView, _) in
       self.measure()
       self.layoutPill()
     }

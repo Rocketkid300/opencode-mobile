@@ -60,7 +60,7 @@ private final class CatchUpProgressCircleView: UIView {
       widthAnchor.constraint(equalToConstant: Self.diameter),
       heightAnchor.constraint(equalToConstant: Self.diameter),
     ])
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (self: Self, _) in
+    registerForTraitChangesCompat([UITraitUserInterfaceStyle.self]) { (self: Self, _) in
       self.refreshColors()
     }
     refreshColors()

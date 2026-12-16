@@ -295,7 +295,7 @@ final class SweepBarView: UIView {
     highlight.locations = [-0.4, -0.2, 0]
     layer.addSublayer(highlight)
     updateColors()
-    registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: SweepBarView, _: UITraitCollection) in
+    registerForTraitChangesCompat([UITraitUserInterfaceStyle.self]) { (view: SweepBarView, _: UITraitCollection) in
       view.updateColors()
     }
   }

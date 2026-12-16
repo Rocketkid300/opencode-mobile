@@ -187,7 +187,7 @@ final class SessionPageStack: NSObject {
     cardScrim.isUserInteractionEnabled = false
     cardScrim.isAccessibilityElement = false
     cardScrim.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    _ = card.registerForTraitChanges([UITraitUserInterfaceStyle.self]) { [weak self] (_: UIView, _) in
+    _ = card.registerForTraitChangesCompat([UITraitUserInterfaceStyle.self]) { [weak self] (_: UIView, _) in
       guard let self, self.dim.superview != nil else { return }
       self.layoutPages()
     }

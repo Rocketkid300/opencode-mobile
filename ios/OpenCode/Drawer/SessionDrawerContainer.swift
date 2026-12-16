@@ -518,7 +518,7 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
     }
     keyboardHold.connect(drawer: drawerHost.view, card: cardView)
 
-    registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (self: Self, _) in
+    registerForTraitChangesCompat([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (self: Self, _) in
       self.applyCardBorder()
       self.apply(offset: self.cardView.transform.tx)
     }

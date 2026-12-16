@@ -576,7 +576,7 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
     NotificationCenter.default.addObserver(
       self, selector: #selector(sceneDidActivate(_:)), name: UIScene.didActivateNotification, object: nil
     )
-    registerForTraitChanges([ScreenCoveredTrait.self]) { (self: Self, _) in self.listVisibilityChanged() }
+    registerForTraitChangesCompat([ScreenCoveredTrait.self]) { (self: Self, _) in self.listVisibilityChanged() }
     installDisclosureMotion()
     installLinkPreviewArrivals()
     scrollEdgeBridge.onToggleSampleDisclosure = { [weak self] in self?.toggleSampleDisclosure() }

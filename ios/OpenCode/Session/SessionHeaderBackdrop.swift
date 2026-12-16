@@ -126,7 +126,7 @@ final class VariableBlurView: UIVisualEffectView {
     let traits: [UITrait] = Self.reassertsHiddenTint
       ? [UITraitUserInterfaceStyle.self, AppThemeTrait.self, UITraitAccessibilityContrast.self]
       : [UITraitUserInterfaceStyle.self]
-    registerForTraitChanges(traits) { (view: VariableBlurView, _) in
+    registerForTraitChangesCompat(traits) { (view: VariableBlurView, _) in
       view.applyFilter()
       view.hideTint()
       view.setNeedsLayout()

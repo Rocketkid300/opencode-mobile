@@ -158,7 +158,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
     configureDataSource()
     serverSwap.onFrame = { [weak self] in self?.placeSwapRows() }
     pinDrag.prepareCollectionViewIfNeeded(near: collectionView)
-    registerForTraitChanges([UITraitPreferredContentSizeCategory.self, UITraitLegibilityWeight.self]) { (controller: Self, _) in
+    registerForTraitChangesCompat([UITraitPreferredContentSizeCategory.self, UITraitLegibilityWeight.self]) { (controller: Self, _) in
       controller.reconfigureAll()
     }
     NotificationCenter.default.addObserver(self, selector: #selector(drawerDidUnhide(_:)), name: Self.drawerWillShow, object: nil)

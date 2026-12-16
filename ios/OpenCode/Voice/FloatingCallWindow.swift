@@ -75,7 +75,7 @@ final class FloatingCallAnchorView: UIView {
   override init(frame: CGRect) {
     super.init(frame: frame)
     isUserInteractionEnabled = false
-    registerForTraitChanges([UITraitUserInterfaceStyle.self, AppThemeTrait.self]) { (view: FloatingCallAnchorView, _) in
+    registerForTraitChangesCompat([UITraitUserInterfaceStyle.self, AppThemeTrait.self]) { (view: FloatingCallAnchorView, _) in
       view.syncTraits()
     }
   }

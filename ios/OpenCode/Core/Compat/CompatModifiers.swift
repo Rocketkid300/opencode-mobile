@@ -134,6 +134,52 @@ extension View {
   }
 }
 
+// MARK: - registerForTraitChanges compat (iOS 17+; 18 call sites)
+
+/// Retains the native registration on iOS 17+ (dropping it unregisters).
+final class CompatTraitRegistration {
+  var native: Any?
+
+  init(native: Any?) {
+    self.native = native
+  }
+}
+
+extension UIView {
+  /// `registerForTraitChanges` is iOS 17+. On iOS 17+ this forwards to the
+  /// native API; below 17 there is no registration mechanism an extension
+  /// can hook (`traitCollectionDidChange` is a per-class override), so the
+  /// handler stays dormant and trait-driven refreshes wait for the next
+  /// layout/reuse pass. Converting the self-registering sites to
+  /// `traitCollectionDidChange` overrides is Stage-2 cleanup (run
+  /// 49782480489 surfaced DotScopeView; 18 sites total).
+  @discardableResult
+  func registerForTraitChangesCompat(
+    _ traits: [UITrait.Type],
+    handler: @escaping (Self, UITraitCollection) -> Void
+  ) -> CompatTraitRegistration {
+    if #available(iOS 17.0, *) {
+      CompatTraitRegistration(native: registerForTraitChanges(traits, handler: handler))
+    } else {
+      CompatTraitRegistration(native: nil)
+    }
+  }
+}
+
+extension UIViewController {
+  @discardableResult
+  func registerForTraitChangesCompat(
+    _ traits: [UITrait.Type],
+    handler: @escaping (Self, UITraitCollection) -> Void
+  ) -> CompatTraitRegistration {
+    if #available(iOS 17.0, *) {
+      CompatTraitRegistration(native: registerForTraitChanges(traits, handler: handler))
+    } else {
+      CompatTraitRegistration(native: nil)
+    }
+  }
+}
+
 // MARK: - onChange(of:initial:_:) shadow (iOS 17+; ~200 call sites)
 
 /// The two-parameter `onChange` (old/new values, optional initial fire) is

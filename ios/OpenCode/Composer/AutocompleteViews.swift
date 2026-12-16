@@ -564,7 +564,7 @@ final class AutocompleteChipView: UIControl {
     accessibilityIdentifier = "composer-chip-\(chip.item.id)"
 
     addTarget(self, action: #selector(handleTap), for: .touchUpInside)
-    registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+    registerForTraitChangesCompat([UITraitUserInterfaceStyle.self, UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
       self.titleLabel.font = AutocompleteChipMetrics.scaledFont(for: self.traitCollection)
       self.updateColors()
       self.setNeedsLayout()

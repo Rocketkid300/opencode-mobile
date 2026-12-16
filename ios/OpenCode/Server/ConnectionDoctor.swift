@@ -409,7 +409,7 @@ nonisolated enum ConnectionDoctorEngine {
     guard !clean.isEmpty, port > 0, port <= 65535, let nwPort = NWEndpoint.Port(rawValue: UInt16(port)) else {
       return (.failed, nil)
     }
-    let start = ContinuousClock.now
+    let start = CompatContinuousClock.now
 
     return await withCheckedContinuation { continuation in
       let queue = DispatchQueue(label: "ai.opencode.doctor.tcp", qos: .userInitiated)
@@ -420,7 +420,7 @@ nonisolated enum ConnectionDoctorEngine {
         guard done.withLock({ if $0 { return false }; $0 = true; return true }) else { return }
         conn.stateUpdateHandler = nil
         conn.cancel()
-        let ms = max(1, Int(((ContinuousClock.now - start) / .milliseconds(1)).rounded()))
+        let ms = max(1, Int(((CompatContinuousClock.now - start) / .milliseconds(1)).rounded()))
         continuation.resume(returning: (state, ms))
       }
 

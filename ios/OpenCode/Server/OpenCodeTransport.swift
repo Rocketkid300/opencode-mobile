@@ -49,7 +49,7 @@ nonisolated final class RotatingPools: Sendable {
   static let connectionsPerHost = 12
   /// Long enough for a task made from a pool read just before the swap to
   /// be created on it before it's invalidated.
-  static let retireDelay: Duration = .seconds(2)
+  static let retireDelay: CompatDuration = .seconds(2)
 
   private let pools: Mutex<OpenCodeTransport.Pools>
 
@@ -65,7 +65,7 @@ nonisolated final class RotatingPools: Sendable {
       return pools
     }
     Task.detached {
-      try? await Task.sleep(for: Self.retireDelay)
+      try? await CompatTask.sleep(for: Self.retireDelay)
       for session in [retired.request, retired.measuredRequest, retired.media, retired.longPoll, retired.eventStream] {
         session.finishTasksAndInvalidate()
       }

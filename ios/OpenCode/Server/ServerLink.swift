@@ -61,13 +61,13 @@ nonisolated struct ServerLinkClient: Sendable {
   /// but got no answer: forgets the address like `invalidate`, unless the
   /// event stream on it delivered a line since the request went (the
   /// address is up; that socket wedged), once in a row.
-  var requestFailed: @Sendable (_ server: OpenCodeServer, _ failingURL: String, _ sentAt: ContinuousClock.Instant) -> Void = { _, _, _ in }
+  var requestFailed: @Sendable (_ server: OpenCodeServer, _ failingURL: String, _ sentAt: CompatContinuousClock.Instant) -> Void = { _, _, _ in }
   /// The event stream to `server.url` delivered a line.
   var noteStreamActivity: @Sendable (_ server: OpenCodeServer) -> Void
   /// The event stream to `server.url` ended.
   var noteStreamEnded: @Sendable (_ server: OpenCodeServer) -> Void = { _ in }
   /// How long since that stream last delivered anything; nil if it never has.
-  var streamSilence: @Sendable (_ server: String) -> Duration?
+  var streamSilence: @Sendable (_ server: String) -> CompatDuration?
   /// Starts every connection over: fresh pools (`OpenCodeTransport.reset`),
   /// addresses raced again, reads in flight interrupted to retry on them.
   var resetConnections: @Sendable (_ reason: ServerLinkReset) -> Void = { _ in }
@@ -78,7 +78,7 @@ nonisolated struct ServerLinkClient: Sendable {
   var epoch: @Sendable () -> ServerLinkEpoch = { ServerLinkEpoch() }
   /// Returns once `epoch().changes` differs from `since`, or when cancelled.
   var changed: @Sendable (_ since: Int) async -> Void = { _ in
-    while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) }
+    while !Task.isCancelled { try? await CompatTask.sleep(for: .seconds(3600)) }
   }
 }
 
@@ -169,16 +169,16 @@ nonisolated final class ServerLinkStore: Sendable {
 
   /// A return from the background this long resets the pools: the
   /// system may have torn the sockets down, or left them wedged.
-  static let longBackground: Duration = .seconds(20)
+  static let longBackground: CompatDuration = .seconds(20)
   /// Resets closer together than this are one (every window reroutes).
-  static let resetSpacing: Duration = .seconds(1)
+  static let resetSpacing: CompatDuration = .seconds(1)
   /// Failures in a row on an address with a live stream before it's forgotten anyway.
   static let failuresBeforeForgetting = 2
 
   private struct State {
     var active: [String: String] = [:]
     var races: [String: Race] = [:]
-    var activity: [String: ContinuousClock.Instant] = [:]
+    var activity: [String: CompatContinuousClock.Instant] = [:]
     /// The address each server's live event stream is on.
     var streams: [String: String] = [:]
     /// Requests failed in a row on an address kept for its live stream.
@@ -189,20 +189,20 @@ nonisolated final class ServerLinkStore: Sendable {
     /// A request was answered on the pools in use: a timeout now points at
     /// them, not at a server that's simply away.
     var answeredSinceReset = false
-    var lastReset: ContinuousClock.Instant?
-    var backgroundedAt: ContinuousClock.Instant?
-    var lastBackground: Duration?
+    var lastReset: CompatContinuousClock.Instant?
+    var backgroundedAt: CompatContinuousClock.Instant?
+    var lastBackground: CompatDuration?
   }
 
   private let state = Mutex(State())
   private let health: Health
   private let resetPools: @Sendable () -> Void
-  private let now: @Sendable () -> ContinuousClock.Instant
+  private let now: @Sendable () -> CompatContinuousClock.Instant
 
   init(
     health: @escaping Health,
     resetPools: @escaping @Sendable () -> Void = {},
-    now: @escaping @Sendable () -> ContinuousClock.Instant = { ContinuousClock.now }
+    now: @escaping @Sendable () -> CompatContinuousClock.Instant = { CompatContinuousClock.now }
   ) {
     self.health = health
     self.resetPools = resetPools
@@ -359,7 +359,7 @@ nonisolated final class ServerLinkStore: Sendable {
     }
   }
 
-  func requestFailed(_ server: OpenCodeServer, failingURL: String, sentAt: ContinuousClock.Instant) {
+  func requestFailed(_ server: OpenCodeServer, failingURL: String, sentAt: CompatContinuousClock.Instant) {
     let kept = state.withLock { state -> Bool in
       let key = server.persistenceID
       // The stream on this address heard from it after this request went:
@@ -394,7 +394,7 @@ nonisolated final class ServerLinkStore: Sendable {
     }
   }
 
-  func streamSilence(_ server: String) -> Duration? {
+  func streamSilence(_ server: String) -> CompatDuration? {
     let now = now()
     return state.withLock { $0.activity[server] }.map { now - $0 }
   }
@@ -424,7 +424,7 @@ nonisolated final class ServerLinkStore: Sendable {
   /// beats an unreachable address, since retrying can't fix it.
   static func race(_ server: OpenCodeServer, health: @escaping Health) async -> (result: Outcome, summary: ServerLinkRace) {
     let candidates = server.candidateURLs
-    let started = ContinuousClock.now
+    let started = CompatContinuousClock.now
     let result = await withTaskGroup(of: Outcome.self, returning: Outcome.self) { group in
       for url in candidates {
         let candidate = server.at(url: url)
@@ -455,7 +455,7 @@ nonisolated final class ServerLinkStore: Sendable {
       failure.connectionFailures = details
       return .failure(failure)
     }
-    let milliseconds = Int(((ContinuousClock.now - started) / .milliseconds(1)).rounded())
+    let milliseconds = Int(((CompatContinuousClock.now - started) / .milliseconds(1)).rounded())
     let route: String? = if case let .success(winner) = result {
       ConnectionRoute(url: winner.url).rawValue
     } else { nil }

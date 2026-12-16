@@ -162,7 +162,7 @@ nonisolated extension OpenCodeClient {
         guard let url = target.endpoint(path: "/api/experimental/fs/write", query: query) else {
           throw OpenCodeClientError(message: "Enter a valid HTTP or HTTPS server URL.")
         }
-        let sentAt = ContinuousClock.now
+        let sentAt = CompatContinuousClock.now
         do throws(OpenCodeClientError) {
           return try await writeUpload(to: url, file: file, server: target, progress: progress)
         } catch {

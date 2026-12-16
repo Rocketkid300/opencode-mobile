@@ -228,13 +228,13 @@ nonisolated extension OpenCodeClient {
     from data: Data,
     describing name: String = "server response"
   ) throws(OpenCodeClientError) -> Value {
-    let started = ContinuousClock.now
+    let started = CompatContinuousClock.now
     var failed = true
     defer {
       if let context = decodeContext {
         DiagnosticsRecorder.shared.decoded(
           requestID: context.requestID, correlation: context.correlation,
-          milliseconds: (ContinuousClock.now - started).diagnosticsMilliseconds, failed: failed
+          milliseconds: (CompatContinuousClock.now - started).diagnosticsMilliseconds, failed: failed
         )
       }
     }
@@ -310,7 +310,7 @@ nonisolated extension OpenCodeClient {
         let epoch = link.epoch()
         let target = isConnectionProbe ? server : await link.route(server)
         let url = target.endpoint(path: path, query: query) ?? url
-        let sentAt = ContinuousClock.now
+        let sentAt = CompatContinuousClock.now
         do throws(OpenCodeClientError) {
           return try await performOnce(
             url: url, path: path, method: method, body: body, timeout: timeout,
@@ -356,7 +356,7 @@ nonisolated extension OpenCodeClient {
     let collectsMetrics = LabMarks.needsNetworkMetrics
     let requestID = UUID().uuidString
     let correlation = NetworkRetry.correlation ?? NetworkRetry.Correlation()
-    let started = ContinuousClock.now
+    let started = CompatContinuousClock.now
     let delegate: LabNetworkMetricsRecorder? = if collectsMetrics {
       LabNetworkMetricsRecorder(requestID: requestID, correlation: correlation, followsRedirects: followsRedirects)
     } else if !followsRedirects {
@@ -420,12 +420,12 @@ nonisolated extension OpenCodeClient {
         )
       }
       guard let status else {
-        AppLog.network.error("\(method) \(loggablePath(path)): no HTTP response after \((ContinuousClock.now - started).logSummary)")
+        AppLog.network.error("\(method) \(loggablePath(path)): no HTTP response after \((CompatContinuousClock.now - started).logSummary)")
         throw OpenCodeClientError(message: "The server returned an invalid response.")
       }
       if failureCategory != nil {
         let locationMissing = OpenCodeClientError.isLocationMissing(status: status, body: data)
-        AppLog.network.notice("\(method) \(loggablePath(path)): HTTP \(status)\(locationMissing ? " (location missing)" : "") after \((ContinuousClock.now - started).logSummary)")
+        AppLog.network.notice("\(method) \(loggablePath(path)): HTTP \(status)\(locationMissing ? " (location missing)" : "") after \((CompatContinuousClock.now - started).logSummary)")
         throw OpenCodeClientError(
           message: status == 401 ? OpenCodeClientError.rejectedCredentialsMessage
             : locationMissing ? OpenCodeClientError.folderGoneMessage
@@ -452,9 +452,9 @@ nonisolated extension OpenCodeClient {
       let transport = interrupted ? TransportFailure.interrupted : TransportFailure(error, requestURL: url, contact: .shared)
       if transport == .timedOut, !longPoll, !isConnectionProbe, !NetworkRetry.environment.isOffline() { link.noteTimeout() }
       if interrupted {
-        AppLog.network.notice("\(method) \(loggablePath(path)): interrupted by a route or pool change after \((ContinuousClock.now - started).logSummary)")
+        AppLog.network.notice("\(method) \(loggablePath(path)): interrupted by a route or pool change after \((CompatContinuousClock.now - started).logSummary)")
       } else if !Task.isCancelled {
-        AppLog.network.notice("\(method) \(loggablePath(path)): \(Self.logDescription(error)) → \(transport?.rawValue ?? "not retryable") after \((ContinuousClock.now - started).logSummary)")
+        AppLog.network.notice("\(method) \(loggablePath(path)): \(Self.logDescription(error)) → \(transport?.rawValue ?? "not retryable") after \((CompatContinuousClock.now - started).logSummary)")
       }
       // Cancellation (and failures sending again can't fix) carry no
       // transport, so no loop retries them.

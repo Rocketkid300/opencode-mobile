@@ -32,7 +32,7 @@ nonisolated extension OpenCodeClient {
     _ delivery: OpenCodeDelivery,
     files: [OpenCodeFileReference] = [],
     attachments: [OpenCodeOutgoingAttachment] = [],
-    readBack: Duration = .milliseconds(1500),
+    readBack: CompatDuration = .milliseconds(1500),
     messageID: String? = nil
   ) async throws(OpenCodeClientError) -> String {
     let messageID = messageID ?? ServerIDClient.currentMessageID()

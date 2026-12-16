@@ -149,7 +149,7 @@ nonisolated final class NetworkPathMonitor: Sendable {
 
   /// A burst of path callbacks (Wi-Fi, then a tunnel, then DNS settling) is
   /// one reroute: it fires this long after the last of them.
-  static let rerouteDebounce: Duration = .milliseconds(250)
+  static let rerouteDebounce: CompatDuration = .milliseconds(250)
 
   static let shared = NetworkPathMonitor()
 
@@ -218,8 +218,8 @@ nonisolated final class NetworkPathMonitor: Sendable {
   /// `debounce` wait, and a path that drops meanwhile cancels it.
   static func reroutes(
     from updates: AsyncStream<Snapshot>,
-    debounce: Duration = rerouteDebounce,
-    clock: any Clock<Duration> = ContinuousClock()
+    debounce: CompatDuration = rerouteDebounce,
+    clock: any CompatClock<CompatDuration> = CompatContinuousClock()
   ) -> AsyncStream<Void> {
     AsyncStream { continuation in
       let task = Task {
@@ -294,7 +294,7 @@ nonisolated struct NetworkPathClient: Sendable {
   /// Returns at the next reroute; never, if the path reports none.
   private func nextReroute() async {
     for await _ in reroutes() { return }
-    while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) }
+    while !Task.isCancelled { try? await CompatTask.sleep(for: .seconds(3600)) }
   }
 }
 
@@ -325,7 +325,7 @@ nonisolated extension NetworkPathClient: DependencyKey {
     isOffline: { false },
     available: {},
     serverAnswered: { _ in
-      while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) }
+      while !Task.isCancelled { try? await CompatTask.sleep(for: .seconds(3600)) }
     }
   )
 }
@@ -375,7 +375,7 @@ nonisolated final class RetrySignals: Sendable {
           signal { $0.reconnects += 1 }
           // A burst of answers is one reconnect, and a source that returns
           // without waiting can't spin.
-          try? await Task.sleep(for: .milliseconds(50))
+          try? await CompatTask.sleep(for: .milliseconds(50))
         }
       },
       Task { [weak self] in

@@ -17,14 +17,14 @@ nonisolated final class SelfViewReceipts: Sendable {
     var serverID: String
     var sessionID: String
     var idle: Int64
-    var deadline: ContinuousClock.Instant
+    var deadline: CompatContinuousClock.Instant
     var answered = false
   }
 
   private let receipts = Mutex<[Receipt]>([])
-  private let now: @Sendable () -> ContinuousClock.Instant
+  private let now: @Sendable () -> CompatContinuousClock.Instant
 
-  init(now: @escaping @Sendable () -> ContinuousClock.Instant = { .now }) {
+  init(now: @escaping @Sendable () -> CompatContinuousClock.Instant = { .now }) {
     self.now = now
   }
 

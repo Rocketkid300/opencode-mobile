@@ -107,13 +107,13 @@ nonisolated final class SharedEventStreams: @unchecked Sendable {
 /// Home's cancel-in-flight refresh expects.
 nonisolated final class SharedReads<Value: Sendable>: @unchecked Sendable {
   typealias Read = @Sendable () async throws(OpenCodeClientError) -> Value
-  private typealias Flight = (started: ContinuousClock.Instant, task: Task<Result<Value, OpenCodeClientError>, Never>)
+  private typealias Flight = (started: CompatContinuousClock.Instant, task: Task<Result<Value, OpenCodeClientError>, Never>)
 
   private let lock = NSLock()
   private var flights: [String: Flight] = [:]
-  private let joinWindow: Duration
+  private let joinWindow: CompatDuration
 
-  init(joinWindow: Duration = .milliseconds(150)) {
+  init(joinWindow: CompatDuration = .milliseconds(150)) {
     self.joinWindow = joinWindow
   }
 
@@ -122,7 +122,7 @@ nonisolated final class SharedReads<Value: Sendable>: @unchecked Sendable {
   var sent: Int { lock.withLock { requests } }
 
   func run(_ key: String, _ read: @escaping Read) async throws(OpenCodeClientError) -> Value {
-    let now = ContinuousClock.now
+    let now = CompatContinuousClock.now
     let task = lock.withLock {
       if let flight = flights[key], now - flight.started < joinWindow { return flight.task }
       // Inherits the first caller's task locals (dependencies, retry policy),

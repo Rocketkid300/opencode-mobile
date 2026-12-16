@@ -235,7 +235,7 @@ actor EventBatcher {
   /// The stream's buffer size, and its free slots after the last yield.
   private let capacity: Int
   private var remaining: Int
-  private var remainingMeasuredAt = ContinuousClock.now
+  private var remainingMeasuredAt = CompatContinuousClock.now
   private let isFocused: @Sendable (String) -> Bool
   private var shedDeltas = 0
   private var shedBatches = 0
@@ -256,7 +256,7 @@ actor EventBatcher {
   /// Half the buffer is waiting on a slow main thread. A reading older than a
   /// second is stale: nothing was emitted since, so the reducer has caught up.
   private var isUnderPressure: Bool {
-    remaining <= capacity / 2 && ContinuousClock.now - remainingMeasuredAt < .seconds(1)
+    remaining <= capacity / 2 && CompatContinuousClock.now - remainingMeasuredAt < .seconds(1)
   }
 
   /// Attach a complete prefix whenever this connection has one: a screen can
@@ -334,9 +334,9 @@ actor EventBatcher {
       let flushSeconds = ProcessInfo.processInfo.environment["OPENCODE_LAB_SERVER_URL"] != nil
         ? AnimationTimeScale.shared.wallSeconds(forVirtual: 0.075)
         : 0.075
-      try? await Task.sleep(for: .seconds(flushSeconds))
+      try? await CompatTask.sleep(for: .seconds(flushSeconds))
 #else
-      try? await Task.sleep(for: .milliseconds(75))
+      try? await CompatTask.sleep(for: .milliseconds(75))
 #endif
       guard !Task.isCancelled else { return }
       self.flush()
@@ -416,8 +416,8 @@ actor EventBatcher {
 /// dead route: a tunnel or NAT binding that went away without closing the
 /// socket leaves a read waiting a minute or more otherwise.
 nonisolated final class EventStreamWatchdog: Sendable {
-  static let connectDeadline: Duration = .milliseconds(4_500)
-  static let idleDeadline: Duration = .seconds(45)
+  static let connectDeadline: CompatDuration = .milliseconds(4_500)
+  static let idleDeadline: CompatDuration = .seconds(45)
 
   enum Expiry: String, Sendable {
     case connect, idle
@@ -425,17 +425,17 @@ nonisolated final class EventStreamWatchdog: Sendable {
 
   private struct State {
     /// When the last line arrived, as time since the watchdog was made.
-    var lastLine: Duration?
+    var lastLine: CompatDuration?
     var expiry: Expiry?
     var timer: Task<Void, Never>?
     var isStopped = false
   }
 
   private let state = Mutex(State())
-  private let sleep: @Sendable (Duration) async throws -> Void
-  private let elapsed: @Sendable () -> Duration
+  private let sleep: @Sendable (CompatDuration) async throws -> Void
+  private let elapsed: @Sendable () -> CompatDuration
 
-  init<C: Clock<Duration>>(clock: C) {
+  init<C: CompatClock<CompatDuration>>(clock: C) {
     let origin = clock.now
     sleep = { try await clock.sleep(for: $0) }
     elapsed = { origin.duration(to: clock.now) }
@@ -559,7 +559,7 @@ nonisolated extension OpenCodeClient {
   ) -> AsyncThrowingStream<OpenCodeServerEvent, any Error> {
     AsyncThrowingStream(bufferingPolicy: .bufferingNewest(EventBatcher.bufferCapacity)) { continuation in
       // On the retry clock, which a test can set (`NetworkRetry.clock`).
-      let clock: any Clock<Duration> = NetworkRetry.clock ?? ContinuousClock()
+      let clock: any CompatClock<CompatDuration> = NetworkRetry.clock ?? CompatContinuousClock()
       let watchdog = EventStreamWatchdog(clock: clock)
       @Dependency(\.serverLink) var link
       let poolReset = PoolResetWatch(link: link)

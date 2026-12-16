@@ -16,7 +16,7 @@ nonisolated extension OpenCodeClient {
   static func requestWaitForIdle(
     _ server: OpenCodeServer,
     sessionID: String,
-    clock: any Clock<Duration>
+    clock: any CompatClock<CompatDuration>
   ) async throws(OpenCodeClientError) -> Void {
     let callerOwnsRetries = NetworkRetry.policy == .once
     let maxPasses = 12

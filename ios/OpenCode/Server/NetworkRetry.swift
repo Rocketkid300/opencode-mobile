@@ -139,22 +139,22 @@ nonisolated struct RetryPolicy: Equatable, Sendable {
   /// Attempts in all, the first included; nil retries until cancelled.
   var maxAttempts: Int?
   /// The ceiling before the first retry; it doubles for each one after.
-  var baseDelay: Duration
+  var baseDelay: CompatDuration
   /// No wait between attempts is longer than this.
-  var maxDelay: Duration
+  var maxDelay: CompatDuration
   /// How long to keep trying once the first attempt failed (attempts and
   /// waits included). Nil: bounded by `maxAttempts` alone.
-  var retryWindow: Duration?
+  var retryWindow: CompatDuration?
   /// The longest a server's `Retry-After` is honoured. A longer ask, or one
   /// past the retry window, ends the retries: waiting that long silently is
   /// worse than saying so.
-  var longestRetryAfter: Duration = .seconds(30)
+  var longestRetryAfter: CompatDuration = .seconds(30)
   /// While the phone has no network path, wait for one (within the retry
   /// window) instead of spending attempts that can't succeed.
   var waitsForNetwork = true
   /// Keep retries responsive briefly, then resume exponential backoff.
-  var fastWindow: Duration? = nil
-  var fastMaxDelay: Duration = .seconds(2)
+  var fastWindow: CompatDuration? = nil
+  var fastMaxDelay: CompatDuration = .seconds(2)
 
   /// Every request to the OpenCode server: five attempts over 7.5–15 s of
   /// waits (0.5–1, 1–2, 2–4, 4–8 s), within 30 s of the first failure.
@@ -186,7 +186,7 @@ nonisolated struct RetryPolicy: Equatable, Sendable {
 
   /// The longest wait before retry `n` (1 for the first retry): the base
   /// doubled for each earlier retry, capped at `maxDelay`.
-  func ceiling(beforeRetry n: Int) -> Duration {
+  func ceiling(beforeRetry n: Int) -> CompatDuration {
     guard n > 0, baseDelay > .zero else { return .zero }
     let doublings = min(n - 1, 30)
     let uncapped = baseDelay * Double(1 << doublings)
@@ -197,19 +197,19 @@ nonisolated struct RetryPolicy: Equatable, Sendable {
   /// `unit` is a random value in 0..<1. Unlike full jitter, every wait is at
   /// least half its ceiling, so the retries are spread over a few seconds of
   /// dropout instead of possibly bunching at its start.
-  static func jitter(_ ceiling: Duration, unit: Double) -> Duration {
+  static func jitter(_ ceiling: CompatDuration, unit: Double) -> CompatDuration {
     let unit = min(max(unit, 0), 1)
     return ceiling / 2 + (ceiling / 2) * unit
   }
 
-  func delay(beforeRetry n: Int, unit: Double) -> Duration {
+  func delay(beforeRetry n: Int, unit: Double) -> CompatDuration {
     Self.jitter(ceiling(beforeRetry: n), unit: unit)
   }
 }
 
 /// Whether a failed attempt should be sent again, and how soon at the earliest.
 nonisolated enum RetryVerdict: Equatable, Sendable {
-  case transient(retryAfter: Duration?)
+  case transient(retryAfter: CompatDuration?)
   case permanent
 }
 
@@ -241,7 +241,7 @@ nonisolated extension OpenCodeClientError {
 
   func retryVerdict(_ idempotency: RequestIdempotency) -> RetryVerdict {
     if isUnsupported { return .permanent }
-    let retryAfter = retryAfter.map { Duration.milliseconds(Int(($0 * 1000).rounded())) }
+    let retryAfter = retryAfter.map { CompatDuration.milliseconds(Int(($0 * 1000).rounded())) }
     if let transport {
       return transport == .notSent || idempotency == .idempotent ? .transient(retryAfter: retryAfter) : .permanent
     }
@@ -258,9 +258,9 @@ nonisolated extension OpenCodeClientError {
 /// failure, and after how long. Holds no clock and no randomness.
 nonisolated struct RetryBackoff: Equatable, Sendable {
   enum Decision: Equatable, Sendable {
-    case retry(after: Duration)
+    case retry(after: CompatDuration)
     /// Offline: wait at most this long for a network path, then retry at once.
-    case waitForNetwork(upTo: Duration?)
+    case waitForNetwork(upTo: CompatDuration?)
     case giveUp
   }
 
@@ -273,7 +273,7 @@ nonisolated struct RetryBackoff: Equatable, Sendable {
   init(_ policy: RetryPolicy) { self.policy = policy }
 
   /// `elapsed` is the time since the first failure; `unit` a random value in 0..<1.
-  mutating func decide(_ verdict: RetryVerdict, elapsed: Duration, offline: Bool, unit: Double) -> Decision {
+  mutating func decide(_ verdict: RetryVerdict, elapsed: CompatDuration, offline: Bool, unit: Double) -> Decision {
     guard case let .transient(retryAfter) = verdict else { return .giveUp }
     let remaining = policy.retryWindow.map { $0 - elapsed }
     if let remaining, remaining <= .zero { return .giveUp }
@@ -282,9 +282,9 @@ nonisolated struct RetryBackoff: Equatable, Sendable {
     }
     failures += 1
     if let maxAttempts = policy.maxAttempts, failures >= maxAttempts { return .giveUp }
-    var delay: Duration
+    var delay: CompatDuration
     if let window = policy.fastWindow {
-      let ceiling: Duration
+      let ceiling: CompatDuration
       if elapsed <= window {
         ceiling = min(policy.fastMaxDelay, policy.ceiling(beforeRetry: failures))
       } else {
@@ -305,7 +305,7 @@ nonisolated struct RetryBackoff: Equatable, Sendable {
 
   /// Whether to try again with no wait at all (the route is plainly back):
   /// a transient failure, within the window and the attempts.
-  mutating func decideNow(_ verdict: RetryVerdict, elapsed: Duration) -> Bool {
+  mutating func decideNow(_ verdict: RetryVerdict, elapsed: CompatDuration) -> Bool {
     guard case .transient = verdict else { return false }
     if let window = policy.retryWindow, elapsed >= window { return false }
     failures += 1
@@ -341,24 +341,24 @@ nonisolated struct RetryEnvironment: Sendable {
 nonisolated struct RetrySchedule: Sendable {
   private var backoff: RetryBackoff
   private let environment: RetryEnvironment
-  private let sleep: @Sendable (Duration) async throws -> Void
+  private let sleep: @Sendable (CompatDuration) async throws -> Void
   /// Starts a stopwatch. The clock is read only once something has failed.
-  private let startStopwatch: @Sendable () -> @Sendable () -> Duration
-  private var sinceFirstFailure: (@Sendable () -> Duration)?
+  private let startStopwatch: @Sendable () -> @Sendable () -> CompatDuration
+  private var sinceFirstFailure: (@Sendable () -> CompatDuration)?
   private let budget: RetryBudget?
 
   /// With a `budget`, the retry window is what's left of it when the first
   /// attempt fails, so time that attempt took counts too.
-  init(_ policy: RetryPolicy, clock: any Clock<Duration>, environment: RetryEnvironment = NetworkRetry.environment, budget: RetryBudget? = nil) {
+  init(_ policy: RetryPolicy, clock: any CompatClock<CompatDuration>, environment: RetryEnvironment = NetworkRetry.environment, budget: RetryBudget? = nil) {
     backoff = RetryBackoff(policy)
     self.budget = budget
     self.environment = environment
     (sleep, startStopwatch) = Self.bind(clock)
   }
 
-  private static func bind<C: Clock<Duration>>(
+  private static func bind<C: CompatClock<CompatDuration>>(
     _ clock: C
-  ) -> (@Sendable (Duration) async throws -> Void, @Sendable () -> @Sendable () -> Duration) {
+  ) -> (@Sendable (CompatDuration) async throws -> Void, @Sendable () -> @Sendable () -> CompatDuration) {
     (
       { try await clock.sleep(for: $0) },
       {
@@ -406,8 +406,8 @@ nonisolated struct RetrySchedule: Sendable {
 /// The wait between two attempts.
 nonisolated struct RetryPause: Sendable {
   enum Kind: Equatable, Sendable {
-    case sleep(Duration)
-    case network(Duration?)
+    case sleep(CompatDuration)
+    case network(CompatDuration?)
 
     var waitsForNetwork: Bool {
       if case .network = self { true } else { false }
@@ -415,7 +415,7 @@ nonisolated struct RetryPause: Sendable {
   }
 
   let kind: Kind
-  fileprivate let sleep: @Sendable (Duration) async throws -> Void
+  fileprivate let sleep: @Sendable (CompatDuration) async throws -> Void
   fileprivate let environment: RetryEnvironment
 
   /// Waits it out. False if cancelled, or the network didn't come back in time.
@@ -499,7 +499,7 @@ nonisolated enum NetworkRetry {
   /// test opts in, so a test that reaches the network fails fast.
   @TaskLocal static var policy: RetryPolicy?
   @TaskLocal static var environment: RetryEnvironment = .live
-  @TaskLocal static var clock: (any Clock<Duration>)?
+  @TaskLocal static var clock: (any CompatClock<CompatDuration>)?
   /// The latency budget of the operation this task belongs to (a voice
   /// tool call): every request made inside retries within what's left of
   /// it, so its steps share one window instead of taking one each.
@@ -538,12 +538,12 @@ nonisolated enum NetworkRetry {
     _ policy: RetryPolicy = NetworkRetry.currentPolicy,
     idempotency: RequestIdempotency,
     label: String? = nil,
-    clock: (any Clock<Duration>)? = nil,
+    clock: (any CompatClock<CompatDuration>)? = nil,
     environment: RetryEnvironment = NetworkRetry.environment,
     reachable: (@Sendable () async -> Void)? = nil,
     operation: (_ attempt: Int) async throws(OpenCodeClientError) -> Value
   ) async throws(OpenCodeClientError) -> Value {
-    let clock: any Clock<Duration> = clock ?? Self.clock ?? ContinuousClock()
+    let clock: any CompatClock<CompatDuration> = clock ?? Self.clock ?? CompatContinuousClock()
     var schedule = RetrySchedule(policy, clock: clock, environment: environment, budget: budget)
     var attempt = 0
     var mayHaveArrived = false
@@ -592,23 +592,23 @@ nonisolated enum NetworkRetry {
 /// given a short deadline, and skipped when it passes. An attempt already
 /// sent finishes or times out on its own: a mutation is never cut off midway.
 nonisolated struct RetryBudget: Sendable {
-  let total: Duration
-  private let elapsed: @Sendable () -> Duration
+  let total: CompatDuration
+  private let elapsed: @Sendable () -> CompatDuration
 
   /// Measured on `NetworkRetry.clock` when a test sets one, so the budget
   /// and the retries it bounds share a clock.
-  init(_ total: Duration, clock: (any Clock<Duration>)? = NetworkRetry.clock) {
+  init(_ total: CompatDuration, clock: (any CompatClock<CompatDuration>)? = NetworkRetry.clock) {
     self.total = total
-    let clock: any Clock<Duration> = clock ?? ContinuousClock()
+    let clock: any CompatClock<CompatDuration> = clock ?? CompatContinuousClock()
     elapsed = Self.stopwatch(clock)
   }
 
-  private static func stopwatch<C: Clock<Duration>>(_ clock: C) -> @Sendable () -> Duration {
+  private static func stopwatch<C: CompatClock<CompatDuration>>(_ clock: C) -> @Sendable () -> CompatDuration {
     let origin = clock.now
     return { origin.duration(to: clock.now) }
   }
 
-  var remaining: Duration { max(.zero, total - elapsed()) }
+  var remaining: CompatDuration { max(.zero, total - elapsed()) }
 
   /// The policy for a required step: the caller's, with its retry window cut
   /// to what's left. A loop that owns its retries (`.once`) is left alone.
@@ -654,7 +654,7 @@ nonisolated struct RetryBudget: Sendable {
   /// A step the operation can do without: sent once, nil if it fails or
   /// takes longer than `limit` (or what's left of the budget).
   func optional<T: Sendable>(
-    _ limit: Duration,
+    _ limit: CompatDuration,
     _ operation: @escaping @Sendable () async throws(OpenCodeClientError) -> T
   ) async -> T? {
     let limit = min(limit, remaining)
@@ -666,10 +666,10 @@ nonisolated struct RetryBudget: Sendable {
 
   /// The work's result, or nil if it takes longer than `limit` (wall time);
   /// the work is cancelled then.
-  static func bounded<Value: Sendable>(_ limit: Duration, _ work: @escaping @Sendable () async -> Value) async -> Value? {
+  static func bounded<Value: Sendable>(_ limit: CompatDuration, _ work: @escaping @Sendable () async -> Value) async -> Value? {
     await withTaskGroup(of: Value?.self) { group in
       group.addTask { await work() }
-      group.addTask { try? await Task.sleep(for: limit); return nil }
+      group.addTask { try? await CompatTask.sleep(for: limit); return nil }
       let first = await group.next() ?? nil
       group.cancelAll()
       return first

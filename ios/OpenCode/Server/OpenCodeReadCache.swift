@@ -5,8 +5,8 @@ actor OpenCodeReadCache {
   /// Long enough for the screens that open together to share one fetch,
   /// short enough that a provider or config change shows up the next time
   /// the model picker opens.
-  private static let modelCatalogLifetime: Duration = .seconds(30)
-  private var modelCatalogs: [String: (catalog: OpenCodeModelCatalog, storedAt: ContinuousClock.Instant)] = [:]
+  private static let modelCatalogLifetime: CompatDuration = .seconds(30)
+  private var modelCatalogs: [String: (catalog: OpenCodeModelCatalog, storedAt: CompatContinuousClock.Instant)] = [:]
 
   private var versions: [String: String] = [:]
 
@@ -38,9 +38,9 @@ actor OpenCodeReadCache {
   /// links (nil for a root) are kept for the app's lifetime: a Home refresh
   /// asks `/api/session/{id}` only about sessions it has never seen.
   private static let sessionParentLimit = 4_096
-  private static let missingSessionTTL: Duration = .seconds(5)
+  private static let missingSessionTTL: CompatDuration = .seconds(5)
   private var sessionParents: [String: [String: String?]] = [:]
-  private var missingSessions: [String: [String: ContinuousClock.Instant]] = [:]
+  private var missingSessions: [String: [String: CompatContinuousClock.Instant]] = [:]
 
   private struct InFlightSessionLookup {
     var id: UUID
@@ -70,13 +70,13 @@ actor OpenCodeReadCache {
     sessionParents[server, default: [:]][sessionID] = .some(parentID)
   }
 
-  func storeMissingSession(_ sessionID: String, for server: String, now: ContinuousClock.Instant = .now) {
+  func storeMissingSession(_ sessionID: String, for server: String, now: CompatContinuousClock.Instant = .now) {
     guard sessionParents[server]?[sessionID] == nil else { return }
     if missingSessions[server, default: [:]].count >= Self.sessionParentLimit { missingSessions[server] = [:] }
     missingSessions[server, default: [:]][sessionID] = now.advanced(by: Self.missingSessionTTL)
   }
 
-  func isSessionMissing(_ sessionID: String, for server: String, now: ContinuousClock.Instant = .now) -> Bool {
+  func isSessionMissing(_ sessionID: String, for server: String, now: CompatContinuousClock.Instant = .now) -> Bool {
     guard let expiresAt = missingSessions[server]?[sessionID] else { return false }
     if now < expiresAt { return true }
     missingSessions[server]?[sessionID] = nil

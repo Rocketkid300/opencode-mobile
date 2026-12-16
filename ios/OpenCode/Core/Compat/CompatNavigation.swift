@@ -6,7 +6,7 @@
 // `NavigationView` in `.stack` style, with programmatic pushes done
 // through `NavigationLink(isActive:)` instead of state-driven destinations.
 //
-// Typed stacks (`CompatNavigationStack<Path>`): on iOS 16+ the path binding
+// Typed stacks (`CompatNavigationStack(path:content:destination:)`): on iOS 16+ the path binding
 // and destination builder forward verbatim to `NavigationStack(path:)`.
 // On iOS 15 `LegacyTypedNavigationStack` drives a recursive chain of
 // invisible `NavigationLink(isActive:)` drivers (`CompatPushChain`): the
@@ -24,7 +24,7 @@
 // The `*Compat` modifiers at the end of this file cover the adjacent
 // toolbar/navigation modifiers upstream uses. Each forwards to the native
 // API at its availability (`toolbar(_:for:)` 16.0, `navigationSubtitle`
-// 16.0, `toolbarTitleMenu` 16.0, `toolbarBackground` 16.0,
+// 26.0, `toolbarTitleMenu` 16.0, `toolbarBackground` 16.0,
 // `toolbarColorScheme` 16.0, `containerBackground(_:for: .navigation)`
 // 18.0) and degrades below it (identity, or the noted equivalent).
 //
@@ -33,9 +33,13 @@
 import SwiftUI
 
 /// Replaces `NavigationStack { content }` where the app passes no path.
+///
+/// Overloaded with the typed `CompatNavigationStack(path:content:destination:)`
+/// below; Swift forbids a type and a function sharing this name, so both
+/// shapes are functions distinguished by their argument labels.
 @ViewBuilder
 public func CompatNavigationStack(
-  @ViewBuilder content: () -> some View
+  @ViewBuilder content: @escaping () -> some View
 ) -> some View {
   if #available(iOS 16.0, *) {
     NativeNavigationStack(content: content)
@@ -48,7 +52,7 @@ public func CompatNavigationStack(
 @available(iOS 16.0, *)
 private struct NativeNavigationStack<Content: View>: View {
   @ViewBuilder var content: () -> Content
-  var body: some View { NavigationStack(content: content) }
+  var body: some View { NavigationStack(root: content) }
 }
 
 /// Replaces `NavigationStack(path:)` with typed destinations
@@ -61,27 +65,16 @@ private struct NativeNavigationStack<Content: View>: View {
 ///   - destination: builder mapping each path value to its destination view
 ///     (the destinations upstream registers with
 ///     `.navigationDestination(for:)` inside its stack content, in 3 files).
-public struct CompatNavigationStack<Path: Hashable, Content: View, Destination: View>: View {
-  @Binding var path: [Path]
-  @ViewBuilder var content: () -> Content
-  @ViewBuilder var destination: (Path) -> Destination
-
-  public init(
-    path: Binding<[Path]>,
-    @ViewBuilder content: @escaping () -> Content,
-    @ViewBuilder destination: @escaping (Path) -> Destination
-  ) {
-    _path = path
-    self.content = content
-    self.destination = destination
-  }
-
-  public var body: some View {
-    if #available(iOS 16.0, *) {
-      NativeTypedNavigationStack(path: $path, content: content, destination: destination)
-    } else {
-      LegacyTypedNavigationStack(path: $path, content: content, destination: destination)
-    }
+@ViewBuilder
+public func CompatNavigationStack<Path: Hashable, Content: View, Destination: View>(
+  path: Binding<[Path]>,
+  @ViewBuilder content: @escaping () -> Content,
+  @ViewBuilder destination: @escaping (Path) -> Destination
+) -> some View {
+  if #available(iOS 16.0, *) {
+    NativeTypedNavigationStack(path: path, content: content, destination: destination)
+  } else {
+    LegacyTypedNavigationStack(path: path, content: content, destination: destination)
   }
 }
 
@@ -120,13 +113,13 @@ private struct CompatPushChain<Path: Hashable, Dest: View>: View {
 
   var body: some View {
     if path.indices.contains(level) {
+      // `destination:isActive:` takes the destination by value (the
+      // closure overload is `isActive:destination:`, reversed labels).
       NavigationLink(
-        destination: {
-          AnyView(
-            destination(path[level])
-              .background(CompatPushChain(path: $path, level: level + 1, destination: destination))
-          )
-        },
+        destination: AnyView(
+          destination(path[level])
+            .background(CompatPushChain(path: $path, level: level + 1, destination: destination))
+        ),
         isActive: binding(for: level)
       ) { EmptyView() }
       .hidden()
@@ -230,10 +223,11 @@ extension View {
     }
   }
 
-  /// Replaces `.navigationSubtitle(_:)` (iOS 16.0). Identity below 16.
+  /// Replaces `.navigationSubtitle(_:)` (iOS 26.0). Identity below 26 —
+  /// there is no equivalent, so the subtitle text is lost on 15–25.
   @ViewBuilder
   public func navigationSubtitleCompat(_ subtitle: String) -> some View {
-    if #available(iOS 16.0, *) {
+    if #available(iOS 26.0, *) {
       self.navigationSubtitle(subtitle)
     } else {
       self

@@ -398,6 +398,10 @@ final class AttachmentMenuAnchors {
   /// invariant across vertical keyboard travel so the photo sheet morph never
   /// invalidates on every keyboard frame.
   var buttonCenterXInMenu: CGFloat = 26
+  /// The named space's size (the session container), captured at the
+  /// `.coordinateSpace(name:)` site: `proxy.bounds(of:)` is iOS 17+, so
+  /// anchor samples read this below 17.
+  var viewportSize: CGSize = .zero
 }
 
 /// How the composer's anchors follow it while the photo sheet is over it.
@@ -478,7 +482,11 @@ private struct AttachmentMenuAnchor: ViewModifier {
 
   func body(content: Content) -> some View {
     content.onGeometryChangeCompat(for: AttachmentMenuAnchorSample.self) { [hold] proxy in
-      let viewport = proxy.bounds(of: .named(AttachmentMenuAnchors.space))?.size ?? .zero
+      let viewport: CGSize = if #available(iOS 17.0, *) {
+        proxy.bounds(of: .named(AttachmentMenuAnchors.space))?.size ?? anchors.viewportSize
+      } else {
+        anchors.viewportSize
+      }
       return AttachmentMenuAnchorSample(
         hold: hold,
         viewportWidth: viewport.width,

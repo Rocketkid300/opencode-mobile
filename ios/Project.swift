@@ -109,6 +109,9 @@ let openCodeShare = ExtensionTarget(
         "OpenCode/Core/Compat/CompatAudioPermission.swift",
         "OpenCode/Core/Compat/CompatNavigation.swift",
         "OpenCode/Core/Compat/CompatClock.swift",
+        // CompatLayout: CompatModifiers' <16 geometry lane references
+        // CompatBackgroundGeometryChangeModifier (device build 49846485868).
+        "OpenCode/Core/Compat/CompatLayout.swift",
     ],
     packages: [swiftAtomics.product(), swiftPerception.product()],
     entitlements: .file(

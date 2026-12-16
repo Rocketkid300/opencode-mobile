@@ -30,9 +30,21 @@ struct ShareView: View {
   @State private var foldLanded = false
   /// Bumped as each fold starts: only the latest one's landing counts.
   @State private var foldGeneration = 0
-  /// The mic's centre: x in `shareDictationSpace`, y up from the capsule's
+  /// The mic slot's and the dictation row's global frames, from which
+  /// `micAnchor` is derived. Named coordinate spaces are iOS 17+; the
+  /// global space is not, and subtracting the row's origin from the mic's
+  /// global frame reproduces the named-space reading exactly.
+  @State private var micGlobalFrame: CGRect?
+  @State private var messageBarGlobalFrame: CGRect?
+  /// The mic's centre: x from the capsule's leading edge, y up from its
   /// bottom edge, which stays put while the composer folds and unfolds.
-  @State private var micAnchor: CGPoint?
+  private var micAnchor: CGPoint? {
+    guard let micGlobalFrame, let messageBarGlobalFrame else { return nil }
+    return CGPoint(
+      x: micGlobalFrame.midX - messageBarGlobalFrame.minX,
+      y: messageBarGlobalFrame.height - (micGlobalFrame.midY - messageBarGlobalFrame.minY)
+    )
+  }
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   /// How far the centre of the field's last-line capitals sits above the
   /// field's bottom edge (measured at the default text size; scales with it).
@@ -247,7 +259,11 @@ struct ShareView: View {
       // Centre the last line's capitals on the controls when single-row.
       .padding(.bottom, max(26 - lastLineCapCentre, 4))
       // Hidden, not removed: the field keeps its focus and the keyboard stays.
-      .animation(rowFade) { $0.opacity(recording ? 0 : 1) }
+      // Pre-17 stand-in for the body-form animation modifier: the explicit
+      // opacity plus the same fade keyed on `recording`, the only change
+      // that drives it here (the field's own phase fade keeps its key).
+      .opacity(recording ? 0 : 1) // tap-target: ok the field stays mounted for focus and the keyboard; its touches gate on isMessageLocked inside and VoiceOver hides below
+      .animation(rowFade, value: recording)
       .accessibilityHidden(recording)
 
       HStack(alignment: .bottom, spacing: 2) {
@@ -257,10 +273,16 @@ struct ShareView: View {
             if !foldsControls { micButton.transition(.identity) }
           }
           .frame(width: 44, height: 44)
-          .onGeometryChange(for: CGPoint?.self) { proxy in
-            let frame = proxy.frame(in: .named(shareDictationSpace))
-            return proxy.bounds(of: .named(shareDictationSpace)).map { CGPoint(x: frame.midX, y: $0.height - frame.midY) }
-          } action: { micAnchor = $0 }
+          .background {
+            // Seed for the compat lane below: its iOS 16+ form treats the
+            // first value as a silent baseline (CompatModifiers), but the
+            // anchor must exist before the first hold. Fires on appear at
+            // every version; the global frame is available since iOS 13.
+            GeometryReader { proxy in
+              Color.clear.onAppear { micGlobalFrame = proxy.frame(in: .global) }
+            }
+          }
+          .onGeometryChangeCompat(for: CGRect.self) { $0.frame(in: .global) } action: { _, frame in micGlobalFrame = frame }
           .padding(.bottom, 4)
           .transition(glyphTransition)
         }
@@ -272,7 +294,9 @@ struct ShareView: View {
         .padding(.trailing, 4)
         .transition(glyphTransition)
       }
-      .animation(rowFade) { $0.opacity(recording ? 0 : 1) }
+      // Same pre-17 stand-in as the field's row above.
+      .opacity(recording ? 0 : 1) // tap-target: ok the mic keeps its slot and owns the touch while held under the bar; VoiceOver hides below
+      .animation(rowFade, value: recording)
       .accessibilityHidden(recording)
     }
     // Folded, the row keeps its own height and the glass clips what's above.
@@ -283,6 +307,7 @@ struct ShareView: View {
         ShareDictationScopeBar(
           pose: dictationPose(bar),
           micX: micAnchor?.x,
+          containerMinX: messageBarGlobalFrame?.minX ?? 0,
           canSend: bar.canSend,
           isActive: model.isHostActive,
           onCancel: { model.dictation.cancel() },
@@ -308,7 +333,15 @@ struct ShareView: View {
           .transition(ShareDictationBarTransition.appearing(reducedMotion: reduceMotion))
       }
     }
-    .coordinateSpace(.named(shareDictationSpace))
+    .background {
+      // The row's global frame, for `micAnchor`: the named-space origin and
+      // height it replaces, read in the global space instead (iOS 13+).
+      GeometryReader { proxy in
+        Color.clear
+          .onAppear { messageBarGlobalFrame = proxy.frame(in: .global) }
+          .onChange(of: proxy.frame(in: .global)) { _, frame in messageBarGlobalFrame = frame }
+      }
+    }
     .onChange(of: liveBar) { _, bar in
       if let bar {
         leavingBar = bar

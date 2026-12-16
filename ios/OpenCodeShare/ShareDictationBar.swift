@@ -7,8 +7,9 @@ import SwiftUI
 // views read `Motion`'s tunables and `SessionFeature`'s state, which this
 // extension doesn't compile; keep the two in step.
 
-/// The named space the mic, the bar, and its hold layer share.
-let shareDictationSpace = "share-dictation-row"
+/// Named coordinate spaces are iOS 17+; the mic, bar, and hold layer share
+/// the message-bar container's space instead, derived from global frames
+/// (see ShareView's `micAnchor`).
 
 /// What the bar draws of a recording, kept as it was while the bar fades
 /// out (the controller is idle by then).
@@ -60,8 +61,11 @@ struct ShareDictationPose: Equatable {
 /// locked, Stop and Send fade and scale in where the mic and Send were.
 struct ShareDictationScopeBar: View {
   let pose: ShareDictationPose
-  /// The mic's centre, in `shareDictationSpace`.
+  /// The mic's centre x, relative to the message-bar container's leading edge.
   let micX: CGFloat?
+  /// The container's global minX, so the bar's global frame converts back
+  /// to the container space `micX` lives in.
+  var containerMinX: CGFloat = 0
   let canSend: Bool
   var isActive = true
   let onCancel: () -> Void
@@ -145,7 +149,7 @@ struct ShareDictationScopeBar: View {
         mode: .dictation(
           leadingInset: DictationHoldGeometry.scopeLeadingInset(holding: p.isHolding),
           trailingInset: DictationHoldGeometry.scopeTrailingInset(
-            holding: p.isHolding, micCenterX: micX.flatMap { barFrame == .zero ? nil : $0 - barFrame.minX }, barWidth: barFrame.width, follow: p.follow,
+            holding: p.isHolding, micCenterX: micX.flatMap { barFrame == .zero ? nil : $0 - (barFrame.minX - containerMinX) }, barWidth: barFrame.width, follow: p.follow,
             spacing: ShareDictationPose.spacing
           )
         ),
@@ -158,7 +162,14 @@ struct ShareDictationScopeBar: View {
       .accessibilityHidden(true)
     }
     .accessibilityElement(children: .contain)
-    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(shareDictationSpace)) } action: { barFrame = $0 }
+    // Global frame (named spaces are iOS 17+); seeded on appear because the
+    // compat shim's ≥16 lane treats the first value as a silent baseline.
+    .background {
+      GeometryReader { proxy in
+        Color.clear.onAppear { barFrame = proxy.frame(in: .global) }
+      }
+    }
+    .onGeometryChangeCompat(for: CGRect.self) { $0.frame(in: .global) } action: { _, frame in barFrame = frame }
     // While the finger is still down the mic underneath owns the touch, so
     // a hold or slide is never interrupted when this mounts.
     .allowsHitTesting(p.isLocked)
@@ -254,8 +265,8 @@ private struct ShareDictationLockedReveal: ViewModifier {
 /// finger and the lock target above it. Purely visual; the mic owns the touch.
 struct ShareDictationHoldLayer: View {
   let pose: ShareDictationPose
-  /// The mic's centre: x in `shareDictationSpace`, y up from the capsule's
-  /// bottom edge, where this layer's bottom sits.
+  /// The mic's centre: x relative to the message-bar container's leading
+  /// edge, y up from the capsule's bottom edge, where this layer's bottom sits.
   let micAnchor: CGPoint?
   var isActive = true
 

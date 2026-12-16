@@ -346,7 +346,7 @@ private struct FolderRouteLink<Label: View, Destination: View>: View {
     if #available(iOS 16.0, *) {
       NavigationLink(value: route) { label() }
     } else {
-      NavigationLink(destination: { destination() }, isActive: $isActive) { label() }
+      NavigationLink(destination: destination(), isActive: $isActive) { label() }
     }
   }
 }

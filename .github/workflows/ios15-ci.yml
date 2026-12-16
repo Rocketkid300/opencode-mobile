@@ -87,6 +87,16 @@ jobs:
           swift --version
           xcrun simctl list runtimes | grep -i ios || true
 
+      - name: Download Metal Toolchain (if absent)
+        run: |
+          # Xcode 26 images on hosted runners omit the Metal Toolchain
+          # component; the app's .metal shaders fail with "cannot execute
+          # tool 'metal' due to missing Metal Toolchain" (run 49728348575).
+          if ! xcrun --find metal >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          xcrun --find metal
+
       - name: Generate project
         working-directory: ios
         run: scripts/ensure-project.sh
@@ -133,6 +143,16 @@ jobs:
           sudo xcode-select -s "$app"
           xcodebuild -version
 
+      - name: Download Metal Toolchain (if absent)
+        run: |
+          # Xcode 26 images on hosted runners omit the Metal Toolchain
+          # component; the app's .metal shaders fail with "cannot execute
+          # tool 'metal' due to missing Metal Toolchain" (run 49728348575).
+          if ! xcrun --find metal >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          xcrun --find metal
+
       - name: Generate project
         working-directory: ios
         run: scripts/ensure-project.sh
@@ -177,6 +197,16 @@ jobs:
           test -n "$app" || { echo "no Xcode 26.x on this runner"; exit 1; }
           sudo xcode-select -s "$app"
           xcodebuild -version
+
+      - name: Download Metal Toolchain (if absent)
+        run: |
+          # Xcode 26 images on hosted runners omit the Metal Toolchain
+          # component; the app's .metal shaders fail with "cannot execute
+          # tool 'metal' due to missing Metal Toolchain" (run 49728348575).
+          if ! xcrun --find metal >/dev/null 2>&1; then
+            xcodebuild -downloadComponent MetalToolchain
+          fi
+          xcrun --find metal
 
       - name: Generate project
         working-directory: ios

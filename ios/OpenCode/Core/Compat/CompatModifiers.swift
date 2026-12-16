@@ -132,6 +132,50 @@ extension View {
   }
 }
 
+// MARK: - onChange(of:initial:_:) shadow (iOS 17+; ~200 call sites)
+
+/// The two-parameter `onChange` (old/new values, optional initial fire) is
+/// iOS 17+. This module-local shadow has the SDK's exact signature, so it
+/// wins over the imported one at the iOS 15/16 floor; the one-parameter
+/// (new-value) form still resolves to the SDK's deprecated perform API at
+/// its few call sites. Previous-value tracking lives in the modifier's
+/// `@State`; `initial: true` fires once on appear with (value, value),
+/// matching the native contract. First CI diagnostics: run 49735693787.
+private struct OnChangeCompatModifier<Value: Equatable>: ViewModifier {
+  var value: Value
+  var initial: Bool
+  var action: (Value, Value) -> Void
+
+  @State private var previous: Value?
+
+  func body(content: Content) -> some View {
+    content
+      .onAppear {
+        if previous == nil {
+          previous = value
+          if initial { action(value, value) }
+        }
+      }
+      // Deprecated single-parameter perform API (iOS 14+): the new value.
+      .onChange(of: value) { newValue in
+        if let previous, previous != newValue {
+          action(previous, newValue)
+        }
+        previous = newValue
+      }
+  }
+}
+
+extension View {
+  public func onChange<Value: Equatable>(
+    of value: Value,
+    initial: Bool = false,
+    _ action: @escaping (_ oldValue: Value, _ newValue: Value) -> Void
+  ) -> some View {
+    modifier(OnChangeCompatModifier(value: value, initial: initial, action: action))
+  }
+}
+
 // MARK: - Audit 2026-12-16 additions (surfaces the first census missed)
 
 /// Two-parameter `onGeometryChange` (old/new values) is iOS 18+; the

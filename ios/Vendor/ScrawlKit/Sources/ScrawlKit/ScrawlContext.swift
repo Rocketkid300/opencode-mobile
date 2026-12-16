@@ -40,7 +40,7 @@
     func body(content: Content) -> some View {
       content
         .onAppear { ScrawlAppContext.shared.setScreen(name, token: token, promote: true) }
-        .onChange(of: name) { _, name in
+        .onChange(of: name) { name in
           ScrawlAppContext.shared.setScreen(name, token: token, promote: false)
         }
         .onDisappear { ScrawlAppContext.shared.setScreen(nil, token: token, promote: false) }
@@ -51,16 +51,25 @@
     let key: String
     let value: String?
     @State private var token = UUID()
+    @State private var previousKey: String?
 
     func body(content: Content) -> some View {
       content
-        .onAppear { ScrawlAppContext.shared.setContext(key, value, token: token, promote: true) }
-        .onChange(of: value) { _, value in
+        .onAppear {
+          previousKey = key
+          ScrawlAppContext.shared.setContext(key, value, token: token, promote: true)
+        }
+        .onChange(of: value) { value in
           ScrawlAppContext.shared.setContext(key, value, token: token, promote: false)
         }
-        .onChange(of: key) { old, key in
-          ScrawlAppContext.shared.setContext(old, nil, token: token, promote: false)
-          ScrawlAppContext.shared.setContext(key, value, token: token, promote: true)
+        // Single-parameter onChange: the two-parameter form is iOS 17+;
+        // the outgoing key comes from @State instead (iOS 15/16 backport).
+        .onChange(of: key) { newKey in
+          if let previousKey {
+            ScrawlAppContext.shared.setContext(previousKey, nil, token: token, promote: false)
+          }
+          previousKey = newKey
+          ScrawlAppContext.shared.setContext(newKey, value, token: token, promote: true)
         }
         .onDisappear { ScrawlAppContext.shared.setContext(key, nil, token: token, promote: false) }
     }

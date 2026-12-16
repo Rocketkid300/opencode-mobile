@@ -162,7 +162,7 @@
             .accessibilityHidden(geometry.bubbleOpacity < 0.3)
         }
       }
-      .onChange(of: dotPress) { _, press in
+      .onChange(of: dotPress) { press in
         actions.holdChanged(press == .holding)
         if press == .idle { actions.gripFinished() }
       }
@@ -1187,11 +1187,11 @@
 
     func path(in _: CGRect) -> Path {
       let body = geometry.body
-      var path = Self.capsule(body)
-      guard let bubble = geometry.bubble else { return path }
-      path = path.union(Self.capsule(bubble))
+      var parts = [Self.capsule(body)]
+      guard let bubble = geometry.bubble else { return parts[0] }
+      parts.append(Self.capsule(bubble))
       let gap = geometry.bubbleGap
-      guard gap < Metrics.neckReach, gap > -Double(bubble.height) else { return path }
+      guard gap < Metrics.neckReach, gap > -Double(bubble.height) else { return Self.combined(parts) }
       let reach = min(max(1 - gap / Metrics.neckReach, 0), 1)
       let bubbleRadius = min(bubble.width, bubble.height) / 2
       let bodyRadius = body.width / 2
@@ -1210,8 +1210,20 @@
       let neck = dir > 0
         ? Self.neck(from: bubbleCap, to: bodyCap, half: half)
         : Self.neck(from: bodyCap, to: bubbleCap, half: half)
-      if let neck { path = path.union(neck) }
-      return path
+      if let neck { parts.append(neck) }
+      return Self.combined(parts)
+    }
+
+    /// `Path.union` is iOS 17+. This combines the subpaths into one
+    /// CGPath; overlaps fill with the nonzero rule instead of a true
+    /// union, so translucent fills double-darken where shapes overlap
+    /// (the metaball neck). Dev-overlay only; see IOS15_AUDIT_2026-12-16.
+    private static func combined(_ paths: [Path]) -> Path {
+      let cgPath = CGMutablePath()
+      for path in paths {
+        cgPath.addPath(path.cgPath)
+      }
+      return Path(cgPath)
     }
 
     private struct Cap {
@@ -1263,15 +1275,22 @@
             .rotationEffect(.degrees(-90))
             .accessibilityLabel(Self.spoken(elapsed))
         }
-        Circle()
-          .fill(Color.scrawlRed)
-          .frame(width: 8, height: 8)
-          .phaseAnimator(reduceMotion ? [true] : [true, false]) { dot, bright in
-            dot.scaleEffect(bright ? 1 : 0.78).opacity(bright ? 1 : 0.55)
-          } animation: { _ in
-            .easeInOut(duration: 1)
+        Group {
+          if #available(iOS 17.0, *) {
+            Circle()
+              .phaseAnimator(reduceMotion ? [true] : [true, false]) { dot, bright in
+                dot.scaleEffect(bright ? 1 : 0.78).opacity(bright ? 1 : 0.55)
+              } animation: { _ in
+                .easeInOut(duration: 1)
+              }
+          } else {
+            // phaseAnimator is iOS 17+; pre-17 the dot rests at full size.
+            Circle()
           }
-          .accessibilityHidden(true)
+        }
+        .fill(Color.scrawlRed)
+        .frame(width: 8, height: 8)
+        .accessibilityHidden(true)
       }
       .frame(width: 18, height: 18)
       .accessibilityElement(children: .combine)
@@ -1365,7 +1384,7 @@
         let rest = area.center(side: side, position: position)
         ScrawlStrip(model: liquid, actions: placed(actions, in: area), glass: glass)
           .onAppear { liquid.rest(at: rest, animated: false) }
-          .onChange(of: rest) { _, rest in liquid.rest(at: rest, animated: true) }
+          .onChange(of: rest) { rest in liquid.rest(at: rest, animated: true) }
       }
       .ignoresSafeArea(.keyboard)
       .onAppear {
@@ -1376,8 +1395,8 @@
         isReady = true
         liquid.apply(latest)
       }
-      .onChange(of: notice) { _, notice in liquid.setNotice(notice) }
-      .onChange(of: mode) { _, next in
+      .onChange(of: notice) { notice in liquid.setNotice(notice) }
+      .onChange(of: mode) { next in
         latest = next
         if isReady { liquid.apply(next) }
         if next?.phase != .recording {
@@ -1385,8 +1404,8 @@
           isDragging = false
         }
       }
-      .onChange(of: side) { _, side in liquid.side = side }
-      .onChange(of: reduceMotion) { _, reduce in liquid.reduceMotion = reduce }
+      .onChange(of: side) { side in liquid.side = side }
+      .onChange(of: reduceMotion) { reduce in liquid.reduceMotion = reduce }
       .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
         keyboardTop = (note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect)?.minY
       }

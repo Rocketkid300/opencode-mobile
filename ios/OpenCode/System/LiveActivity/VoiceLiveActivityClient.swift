@@ -576,7 +576,11 @@ extension Activity where Attributes.ContentState: Sendable {
     staleDate: Date = LiveVoiceActivity.staleDate()
   ) async {
     guard let activity = find(id: id) else { return }
-    await updateCompat(activity, content, staleDate: staleDate)
+    if #available(iOS 16.2, *) {
+      await activity.update(ActivityContent(state: content, staleDate: staleDate))
+    } else {
+      await activity.update(using: content)
+    }
   }
 
   /// Updates the activity if it still shows, with one look-up; false when
@@ -587,13 +591,21 @@ extension Activity where Attributes.ContentState: Sendable {
     staleDate: Date = LiveVoiceActivity.staleDate()
   ) async -> Bool {
     guard let activity = find(id: id), LiveVoiceActivity.State(activity.activityState).isShowing else { return false }
-    await updateCompat(activity, content, staleDate: staleDate)
+    if #available(iOS 16.2, *) {
+      await activity.update(ActivityContent(state: content, staleDate: staleDate))
+    } else {
+      await activity.update(using: content)
+    }
     return true
   }
 
     nonisolated static func end(id: String, _ content: Attributes.ContentState) async {
     guard let activity = find(id: id) else { return }
-    await endCompat(activity, content, dismissalPolicy: .immediate)
+    if #available(iOS 16.2, *) {
+      await activity.end(ActivityContent(state: content, staleDate: nil), dismissalPolicy: .immediate)
+    } else {
+      await activity.end(using: content, dismissalPolicy: .immediate)
+    }
   }
 }
 

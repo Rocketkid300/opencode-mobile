@@ -32,17 +32,14 @@ nonisolated enum VoiceCallCommand: Equatable, Sendable {
 extension Activity where Attributes.ContentState: Sendable {
   nonisolated static func endAll() async {
     for activity in activities {
-      await endCompat(activity, activity.currentState, dismissalPolicy: .immediate)
-    }
-  }
-
-  /// The current content state across API generations (`content.state` is
-  /// iOS 16.2+; `contentState` is the iOS 16.1 spelling).
-  nonisolated var currentState: Attributes.ContentState {
-    if #available(iOS 16.2, *) {
-      content.state
-    } else {
-      contentState
+      // Inlined rather than a helper: sending an Activity parameter across
+      // a function boundary into an async call is a strict-concurrency
+      // error (runs 49711284791/49713216513); a local merges regions.
+      if #available(iOS 16.2, *) {
+        await activity.end(ActivityContent(state: activity.content.state, staleDate: nil), dismissalPolicy: .immediate)
+      } else {
+        await activity.end(using: activity.contentState, dismissalPolicy: .immediate)
+      }
     }
   }
 
@@ -60,37 +57,9 @@ extension Activity where Attributes.ContentState: Sendable {
     return try request(attributes: attributes, contentState: state, pushType: nil)
   }
 
-  /// `update(using:)` (iOS 16.1) behind the iOS 16.2 `ActivityContent` form.
-  /// Static, taking the activity as a parameter: an instance method's
-  /// `self` is a disconnected region and sending it across the await is a
-  /// strict-concurrency error (run 49711284791), while a parameter/local
-  /// activity merges regions like the upstream call sites.
-  nonisolated static func updateCompat(
-    _ activity: Activity<Attributes>,
-    _ state: Attributes.ContentState,
-    staleDate: Date?
-  ) async {
-    if #available(iOS 16.2, *) {
-      await activity.update(ActivityContent(state: state, staleDate: staleDate))
-    } else {
-      await activity.update(using: state)
-    }
-  }
-
-  /// `end(using:dismissalPolicy:)` (iOS 16.1) behind the iOS 16.2
-  /// `ActivityContent` form. A stale date is meaningless on the ending
-  /// content at either generation and is dropped below 16.2.
-  nonisolated static func endCompat(
-    _ activity: Activity<Attributes>,
-    _ state: Attributes.ContentState,
-    dismissalPolicy: ActivityUIDismissalPolicy
-  ) async {
-    if #available(iOS 16.2, *) {
-      await activity.end(ActivityContent(state: state, staleDate: nil), dismissalPolicy: dismissalPolicy)
-    } else {
-      await activity.end(using: state, dismissalPolicy: dismissalPolicy)
-    }
-  }
+  // update(using:) / end(using:dismissalPolicy:) (iOS 16.1) are inlined at
+  // their call sites behind #available(iOS 16.2) instead of helpers: see
+  // endAll above for the region-analysis reason.
 }
 
 /// Carries Live Activity button taps from the intents (which run in the app's

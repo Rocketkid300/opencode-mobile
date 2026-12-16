@@ -287,7 +287,11 @@ final class LiveSessionActivity {
       isDeclined = true
       let dismissal = Date().addingTimeInterval(Self.settledLinger)
       if let activity = System.find(id: id) {
-        await System.endCompat(activity, content, dismissalPolicy: .after(dismissal))
+        if #available(iOS 16.2, *) {
+          await activity.end(ActivityContent(state: content, staleDate: dismissal), dismissalPolicy: .after(dismissal))
+        } else {
+          await activity.end(using: content, dismissalPolicy: .after(dismissal))
+        }
       }
       record("session_activity_ended", "id=\(id) phase=\(content.phase.rawValue)")
     }

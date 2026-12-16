@@ -119,13 +119,13 @@ nonisolated final class LiveActivityCommands<Command: Sendable>: Sendable {
 }
 
 @available(iOS 16.1, *)
-private enum LiveVoiceCallCommands {
+private nonisolated enum LiveVoiceCallCommands {
   static let instance = LiveActivityCommands<VoiceCallCommand>(
     endActivities: Activity<VoiceCallActivityAttributes>.endAll
   )
 }
 
-private enum FallbackVoiceCallCommands {
+private nonisolated enum FallbackVoiceCallCommands {
   static let instance = LiveActivityCommands<VoiceCallCommand>()
 }
 

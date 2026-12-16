@@ -45,13 +45,13 @@ nonisolated enum DictationCommand: Equatable, Sendable {
 }
 
 @available(iOS 16.1, *)
-private enum LiveDictationCommands {
+private nonisolated enum LiveDictationCommands {
   static let instance = LiveActivityCommands<DictationCommand>(
     endActivities: Activity<DictationActivityAttributes>.endAll
   )
 }
 
-private enum FallbackDictationCommands {
+private nonisolated enum FallbackDictationCommands {
   static let instance = LiveActivityCommands<DictationCommand>()
 }
 

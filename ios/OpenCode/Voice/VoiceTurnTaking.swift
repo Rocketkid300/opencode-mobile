@@ -12,7 +12,7 @@ import Foundation
 nonisolated struct VoiceTurnTaking: Equatable, Sendable {
   /// How long to wait for server VAD to answer the user's turn before asking
   /// for an owed reply ourselves.
-  static let serverReplyGrace: Duration = .milliseconds(1_500)
+  static let serverReplyGrace: CompatDuration = .milliseconds(1_500)
 
   private(set) var userSpeaking = false
   /// A response is generating, or one we asked for hasn't been confirmed yet.

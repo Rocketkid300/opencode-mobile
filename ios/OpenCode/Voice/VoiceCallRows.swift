@@ -188,7 +188,7 @@ final class VoiceCallRowsPanel {
   static let open = Animation.spring(duration: 0.46, bounce: 0.16)
   static let close = Animation.spring(duration: 0.34, bounce: 0)
   /// Past the fold, so a leaving row is gone only once it's covered.
-  static let linger = Duration.seconds(0.6)
+  static let linger = CompatDuration.seconds(0.6)
 
   func update(_ rows: VoiceCallRows, reduceMotion: Bool) {
     live = rows
@@ -242,7 +242,7 @@ final class VoiceCallRowsPanel {
     }
     dropTask?.cancel()
     dropTask = Task { @MainActor [weak self] in
-      try? await Task.sleep(for: Self.linger)
+      try? await CompatTask.sleep(for: Self.linger)
       guard let self, !Task.isCancelled else { return }
       shown.drop(missingFrom: live)
       if shown.track == nil {

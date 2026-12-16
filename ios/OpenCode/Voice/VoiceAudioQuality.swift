@@ -8,14 +8,14 @@ import Foundation
 /// pace, and the audio route (Bluetooth hands-free is narrowband and sounds
 /// like a phone line).
 nonisolated final class VoiceAudioQuality: Sendable {
-  static let window: Duration = .seconds(5)
+  static let window: CompatDuration = .seconds(5)
 
   private struct State {
-    var windowStart = ContinuousClock.now
+    var windowStart = CompatContinuousClock.now
     // Assistant audio
     var received = 0
     var receivedMilliseconds = 0.0
-    var lastArrival: ContinuousClock.Instant?
+    var lastArrival: CompatContinuousClock.Instant?
     var arrivalGaps: [Double] = []
     /// Runs the player's timeline shows starved mid-speech (`PlaybackScheduler`).
     var dropouts = 0
@@ -25,7 +25,7 @@ nonisolated final class VoiceAudioQuality: Sendable {
     // Microphone
     var captured = 0
     var captureDropped = 0
-    var lastCapture: ContinuousClock.Instant?
+    var lastCapture: CompatContinuousClock.Instant?
     var captureGaps: [Double] = []
     var sendMilliseconds: [Double] = []
     // Totals for the call
@@ -37,7 +37,7 @@ nonisolated final class VoiceAudioQuality: Sendable {
 
   /// One assistant chunk arrived and was scheduled with `queued` already waiting.
   func assistantArrived(milliseconds: Double, queuedBefore: Double) {
-    let now = ContinuousClock.now
+    let now = CompatContinuousClock.now
     state.withLock { s in
       if let last = s.lastArrival { s.arrivalGaps.append(Self.ms(now - last)) }
       s.lastArrival = now
@@ -71,7 +71,7 @@ nonisolated final class VoiceAudioQuality: Sendable {
   }
 
   func captured(dropped: Bool) {
-    let now = ContinuousClock.now
+    let now = CompatContinuousClock.now
     state.withLock { s in
       if let last = s.lastCapture { s.captureGaps.append(Self.ms(now - last)) }
       s.lastCapture = now
@@ -81,7 +81,7 @@ nonisolated final class VoiceAudioQuality: Sendable {
   }
 
   /// How long one microphone chunk took to hand to the socket.
-  func sent(after duration: Duration) {
+  func sent(after duration: CompatDuration) {
     state.withLock { s in s.sendMilliseconds.append(Self.ms(duration)) }
   }
 
@@ -105,7 +105,7 @@ nonisolated final class VoiceAudioQuality: Sendable {
         parts.append("pre-roll \(Int(preroll)) ms")
       }
       if s.captured > 0 {
-        let expected = Int(Self.ms(ContinuousClock.now - s.windowStart) / 100)
+        let expected = Int(Self.ms(CompatContinuousClock.now - s.windowStart) / 100)
         parts.append("mic out: \(s.captured)/\(expected) chunks, dropped \(s.captureDropped), gap p95/max \(Self.pct(s.captureGaps, 0.95))/\(Self.pct(s.captureGaps, 1)) ms")
       }
       if !s.sendMilliseconds.isEmpty {
@@ -137,7 +137,7 @@ nonisolated final class VoiceAudioQuality: Sendable {
     ].compactMap(\.self).joined(separator: " · ")
   }
 
-  private static func ms(_ duration: Duration) -> Double {
+  private static func ms(_ duration: CompatDuration) -> Double {
     Double(duration.components.seconds) * 1_000 + Double(duration.components.attoseconds) / 1e15
   }
 

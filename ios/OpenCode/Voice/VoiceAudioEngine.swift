@@ -149,8 +149,8 @@ actor VoiceAudioEngine {
     enableAdvancedDucking: true,
     duckingLevel: .min
   )
-  /// Duration of the playback gain ramp when moving receiver → speaker.
-  nonisolated static let speakerRampDuration: Duration = .milliseconds(280)
+  /// CompatDuration of the playback gain ramp when moving receiver → speaker.
+  nonisolated static let speakerRampDuration: CompatDuration = .milliseconds(280)
   /// Initial playback gain at the start of a receiver → speaker transition.
   nonisolated static let speakerRampStartVolume: Float = 0.15
   nonisolated static let speakerRampSteps = 7
@@ -173,7 +173,7 @@ actor VoiceAudioEngine {
   private let id = UUID()
   private nonisolated let audioHolder: AudioSessionOwner.Holder
   private var generation = 0
-  private let clock: any Clock<Duration>
+  private let clock: any CompatClock<CompatDuration>
   private let customSession: (any VoiceAudioSessionControlling)?
   private let session: any VoiceAudioSessionControlling
   private let note: @Sendable (VoiceCallLog.Note.Kind, String) -> Void
@@ -237,7 +237,7 @@ actor VoiceAudioEngine {
   init(
     atEar: Bool = false,
     demo: Bool = VoiceAudioDemoMode.isEnabled,
-    clock: any Clock<Duration> = ContinuousClock(),
+    clock: any CompatClock<CompatDuration> = CompatContinuousClock(),
     session: (any VoiceAudioSessionControlling)? = nil,
     owner: AudioSessionOwner? = nil,
     claimSession: @escaping @Sendable () -> Int = AudioSessionGeneration.bump,
@@ -342,7 +342,7 @@ actor VoiceAudioEngine {
         // wedged stop cannot retain shared activation past this deadline.
         if self.customSession == nil {
           Task {
-            try? await Task.sleep(for: CallAudioTeardown.deadline)
+            try? await CompatTask.sleep(for: CallAudioTeardown.deadline)
             audioHolder.release()
           }
         } else {
@@ -392,7 +392,7 @@ actor VoiceAudioEngine {
     let note = note
     qualityTask = Task {
       while !Task.isCancelled {
-        try? await Task.sleep(for: VoiceAudioQuality.window)
+        try? await CompatTask.sleep(for: VoiceAudioQuality.window)
         guard !Task.isCancelled else { return }
         if let window = quality.takeWindow() {
           note(.audio, (window.problem ? "⚠︎ " : "") + window.text)
@@ -501,7 +501,7 @@ actor VoiceAudioEngine {
   private func waitForUsableHardware() async throws {
     guard let problem = hardwareProblem() else { return }
     note(.audio, "⚠︎ Audio hardware not ready (\(problem)); retrying · " + session.routeDescription)
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     if let problem = hardwareProblem() {
       note(.audio, "⚠︎ Audio hardware unavailable (\(problem)) · " + session.routeDescription)
       throw VoiceAudioError.formatUnavailable
@@ -575,7 +575,7 @@ actor VoiceAudioEngine {
     let continuation = captureContinuation
     let quality = quality
     labInputTask = Task.detached(priority: .userInitiated) {
-      let clock = ContinuousClock()
+      let clock = CompatContinuousClock()
       let start = clock.now
       let chunkBytes = PCM.chunkFrames * 2
       let chunkSeconds = Double(PCM.chunkFrames) / PCM.sampleRate
@@ -638,7 +638,7 @@ actor VoiceAudioEngine {
     guard loopPlayer.isPlaying else { return }
     let steps = 6
     for step in 1...steps {
-      try? await Task.sleep(for: .seconds(VoiceCallSounds.loopRelease / Double(steps)))
+      try? await CompatTask.sleep(for: .seconds(VoiceCallSounds.loopRelease / Double(steps)))
       guard loopSamples == nil else { return }
       loopPlayer.volume = 1 - Float(step) / Float(steps)
     }
@@ -912,14 +912,14 @@ actor VoiceAudioEngine {
     AudioSessionGeneration.onNext(after: generation) { [weak self] in
       Task { await self?.finishStop() }
     }
-    let tail = Duration.seconds(VoiceCallSoundBank.endTailWait(for: endSamples))
+    let tail = CompatDuration.seconds(VoiceCallSoundBank.endTailWait(for: endSamples))
     Task { await teardown.run(tail: tail) }
   }
 
   /// The live hang-up's order: tail, haptic engine, then the session.
   private var teardown: CallAudioTeardown {
     CallAudioTeardown(
-      sleep: { try? await Task.sleep(for: $0) },
+      sleep: { try? await CompatTask.sleep(for: $0) },
       finishTail: { [weak self] in await self?.finishStop() },
       finishHaptics: { await LiveHaptics.shared.finishVoice() },
       release: { [audioHolder] in audioHolder.release() }
@@ -1154,15 +1154,15 @@ actor VoiceAudioEngine {
 nonisolated struct CallAudioTeardown: Sendable {
   /// The stop closure's backstop for a wedged `stop()`: past the longest
   /// tail (about 0.9 s) plus the haptic engine's finish (under 1 s).
-  static let deadline: Duration = .seconds(3)
+  static let deadline: CompatDuration = .seconds(3)
 
-  var sleep: @Sendable (Duration) async -> Void
+  var sleep: @Sendable (CompatDuration) async -> Void
   var finishTail: @Sendable () async -> Void
   var finishHaptics: @Sendable () async -> Void
   var release: @Sendable () -> Void
 
   /// `tail` is how long the end cue plays; `nil` when none played.
-  func run(tail: Duration?) async {
+  func run(tail: CompatDuration?) async {
     if let tail { await sleep(tail) }
     await finishTail()
     await sleep(tail == nil ? .milliseconds(500) : .milliseconds(250))

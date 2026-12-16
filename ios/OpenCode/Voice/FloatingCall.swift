@@ -805,7 +805,7 @@ private struct FloatingCallSurface: View {
           let scenes: [FloatingCallScene] = [.idle, .listening, .thinking, .agentSpeaking, .bothSpeaking, .needsInput]
           for scene in scenes {
             center.scene = scene
-            try? await Task.sleep(for: .seconds(2.5))
+            try? await CompatTask.sleep(for: .seconds(2.5))
           }
         }
       }
@@ -819,7 +819,7 @@ private struct FloatingCallSurface: View {
     }
     mountTask = Task { @MainActor in
       // After the break-out has landed, while the orb just rests.
-      try? await Task.sleep(for: .seconds(1.2))
+      try? await CompatTask.sleep(for: .seconds(1.2))
       guard !Task.isCancelled else { return }
       bloomMounted = true
     }
@@ -946,7 +946,7 @@ private struct FloatingCallSurface: View {
     withAnimation(Motion.microIn.animation(reduceMotion: reduceMotion)) { tagText = text }
     tagTask = Task { @MainActor in
       // motion-allow: sleep-visual-timer -- how long the tag stays up to be read
-      try? await Task.sleep(for: .seconds(2.2))
+      try? await CompatTask.sleep(for: .seconds(2.2))
       guard !Task.isCancelled else { return }
       hideTag()
     }

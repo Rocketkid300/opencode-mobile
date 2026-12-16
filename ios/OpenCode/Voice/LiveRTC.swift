@@ -22,10 +22,10 @@ nonisolated enum LiveRTC {
   /// The pre-negotiated event channel's id (WARP: no DCEP round trip).
   static let dataChannelID: Int32 = 4
   /// From the answer to an open event channel (ICE, DTLS, SCTP).
-  static let connectLimit: Duration = .seconds(8)
+  static let connectLimit: CompatDuration = .seconds(8)
   /// A connection that drops this long is gone: the call reconnects with a
   /// new session instead of waiting on a dead path.
-  static let disconnectLimit: Duration = .seconds(5)
+  static let disconnectLimit: CompatDuration = .seconds(5)
 
   /// WARP's transport shortcuts (DTLS 1.3, SNAP, SPED); set once, before the
   /// first factory.
@@ -196,8 +196,8 @@ nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
     var finished = false
     var closing = false
     var remoteClosed = false
-    var connectedAt: ContinuousClock.Instant?
-    var startedAt = ContinuousClock.now
+    var connectedAt: CompatContinuousClock.Instant?
+    var startedAt = CompatContinuousClock.now
     var gathered: CheckedContinuation<Void, Never>?
     var opened: CheckedContinuation<Void, any Error>?
     var closedByServer: CheckedContinuation<Void, Never>?
@@ -341,7 +341,7 @@ nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
       }
       answerSDP = try setup.answer(data)
     }
-    let since = state.withLock { ContinuousClock.now - $0.startedAt }
+    let since = state.withLock { CompatContinuousClock.now - $0.startedAt }
     voiceCallLog.noteCurrent(.audio, String(format: "%@ WebRTC session created at %.2f s", setup.engine, since.seconds))
 #if DEBUG
     answerSDP = await LiveRTCLabRelay.route(answerSDP)
@@ -363,7 +363,7 @@ nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
 
   private func waitForOpen() async throws {
     let limit = Task { [weak self] in
-      try? await Task.sleep(for: LiveRTC.connectLimit)
+      try? await CompatTask.sleep(for: LiveRTC.connectLimit)
       guard !Task.isCancelled else { return }
       self?.resumeOpened(throwing: RealtimeClientError.transportLost(
         RealtimeTransportDiagnostic(domain: "WebRTC", code: 1, closeReason: "No connection to the voice service")
@@ -438,7 +438,7 @@ nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
           return
         }
         Task { [weak self] in
-          try? await Task.sleep(for: .milliseconds(600))
+          try? await CompatTask.sleep(for: .milliseconds(600))
           self?.resumeClosedByServer()
         }
       }
@@ -521,7 +521,7 @@ nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
     let task = Task { [weak self] in
       var tick = 0
       while !Task.isCancelled {
-        try? await Task.sleep(for: .seconds(1))
+        try? await CompatTask.sleep(for: .seconds(1))
         guard let self, !Task.isCancelled else { return }
         tick += 1
         await self.sampleLink(logging: tick % 5 == 0)
@@ -542,7 +542,7 @@ nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
     }
   }
 
-  fileprivate func noteConnected(after setup: ContinuousClock.Duration) async {
+  fileprivate func noteConnected(after setup: CompatContinuousClock.Duration) async {
     guard let peer = state.withLock({ $0.peer }) else { return }
     let path = LiveRTCLinkSample(report: await peer.statistics()).path?.uppercased() ?? "an unknown path"
     voiceCallLog.noteCurrent(.audio, String(format: "WebRTC connected over %@ in %.2f s", path, setup.seconds))
@@ -564,7 +564,7 @@ nonisolated extension VoiceRTCSession: RTCPeerConnectionDelegate {
   func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCPeerConnectionState) {
     switch newState {
     case .connected:
-      let first: ContinuousClock.Duration? = state.withLock {
+      let first: CompatContinuousClock.Duration? = state.withLock {
         $0.disconnectTask?.cancel()
         $0.disconnectTask = nil
         guard $0.connectedAt == nil else { return nil }
@@ -583,7 +583,7 @@ nonisolated extension VoiceRTCSession: RTCPeerConnectionDelegate {
       watch.withLock { $0.transportLost() }
       linkChanged(poor: true)
       let task = Task { [weak self] in
-        try? await Task.sleep(for: LiveRTC.disconnectLimit)
+        try? await CompatTask.sleep(for: LiveRTC.disconnectLimit)
         guard !Task.isCancelled else { return }
         self?.voiceCallLog.noteCurrent(.audio, "⚠︎ WebRTC connection lost")
         self?.fail(RealtimeClientError.transportLost(
@@ -631,7 +631,7 @@ nonisolated extension VoiceRTCSession: RTCDataChannelDelegate {
   func dataChannelDidChangeState(_ dataChannel: RTCDataChannel) {
     switch dataChannel.readyState {
     case .open:
-      let since = state.withLock { ContinuousClock.now - $0.startedAt }
+      let since = state.withLock { CompatContinuousClock.now - $0.startedAt }
       voiceCallLog.noteCurrent(.audio, String(format: "WebRTC event channel open at %.2f s", since.seconds))
       resumeOpened()
     case .closed:
@@ -652,7 +652,7 @@ nonisolated extension VoiceRTCSession: RTCDataChannelDelegate {
       resumeClosedByServer()
     }
     if type == setup.startedType {
-      let since = state.withLock { ContinuousClock.now - $0.startedAt }
+      let since = state.withLock { CompatContinuousClock.now - $0.startedAt }
       voiceCallLog.noteCurrent(.audio, String(format: "%@ session started at %.2f s", setup.engine, since.seconds))
     }
     continuation.yield(.message(buffer.data))

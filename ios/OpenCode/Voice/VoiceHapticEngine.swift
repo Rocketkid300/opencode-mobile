@@ -3,7 +3,7 @@ import CoreHaptics
 import UIKit
 
 /// Plays a voice call's Core Haptics patterns at instants on the call's
-/// `ContinuousClock`, the clock its sounds and scanner run on.
+/// `CompatContinuousClock`, the clock its sounds and scanner run on.
 ///
 /// The engine shares the app's audio session, whose
 /// `allowHapticsAndSystemSoundsDuringRecording` lets it play while the
@@ -17,7 +17,7 @@ protocol VoiceHapticPlaying: AnyObject {
   var isCallActive: Bool { get }
   func prepare()
   @discardableResult
-  func play(_ pattern: VoiceHapticPattern, at anchor: ContinuousClock.Instant, kind: VoiceHapticEngine.Kind) -> Bool
+  func play(_ pattern: VoiceHapticPattern, at anchor: CompatContinuousClock.Instant, kind: VoiceHapticEngine.Kind) -> Bool
   func cancel(_ kind: VoiceHapticEngine.Kind)
   func endCall()
   func finish() async
@@ -25,7 +25,7 @@ protocol VoiceHapticPlaying: AnyObject {
 
 extension VoiceHapticPlaying {
   @discardableResult
-  func play(_ pattern: VoiceHapticPattern, at anchor: ContinuousClock.Instant) -> Bool {
+  func play(_ pattern: VoiceHapticPattern, at anchor: CompatContinuousClock.Instant) -> Bool {
     play(pattern, at: anchor, kind: .other)
   }
 }
@@ -38,7 +38,7 @@ final class VoiceHapticEngine: VoiceHapticPlaying {
 
   private struct Scheduled {
     var kind: Kind
-    var end: ContinuousClock.Instant
+    var end: CompatContinuousClock.Instant
     var players: [any CHHapticPatternPlayer]
   }
 
@@ -61,10 +61,10 @@ final class VoiceHapticEngine: VoiceHapticPlaying {
     guard Self.isSupported else { return }
     if engine == nil { engine = makeEngine() }
     guard let engine, !isRunning else { return }
-    let began = ContinuousClock.now
+    let began = CompatContinuousClock.now
     engine.start { [weak self] error in
       // A slow or refused start is what a session left in a bad state looks like.
-      let took = (ContinuousClock.now - began).logSummary
+      let took = (CompatContinuousClock.now - began).logSummary
       let sinceTap = VoiceCallSounds.shared.sinceCallStart.logSummary
       if let error {
         AppLog.voice.error("Couldn’t start call haptics (\((error as NSError).code)) after \(took), \(sinceTap) after the tap")
@@ -79,7 +79,7 @@ final class VoiceHapticEngine: VoiceHapticPlaying {
   /// has passed plays what is left of it at once. Returns false when it
   /// couldn't play (no engine yet, interrupted, in the background).
   @discardableResult
-  func play(_ pattern: VoiceHapticPattern, at anchor: ContinuousClock.Instant, kind: Kind) -> Bool {
+  func play(_ pattern: VoiceHapticPattern, at anchor: CompatContinuousClock.Instant, kind: Kind) -> Bool {
     guard let engine, UIApplication.shared.applicationState == .active else { return false }
     if !isRunning {
       do {
@@ -90,7 +90,7 @@ final class VoiceHapticEngine: VoiceHapticPlaying {
       }
     }
     prune()
-    let lead = ContinuousClock.now.duration(to: anchor).seconds
+    let lead = CompatContinuousClock.now.duration(to: anchor).seconds
     let timed = lead >= 0 ? pattern : pattern.late(by: -lead)
     guard !timed.isEmpty else { return true }
     do {
@@ -107,7 +107,7 @@ final class VoiceHapticEngine: VoiceHapticPlaying {
 
   /// Cancels patterns of `kind` that haven't started yet.
   func cancel(_ kind: Kind) {
-    let now = ContinuousClock.now
+    let now = CompatContinuousClock.now
     scheduled.removeAll { item in
       guard item.kind == kind, item.end > now else { return false }
       for player in item.players {
@@ -127,9 +127,9 @@ final class VoiceHapticEngine: VoiceHapticPlaying {
   /// engine unless another call has started, so the audio session can be
   /// deactivated.
   func finish() async {
-    let deadline = ContinuousClock.now + .milliseconds(600)
+    let deadline = CompatContinuousClock.now + .milliseconds(600)
     if let end = scheduled.map(\.end).max(), end > .now {
-      try? await Task.sleep(until: min(end, deadline) + .milliseconds(20), clock: .continuous)
+      try? await CompatTask.sleep(until: min(end, deadline) + .milliseconds(20), clock: CompatContinuousClock())
     }
     guard !isCallActive, let engine else { return }
     scheduled.removeAll()
@@ -173,7 +173,7 @@ final class VoiceHapticEngine: VoiceHapticPlaying {
   }
 
   private func prune() {
-    let now = ContinuousClock.now
+    let now = CompatContinuousClock.now
     scheduled.removeAll { $0.end < now }
   }
 }

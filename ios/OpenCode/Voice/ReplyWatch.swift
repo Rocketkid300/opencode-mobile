@@ -223,7 +223,7 @@ nonisolated struct ReplyWatch: Equatable, Sendable {
     case announce(sessionID: String, promptIDs: [String], text: String)
     /// A result held for a delegator request goes out after this long anyway
     /// (`deferralExpired`), or the timer is cancelled once it's released.
-    case expireDeferral(key: String, after: Duration)
+    case expireDeferral(key: String, after: CompatDuration)
     case cancelDeferralExpiry(key: String)
     /// Drops held announcements that answer only these prompts.
     case cancelWireAnnouncements(promptIDs: [String])
@@ -883,7 +883,7 @@ nonisolated struct ReplyWatch: Equatable, Sendable {
     "an earlier request in “\(title)”"
   }
 
-  static func milliseconds(_ duration: Duration) -> Int {
+  static func milliseconds(_ duration: CompatDuration) -> Int {
     max(0, Int(duration.components.seconds * 1_000 + duration.components.attoseconds / 1_000_000_000_000_000))
   }
 }

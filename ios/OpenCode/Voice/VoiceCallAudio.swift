@@ -95,7 +95,7 @@ nonisolated struct CallAudioDucker: Equatable, Sendable {
 nonisolated final class CallAudioPlayer: @unchecked Sendable {
   fileprivate static let shared = CallAudioPlayer()
   static let maxBytes = 200_000_000
-  private static let tick: Duration = .milliseconds(25)
+  private static let tick: CompatDuration = .milliseconds(25)
 
   private struct Graph {
     let engine: AVAudioEngine
@@ -298,14 +298,14 @@ nonisolated final class CallAudioPlayer: @unchecked Sendable {
   private func startTicker() {
     ticker?.cancel()
     ticker = Task { [weak self] in
-      let clock = ContinuousClock()
+      let clock = CompatContinuousClock()
       let start = clock.now
       var last = start
       var settings = CallAudioDucker.Settings.current
       var volume = CallAudioTunables.volume.value
       var ticks = 0
       while !Task.isCancelled {
-        try? await Task.sleep(for: Self.tick)
+        try? await CompatTask.sleep(for: Self.tick)
         guard let self, !Task.isCancelled else { return }
         ticks += 1
         // Tunables move live, but a lock read 40 times a second isn't needed.
@@ -430,7 +430,7 @@ nonisolated extension CallAudioClient: DependencyKey {
 #if DEBUG
   static let labValue = Self(
     play: { url, title in
-      try? await Task.sleep(for: .milliseconds(300))
+      try? await CompatTask.sleep(for: .milliseconds(300))
       return .success(CallAudioTrack(id: UUID(), title: CallAudioPlayer.title(title, url: url), duration: 192))
     },
     pause: {},

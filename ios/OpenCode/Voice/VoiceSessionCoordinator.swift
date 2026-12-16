@@ -318,10 +318,10 @@ extension VoiceSessionCoordinator {
       defaultLimit: defaultSessionLimit
     )
     lifecycle.rotationTask = Task { [weak self] in
-      try? await Task.sleep(for: .seconds(max(0, prepareAt.timeIntervalSinceNow)))
+      try? await CompatTask.sleep(for: .seconds(max(0, prepareAt.timeIntervalSinceNow)))
       guard !Task.isCancelled else { return }
       await self?.prepareStandby()
-      try? await Task.sleep(for: .seconds(max(0, forceAt.timeIntervalSinceNow)))
+      try? await CompatTask.sleep(for: .seconds(max(0, forceAt.timeIntervalSinceNow)))
       guard !Task.isCancelled else { return }
       await self?.swapToStandby(force: true)
     }
@@ -409,7 +409,7 @@ extension VoiceSessionCoordinator {
     while lifecycle.reconnectAttempts < timing.retryDelays.count {
       let delay = timing.retryDelays[lifecycle.reconnectAttempts]
       lifecycle.reconnectAttempts += 1
-      try? await Task.sleep(for: .seconds(delay))
+      try? await CompatTask.sleep(for: .seconds(delay))
       guard isRunning else { return }
       do {
         let socket = try await open(seeded: true)
@@ -433,7 +433,7 @@ extension VoiceSessionCoordinator {
     lifecycle.uplinkTask?.cancel()
     lifecycle.uplinkTask = Task { [weak self] in
       while !Task.isCancelled {
-        try? await Task.sleep(for: .milliseconds(250))
+        try? await CompatTask.sleep(for: .milliseconds(250))
         await self?.checkUplink()
       }
     }

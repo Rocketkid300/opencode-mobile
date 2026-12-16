@@ -162,7 +162,7 @@ struct FloatingCallTranscript: View {
     .task(id: animationEnd) {
       guard animationEnd.isFinite else { return }
       while Date.timeIntervalSinceReferenceDate < animationEnd {
-        do { try await Task.sleep(for: .seconds(animationEnd - Date.timeIntervalSinceReferenceDate)) } catch { return }
+        do { try await CompatTask.sleep(for: .seconds(animationEnd - Date.timeIntervalSinceReferenceDate)) } catch { return }
       }
       // Settled: the lines that have risen out of the column are dropped, so a
       // long call never re-lays out, or re-matches, everything said so far.
@@ -208,7 +208,7 @@ struct FloatingCallTranscript: View {
     for await _ in changes {
       while let delay = reveal.nextRevealDelay(now: Date.timeIntervalSinceReferenceDate) {
         if delay > 0 {
-          do { try await Task.sleep(for: .seconds(delay)) } catch { return }
+          do { try await CompatTask.sleep(for: .seconds(delay)) } catch { return }
         }
         reveal.revealNext(at: Date.timeIntervalSinceReferenceDate)
       }

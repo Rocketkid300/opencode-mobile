@@ -9,10 +9,10 @@ import Foundation
 @Reducer
 struct VoiceScreenRequestFeature {
   /// How long the card waits for an answer.
-  nonisolated static let timeout: Duration = .seconds(60)
+  nonisolated static let timeout: CompatDuration = .seconds(60)
   /// After Share, how long the card has to leave before the capture, so it
   /// isn't in the picture.
-  nonisolated static let settle: Duration = .milliseconds(350)
+  nonisolated static let settle: CompatDuration = .milliseconds(350)
 
   @ObservableState
   struct State: Equatable {

@@ -1,8 +1,8 @@
 import Foundation
 
 extension LiveCallCoordinator {
-  private static let progressRetry: Duration = .milliseconds(250)
-  static let activeDelegationAnnouncementCap: Duration = .seconds(15)
+  private static let progressRetry: CompatDuration = .milliseconds(250)
+  static let activeDelegationAnnouncementCap: CompatDuration = .seconds(15)
 
   /// A result nobody is waiting on in this turn: it speaks as soon as it
   /// won't cut anyone off (within `liveResultMaxHold` of the voice agent's
@@ -47,13 +47,13 @@ extension LiveCallCoordinator {
   /// may go on the wire immediately.
   func channelDelay(
     for role: LiveOutboundRole,
-    at now: ContinuousClock.Instant,
+    at now: CompatContinuousClock.Instant,
     holdingSlot: Bool = false
-  ) -> Duration? {
+  ) -> CompatDuration? {
     guard !finished else { return nil }
     switch role {
     case .progress:
-      var wait = Duration.zero
+      var wait = CompatDuration.zero
       let busy = !outbound.isEmpty || outboundFlushTask != nil
         || !pendingDelegationTasks.isEmpty || !acknowledgements.isEmpty
         || (sendSlotTaken && !holdingSlot)
@@ -77,7 +77,7 @@ extension LiveCallCoordinator {
 
     case let .announcement(_, sessionID, _, enqueuedAt):
       guard timing.liveAppendQuiet > .zero else { return nil }
-      var wait = (!pendingDelegationTasks.isEmpty || !acknowledgements.isEmpty) ? Duration.milliseconds(200) : .zero
+      var wait = (!pendingDelegationTasks.isEmpty || !acknowledgements.isEmpty) ? CompatDuration.milliseconds(200) : .zero
       if let quiet = quietGate.delay(at: now) { wait = max(wait, quiet) }
       let oldest = outbound.oldestAnnouncementAt.map { min($0, enqueuedAt) } ?? enqueuedAt
       var result = limited(wait, heldFor: now - oldest, at: now) ?? .zero
@@ -102,7 +102,7 @@ extension LiveCallCoordinator {
 
   /// `wait`, bounded by `liveResultMaxHold` (zero: none) except for user
   /// speech and `answerProtection`, which always hold on their own clocks.
-  private func limited(_ wait: Duration, heldFor held: Duration, at now: ContinuousClock.Instant) -> Duration? {
+  private func limited(_ wait: CompatDuration, heldFor held: CompatDuration, at now: CompatContinuousClock.Instant) -> CompatDuration? {
     var result = wait
     let limit = timing.liveResultMaxHold
     if limit > .zero { result = min(result, max(.zero, limit - held)) }
@@ -115,8 +115,8 @@ extension LiveCallCoordinator {
   /// start (`liveAnswerStartWait`), then its speech and the short pauses in
   /// it, until `liveAnswerSpeakingHold` after it was sent. Nil when there's
   /// none to protect.
-  func answerProtection(at now: ContinuousClock.Instant) -> Duration? {
-    let left: Duration
+  func answerProtection(at now: CompatContinuousClock.Instant) -> CompatDuration? {
+    let left: CompatDuration
     switch answerSpeech {
     case .awaiting:
       return answerStartDelay(at: now)
@@ -131,7 +131,7 @@ extension LiveCallCoordinator {
     return left > .zero ? left : nil
   }
 
-  private func answerStartDelay(at now: ContinuousClock.Instant) -> Duration? {
+  private func answerStartDelay(at now: CompatContinuousClock.Instant) -> CompatDuration? {
     guard case let .awaiting(since) = answerSpeech else { return nil }
     let left = timing.liveAnswerStartWait - (now - since)
     return left > .zero ? left : nil
@@ -432,10 +432,10 @@ extension LiveCallCoordinator {
     outboundFlushGeneration += 1
   }
 
-  private func nextOutboundDelay(forSocket socketID: Int, at now: ContinuousClock.Instant, holdingSlot: Bool = false) -> Duration? {
+  private func nextOutboundDelay(forSocket socketID: Int, at now: CompatContinuousClock.Instant, holdingSlot: Bool = false) -> CompatDuration? {
     let roles = outbound.candidateRoles(forSocket: socketID)
     guard !roles.isEmpty else { return nil }
-    var minimum: Duration?
+    var minimum: CompatDuration?
     for role in roles {
       guard let delay = channelDelay(for: role, at: now, holdingSlot: holdingSlot) else {
         return nil
@@ -445,7 +445,7 @@ extension LiveCallCoordinator {
     return minimum
   }
 
-  private func outboundFlushStep(_ generation: Int) async -> ContinuousClock.Instant? {
+  private func outboundFlushStep(_ generation: Int) async -> CompatContinuousClock.Instant? {
     guard generation == outboundFlushGeneration, !finished else { return nil }
     guard let socket = active, socket.ready, socket.attached else {
       outboundFlushTask = nil
@@ -582,7 +582,7 @@ extension LiveCallCoordinator {
   private func deliveryNote(for append: PendingAppend) -> String? {
     guard append.kind != .commentary || append.enqueuedAt == nil else { return nil }
     let now = clock.now()
-    let seconds = { (duration: Duration) in String(format: "%.1f s", duration.seconds) }
+    let seconds = { (duration: CompatDuration) in String(format: "%.1f s", duration.seconds) }
     let held = append.enqueuedAt.map { now - $0 } ?? .zero
     var text = "Sent \(append.kind.rawValue) to the voice agent · held \(seconds(held))"
     if quietGate.assistantSpeaking {

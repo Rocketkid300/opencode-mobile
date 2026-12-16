@@ -85,15 +85,15 @@ extension VoiceFeature {
 
   /// How long optional context (a session's recent messages) may hold back
   /// a call's start or its instructions after a move.
-  nonisolated static let contextDeadline: Duration = .milliseconds(600)
+  nonisolated static let contextDeadline: CompatDuration = .milliseconds(600)
 
   /// The work's result, or nil if it takes longer than `limit`.
   nonisolated static func bounded<Value: Sendable>(
-    _ limit: Duration, _ work: @escaping @Sendable () async -> Value
+    _ limit: CompatDuration, _ work: @escaping @Sendable () async -> Value
   ) async -> Value? {
     await withTaskGroup(of: Value?.self) { group in
       group.addTask { await work() }
-      group.addTask { try? await Task.sleep(for: limit); return nil }
+      group.addTask { try? await CompatTask.sleep(for: limit); return nil }
       let first = await group.next() ?? nil
       group.cancelAll()
       return first

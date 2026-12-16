@@ -101,11 +101,14 @@ let openCodeShare = ExtensionTarget(
         // this target. CompatGlass/CompatAudioPermission added when the
         // Share target's own glass/permission sites surfaced (run 49788424784).
         // CompatNavigation (SwiftUI-only) backs ShareView's CompatNavigationStack sites.
+        // CompatClock backs the Share-compiled Duration/ContinuousClock sources
+        // (System/Share/*, Voice/DotScope*) after the clock rewrite subsets.
         "OpenCode/Core/Compat/CompatConcurrency.swift",
         "OpenCode/Core/Compat/CompatModifiers.swift",
         "OpenCode/Core/Compat/CompatGlass.swift",
         "OpenCode/Core/Compat/CompatAudioPermission.swift",
         "OpenCode/Core/Compat/CompatNavigation.swift",
+        "OpenCode/Core/Compat/CompatClock.swift",
     ],
     packages: [swiftAtomics.product(), swiftPerception.product()],
     entitlements: .file(

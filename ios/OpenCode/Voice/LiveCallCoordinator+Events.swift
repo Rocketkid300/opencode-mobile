@@ -281,7 +281,7 @@ extension LiveCallCoordinator {
     emitDelegation(id: delegationID, acknowledgement: nil)
   }
 
-  private func emitDelegation(id delegationID: String, acknowledgement: String?, settledAt: ContinuousClock.Instant? = nil) {
+  private func emitDelegation(id delegationID: String, acknowledgement: String?, settledAt: CompatContinuousClock.Instant? = nil) {
     let previous = acknowledgements.removeValue(forKey: delegationID)
     previous?.deadline?.cancel()
     guard continuation != nil else { return }
@@ -330,7 +330,7 @@ extension LiveCallCoordinator {
   /// words. Words said over the reply can't be what it claims to act on: in
   /// Kit's call (Oct 15) the user kept talking over the "Checking." that
   /// acknowledged a delegation, and the call delegated the request again.
-  private func userAsked(before userWordsBefore: ContinuousClock.Instant?) -> Bool {
+  private func userAsked(before userWordsBefore: CompatContinuousClock.Instant?) -> Bool {
     guard let userWordsBefore else { return false }
     guard let lastDelegationCreatedAt else { return true }
     return userWordsBefore > lastDelegationCreatedAt + timing.liveAnswerPressedAfter
@@ -340,7 +340,7 @@ extension LiveCallCoordinator {
   /// took. GPT-Live creates a delegation before it acknowledges it, so if
   /// none follows within `liveUnbackedClaimWait`, the call delegates the
   /// request itself rather than leave the claim untrue.
-  private func watchForUnbackedClaim(_ text: String, userWordsBefore: ContinuousClock.Instant?) {
+  private func watchForUnbackedClaim(_ text: String, userWordsBefore: CompatContinuousClock.Instant?) {
     guard timing.liveUnbackedClaimWait > .zero, continuation != nil, !finished,
           pendingDelegationTasks.isEmpty, acknowledgements.isEmpty,
           userAsked(before: userWordsBefore), VoiceActionClaim.isClaim(text) else { return }
@@ -353,7 +353,7 @@ extension LiveCallCoordinator {
     }
   }
 
-  private func unbackedClaimTimedOut(_ claim: String, userWordsBefore: ContinuousClock.Instant?) {
+  private func unbackedClaimTimedOut(_ claim: String, userWordsBefore: CompatContinuousClock.Instant?) {
     unbackedClaimTask = nil
     guard continuation != nil, !finished, pendingDelegationTasks.isEmpty, acknowledgements.isEmpty,
           userAsked(before: userWordsBefore) else { return }
@@ -383,7 +383,7 @@ extension LiveCallCoordinator {
     }
   }
 
-  private func unbackedOutcomeTimedOut(_ claim: String, userWordsBefore: ContinuousClock.Instant?) {
+  private func unbackedOutcomeTimedOut(_ claim: String, userWordsBefore: CompatContinuousClock.Instant?) {
     unbackedOutcomeTask = nil
     guard continuation != nil, !finished, lastUserWordsAt == userWordsBefore else { return }
     let delegationID = "client_verify_\(nextClientDelegationNumber)"
@@ -430,7 +430,7 @@ extension LiveCallCoordinator {
   /// the microphone, with words transcribed since its speech began: its
   /// audio stops. GPT-Live doesn't always stop on its own (in Kit's Oct 30
   /// call it spoke an update over him for 9 s).
-  func yieldIfUserTalksOver(at now: ContinuousClock.Instant) async {
+  func yieldIfUserTalksOver(at now: CompatContinuousClock.Instant) async {
     guard timing.liveBargeIn > .zero, assistantAudioPlaying, !droppingAssistantSpeech,
           let started = micVoiceStartedAt, let last = micVoiceLastAt,
           now - last <= Self.micVoiceGapTolerance, now - started >= timing.liveBargeIn,

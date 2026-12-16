@@ -14,32 +14,32 @@ nonisolated extension ReplyWatch {
   /// assistant's post-speech `quietWindow`, and a brief pause after the latest
   /// user transcript delta are always enforced and never counted toward `maxHold`.
   struct QuietGate: Equatable, Sendable {
-    var quietWindow: Duration = .zero
-    var replyWait: Duration = .zero
-    var maxHold: Duration = .zero
-    var userPause: Duration = .milliseconds(450)
+    var quietWindow: CompatDuration = .zero
+    var replyWait: CompatDuration = .zero
+    var maxHold: CompatDuration = .zero
+    var userPause: CompatDuration = .milliseconds(450)
     /// How long the user must be quiet before anything goes out; zero uses
     /// the brief `userPause`.
-    var userQuietGap: Duration = .zero
+    var userQuietGap: CompatDuration = .zero
 
     private(set) var assistantSpeaking = false
-    private(set) var lastAssistantSpeechAt: ContinuousClock.Instant?
-    private(set) var lastUserSpeechAt: ContinuousClock.Instant?
+    private(set) var lastAssistantSpeechAt: CompatContinuousClock.Instant?
+    private(set) var lastUserSpeechAt: CompatContinuousClock.Instant?
     /// When the microphone last heard the user's voice. Transcript fragments
     /// arrive in bursts with gaps of a second or more while someone talks on.
-    private(set) var lastUserVoiceAt: ContinuousClock.Instant?
-    private(set) var heldSince: ContinuousClock.Instant?
+    private(set) var lastUserVoiceAt: CompatContinuousClock.Instant?
+    private(set) var heldSince: CompatContinuousClock.Instant?
     /// When the voice agent's current run of speech began.
-    private(set) var assistantSpeechRunStartedAt: ContinuousClock.Instant?
-    private var speakingDurationWhileHeld: Duration = .zero
-    private var assistantSpeechStartedAt: ContinuousClock.Instant?
+    private(set) var assistantSpeechRunStartedAt: CompatContinuousClock.Instant?
+    private var speakingDurationWhileHeld: CompatDuration = .zero
+    private var assistantSpeechStartedAt: CompatContinuousClock.Instant?
 
     init(
-      quietWindow: Duration = .zero,
-      replyWait: Duration = .zero,
-      maxHold: Duration = .seconds(5),
-      userPause: Duration = .milliseconds(450),
-      userQuietGap: Duration = .zero
+      quietWindow: CompatDuration = .zero,
+      replyWait: CompatDuration = .zero,
+      maxHold: CompatDuration = .seconds(5),
+      userPause: CompatDuration = .milliseconds(450),
+      userQuietGap: CompatDuration = .zero
     ) {
       self.quietWindow = quietWindow
       self.replyWait = replyWait
@@ -48,7 +48,7 @@ nonisolated extension ReplyWatch {
       self.userQuietGap = userQuietGap
     }
 
-    mutating func noteAssistantSpeaking(_ speaking: Bool, at now: ContinuousClock.Instant) {
+    mutating func noteAssistantSpeaking(_ speaking: Bool, at now: CompatContinuousClock.Instant) {
       if speaking, !assistantSpeaking { assistantSpeechRunStartedAt = now }
       if speaking {
         if heldSince != nil, assistantSpeechStartedAt == nil {
@@ -62,7 +62,7 @@ nonisolated extension ReplyWatch {
       lastAssistantSpeechAt = now
     }
 
-    mutating func noteUserSpoke(at now: ContinuousClock.Instant) {
+    mutating func noteUserSpoke(at now: CompatContinuousClock.Instant) {
       if let heldSince, let previous = lastUserSpeechAt, now - previous <= quietWindow {
         let segmentStart = max(previous, heldSince)
         if now > segmentStart {
@@ -74,11 +74,11 @@ nonisolated extension ReplyWatch {
 
     /// The microphone heard the user's voice: they're still talking, though
     /// no words have been transcribed for it yet.
-    mutating func noteUserVoice(at now: ContinuousClock.Instant) {
+    mutating func noteUserVoice(at now: CompatContinuousClock.Instant) {
       lastUserVoiceAt = now
     }
 
-    mutating func noteHeld(at now: ContinuousClock.Instant) {
+    mutating func noteHeld(at now: CompatContinuousClock.Instant) {
       guard heldSince == nil else { return }
       heldSince = now
       speakingDurationWhileHeld = .zero
@@ -91,12 +91,12 @@ nonisolated extension ReplyWatch {
       assistantSpeechStartedAt = nil
     }
 
-    func delay(at now: ContinuousClock.Instant) -> Duration? {
+    func delay(at now: CompatContinuousClock.Instant) -> CompatDuration? {
       guard quietWindow > .zero else { return nil }
       if assistantSpeaking {
         return quietWindow
       }
-      var mandatoryWait = Duration.zero
+      var mandatoryWait = CompatDuration.zero
       if let spoke = lastAssistantSpeechAt {
         mandatoryWait = max(mandatoryWait, quietWindow - (now - spoke))
       }
@@ -120,9 +120,9 @@ nonisolated extension ReplyWatch {
 
     /// Session context only: like `delay`, and while a reply to the user's
     /// last words is due, until it starts or `replyHold` after those words.
-    func contextDelay(at now: ContinuousClock.Instant, replyHold: Duration) -> Duration? {
+    func contextDelay(at now: CompatContinuousClock.Instant, replyHold: CompatDuration) -> CompatDuration? {
       let gate = delay(at: now) ?? .zero
-      var due = Duration.zero
+      var due = CompatDuration.zero
       if quietWindow > .zero, let spoke = lastUserSpeechAt, lastAssistantSpeechAt.map({ spoke > $0 }) ?? true {
         due = replyHold - (now - spoke)
       }
@@ -138,14 +138,14 @@ nonisolated extension ReplyWatch {
     /// agent talking without the answer holds it at most `pressedHold` (zero:
     /// no limit) of that talk; the user's own words always hold it.
     func answerDelay(
-      at now: ContinuousClock.Instant,
-      readyAt: ContinuousClock.Instant,
+      at now: CompatContinuousClock.Instant,
+      readyAt: CompatContinuousClock.Instant,
       pressed: Bool,
-      pressedHold: Duration
-    ) -> Duration? {
+      pressedHold: CompatDuration
+    ) -> CompatDuration? {
       guard quietWindow > .zero else { return nil }
       let userWait = userSpeechHold(at: now) ?? .zero
-      var assistantWait = Duration.zero
+      var assistantWait = CompatDuration.zero
       if assistantSpeaking {
         assistantWait = quietWindow
       } else if let spoke = lastAssistantSpeechAt {
@@ -162,7 +162,7 @@ nonisolated extension ReplyWatch {
     /// The user is speaking (their words or voice arrived within
     /// `userQuietGap`, or the brief pause without one): how much longer to
     /// hold, or nil. Nothing caps this.
-    func userSpeechHold(at now: ContinuousClock.Instant) -> Duration? {
+    func userSpeechHold(at now: CompatContinuousClock.Instant) -> CompatDuration? {
       guard quietWindow > .zero else { return nil }
       let heard = [lastUserSpeechAt, lastUserVoiceAt].compactMap(\.self).max()
       guard let heard else { return nil }
@@ -171,7 +171,7 @@ nonisolated extension ReplyWatch {
       return left > .zero ? left : nil
     }
 
-    func holdReason(at now: ContinuousClock.Instant) -> String {
+    func holdReason(at now: CompatContinuousClock.Instant) -> String {
       if assistantSpeaking {
         return "assistant speaking"
       }

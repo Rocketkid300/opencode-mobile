@@ -46,9 +46,9 @@ nonisolated final class VoiceCallSounds: Sendable {
 
   private struct State {
     var callID: UUID?
-    var startedAt = ContinuousClock.now
+    var startedAt = CompatContinuousClock.now
     var stage: DotScopeSimulation.Stage?
-    var stageStartedAt = ContinuousClock.now
+    var stageStartedAt = CompatContinuousClock.now
     var scheduler = DotScopeSimulation.SoundScheduler()
     var playHandler: (@Sendable ([Float]) -> Void)?
     /// Starts (samples) or lets go of (nil) the connecting loop.
@@ -62,12 +62,12 @@ nonisolated final class VoiceCallSounds: Sendable {
     var hapticEvents: [RecordedHaptic] = []
     /// When the call button was tapped: the connecting scanner's timeline
     /// starts here, and the call clock adopts it once the engine is up.
-    var tappedAt: ContinuousClock.Instant?
+    var tappedAt: CompatContinuousClock.Instant?
     /// How long a cue buffer scheduled now takes to be heard.
     var cueLatency: Double = 0
     /// The connecting pass whose tick is already scheduled.
     var scheduledTickPass: Int?
-    var hangUpHapticAt: ContinuousClock.Instant?
+    var hangUpHapticAt: CompatContinuousClock.Instant?
     var playback: PlaybackTelemetry?
     /// How long after the tap the call's audio was up, until its first cue
     /// is reported; nil without a tap or once reported.
@@ -91,7 +91,7 @@ nonisolated final class VoiceCallSounds: Sendable {
 
   /// How long a tap stays the timeline of the call it started: preflight,
   /// the microphone prompt, and the engine's startup all fall inside it.
-  static let tapWindow: Duration = .seconds(30)
+  static let tapWindow: CompatDuration = .seconds(30)
   /// How long the connecting loop takes to let go; the connect cue plays after it.
   static let loopRelease: Double = 0.03
   /// The scope's width in points, for timing haptics to its wavefronts.
@@ -125,7 +125,7 @@ nonisolated final class VoiceCallSounds: Sendable {
   }
 
   func recordHaptic(_ haptic: VoiceCallHaptic) {
-    let now = ContinuousClock.now
+    let now = CompatContinuousClock.now
     state.withLock {
       switch haptic {
       case .callStarted:
@@ -155,7 +155,7 @@ nonisolated final class VoiceCallSounds: Sendable {
   }
 
   /// Time since the call's clock began: its tap, once the engine is up.
-  var sinceCallStart: Duration { state.withLock { .now - $0.startedAt } }
+  var sinceCallStart: CompatDuration { state.withLock { .now - $0.startedAt } }
 
   /// Whether connecting ticks may still play: the call is connecting and hasn't been hung up.
   var ticksAreDue: Bool {
@@ -174,7 +174,7 @@ nonisolated final class VoiceCallSounds: Sendable {
   /// mid-call reconnect where the UI shows `.connecting` while the call stays
   /// `.live`). Before the engine is up, connecting runs from the tap.
   func stageElapsed(for requestedStage: DotScopeSimulation.Stage) -> Double? {
-    let now = ContinuousClock.now
+    let now = CompatContinuousClock.now
     return state.withLock {
       if $0.stage == requestedStage {
         return max(0, (now - $0.stageStartedAt).seconds)
@@ -191,7 +191,7 @@ nonisolated final class VoiceCallSounds: Sendable {
   /// started: the tap no longer runs the scanner, and no later call adopts
   /// it. A tap after `began` belongs to a newer call and stays, as does a
   /// hang-up's sweep.
-  func cancelPendingStart(began: ContinuousClock.Instant = .now) {
+  func cancelPendingStart(began: CompatContinuousClock.Instant = .now) {
     state.withLock {
       guard $0.callID == nil else { return }
       if let tapped = $0.tappedAt, tapped > began { return }
@@ -206,7 +206,7 @@ nonisolated final class VoiceCallSounds: Sendable {
     isolation: isolated (any Actor)? = #isolation,
     _ body: () async throws -> T
   ) async throws -> T {
-    let began = ContinuousClock.now
+    let began = CompatContinuousClock.now
     do {
       return try await body()
     } catch {
@@ -228,7 +228,7 @@ nonisolated final class VoiceCallSounds: Sendable {
     DispatchQueue.global(qos: .utility).async { report(first) }
   }
 
-  private static func recentTap(_ state: State, now: ContinuousClock.Instant) -> ContinuousClock.Instant? {
+  private static func recentTap(_ state: State, now: CompatContinuousClock.Instant) -> CompatContinuousClock.Instant? {
     guard let tapped = state.tappedAt, now - tapped < tapWindow else { return nil }
     return tapped
   }
@@ -246,7 +246,7 @@ nonisolated final class VoiceCallSounds: Sendable {
     playTool: (@Sendable ([Float]) -> Void)? = nil,
     play: @escaping @Sendable ([Float]) -> Void
   ) {
-    let now = ContinuousClock.now
+    let now = CompatContinuousClock.now
     let previousTask: Task<Void, Never>? = state.withLock {
       let old = $0.ringTask
       let tapped = Self.recentTap($0, now: now)
@@ -291,7 +291,7 @@ nonisolated final class VoiceCallSounds: Sendable {
   /// call is live, spaced as Wisp spaces them.
   func toolCalled(name: String, code: String?) {
     guard let cue = VoiceCallCue.tool(named: name, code: code) else { return }
-    let now = ContinuousClock.now
+    let now = CompatContinuousClock.now
     let play: (@Sendable ([Float]) -> Void)? = state.withLock {
       guard $0.callID != nil, $0.stage == .live, let handler = $0.toolHandler,
             $0.toolThrottle.admit(cue, at: (now - $0.startedAt).seconds)
@@ -308,7 +308,7 @@ nonisolated final class VoiceCallSounds: Sendable {
   /// tool cue on the call's engine once live (echo-cancelled, never over
   /// the agent's speech) and not before. Returns whether a call owns it.
   func shutter() -> Bool {
-    let now = ContinuousClock.now
+    let now = CompatContinuousClock.now
     let (owned, play): (Bool, (@Sendable ([Float]) -> Void)?) = state.withLock {
       let owned = $0.callID != nil || Self.recentTap($0, now: now) != nil
       guard $0.callID != nil, $0.stage == .live else { return (owned, nil) }
@@ -324,7 +324,7 @@ nonisolated final class VoiceCallSounds: Sendable {
   /// Transitions the call clock to `.live` on first connect: lets go of the
   /// connecting loop and plays the connect cue once. Subsequent reconnects are a no-op.
   func noteConnected(id: UUID) {
-    let now = ContinuousClock.now
+    let now = CompatContinuousClock.now
     let (task, cues, play, loop, bloom): (Task<Void, Never>?, [DotScopeSimulation.Cue], (@Sendable ([Float]) -> Void)?, (@Sendable ([Float]?) -> Void)?, (origin: Float, overshoot: Float, width: Float, latency: Double)) = state.withLock {
       guard $0.callID == id else { return (nil, [], nil, nil, (0, 0, 0, 0)) }
       let t = $0.ringTask
@@ -366,7 +366,7 @@ nonisolated final class VoiceCallSounds: Sendable {
   /// Ends the call clock and returns the hang-up glide samples when
   /// `playEndCue` is true and the call had connected.
   func endCallClock(id: UUID, playEndCue: Bool) -> [Float]? {
-    let now = ContinuousClock.now
+    let now = CompatContinuousClock.now
     let (ended, task, cues, landing, loop): (Bool, Task<Void, Never>?, [DotScopeSimulation.Cue], Float?, (@Sendable ([Float]?) -> Void)?) = state.withLock {
       guard $0.callID == id else { return (false, nil, [], nil, nil) }
       let t = $0.ringTask
@@ -413,7 +413,7 @@ nonisolated final class VoiceCallSounds: Sendable {
 
   /// The hang-up glide started playing now and is heard `latency` later.
   func noteEndTailStarted(latency: Double) {
-    let now = ContinuousClock.now
+    let now = CompatContinuousClock.now
     Task { @MainActor in LiveHaptics.shared.voiceGlide(at: now, audioDelay: latency) }
   }
 
@@ -425,7 +425,7 @@ nonisolated final class VoiceCallSounds: Sendable {
 
   private func runConnectingLoop(id: UUID) async {
     while !Task.isCancelled {
-      let plan: (wait: Double, tick: (cue: DotScopeSimulation.Cue, at: ContinuousClock.Instant, latency: Double)?)? = state.withLock {
+      let plan: (wait: Double, tick: (cue: DotScopeSimulation.Cue, at: CompatContinuousClock.Instant, latency: Double)?)? = state.withLock {
         guard $0.callID == id, $0.stage == .connecting, let wait = $0.scheduler.nextRingDelay else { return nil }
         // The next ping's tick is scheduled a pass ahead, on the clock its
         // sound will play by, so a busy main thread can't make it late.
@@ -439,10 +439,10 @@ nonisolated final class VoiceCallSounds: Sendable {
         Task { @MainActor in LiveHaptics.shared.voiceTick(tick.cue, at: tick.at, audioDelay: tick.latency) }
       }
       if waitSeconds > 0 {
-        try? await Task.sleep(for: .milliseconds(max(1, Int((waitSeconds * 1_000).rounded(.up)))))
+        try? await CompatTask.sleep(for: .milliseconds(max(1, Int((waitSeconds * 1_000).rounded(.up)))))
       }
       guard !Task.isCancelled else { return }
-      let now = ContinuousClock.now
+      let now = CompatContinuousClock.now
       let (cues, play, active): ([DotScopeSimulation.Cue], (@Sendable ([Float]) -> Void)?, Bool) = state.withLock {
         guard $0.callID == id, $0.stage == .connecting else { return ([], nil, false) }
         let totalElapsed = max(0, (now - $0.stageStartedAt).seconds)
@@ -478,7 +478,7 @@ nonisolated final class VoiceCallSounds: Sendable {
     }
     let rms = sqrt(sum / Float(frames))
     guard rms > 5e-4 else { return }
-    let now = ContinuousClock.now
+    let now = CompatContinuousClock.now
     state.withLock {
       let elapsed = (now - $0.startedAt).seconds
       $0.meterSamples.append(MeterSample(time: elapsed, rms: rms, peak: peak))
@@ -499,6 +499,6 @@ nonisolated final class VoiceCallSounds: Sendable {
   }
 }
 
-nonisolated extension Duration {
+nonisolated extension CompatDuration {
   var seconds: Double { Double(components.seconds) + Double(components.attoseconds) / 1e18 }
 }

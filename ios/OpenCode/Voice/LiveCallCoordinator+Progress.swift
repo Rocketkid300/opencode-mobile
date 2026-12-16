@@ -13,7 +13,7 @@ import Foundation
 /// after the result.
 extension LiveCallCoordinator {
   /// A delegation's request settled: its line is due from now.
-  func startProgressLine(_ id: String, at now: ContinuousClock.Instant) {
+  func startProgressLine(_ id: String, at now: CompatContinuousClock.Instant) {
     guard timing.liveProgress.firstAfter > .zero, !finished else { return }
     progressLines[id] = VoiceProgressLine.Tracker(delegatedAt: now)
     scheduleProgressLine(id)
@@ -35,14 +35,14 @@ extension LiveCallCoordinator {
   /// When anyone last spoke: now while the voice agent is speaking. A
   /// commentary append just sent (a result, a notice, another line) is
   /// speech about to start.
-  private var progressSpeechAt: ContinuousClock.Instant? {
+  private var progressSpeechAt: CompatContinuousClock.Instant? {
     if quietGate.assistantSpeaking || assistantAudioPlaying { return clock.now() }
     let lines = progressLines.values.compactMap(\.lastLineAt)
     return ([quietGate.lastAssistantSpeechAt, quietGate.lastUserSpeechAt, quietGate.lastUserVoiceAt, lastCommentarySentAt] + lines)
       .compactMap(\.self).max()
   }
 
-  private func scheduleProgressLine(_ id: String, at deadline: ContinuousClock.Instant? = nil) {
+  private func scheduleProgressLine(_ id: String, at deadline: CompatContinuousClock.Instant? = nil) {
     progressTasks.removeValue(forKey: id)?.cancel()
     guard !finished, let tracker = progressLines[id],
           let due = deadline ?? VoiceProgressLine.due(tracker, lastSpeechAt: progressSpeechAt, timing: timing.liveProgress)

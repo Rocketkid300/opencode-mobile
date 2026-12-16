@@ -576,7 +576,7 @@ extension VoiceFeature {
     }
   }
 
-  func beginEndingAfterGoodbye(_ state: inout State, timeout: Duration) -> Effect<Action> {
+  func beginEndingAfterGoodbye(_ state: inout State, timeout: CompatDuration) -> Effect<Action> {
     state.phase = .endingAfterGoodbye(spoken: false)
     return .run { send in
       try await clock.sleep(for: timeout)

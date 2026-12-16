@@ -17,14 +17,14 @@ actor LiveCallCoordinator: VoiceSessionCoordinator {
     var delegated = false
     /// For a reply: when the user last said words before it started. Only
     /// those can be what it answers or claims to act on.
-    var userWordsBefore: ContinuousClock.Instant? = nil
+    var userWordsBefore: CompatContinuousClock.Instant? = nil
   }
 
   /// A settled delegation waiting for the voice agent's spoken acknowledgement.
   struct Acknowledgement {
     /// `offset_ms` of the delegation: the acknowledgement starts at or after it.
     var offset: Int?
-    var settledAt: ContinuousClock.Instant
+    var settledAt: CompatContinuousClock.Instant
     /// The assistant utterance that acknowledges it, once one has started.
     var utteranceID: String?
     var deadline: Task<Void, Never>?
@@ -37,7 +37,7 @@ actor LiveCallCoordinator: VoiceSessionCoordinator {
     /// Spoken claim when client-minted (`client_claim_N`).
     var claim: String?
     /// When the delegation's request settled, so its answer knows whether the user spoke again since.
-    var delegatedAt: ContinuousClock.Instant?
+    var delegatedAt: CompatContinuousClock.Instant?
   }
 
   typealias PendingAppend = LiveOutboundItem
@@ -101,14 +101,14 @@ actor LiveCallCoordinator: VoiceSessionCoordinator {
   var audioInterrupted = false
   /// The current run of the user's voice on the microphone: when it began
   /// and when it was last heard (`noteMicLevel`).
-  var micVoiceStartedAt: ContinuousClock.Instant?
-  var micVoiceLastAt: ContinuousClock.Instant?
+  var micVoiceStartedAt: CompatContinuousClock.Instant?
+  var micVoiceLastAt: CompatContinuousClock.Instant?
   /// The user talked over the voice agent and its audio was stopped
   /// (`yieldToUser`): the rest of that speech is dropped until the stream
   /// goes quiet, with how long it has been quiet so far.
   var droppingAssistantSpeech = false
   var droppedQuietMilliseconds = 0
-  static let micVoiceGapTolerance: Duration = .milliseconds(250)
+  static let micVoiceGapTolerance: CompatDuration = .milliseconds(250)
   static let droppedSpeechEndsAfterMilliseconds = 500
   /// Pure quiet-gate policy holding wire appends until neither side is speaking.
   var quietGate: ReplyWatch.QuietGate
@@ -116,23 +116,23 @@ actor LiveCallCoordinator: VoiceSessionCoordinator {
   /// (`VoiceProgressLine`), and the timer waiting for that line.
   var progressLines: [String: VoiceProgressLine.Tracker] = [:]
   var progressTasks: [String: Task<Void, Never>] = [:]
-  var lastCommentarySentAt: ContinuousClock.Instant?
+  var lastCommentarySentAt: CompatContinuousClock.Instant?
 
   var history = VoiceTurnHistory()
   /// Results the voice agent was given, for seeding a replacement session.
   var results = VoiceResultRecord()
   var seenDelegationIDs: Set<String> = []
   var delegations: [String: DelegationRecord] = [:]
-  var serverDelegationSettledAt: [String: ContinuousClock.Instant] = [:]
+  var serverDelegationSettledAt: [String: CompatContinuousClock.Instant] = [:]
   var openDelegations: Set<String> {
     guard let socketID = active?.id else { return [] }
     return Set(delegations.compactMap { $0.value.socketID == socketID ? $0.key : nil })
   }
   /// When the latest delegation's request settled, so answers know whether the
   /// user has asked again since.
-  var lastDelegatedAt: ContinuousClock.Instant?
+  var lastDelegatedAt: CompatContinuousClock.Instant?
   /// When the user last said words, not just a tag ("[gasp").
-  var lastUserWordsAt: ContinuousClock.Instant?
+  var lastUserWordsAt: CompatContinuousClock.Instant?
   /// Delegator waits that end when the user next says words (`nextUserWords`).
   var userWordWaiters: [UUID: CheckedContinuation<Void, Never>] = [:]
   /// The voice agent speaking a delegation's answer, which results don't cut
@@ -143,12 +143,12 @@ actor LiveCallCoordinator: VoiceSessionCoordinator {
   var answerSpeech: AnswerSpeech?
 
   enum AnswerSpeech: Equatable {
-    case awaiting(since: ContinuousClock.Instant)
-    case speaking(sentAt: ContinuousClock.Instant)
-    case paused(at: ContinuousClock.Instant, sentAt: ContinuousClock.Instant)
+    case awaiting(since: CompatContinuousClock.Instant)
+    case speaking(sentAt: CompatContinuousClock.Instant)
+    case paused(at: CompatContinuousClock.Instant, sentAt: CompatContinuousClock.Instant)
   }
   /// When GPT-Live last created a delegation (or the call made one for it).
-  var lastDelegationCreatedAt: ContinuousClock.Instant?
+  var lastDelegationCreatedAt: CompatContinuousClock.Instant?
   /// Waiting to see whether a claim ("Opening.") gets its delegation.
   var unbackedClaimTask: Task<Void, Never>?
   var unbackedOutcomeTask: Task<Void, Never>?
@@ -551,7 +551,7 @@ actor LiveCallCoordinator: VoiceSessionCoordinator {
       await noteMicLevel(VoiceAudioLevels.rmsLevel(pcm16: chunk))
     }
     guard active?.ready == true else { return }
-    let started = ContinuousClock.now
+    let started = CompatContinuousClock.now
     uplinkSendStarted()
     try? await connection?.send(.appendAudio(chunk)) // correct-allow: try-optional-write -- audio chunks: per-chunk logging would spam (expires 2027-01-20, approved by Kit)
     audio?.quality?.sent(after: .now - started)
@@ -567,7 +567,7 @@ actor LiveCallCoordinator: VoiceSessionCoordinator {
     let silence = Data(count: PCM.chunkFrames * 2)
     muteKeepAliveTask = Task { [weak self] in
       while !Task.isCancelled {
-        try? await Task.sleep(for: .milliseconds(100))
+        try? await CompatTask.sleep(for: .milliseconds(100))
         guard !Task.isCancelled else { return }
         await self?.forwardCapture(silence)
       }

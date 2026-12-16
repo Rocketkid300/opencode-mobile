@@ -4,10 +4,10 @@ import Foundation
 nonisolated enum LiveOutboundRole: Equatable, Sendable {
   /// A delegation's own answer: ordered ahead of announcements and context,
   /// waits only on active speech, and protects its speech once delivered.
-  case answer(readyAt: ContinuousClock.Instant, delegatedAt: ContinuousClock.Instant?)
+  case answer(readyAt: CompatContinuousClock.Instant, delegatedAt: CompatContinuousClock.Instant?)
   /// Spoken news nobody is waiting on in this turn (`announce` or unbound
   /// non-answer commentary).
-  case announcement(id: String?, sessionID: String?, promptIDs: [String], enqueuedAt: ContinuousClock.Instant)
+  case announcement(id: String?, sessionID: String?, promptIDs: [String], enqueuedAt: CompatContinuousClock.Instant)
   /// Session context (`session.instructions.append`), coalesced on retarget.
   case context
   /// Ephemeral progress line (`VoiceProgressLine`), never stored in the queue.
@@ -24,15 +24,15 @@ nonisolated enum LiveInstructionIntent: Equatable, Sendable {
 
 nonisolated struct LiveOutboundItem: Equatable, Sendable {
   struct Answer: Equatable, Sendable {
-    var readyAt: ContinuousClock.Instant
-    var delegatedAt: ContinuousClock.Instant?
+    var readyAt: CompatContinuousClock.Instant
+    var delegatedAt: CompatContinuousClock.Instant?
   }
 
   var role: LiveOutboundRole
   var kind: LiveAppendKind
   var delegationID: String?
   var content: String
-  var enqueuedAt: ContinuousClock.Instant? = nil
+  var enqueuedAt: CompatContinuousClock.Instant? = nil
   /// Set on ephemeral progress lines so `VoiceResultRecord` ignores them.
   var origin: String? = nil
   /// The socket `delegationID` belongs to; cleared if sent on another socket.
@@ -65,8 +65,8 @@ nonisolated struct LiveOutboundQueue: Equatable, Sendable {
   var isEmpty: Bool { items.isEmpty }
   var count: Int { items.count }
 
-  var oldestAnnouncementAt: ContinuousClock.Instant? {
-    items.lazy.compactMap { item -> ContinuousClock.Instant? in
+  var oldestAnnouncementAt: CompatContinuousClock.Instant? {
+    items.lazy.compactMap { item -> CompatContinuousClock.Instant? in
       if case let .announcement(_, _, _, enqueuedAt) = item.role { return enqueuedAt }
       return nil
     }.min()
@@ -74,8 +74,8 @@ nonisolated struct LiveOutboundQueue: Equatable, Sendable {
 
   /// Earliest timestamp among queued answers and announcements, so a freshly
   /// completed answer never waits longer on chatter than an older result.
-  var oldestResultAt: ContinuousClock.Instant? {
-    items.lazy.compactMap { item -> ContinuousClock.Instant? in
+  var oldestResultAt: CompatContinuousClock.Instant? {
+    items.lazy.compactMap { item -> CompatContinuousClock.Instant? in
       switch item.role {
       case let .answer(readyAt, _): readyAt
       case let .announcement(_, _, _, enqueuedAt): enqueuedAt
@@ -92,7 +92,7 @@ nonisolated struct LiveOutboundQueue: Equatable, Sendable {
     items.contains { $0.afterSocketID != socketID }
   }
 
-  mutating func enqueue(_ newItems: [LiveOutboundItem], at now: ContinuousClock.Instant? = nil) {
+  mutating func enqueue(_ newItems: [LiveOutboundItem], at now: CompatContinuousClock.Instant? = nil) {
     for var item in newItems {
       if item.enqueuedAt == nil, let now { item.enqueuedAt = now }
       if item.isAnswer {

@@ -71,14 +71,14 @@ actor VoiceDelegatorWorkspace {
   struct Latency: Sendable {
     /// Every required step of one tool call (create, a chosen model, send),
     /// together: the request policy's window, once.
-    var total: Duration = .seconds(30)
+    var total: CompatDuration = .seconds(30)
     /// Enrichment a tool can do without: remote search when the drawer
     /// already matched, the server's default model, a fresh read of a
     /// session just created.
-    var optional: Duration = .milliseconds(1500)
+    var optional: CompatDuration = .milliseconds(1500)
     /// Uploading the call's log before the prompt that carries it; past it
     /// the log goes inline instead.
-    var upload: Duration = .seconds(4)
+    var upload: CompatDuration = .seconds(4)
 
     static let standard = Latency()
   }
@@ -1080,13 +1080,13 @@ actor VoiceDelegatorWorkspace {
   static let userSpokeNote = "The user started talking while you waited, so the wait ended. Answer now in a few words: the work is still going and its reply is spoken when it lands. Don't wait again in this request."
 
   private static func waitEnd(
-    within limit: Duration,
+    within limit: CompatDuration,
     userSpoke: @escaping @Sendable () async -> Void,
     _ wait: @escaping @Sendable () async throws(OpenCodeClientError) -> Void
   ) async -> WaitEnd {
     await withTaskGroup(of: WaitEnd?.self) { group in
       group.addTask { (try? await wait()) != nil ? .idle : .notIdle }
-      group.addTask { try? await Task.sleep(for: limit); return .notIdle }
+      group.addTask { try? await CompatTask.sleep(for: limit); return .notIdle }
       group.addTask { await userSpoke(); return Task.isCancelled ? nil : .userSpoke }
       var end = WaitEnd.notIdle
       while let next = await group.next() {

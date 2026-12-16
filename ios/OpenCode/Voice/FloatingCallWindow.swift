@@ -100,9 +100,9 @@ final class FloatingCallAnchorView: UIView {
         // After a landing (its 0.38 s spring, a little longer slowed down
         // in the lab), then the orb's fade.
         for _ in 0..<40 where FloatingCallCenter.shared.isLanding {
-          try? await Task.sleep(for: .seconds(0.1))
+          try? await CompatTask.sleep(for: .seconds(0.1))
         }
-        try? await Task.sleep(for: .seconds(0.5))
+        try? await CompatTask.sleep(for: .seconds(0.5))
         guard let self, !Task.isCancelled, content.call == nil else { return }
         teardown = nil
         removeWindow()

@@ -222,7 +222,7 @@ actor VoiceCallCoordinator: VoiceSessionCoordinator {
     // ourselves only if it doesn't.
     serverReplyTimeout?.cancel()
     serverReplyTimeout = Task { [weak self] in
-      try? await Task.sleep(for: VoiceTurnTaking.serverReplyGrace)
+      try? await CompatTask.sleep(for: VoiceTurnTaking.serverReplyGrace)
       guard !Task.isCancelled else { return }
       await self?.serverReplyDidTimeOut()
     }
@@ -332,7 +332,7 @@ actor VoiceCallCoordinator: VoiceSessionCoordinator {
       }
       let wait = timing.realtimeTranscriptWait
       heldDelegations.append((event, Task { [weak self] in
-        try? await Task.sleep(for: wait)
+        try? await CompatTask.sleep(for: wait)
         guard !Task.isCancelled else { return }
         await self?.transcriptWaitTimedOut()
       }))

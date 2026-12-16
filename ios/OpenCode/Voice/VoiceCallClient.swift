@@ -70,7 +70,7 @@ nonisolated struct VoiceCallClient: Sendable {
 
   static func untilCancelled() async {
     while !Task.isCancelled {
-      try? await Task.sleep(for: .seconds(3_600))
+      try? await CompatTask.sleep(for: .seconds(3_600))
     }
   }
 }
@@ -136,23 +136,23 @@ nonisolated extension DependencyValues {
 /// sleep until a deadline taken when they're set, so one that starts late
 /// still ends on time.
 nonisolated struct VoiceCallClock: Sendable {
-  var now: @Sendable () -> ContinuousClock.Instant
-  var sleepUntil: @Sendable (ContinuousClock.Instant) async throws -> Void
+  var now: @Sendable () -> CompatContinuousClock.Instant
+  var sleepUntil: @Sendable (CompatContinuousClock.Instant) async throws -> Void
 
-  static let live = Self(now: { .now }, sleepUntil: { try await Task.sleep(until: $0, clock: .continuous) })
+  static let live = Self(now: { .now }, sleepUntil: { try await CompatTask.sleep(until: $0, clock: CompatContinuousClock()) })
 
   init(
-    now: @escaping @Sendable () -> ContinuousClock.Instant,
-    sleepUntil: @escaping @Sendable (ContinuousClock.Instant) async throws -> Void
+    now: @escaping @Sendable () -> CompatContinuousClock.Instant,
+    sleepUntil: @escaping @Sendable (CompatContinuousClock.Instant) async throws -> Void
   ) {
     self.now = now
     self.sleepUntil = sleepUntil
   }
 
   /// A timer set now for `duration`.
-  func deadline(after duration: Duration) -> ContinuousClock.Instant { now() + duration }
+  func deadline(after duration: CompatDuration) -> CompatContinuousClock.Instant { now() + duration }
 
-  func sleep(until deadline: ContinuousClock.Instant) async throws { try await sleepUntil(deadline) }
+  func sleep(until deadline: CompatContinuousClock.Instant) async throws { try await sleepUntil(deadline) }
 }
 
 /// When a call moves to a new voice session. Sessions end at their duration
@@ -167,10 +167,10 @@ nonisolated struct VoiceCallTiming: Equatable, Sendable {
   var retryDelays: [TimeInterval] = [0.5, 2.5, 6]
   /// Brief window after `session.delegation.created` for the final input
   /// transcript fragment to land before assembling the delegated prompt.
-  var liveDelegationSettle: Duration = .milliseconds(180)
+  var liveDelegationSettle: CompatDuration = .milliseconds(180)
   /// Idle pause after the last `session.output_transcript.delta` before
   /// settling an assistant caption when no audio buffers remain queued.
-  var liveTranscriptSettle: Duration = .milliseconds(450)
+  var liveTranscriptSettle: CompatDuration = .milliseconds(450)
   /// How long a settled delegation waits for GPT-Live's spoken acknowledgement
   /// ("Checking the upload test.") to finish, to show it in the session as the
   /// voice agent's framing. Measured against the live service
@@ -178,65 +178,65 @@ nonisolated struct VoiceCallTiming: Equatable, Sendable {
   /// after `session.delegation.created` and finishes 0.5–1.5 s after it, so a
   /// 1 s wait past the settle catches about half; the rest go out with the
   /// user's words as their label rather than holding the request longer.
-  var liveAcknowledgementWait: Duration = .seconds(1)
+  var liveAcknowledgementWait: CompatDuration = .seconds(1)
   /// How long after the voice agent says it's acting ("Opening.") on a
   /// request no delegation took the call waits for GPT-Live's delegation
   /// before making it itself (`VoiceActionClaim`). The delegation comes
   /// before its acknowledgement, so this only covers a late event. Zero: off
   /// (the coordinator tests' default).
-  var liveUnbackedClaimWait: Duration = .zero
+  var liveUnbackedClaimWait: CompatDuration = .zero
   /// Realtime transcribes a turn after it ends, sometimes after the reply that
   /// delegates it: how long a `delegate` call waits for the user's words.
-  var realtimeTranscriptWait: Duration = .seconds(1)
+  var realtimeTranscriptWait: CompatDuration = .seconds(1)
   /// GPT-Live stops speaking the instant it receives any append
   /// (instructions, thinking, or commentary), measured against gpt-live-1,
   /// so appends wait until neither side has spoken for this long. Zero sends
   /// at once (the coordinator tests' default).
-  var liveAppendQuiet: Duration = .zero
+  var liveAppendQuiet: CompatDuration = .zero
   /// After the user speaks, a reply is coming even while it's quiet: appends
   /// wait until it starts, or until this long passes without one.
-  var liveAppendReplyWait: Duration = .zero
+  var liveAppendReplyWait: CompatDuration = .zero
   /// Session context (instructions) has nothing to say, and cutting off the
   /// reply the user is owed costs the turn: held alone, it waits for that
   /// reply to start, up to this long after the user's last words.
-  var liveContextReplyHold: Duration = .zero
+  var liveContextReplyHold: CompatDuration = .zero
   /// Maximum time an append may be held while assistant audio is not playing,
   /// so continuous user fragments or background noise cannot hold a completion
   /// notice forever.
-  var liveAppendMaxHold: Duration = .zero
+  var liveAppendMaxHold: CompatDuration = .zero
   /// Once the user has spoken since a delegation began, how long its answer
   /// may wait behind the voice agent talking without it before it goes out
   /// anyway (and stops that speech).
-  var liveAnswerPressedHold: Duration = .zero
+  var liveAnswerPressedHold: CompatDuration = .zero
   /// A request's own last words can land just after its delegation; words
   /// this long after it are the user asking again.
-  var liveAnswerPressedAfter: Duration = .seconds(1)
+  var liveAnswerPressedAfter: CompatDuration = .seconds(1)
   /// A result (an announcement, or a delegation's answer) waits for speech
   /// in progress at most this long from when it was ready, then goes out
   /// even if that cuts the speech off. Zero: no limit.
-  var liveResultMaxHold: Duration = .zero
+  var liveResultMaxHold: CompatDuration = .zero
   /// The longer limit while the voice agent is speaking a delegation's
   /// answer (or is about to), so a result never cuts the answer off.
-  var liveAnswerSpeakingHold: Duration = .zero
+  var liveAnswerSpeakingHold: CompatDuration = .zero
   /// After a delegation's answer goes out, how long results wait at most for
   /// the voice agent to start speaking it. An append before it starts can
   /// replace it.
-  var liveAnswerStartWait: Duration = .zero
+  var liveAnswerStartWait: CompatDuration = .zero
   /// How long the user must have been quiet (no words transcribed and no
   /// voice on the microphone) before anything held for them is sent. Zero:
   /// a brief pause after their last transcript fragment (`liveAppendQuiet`,
   /// at most 450 ms), the coordinator tests' default.
-  var liveUserQuietGap: Duration = .zero
+  var liveUserQuietGap: CompatDuration = .zero
   /// Microphone level (`VoiceAudioLevels` scale, 0–1) at which a capture
   /// chunk counts as the user's voice. Zero: the microphone isn't read.
   var liveMicVoiceLevel: Float = 0
   /// The microphone counts as the user talking only while their words were
   /// transcribed this recently, so a noise with no words never holds updates.
-  var liveMicVoiceWordWindow: Duration = .seconds(6)
+  var liveMicVoiceWordWindow: CompatDuration = .seconds(6)
   /// The user talking over the voice agent this long (their voice on the
   /// microphone, with words transcribed over its speech) stops its audio.
   /// Zero: off, full duplex.
-  var liveBargeIn: Duration = .zero
+  var liveBargeIn: CompatDuration = .zero
   /// The spoken "still working" line while a delegation is out
   /// (`VoiceProgressLine`). Zero `firstAfter`: off, the coordinator tests'
   /// default.
@@ -251,7 +251,7 @@ nonisolated struct VoiceCallTiming: Equatable, Sendable {
     )
   }
 
-  static let sessionDelegatorUnbackedClaimWait: Duration = .milliseconds(900)
+  static let sessionDelegatorUnbackedClaimWait: CompatDuration = .milliseconds(900)
 
   static var live: Self {
     var timing = Self()

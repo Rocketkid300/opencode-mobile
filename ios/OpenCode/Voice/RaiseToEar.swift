@@ -23,17 +23,17 @@ final class RaiseToEarDetector {
   /// How long the phone must be up and covered before it counts as raised.
   /// At 350 ms a finger or palm passing over the sensor while reading
   /// could start a call.
-  static let dwell: Duration = .milliseconds(600)
+  static let dwell: CompatDuration = .milliseconds(600)
   /// How long proximity must stay clear (and the phone lowered) before leaving the ear.
-  static let lowerDwell: Duration = .milliseconds(800)
+  static let lowerDwell: CompatDuration = .milliseconds(800)
   /// Maximum clear-proximity wait before lowering even if the phone still reads as held up.
-  static let lowerCap: Duration = .milliseconds(2_500)
+  static let lowerCap: CompatDuration = .milliseconds(2_500)
   /// How often to re-check motion while proximity is clear at the ear but the
   /// phone is still held up; also how soon after a cover its posture is read.
-  static let motionPoll: Duration = .milliseconds(100)
+  static let motionPoll: CompatDuration = .milliseconds(100)
 
   private let motion = CMMotionManager()
-  private let clock: any Clock<Duration>
+  private let clock: any CompatClock<CompatDuration>
   private let heldUp: (() -> Bool)?
   private let gravitySource: (() -> Gravity?)?
   private let onNote: (String) -> Void
@@ -55,7 +55,7 @@ final class RaiseToEarDetector {
   private var staleSample: TimeInterval?
 
   init(
-    clock: any Clock<Duration> = ContinuousClock(),
+    clock: any CompatClock<CompatDuration> = CompatContinuousClock(),
     isHeldUp: (() -> Bool)? = nil,
     gravity: (() -> Gravity?)? = nil,
     onMotion: ((Bool) -> Void)? = nil,
@@ -327,7 +327,7 @@ nonisolated extension RaiseToEarClient: DependencyKey {
         return detector
       }
       await withTaskCancellationHandler {
-        while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) }
+        while !Task.isCancelled { try? await CompatTask.sleep(for: .seconds(3600)) }
       } onCancel: {
         Task { @MainActor in detector.stop() }
       }

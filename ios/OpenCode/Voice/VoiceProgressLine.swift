@@ -17,17 +17,17 @@ nonisolated enum VoiceProgressLine {
 
   struct Timing: Equatable, Sendable {
     /// How long a delegation is out before its first line. Zero: off.
-    var firstAfter: Duration = .zero
+    var firstAfter: CompatDuration = .zero
     /// How long nobody has spoken (the voice agent or the user) before a line.
-    var quiet: Duration = .zero
+    var quiet: CompatDuration = .zero
     /// How long after the first line the second may come.
-    var again: Duration = .zero
+    var again: CompatDuration = .zero
   }
 
   struct Tracker: Equatable, Sendable {
-    var delegatedAt: ContinuousClock.Instant
+    var delegatedAt: CompatContinuousClock.Instant
     var spoken = 0
-    var lastLineAt: ContinuousClock.Instant?
+    var lastLineAt: CompatContinuousClock.Instant?
     /// What the work is doing right now, from its running tools.
     var activity: String?
   }
@@ -35,7 +35,7 @@ nonisolated enum VoiceProgressLine {
   /// When the next line is due, or nil when none is: `firstAfter` into the
   /// delegation (`again` after the first line), and never before `quiet` has
   /// passed since anyone last spoke.
-  static func due(_ tracker: Tracker, lastSpeechAt: ContinuousClock.Instant?, timing: Timing) -> ContinuousClock.Instant? {
+  static func due(_ tracker: Tracker, lastSpeechAt: CompatContinuousClock.Instant?, timing: Timing) -> CompatContinuousClock.Instant? {
     guard timing.firstAfter > .zero, tracker.spoken < maxLines else { return nil }
     var due = tracker.lastLineAt.map { $0 + timing.again } ?? tracker.delegatedAt + timing.firstAfter
     if let lastSpeechAt { due = max(due, lastSpeechAt + timing.quiet) }

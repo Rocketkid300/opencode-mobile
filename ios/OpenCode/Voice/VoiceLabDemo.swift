@@ -187,15 +187,15 @@ nonisolated enum VoiceLabDemo {
         let connectDelay = nextConnectDelay()
         let task = Task {
           if engineDelay > 0 {
-            try? await Task.sleep(for: .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: engineDelay)))
+            try? await CompatTask.sleep(for: .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: engineDelay)))
             guard !Task.isCancelled else { return }
             labOutput.start(id: callID)
           }
-          try? await Task.sleep(for: .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: connectDelay)))
+          try? await CompatTask.sleep(for: .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: connectDelay)))
           guard !Task.isCancelled else { return }
           VoiceCallSounds.shared.noteConnected(id: callID)
           continuation.yield(.connected)
-          let start = ContinuousClock.now
+          let start = CompatContinuousClock.now
           var script = recorded?.events ?? VoiceScriptedDemo.script
           // `OPENCODE_LAB_VOICE_POOR_AT=<s>` (and `…_POOR_UNTIL=<s>`): the
           // connection backs up then, to see the call bar's warning.
@@ -236,7 +236,7 @@ nonisolated enum VoiceLabDemo {
             script.sort { $0.time < $1.time }
           }
           while !Task.isCancelled {
-            let elapsed = (ContinuousClock.now - start).seconds * AnimationTimeScale.shared.scale
+            let elapsed = (CompatContinuousClock.now - start).seconds * AnimationTimeScale.shared.scale
             let levels: (user: Float, agent: Float)
             if env["OPENCODE_LAB_VOICE_CONTINUOUS"] == "1" {
               levels = (
@@ -256,7 +256,7 @@ nonisolated enum VoiceLabDemo {
               continuation.finish(throwing: RealtimeClientError.dropped)
               return
             }
-            try? await Task.sleep(for: .milliseconds(10))
+            try? await CompatTask.sleep(for: .milliseconds(10))
           }
         }
         continuation.onTermination = { _ in
@@ -331,7 +331,7 @@ nonisolated enum VoiceLabDemo {
       let endSamples = VoiceCallSounds.shared.endCallClock(id: id, playEndCue: true)
       if let endSamples { play(endSamples) }
       Task {
-        try? await Task.sleep(for: .milliseconds(260))
+        try? await CompatTask.sleep(for: .milliseconds(260))
         self.stopNow()
       }
     }

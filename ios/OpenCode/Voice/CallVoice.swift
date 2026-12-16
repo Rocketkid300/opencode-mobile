@@ -356,7 +356,7 @@ actor VoicePreviewCoordinator {
   private func fetchClip(voice: CallVoice, provider: VoiceProvider, apiKey: String) async throws -> Data {
 #if DEBUG
     if VoiceLabDemo.isEnabled, apiKey == VoiceLabDemo.previewDemoKey {
-      try await Task.sleep(for: .milliseconds(120))
+      try await CompatTask.sleep(for: .milliseconds(120))
       return VoicePreviewAudioPlayer.makeDemoWAV(duration: 1.4, frequency: voice == .marin ? 220 : 260)
     }
 #endif
@@ -380,7 +380,7 @@ private final class VoicePreviewAudioPlayer: NSObject, AVAudioPlayerDelegate {
     stop()
 #if DEBUG
     if ProcessInfo.processInfo.environment["OPENCODE_LAB_VOICE_MUTE_OUTPUT"] == "1" {
-      try await Task.sleep(for: .milliseconds(1400))
+      try await CompatTask.sleep(for: .milliseconds(1400))
       return
     }
 #endif
@@ -395,7 +395,7 @@ private final class VoicePreviewAudioPlayer: NSObject, AVAudioPlayerDelegate {
     guard audioPlayer.play() else {
 #if DEBUG
       if VoiceLabDemo.isEnabled {
-        try await Task.sleep(for: .milliseconds(1400))
+        try await CompatTask.sleep(for: .milliseconds(1400))
         return
       }
 #endif

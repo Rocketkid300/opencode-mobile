@@ -10,7 +10,7 @@ import Foundation
 @Reducer
 struct VoiceOpenLinkFeature {
   /// How long the card waits for an answer, as a screen request's.
-  nonisolated static let timeout: Duration = .seconds(60)
+  nonisolated static let timeout: CompatDuration = .seconds(60)
 
   @ObservableState
   struct State: Equatable {

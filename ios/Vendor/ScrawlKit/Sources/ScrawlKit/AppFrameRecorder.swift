@@ -126,7 +126,7 @@
         if #available(iOS 17.0, *) {
           AVAudioApplication.requestRecordPermission(completionHandler: onResult)
         } else {
-          AVAudioSession.sharedInstance().requestRecordPermission(completionHandler: onResult)
+          AVAudioSession.sharedInstance().requestRecordPermission(onResult)
         }
       } else {
         startupTrace?.mark("permissionEnd")

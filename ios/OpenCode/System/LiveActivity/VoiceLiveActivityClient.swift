@@ -575,7 +575,8 @@ extension Activity where Attributes.ContentState: Sendable {
     _ content: Attributes.ContentState,
     staleDate: Date = LiveVoiceActivity.staleDate()
   ) async {
-    await find(id: id)?.updateCompat(content, staleDate: staleDate)
+    guard let activity = find(id: id) else { return }
+    await updateCompat(activity, content, staleDate: staleDate)
   }
 
   /// Updates the activity if it still shows, with one look-up; false when
@@ -586,12 +587,13 @@ extension Activity where Attributes.ContentState: Sendable {
     staleDate: Date = LiveVoiceActivity.staleDate()
   ) async -> Bool {
     guard let activity = find(id: id), LiveVoiceActivity.State(activity.activityState).isShowing else { return false }
-    await activity.updateCompat(content, staleDate: staleDate)
+    await updateCompat(activity, content, staleDate: staleDate)
     return true
   }
 
     nonisolated static func end(id: String, _ content: Attributes.ContentState) async {
-    await find(id: id)?.endCompat(content, dismissalPolicy: .immediate)
+    guard let activity = find(id: id) else { return }
+    await endCompat(activity, content, dismissalPolicy: .immediate)
   }
 }
 

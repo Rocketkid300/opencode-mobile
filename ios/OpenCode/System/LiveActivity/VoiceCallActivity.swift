@@ -32,7 +32,7 @@ nonisolated enum VoiceCallCommand: Equatable, Sendable {
 extension Activity where Attributes.ContentState: Sendable {
   nonisolated static func endAll() async {
     for activity in activities {
-      await activity.endCompat(activity.currentState, dismissalPolicy: .immediate)
+      await endCompat(activity, activity.currentState, dismissalPolicy: .immediate)
     }
   }
 
@@ -61,22 +61,34 @@ extension Activity where Attributes.ContentState: Sendable {
   }
 
   /// `update(using:)` (iOS 16.1) behind the iOS 16.2 `ActivityContent` form.
-  nonisolated func updateCompat(_ state: Attributes.ContentState, staleDate: Date?) async {
+  /// Static, taking the activity as a parameter: an instance method's
+  /// `self` is a disconnected region and sending it across the await is a
+  /// strict-concurrency error (run 49711284791), while a parameter/local
+  /// activity merges regions like the upstream call sites.
+  nonisolated static func updateCompat(
+    _ activity: Activity<Attributes>,
+    _ state: Attributes.ContentState,
+    staleDate: Date?
+  ) async {
     if #available(iOS 16.2, *) {
-      await update(ActivityContent(state: state, staleDate: staleDate))
+      await activity.update(ActivityContent(state: state, staleDate: staleDate))
     } else {
-      await update(using: state)
+      await activity.update(using: state)
     }
   }
 
   /// `end(using:dismissalPolicy:)` (iOS 16.1) behind the iOS 16.2
   /// `ActivityContent` form. A stale date is meaningless on the ending
   /// content at either generation and is dropped below 16.2.
-  nonisolated func endCompat(_ state: Attributes.ContentState, dismissalPolicy: ActivityUIDismissalPolicy) async {
+  nonisolated static func endCompat(
+    _ activity: Activity<Attributes>,
+    _ state: Attributes.ContentState,
+    dismissalPolicy: ActivityUIDismissalPolicy
+  ) async {
     if #available(iOS 16.2, *) {
-      await end(ActivityContent(state: state, staleDate: nil), dismissalPolicy: dismissalPolicy)
+      await activity.end(ActivityContent(state: state, staleDate: nil), dismissalPolicy: dismissalPolicy)
     } else {
-      await end(using: state, dismissalPolicy: dismissalPolicy)
+      await activity.end(using: state, dismissalPolicy: dismissalPolicy)
     }
   }
 }

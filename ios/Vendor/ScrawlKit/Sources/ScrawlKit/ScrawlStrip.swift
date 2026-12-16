@@ -421,7 +421,7 @@
   /// damping 4π(1−b)/d) with semi-implicit Euler at the caller's ≤4 ms
   /// substeps; `settlingDuration` approximates the envelope decay
   /// (only consumed by `overlayLinger`). iOS 15/16 backport (run 49715118906).
-  private struct ScrawlSpring {
+  struct ScrawlSpring {
     var duration: TimeInterval
     var bounce: Double
 

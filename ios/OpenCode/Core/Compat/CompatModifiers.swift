@@ -104,27 +104,29 @@ extension View {
     }
   }
 
-  /// Replaces `.defaultScrollAnchor(_, for: .alignment)` (iOS 17). Pre-17 the
-  /// anchor is dropped (default leading alignment).
+  /// Replaces `.defaultScrollAnchor(_, for: .alignment)` (iOS 18 per the
+  /// Xcode 26 SDK; DeepAI's iOS 17 gate was wrong, run 49779892633). Below
+  /// 18 the anchor is dropped (default leading alignment).
   @ViewBuilder
   public func defaultScrollAnchorCompat(_ point: UnitPoint) -> some View {
-    if #available(iOS 17.0, *) {
+    if #available(iOS 18.0, *) {
       self.defaultScrollAnchor(point, for: .alignment)
     } else {
       self
     }
   }
 
-  /// Replaces `.safeAreaBar(edge:spacing:)` (iOS 18) with `.safeAreaInset`
-  /// (iOS 15), which has the same inset semantics without the 18-only
-  /// bar/scroll-edge cooperation.
+  /// Replaces `.safeAreaBar(edge:spacing:)` with `.safeAreaInset`
+  /// (iOS 15), which has the same inset semantics without the
+  /// bar/scroll-edge cooperation. The Xcode 26 SDK annotates safeAreaBar
+  /// iOS 26+ (DeepAI's iOS 18 gate was wrong, run 49779892633).
   @ViewBuilder
   public func safeAreaBarCompat(
     edge edge_: VerticalEdge,
     spacing: CGFloat? = nil,
     @ViewBuilder content: () -> some View
   ) -> some View {
-    if #available(iOS 18.0, *) {
+    if #available(iOS 26.0, *) {
       self.safeAreaBar(edge: edge_, spacing: spacing, content: content)
     } else {
       self.safeAreaInset(edge: edge_, spacing: spacing, content: content)

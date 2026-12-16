@@ -161,7 +161,7 @@ struct HoldToDictateButton<Label: View>: View {
     // Send or Call button beside it, whose target reaches about 13 pt past
     // its frame (OC-471). The press itself stays the recognizer's.
     Button {} label: {
-      label.gesture(
+      label.overlay(
         MicPressGesture(
           isEnabled: isEnabled,
           callbacks: MicPressCallbacks(
@@ -181,38 +181,51 @@ private struct ClaimsTouch: ButtonStyle {
   func makeBody(configuration: Configuration) -> some View { configuration.label }
 }
 
-struct MicPressGesture: UIGestureRecognizerRepresentable {
+extension MicPress {
+  /// Target-action entry for the recognizer hosted by `MicPressGesture`
+  /// below (was `handleUIGestureRecognizerAction`).
+  @objc func handle(_ recognizer: MicPressRecognizer) {
+    switch recognizer.state {
+    case .began:
+      began(at: recognizer.touchDownTime)
+    case .changed:
+      moved(recognizer.translation)
+    case .ended, .cancelled, .failed:
+      ended(after: recognizer.touchUpTime - recognizer.touchDownTime, cancelled: recognizer.state != .ended)
+    default:
+      break
+    }
+  }
+}
+
+/// Hosts `MicPressRecognizer` on a transparent view overlaid on the label.
+/// Was a `UIGestureRecognizerRepresentable` (iOS 18+); the representable
+/// host is the pre-18 equivalent (iOS 15/16 backport, run 49779892633).
+struct MicPressGesture: UIViewRepresentable {
   /// Off while a recording is hands-free: the bar over the mic owns those
   /// touches, so none falls through to start another.
   let isEnabled: Bool
   let callbacks: MicPressCallbacks
 
-  func makeCoordinator(converter: CoordinateSpaceConverter) -> MicPress {
+  func makeCoordinator() -> MicPress {
     MicPress(callbacks: callbacks)
   }
 
-  func makeUIGestureRecognizer(context: Context) -> MicPressRecognizer {
+  func makeUIView(context: Context) -> UIView {
+    let view = UIView()
+    view.backgroundColor = .clear
     let recognizer = MicPressRecognizer(target: nil, action: nil)
     recognizer.isEnabled = isEnabled
-    return recognizer
+    recognizer.addTarget(context.coordinator, action: #selector(MicPress.handle(_:)))
+    view.addGestureRecognizer(recognizer)
+    return view
   }
 
-  func updateUIGestureRecognizer(_ recognizer: MicPressRecognizer, context: Context) {
+  func updateUIView(_ view: UIView, context: Context) {
     context.coordinator.callbacks = callbacks
-    if recognizer.isEnabled != isEnabled { recognizer.isEnabled = isEnabled }
-  }
-
-  func handleUIGestureRecognizerAction(_ recognizer: MicPressRecognizer, context: Context) {
-    let press = context.coordinator
-    switch recognizer.state {
-    case .began:
-      press.began(at: recognizer.touchDownTime)
-    case .changed:
-      press.moved(recognizer.translation)
-    case .ended, .cancelled, .failed:
-      press.ended(after: recognizer.touchUpTime - recognizer.touchDownTime, cancelled: recognizer.state != .ended)
-    default:
-      break
+    if let recognizer = view.gestureRecognizers?.compactMap({ $0 as? MicPressRecognizer }).first,
+       recognizer.isEnabled != isEnabled {
+      recognizer.isEnabled = isEnabled
     }
   }
 }

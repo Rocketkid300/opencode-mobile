@@ -252,7 +252,10 @@ final class RequestCollapsePanRecognizer: UIPanGestureRecognizer {
 
 enum RequestCollapsePhase: Equatable { case changed, ended, cancelled }
 
-struct RequestCollapseGesture: UIGestureRecognizerRepresentable {
+/// Hosts `RequestCollapsePanRecognizer` on a transparent overlay view.
+/// Was a `UIGestureRecognizerRepresentable` (iOS 18+); the representable
+/// host is the pre-18 equivalent (iOS 15/16 backport, run 49779892633).
+struct RequestCollapseGesture: UIViewRepresentable {
   var isCollapsed: Bool
   var gesture: RequestPanelGesture
   /// The phase, the translation (down positive) and the velocity, in points.
@@ -261,31 +264,37 @@ struct RequestCollapseGesture: UIGestureRecognizerRepresentable {
   final class Coordinator {
     var onChange: (RequestCollapsePhase, CGFloat, CGFloat) -> Void
     init(onChange: @escaping (RequestCollapsePhase, CGFloat, CGFloat) -> Void) { self.onChange = onChange }
+
+    @objc func handle(_ recognizer: RequestCollapsePanRecognizer) {
+      let translation = recognizer.translation(in: recognizer.view).y
+      let velocity = recognizer.velocity(in: recognizer.view).y
+      switch recognizer.state {
+      case .began, .changed: onChange(.changed, translation, velocity)
+      case .ended: onChange(.ended, translation, velocity)
+      case .cancelled, .failed: onChange(.cancelled, translation, velocity)
+      default: break
+      }
+    }
   }
 
-  func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator(onChange: onChange) }
+  func makeCoordinator() -> Coordinator { Coordinator(onChange: onChange) }
 
-  func makeUIGestureRecognizer(context: Context) -> RequestCollapsePanRecognizer {
+  func makeUIView(context: Context) -> UIView {
+    let view = UIView()
+    view.backgroundColor = .clear
     let recognizer = RequestCollapsePanRecognizer(target: nil, action: nil)
     recognizer.isCollapsed = isCollapsed
     recognizer.isMidway = { [gesture] in gesture.isMidway }
-    return recognizer
+    recognizer.addTarget(context.coordinator, action: #selector(Coordinator.handle(_:)))
+    view.addGestureRecognizer(recognizer)
+    return view
   }
 
-  func updateUIGestureRecognizer(_ recognizer: RequestCollapsePanRecognizer, context: Context) {
+  func updateUIView(_ view: UIView, context: Context) {
     context.coordinator.onChange = onChange
-    recognizer.isCollapsed = isCollapsed
-    recognizer.isMidway = { [gesture] in gesture.isMidway }
-  }
-
-  func handleUIGestureRecognizerAction(_ recognizer: RequestCollapsePanRecognizer, context: Context) {
-    let translation = recognizer.translation(in: recognizer.view).y
-    let velocity = recognizer.velocity(in: recognizer.view).y
-    switch recognizer.state {
-    case .began, .changed: context.coordinator.onChange(.changed, translation, velocity)
-    case .ended: context.coordinator.onChange(.ended, translation, velocity)
-    case .cancelled, .failed: context.coordinator.onChange(.cancelled, translation, velocity)
-    default: break
+    if let recognizer = view.gestureRecognizers?.compactMap({ $0 as? RequestCollapsePanRecognizer }).first {
+      recognizer.isCollapsed = isCollapsed
+      recognizer.isMidway = { [gesture] in gesture.isMidway }
     }
   }
 }

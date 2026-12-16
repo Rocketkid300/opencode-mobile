@@ -125,7 +125,14 @@ REVIEW_EXCLUSIONS = {
         "OpenCode/Media/TranscriptImageViewer.swift",
         "OpenCode/Settings/ServerDetailsTrays.swift",
     ],
-    "clock": ["OpenCode/Core/Compat/CompatClock.swift"],
+    "clock": [
+        "OpenCode/Core/Compat/CompatClock.swift",
+        # Local unrelated `Clock` types the bare-Clock rule must not rename:
+        # TouchRecovery's closure typealias, two test-local fake clocks.
+        "OpenCode/Core/TouchRecovery.swift",
+        "OpenCodeTests/DiagnosticsRecorderTests.swift",
+        "OpenCodeTests/ServerIDTests.swift",
+    ],
 }
 
 

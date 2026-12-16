@@ -110,7 +110,7 @@ nonisolated extension RetryPause.Kind {
   }
 }
 
-nonisolated extension Duration {
+nonisolated extension CompatDuration {
   /// "1.25 s", "320 ms".
   var logSummary: String {
     let milliseconds = Double(components.seconds) * 1_000 + Double(components.attoseconds) / 1e15

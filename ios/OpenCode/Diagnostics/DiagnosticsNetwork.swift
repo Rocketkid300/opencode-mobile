@@ -81,7 +81,7 @@ nonisolated enum DiagnosticsNetworkActivity {
   static func end() { count.withLock { $0 = max(0, $0 - 1) } }
 }
 
-nonisolated extension Duration {
+nonisolated extension CompatDuration {
   var diagnosticsMilliseconds: Double {
     let value = components
     return max(0, Double(value.seconds) * 1_000 + Double(value.attoseconds) / 1e15)

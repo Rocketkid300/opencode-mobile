@@ -126,7 +126,7 @@ enum LabTapAuditTrace {
           sweepReport.install(in: window, initialValue: "0")
           return
         }
-        try? await Task.sleep(for: .milliseconds(100))
+        try? await CompatTask.sleep(for: .milliseconds(100))
       }
     }
   }

@@ -25,7 +25,7 @@ final class LiveFieldHaptics {
   /// The continuous player this finger started; nil between touches.
   private var texturePlayer: (any CHHapticPatternPlayer)?
   /// The fallback's last grain, so a fast drag ticks no faster than 0.08 s.
-  private var lastCrossed: ContinuousClock.Instant?
+  private var lastCrossed: CompatContinuousClock.Instant?
 
   /// One finger's event on the field.
   func play(_ event: FieldHapticEvent) {
@@ -239,7 +239,7 @@ final class LiveFieldHaptics {
     case .touchDown:
       LiveHaptics.shared.play(.lightTap)
     case .crossed:
-      let now = ContinuousClock.now
+      let now = CompatContinuousClock.now
       if let lastCrossed, now - lastCrossed < .milliseconds(80) { return }
       lastCrossed = now
       LiveHaptics.shared.play(.selection)

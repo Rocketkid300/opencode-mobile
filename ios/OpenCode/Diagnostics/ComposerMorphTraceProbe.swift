@@ -28,7 +28,7 @@ struct ComposerMorphTraceProbe: View {
       .onAppear { ComposerMorphTrace.installSpamBridge() }
         .task(id: generation) {
           for _ in 0..<4 {
-            try? await Task.sleep(for: .milliseconds(400))
+            try? await CompatTask.sleep(for: .milliseconds(400))
             value = ComposerMorphTrace.summary(name)
             history = ComposerMorphTrace.history(name)
           }

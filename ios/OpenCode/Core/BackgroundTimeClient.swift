@@ -20,7 +20,7 @@ nonisolated extension BackgroundTimeClient: DependencyKey {
     if process.environment["OPENCODE_LAB_SERVER_URL"] != nil, !process.arguments.contains("-lab-keep-alive") { return }
 #endif
     let task = await BackgroundTaskAssertion(name: name)
-    try? await Task.sleep(for: .seconds(seconds))
+    try? await CompatTask.sleep(for: .seconds(seconds))
     await task.end()
   }
   static let testValue = Self { _, _ in }

@@ -28,7 +28,7 @@ enum ComposerKeyboardTrace {
             .flatMap(\.windows).compactMap({ findInput(in: $0) }).first else { return }
           for index in 0..<8 {
             if index.isMultiple(of: 2) { input.becomeFirstResponder() } else { input.resignFirstResponder() }
-            try? await Task.sleep(for: .milliseconds(120))
+            try? await CompatTask.sleep(for: .milliseconds(120))
           }
         }
       default: break

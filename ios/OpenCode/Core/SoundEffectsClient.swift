@@ -74,11 +74,11 @@ extension SharedKey where Self == AppStorageKey<Bool>.Default {
 /// One sound per burst: inside `window` of the last sound, only a more
 /// urgent one plays (a request over a reply, never two replies).
 nonisolated struct SoundEffectThrottle: Equatable, Sendable {
-  static let window: Duration = .seconds(1)
+  static let window: CompatDuration = .seconds(1)
   private var last: SoundEffect?
-  private var lastAt: ContinuousClock.Instant?
+  private var lastAt: CompatContinuousClock.Instant?
 
-  mutating func admits(_ effect: SoundEffect, at now: ContinuousClock.Instant) -> Bool {
+  mutating func admits(_ effect: SoundEffect, at now: CompatContinuousClock.Instant) -> Bool {
     if let last, let lastAt, now - lastAt < Self.window, effect.priority <= last.priority { return false }
     last = effect
     lastAt = now
@@ -99,13 +99,13 @@ nonisolated protocol SoundEffectOutput: Sendable {
 final class LiveSoundEffects {
   fileprivate static let shared = LiveSoundEffects()
 
-  private let now: @MainActor () -> ContinuousClock.Instant
+  private let now: @MainActor () -> CompatContinuousClock.Instant
   private let volume: @MainActor () -> Double
   private let output: any SoundEffectOutput
   private var throttle = SoundEffectThrottle()
 
   init(
-    now: @escaping @MainActor () -> ContinuousClock.Instant = { .now },
+    now: @escaping @MainActor () -> CompatContinuousClock.Instant = { .now },
     volume: @escaping @MainActor () -> Double = {
       @Shared(.soundEffectsVolume) var volume
       return volume

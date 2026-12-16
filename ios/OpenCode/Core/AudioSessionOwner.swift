@@ -12,18 +12,18 @@ nonisolated final class AudioSessionOwner: @unchecked Sendable {
   private var active: Set<Int> = []
   private var ready: Set<Int> = []
   /// Runs a failed deactivation's retry later, off the caller's thread.
-  private let schedule: @Sendable (Duration, @escaping @Sendable () -> Void) -> Void
+  private let schedule: @Sendable (CompatDuration, @escaping @Sendable () -> Void) -> Void
 
   /// Delays before each retry of a deactivation iOS refused (`isBusy`, while
   /// a player or the haptic engine still runs on the session). A session
   /// left active in play-and-record mutes the app's haptics until reboot.
-  static let retryDelays: [Duration] = [.milliseconds(500), .milliseconds(1500), .seconds(4)]
+  static let retryDelays: [CompatDuration] = [.milliseconds(500), .milliseconds(1500), .seconds(4)]
 
-  init(schedule: @escaping @Sendable (Duration, @escaping @Sendable () -> Void) -> Void = AudioSessionOwner.dispatch) {
+  init(schedule: @escaping @Sendable (CompatDuration, @escaping @Sendable () -> Void) -> Void = AudioSessionOwner.dispatch) {
     self.schedule = schedule
   }
 
-  @Sendable static func dispatch(after delay: Duration, _ work: @escaping @Sendable () -> Void) {
+  @Sendable static func dispatch(after delay: CompatDuration, _ work: @escaping @Sendable () -> Void) {
     let seconds = Double(delay.components.seconds) + Double(delay.components.attoseconds) / 1e18
     DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + seconds, execute: work)
   }

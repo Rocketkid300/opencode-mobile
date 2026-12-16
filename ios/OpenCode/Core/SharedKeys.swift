@@ -456,7 +456,7 @@ nonisolated private final class TranscriptCacheWriter: @unchecked Sendable {
 
   private func scheduleWrite(_ generation: Int) {
     let task = Task.detached { [weak self] in
-      try? await Task.sleep(for: .milliseconds(500))
+      try? await CompatTask.sleep(for: .milliseconds(500))
       guard !Task.isCancelled else { return }
       self?.writePending(generation: generation)
     }

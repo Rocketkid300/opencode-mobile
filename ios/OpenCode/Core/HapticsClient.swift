@@ -292,7 +292,7 @@ final class LiveHaptics {
   private var fallbackTicks: [Task<Void, Never>] = []
   private var fallbackHangUp: Task<Void, Never>?
   /// When End's press last played `.cancel`, so the call's landing doesn't repeat it.
-  private var lastCancel: ContinuousClock.Instant?
+  private var lastCancel: CompatContinuousClock.Instant?
 
   private var canPlayVoice: Bool {
     isActive() && !isLabRunWithoutHardwareHaptics
@@ -337,7 +337,7 @@ final class LiveHaptics {
   /// to the main actor, so the call may have connected or hung up since:
   /// a tick then would be stray.
   @discardableResult
-  func voiceTick(_ cue: DotScopeSimulation.Cue, at anchor: ContinuousClock.Instant, audioDelay: Double) -> Bool {
+  func voiceTick(_ cue: DotScopeSimulation.Cue, at anchor: CompatContinuousClock.Instant, audioDelay: Double) -> Bool {
     guard canPlayVoice, sounds.ticksAreDue else { return false }
     let pattern = VoiceHapticDesign.tick(cue, audioDelay: audioDelay)
     if VoiceHapticEngine.isSupported {
@@ -346,7 +346,7 @@ final class LiveHaptics {
     let due = anchor + .seconds(pattern.transients.first ?? 0)
     fallbackTicks.removeAll(where: \.isCancelled)
     fallbackTicks.append(Task { [weak self] in
-      try? await Task.sleep(until: due, clock: .continuous)
+      try? await CompatTask.sleep(until: due, clock: CompatContinuousClock())
       guard !Task.isCancelled, self?.isActive() == true else { return }
       self?.fallback(.sweepPass)
     })
@@ -360,7 +360,7 @@ final class LiveHaptics {
   }
 
   /// The connect chord's bloom, anchored where its buffer was scheduled.
-  func voiceConnected(at anchor: ContinuousClock.Instant, audioDelay: Double, origin: Float, overshoot: Float = 0, width: Float) {
+  func voiceConnected(at anchor: CompatContinuousClock.Instant, audioDelay: Double, origin: Float, overshoot: Float = 0, width: Float) {
     cancelVoiceTicks()
     guard canPlayVoice else { return }
     let pattern = VoiceHapticDesign.connect(audioDelay: audioDelay, origin: origin, overshoot: overshoot, width: width)
@@ -373,7 +373,7 @@ final class LiveHaptics {
   /// prompt) would start an earlier call's engine with nothing left to stop
   /// it. Returns whether it played on the engine.
   @discardableResult
-  func voiceHangUp(drawn: Bool, origin: Float, overshoot: Float = 0, width: Float, at anchor: ContinuousClock.Instant) -> Bool {
+  func voiceHangUp(drawn: Bool, origin: Float, overshoot: Float = 0, width: Float, at anchor: CompatContinuousClock.Instant) -> Bool {
     cancelVoiceTicks()
     guard canPlayVoice else { return false }
     let pattern = VoiceHapticDesign.hangUp(drawn: drawn, origin: origin, overshoot: overshoot, width: width)
@@ -386,7 +386,7 @@ final class LiveHaptics {
     guard !pressed else { return false }
     fallbackHangUp?.cancel()
     fallbackHangUp = Task { [weak self] in
-      try? await Task.sleep(until: due, clock: .continuous)
+      try? await CompatTask.sleep(until: due, clock: CompatContinuousClock())
       guard !Task.isCancelled, self?.isActive() == true else { return }
       self?.fallback(.ended)
     }
@@ -394,7 +394,7 @@ final class LiveHaptics {
   }
 
   /// The rumble under the hang-up glide, whose sound started at `anchor`.
-  func voiceGlide(at anchor: ContinuousClock.Instant, audioDelay: Double) {
+  func voiceGlide(at anchor: CompatContinuousClock.Instant, audioDelay: Double) {
     guard canPlayVoice else { return }
     voiceEngine.play(VoiceHapticDesign.glide(audioDelay: audioDelay), at: anchor)
   }
@@ -498,14 +498,14 @@ enum HapticLabCaption {
   private static var label: UILabel?
   private static var generation = 0
   private static var recent: [String] = []
-  private static var lastShown: ContinuousClock.Instant?
+  private static var lastShown: CompatContinuousClock.Instant?
 
   static func show(_ kind: String) {
     guard isEnabled, let label = label ?? makeLabel() else { return }
     generation += 1
     let shown = generation
     // Haptics a press plays together (End's cancel and the call's cue) read as one caption.
-    let now = ContinuousClock.now
+    let now = CompatContinuousClock.now
     if let lastShown, now - lastShown < .milliseconds(500) { recent.append(kind) } else { recent = [kind] }
     lastShown = now
     label.text = "  haptic · \(recent.joined(separator: " + "))  "
@@ -513,7 +513,7 @@ enum HapticLabCaption {
     label.alpha = 1
     Task {
       // motion-allow: sleep-visual-timer -- the caption's 1.2 s read, a dwell
-      try? await Task.sleep(for: .seconds(1.2))
+      try? await CompatTask.sleep(for: .seconds(1.2))
       guard shown == generation else { return }
       Motion.dim.animate(reduceMotion: MotionReduce.isEnabled) { label.alpha = 0 }
     }

@@ -128,6 +128,8 @@ WebRTC 154.0.0, SwiftMath 1.7.3, atomics 1.2.0, Perception 2.0.12.
 | 49785514314 | `16c891e` | failure 15m47s | `UITrait` currency iOS 17 (2) |
 | 49788424784 | `c3de91f` | failure 15m24s | Share batch (glass/audio/txn/blurReplace/ContentUnavailableView/Spring/Bindable) |
 | 49792141699 | `a481f5c` | failure 14m27s | Trait subscript read iOS 17 (1) — **fix ready** |
+| 49795164644 | `cffa1d9` | failure | Trait compat `[AnyObject.Type]`/concrete-`Self` signature errors (2) |
+| 49800314905 | `6c05424` | failure 20m09s | `UITraitDefinition` itself iOS 17-only; `@retroactive` on same-module protocol (3 unique) — fixed: `[Any.Type]` currency, `@retroactive` dropped |
 
 ## Device-test record
 - Device: iPhone 7 Plus (`iPhone9,4` expected), iOS 15.8.3, Dopamine rootless, TrollStore.

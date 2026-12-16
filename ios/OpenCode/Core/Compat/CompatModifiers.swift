@@ -148,9 +148,9 @@ final class CompatTraitRegistration {
 /// `registerForTraitChanges` is iOS 17+, and so is the `UITrait` metatype
 /// currency its signature uses. A protocol (not concrete-class extensions)
 /// so `Self` in the handler stays polymorphic per call site, and the
-/// parameter is `[UITraitDefinition.Type]` at this floor (the protocol
-/// itself is pre-17; concrete trait metatypes convert to its existential
-/// metatype). Inside the iOS 17 branch they cast to `UITrait.Type` for the
+/// parameter is `[Any.Type]` at this floor (`UITraitDefinition` is itself
+/// iOS 17+, run 49800314905; `[Any.Type]` accepts class and struct trait
+/// metatypes alike). Inside the iOS 17 branch they cast to `UITrait.Type` for the
 /// native call. Below iOS 17 there is no registration mechanism an extension
 /// can hook (`traitCollectionDidChange` is a per-class override), so the
 /// handler stays dormant and trait-driven refreshes wait for the next
@@ -162,7 +162,7 @@ protocol CompatTraitObservable: AnyObject {}
 extension CompatTraitObservable {
   @discardableResult
   func registerForTraitChangesCompat(
-    _ traits: [UITraitDefinition.Type],
+    _ traits: [Any.Type],
     handler: @escaping (Self, UITraitCollection) -> Void
   ) -> CompatTraitRegistration {
     if #available(iOS 17.0, *) {
@@ -178,9 +178,9 @@ extension CompatTraitObservable {
   }
 }
 
-extension UIView: @retroactive CompatTraitObservable {}
+extension UIView: CompatTraitObservable {}
 
-extension UIViewController: @retroactive CompatTraitObservable {}
+extension UIViewController: CompatTraitObservable {}
 
 // MARK: - onChange(of:initial:_:) shadow (iOS 17+; ~200 call sites)
 

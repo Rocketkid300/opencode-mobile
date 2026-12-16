@@ -37,8 +37,10 @@ import Foundation
   import os
 
   /// One non-recursive unfair lock per Mutex, on the heap so the Mutex class
-  /// can own it safely.
-  private final class UnfairLock {
+  /// can own it safely. `nonisolated` throughout this file: targets compile
+  /// with default-MainActor isolation, and Mutex/Atomic are used from
+  /// nonisolated contexts (first CI diagnostics, run 49698504929).
+  private nonisolated final class UnfairLock {
     private let pointer: UnsafeMutablePointer<os_unfair_lock_s>
 
     init() {
@@ -63,7 +65,7 @@ import Foundation
     func tryLock() -> Bool { os_unfair_lock_trylock(pointer) }
   }
 #else
-  private final class UnfairLock {
+  private nonisolated final class UnfairLock {
     private let nslock = NSLock()
 
     func lock() { nslock.lock() }
@@ -83,7 +85,7 @@ import Foundation
 
 /// `Atomic` backport: same member surface the app uses from the stdlib
 /// `Synchronization.Atomic`.
-public struct Atomic<Value: AtomicValue>: @unchecked Sendable
+public nonisolated struct Atomic<Value: AtomicValue>: @unchecked Sendable
 where Value.AtomicRepresentation.Value == Value {
 
   @usableFromInline
@@ -150,7 +152,7 @@ extension Atomic where Value: AtomicInteger {
 
 /// `Mutex` backport of the stdlib `Synchronization.Mutex` (iOS 18+) for
 /// iOS 15+. A class, because the lock must never be copied with the value.
-public final class Mutex<Value>: @unchecked Sendable {
+public nonisolated final class Mutex<Value>: @unchecked Sendable {
 
   private let lockBox = UnfairLock()
   private var storage: Value

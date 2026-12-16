@@ -138,28 +138,3 @@ private struct ActivityGlyph: View {
       .accessibilityHidden(true)
   }
 }
-
-#Preview("Lock Screen", as: .content, using: DictationActivityAttributes(serverID: "preview")) {
-  DictationLiveActivity()
-} contentStates: {
-  DictationActivityAttributes.ContentState(title: "Fix flaky upload test", startedAt: .now.addingTimeInterval(-42))
-  DictationActivityAttributes.ContentState(title: "New session", startedAt: .now.addingTimeInterval(-7))
-}
-
-#Preview("Sample", as: .content, using: DictationActivityAttributes(serverID: "", isSample: true)) {
-  DictationLiveActivity()
-} contentStates: {
-  DictationActivityAttributes.ContentState(title: "Sample Live Activity", startedAt: .now.addingTimeInterval(-12))
-}
-
-#Preview("Expanded", as: .dynamicIsland(.expanded), using: DictationActivityAttributes(serverID: "preview")) {
-  DictationLiveActivity()
-} contentStates: {
-  DictationActivityAttributes.ContentState(title: "Fix flaky upload test", startedAt: .now.addingTimeInterval(-42))
-}
-
-#Preview("Compact", as: .dynamicIsland(.compact), using: DictationActivityAttributes(serverID: "preview")) {
-  DictationLiveActivity()
-} contentStates: {
-  DictationActivityAttributes.ContentState(title: "Fix flaky upload test", startedAt: .now.addingTimeInterval(-42))
-}

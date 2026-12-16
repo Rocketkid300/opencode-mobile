@@ -163,24 +163,3 @@ private struct SessionRunGlyph: View {
 }
 
 private let previewAttributes = SessionActivityAttributes(serverKey: "preview", sessionID: "ses_preview")
-
-#Preview("Lock Screen", as: .content, using: previewAttributes) {
-  SessionRunLiveActivity()
-} contentStates: {
-  SessionActivityAttributes.ContentState(title: "Fix flaky upload test", phase: .working, step: "Read", startedAt: .now.addingTimeInterval(-42))
-  SessionActivityAttributes.ContentState(title: "Fix flaky upload test", phase: .needsInput, startedAt: .now.addingTimeInterval(-90))
-  SessionActivityAttributes.ContentState(title: "Fix flaky upload test", phase: .done, preview: "The upload test was racing the retry timer; it now waits for the first attempt.", startedAt: .now.addingTimeInterval(-180))
-}
-
-#Preview("Expanded", as: .dynamicIsland(.expanded), using: previewAttributes) {
-  SessionRunLiveActivity()
-} contentStates: {
-  SessionActivityAttributes.ContentState(title: "Fix flaky upload test", phase: .working, step: "Thinking", startedAt: .now.addingTimeInterval(-42))
-}
-
-#Preview("Compact", as: .dynamicIsland(.compact), using: previewAttributes) {
-  SessionRunLiveActivity()
-} contentStates: {
-  SessionActivityAttributes.ContentState(title: "Fix flaky upload test", phase: .working, startedAt: .now.addingTimeInterval(-42))
-  SessionActivityAttributes.ContentState(title: "Fix flaky upload test", phase: .done, startedAt: .now.addingTimeInterval(-180))
-}

@@ -169,34 +169,9 @@ private struct OpenCodeMark: View {
   }
 }
 
-#Preview("Lock Screen", as: .content, using: VoiceCallActivityAttributes.preview) {
-  VoiceCallLiveActivity()
-} contentStates: {
-  VoiceCallActivityAttributes.ContentState.live
-  VoiceCallActivityAttributes.ContentState.muted
-  VoiceCallActivityAttributes.ContentState.connecting
-  VoiceCallActivityAttributes.ContentState.ended
-}
 
-#Preview("Expanded", as: .dynamicIsland(.expanded), using: VoiceCallActivityAttributes.preview) {
-  VoiceCallLiveActivity()
-} contentStates: {
-  VoiceCallActivityAttributes.ContentState.live
-  VoiceCallActivityAttributes.ContentState.muted
-}
 
-#Preview("Compact", as: .dynamicIsland(.compact), using: VoiceCallActivityAttributes.preview) {
-  VoiceCallLiveActivity()
-} contentStates: {
-  VoiceCallActivityAttributes.ContentState.live
-  VoiceCallActivityAttributes.ContentState.connecting
-}
 
-#Preview("Minimal", as: .dynamicIsland(.minimal), using: VoiceCallActivityAttributes.preview) {
-  VoiceCallLiveActivity()
-} contentStates: {
-  VoiceCallActivityAttributes.ContentState.live
-}
 
 private extension VoiceCallActivityAttributes {
   static let preview = Self(serverID: "preview", sessionID: "preview")

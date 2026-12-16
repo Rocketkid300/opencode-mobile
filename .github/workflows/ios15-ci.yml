@@ -10,11 +10,15 @@
 #     `Glass.regular` / `GlassEffectContainer` guarded only by
 #     `#if compiler(>=6.2)`; `sudo xcode-select ... || true` used to mask
 #     the missing Xcode_26.0.app and silently fall back to Xcode 16).
-#   - macos-26-intel (GA Feb 2026) has Xcode 26.x, but Project.swift sets
-#     EXCLUDED_ARCHS x86_64 for the simulator SDK in Debug, so unit tests
-#     cannot run on an Intel host. macos-26 (Apple Silicon, Xcode 26.x GA
-#     Feb 2026) is therefore the only hosted runner that can both compile
-#     this source and run its simulator tests.
+#   - macos-26-intel (GA Feb 2026) has Xcode 26.x, but simulator tests
+#     cannot run on an Intel host: Project.swift sets EXCLUDED_ARCHS x86_64
+#     for the simulator SDK in Debug, and Vendor/RuneKit's xcframework
+#     ships only ios-arm64 / ios-arm64-simulator slices. So this workflow
+#     splits the legs: compile + IPA on macos-26-intel (generic builds
+#     cross-compile the arm64 slices fine), unit tests on macos-26 arm64.
+#     The arm64 pool has repeatedly died at runner acquisition ("not
+#     acquired" after ~15 min, Dec 2026), hence the split: a test-leg
+#     acquisition failure must not block compile/IPA evidence.
 #   - `scripts/test-tier.sh` hard-requires SIM_UDID/SIM_DD (it is designed
 #     for mac-sim-lease/hivemind). The test step below boots an available
 #     simulator and exports both, instead of letting the script die with
@@ -63,8 +67,10 @@ env:
 
 jobs:
   build-simulator:
-    name: Build (iOS Simulator) + unit tests
-    runs-on: macos-26
+    name: Build (iOS Simulator, compile-only)
+    # Intel pool: cross-compiles the arm64 simulator slice. Unit tests need
+    # an arm64 host (see header) and run in the unit-tests job below.
+    runs-on: macos-26-intel
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -99,6 +105,38 @@ jobs:
             2>&1 | tee .build/build-sim.log || {
               grep -E 'error:' .build/build-sim.log | sort -u | head -80; exit 1; }
 
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: build-sim-log
+          path: ios/.build/build-sim.log
+
+  unit-tests:
+    name: Unit tests (smoke tier, arm64 simulator)
+    # Needs an Apple Silicon host: EXCLUDED_ARCHS x86_64 (Debug, simulator
+    # SDK) plus RuneKit's arm64-only simulator slice rule out Intel. This
+    # leg may die at runner acquisition when the arm64 pool is saturated;
+    # compile/IPA legs above are not blocked on it.
+    runs-on: macos-26
+    timeout-minutes: 90
+    needs: build-simulator
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Select Xcode 26 (hard fail if absent)
+        run: |
+          app=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          test -n "$app" || { echo "no Xcode 26.x on this runner; refusing to fall back to an older SDK"; exit 1; }
+          sudo xcode-select -s "$app"
+          xcodebuild -version
+
+      - name: Generate project
+        working-directory: ios
+        run: scripts/ensure-project.sh
+
       - name: Boot simulator + unit tests (smoke tier)
         working-directory: ios
         run: |
@@ -123,16 +161,9 @@ jobs:
           mkdir -p "$SIM_DD"
           scripts/test-tier.sh smoke
 
-      - name: Upload build log
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: build-sim-log
-          path: ios/.build/build-sim.log
-
   build-device-ipa:
     name: Build unsigned .app for TrollStore IPA (generic iOS device)
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 60
     needs: build-simulator
     steps:
@@ -203,7 +234,7 @@ jobs:
   # Smoke artifact sanity only — real device interaction runs from Arch via
   # scripts/ios15-deploy (OpenSSH + TrollStore), outside CI.
   verify-artifact:
-    runs-on: macos-26
+    runs-on: macos-26-intel
     needs: build-device-ipa
     steps:
       - uses: actions/download-artifact@9586c22538a4b4c0464af5ae51bc4d8bc6d8a2ee

@@ -28,7 +28,9 @@ nonisolated enum VoiceCallCommand: Equatable, Sendable {
 extension Activity {
   nonisolated static func endAll() async {
     for activity in activities {
-      await activity.end(nil, dismissalPolicy: .immediate)
+      // end(_:dismissalPolicy:) with a nil ContentState is iOS 16.2+;
+      // the ActivityContent form is iOS 16.1 and ends identically.
+      await activity.end(ActivityContent(state: activity.content.state, staleDate: nil), dismissalPolicy: .immediate)
     }
   }
 }

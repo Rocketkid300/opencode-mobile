@@ -286,7 +286,7 @@ final class LiveSessionActivity {
       activityID = nil
       isDeclined = true
       let dismissal = Date().addingTimeInterval(Self.settledLinger)
-      await System.find(id: id)?.end(ActivityContent(state: content, staleDate: dismissal), dismissalPolicy: .after(dismissal))
+      await System.find(id: id)?.endCompat(content, dismissalPolicy: .after(dismissal))
       record("session_activity_ended", "id=\(id) phase=\(content.phase.rawValue)")
     }
   }

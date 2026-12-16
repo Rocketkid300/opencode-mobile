@@ -28,9 +28,51 @@ nonisolated enum VoiceCallCommand: Equatable, Sendable {
 extension Activity {
   nonisolated static func endAll() async {
     for activity in activities {
-      // end(_:dismissalPolicy:) with a nil ContentState is iOS 16.2+;
-      // the ActivityContent form is iOS 16.1 and ends identically.
-      await activity.end(ActivityContent(state: activity.content.state, staleDate: nil), dismissalPolicy: .immediate)
+      await activity.endCompat(activity.currentState, dismissalPolicy: .immediate)
+    }
+  }
+
+  /// The current content state across API generations (`content.state` is
+  /// iOS 16.2+; `contentState` is the iOS 16.1 spelling).
+  nonisolated var currentState: Attributes.ContentState {
+    if #available(iOS 16.2, *) {
+      content.state
+    } else {
+      contentState
+    }
+  }
+
+  /// `request(attributes:contentState:pushType:)` (iOS 16.1) behind the
+  /// iOS 16.2 `ActivityContent` form. The stale date only exists on the
+  /// 16.2+ form; below it the system default staleness applies.
+  nonisolated static func requestCompat(
+    attributes: Attributes,
+    state: Attributes.ContentState,
+    staleDate: Date?
+  ) throws -> Self {
+    if #available(iOS 16.2, *) {
+      return try request(attributes: attributes, content: ActivityContent(state: state, staleDate: staleDate), pushType: nil)
+    }
+    return try request(attributes: attributes, contentState: state, pushType: nil)
+  }
+
+  /// `update(using:)` (iOS 16.1) behind the iOS 16.2 `ActivityContent` form.
+  nonisolated func updateCompat(_ state: Attributes.ContentState, staleDate: Date?) async {
+    if #available(iOS 16.2, *) {
+      await update(ActivityContent(state: state, staleDate: staleDate))
+    } else {
+      await update(using: state)
+    }
+  }
+
+  /// `end(using:dismissalPolicy:)` (iOS 16.1) behind the iOS 16.2
+  /// `ActivityContent` form. A stale date is meaningless on the ending
+  /// content at either generation and is dropped below 16.2.
+  nonisolated func endCompat(_ state: Attributes.ContentState, dismissalPolicy: ActivityUIDismissalPolicy) async {
+    if #available(iOS 16.2, *) {
+      await end(ActivityContent(state: state, staleDate: nil), dismissalPolicy: dismissalPolicy)
+    } else {
+      await end(using: state, dismissalPolicy: dismissalPolicy)
     }
   }
 }

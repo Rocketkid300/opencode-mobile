@@ -567,7 +567,7 @@ extension Activity where Attributes.ContentState: Sendable {
     _ content: Attributes.ContentState,
     staleDate: Date = LiveVoiceActivity.staleDate()
   ) throws -> String {
-    try request(attributes: attributes, content: ActivityContent(state: content, staleDate: staleDate), pushType: nil).id
+    try requestCompat(attributes: attributes, state: content, staleDate: staleDate).id
   }
 
   nonisolated static func update(
@@ -575,7 +575,7 @@ extension Activity where Attributes.ContentState: Sendable {
     _ content: Attributes.ContentState,
     staleDate: Date = LiveVoiceActivity.staleDate()
   ) async {
-    await find(id: id)?.update(ActivityContent(state: content, staleDate: staleDate))
+    await find(id: id)?.updateCompat(content, staleDate: staleDate)
   }
 
   /// Updates the activity if it still shows, with one look-up; false when
@@ -586,12 +586,12 @@ extension Activity where Attributes.ContentState: Sendable {
     staleDate: Date = LiveVoiceActivity.staleDate()
   ) async -> Bool {
     guard let activity = find(id: id), LiveVoiceActivity.State(activity.activityState).isShowing else { return false }
-    await activity.update(ActivityContent(state: content, staleDate: staleDate))
+    await activity.updateCompat(content, staleDate: staleDate)
     return true
   }
 
     nonisolated static func end(id: String, _ content: Attributes.ContentState) async {
-    await find(id: id)?.end(ActivityContent(state: content, staleDate: nil), dismissalPolicy: .immediate)
+    await find(id: id)?.endCompat(content, dismissalPolicy: .immediate)
   }
 }
 

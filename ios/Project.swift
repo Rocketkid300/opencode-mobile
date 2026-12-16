@@ -101,11 +101,11 @@ let openCodeShare = ExtensionTarget(
         "OpenCode/Core/Compat/CompatConcurrency.swift",
         "OpenCode/Core/Compat/CompatModifiers.swift",
     ],
+    packages: [swiftAtomics.product(), swiftPerception.product()],
     entitlements: .file(
         "OpenCodeShare/OpenCodeShare.entitlements",
         asserting: [appGroup.capability]
     ),
-    packages: [swiftAtomics.product(), swiftPerception.product()],
     settings: signing
         <> versioning
         <> swift6Main
@@ -129,6 +129,7 @@ let openCodeNotifications = ExtensionTarget(
         // its swift-atomics backing must ship in this target too.
         "OpenCode/Core/Compat/CompatConcurrency.swift",
     ],
+    packages: [swiftAtomics.product()],
     entitlements: .file(
         "OpenCodeNotifications/OpenCodeNotifications.entitlements",
         asserting: [
@@ -137,7 +138,6 @@ let openCodeNotifications = ExtensionTarget(
             .communicationNotifications,
         ]
     ),
-    packages: [swiftAtomics.product()],
     settings: signing <> versioning <> .swift(.v6) <> nonTestableDebug <> appStoreConditions
 )
 
@@ -159,11 +159,11 @@ let openCodeWidgets = ExtensionTarget(
         // (audit 2026-12-16): ship the shim + swift-atomics here too.
         "OpenCode/Core/Compat/CompatConcurrency.swift",
     ],
+    packages: [swiftAtomics.product()],
     entitlements: .file(
         "OpenCodeWidgets/OpenCodeWidgets.entitlements",
         asserting: [controlsKeychain.capability]
     ),
-    packages: [swiftAtomics.product()],
     settings: signing
         <> versioning
         <> swift6Main

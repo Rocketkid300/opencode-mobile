@@ -208,7 +208,7 @@ struct LiveProtocolTests {
     #expect(VoiceCallTiming.live.liveMicVoiceLevel == 0.35)
     #expect(VoiceCallTiming.live.liveBargeIn == .milliseconds(600))
 
-    let t0 = ContinuousClock.Instant.now
+    let t0 = CompatContinuousClock.Instant.now
 
     // 1. Assistant's 5 s response with a playback drain: the full 900 ms
     // post-speech `quietWindow` is still enforced after playback drains at 5 s.

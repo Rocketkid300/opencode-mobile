@@ -132,7 +132,7 @@ struct TranscriptTouchSafetyTests {
     picture.layer.speed = 0
     list.layer.speed = 0
     let handoff = TranscriptMarkHandoff(
-      picture: picture, owner: picture, frame: list.bounds, collectionView: list, hold: 1, clock: TestClock()
+      picture: picture, owner: picture, frame: list.bounds, collectionView: list, hold: 1, clock: ScriptedClock(waitsUntilAdvanced: true)
     )
     page.controller.markHandoff = handoff
     CATransaction.flush()
@@ -398,7 +398,7 @@ struct TranscriptTouchSafetyTests {
     page.list.layer.speed = 0
     let handoff = TranscriptMarkHandoff(
       picture: picture, owner: picture, frame: page.list.bounds, collectionView: page.list, hold: 1,
-      clock: TestClock(), startedAt: 0
+      clock: ScriptedClock(waitsUntilAdvanced: true), startedAt: 0
     )
     page.controller.markHandoff = handoff
     let watch = try #require(TranscriptTouchSafety.recoveries(for: page.controller).first { $0.owner == .transcript })
@@ -416,7 +416,7 @@ struct TranscriptTouchSafetyTests {
     picture.layer.speed = 0
     page.list.layer.speed = 0
     let handoff = TranscriptMarkHandoff(
-      picture: picture, owner: picture, frame: page.list.bounds, collectionView: page.list, hold: 1, clock: TestClock()
+      picture: picture, owner: picture, frame: page.list.bounds, collectionView: page.list, hold: 1, clock: ScriptedClock(waitsUntilAdvanced: true)
     )
     page.controller.markHandoff = handoff
     let watch = try #require(TranscriptTouchSafety.recoveries(for: page.controller).first { $0.owner == .transcript })

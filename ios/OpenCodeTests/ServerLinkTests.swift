@@ -33,13 +33,13 @@ nonisolated struct ServerLinkTests {
   @Test func aSavedLANPrimaryThatDoesNotAnswerLosesToTheTailnetAtOnce() async throws {
     let lanCancelled = LockIsolated(false)
     let store = ServerLinkStore(health: Self.awayFromHome(lanCancelled: lanCancelled))
-    let started = ContinuousClock.now
+    let started = CompatContinuousClock.now
 
     let winner = try await store.probe(Self.saved)
 
     #expect(winner.url == Self.tailnet)
     #expect(winner.name == "Adams Mini")
-    #expect(ContinuousClock.now - started < .seconds(2), "The tailnet wins without waiting out the LAN address")
+    #expect(started.duration(to: CompatContinuousClock.now) < .seconds(2), "The tailnet wins without waiting out the LAN address")
     #expect(lanCancelled.value, "The losing attempt is cancelled, not left holding a socket")
     #expect(store.resolve(Self.saved).url == Self.tailnet)
     #expect(await store.route(Self.saved).url == Self.tailnet)
@@ -133,7 +133,7 @@ nonisolated struct ServerLinkTests {
   }
 
   /// The LAN address in use, with its event stream on it.
-  private static func streamingOnLAN(calls: LockIsolated<[String]>, now: LockIsolated<ContinuousClock.Instant>) -> ServerLinkStore {
+  private static func streamingOnLAN(calls: LockIsolated<[String]>, now: LockIsolated<CompatContinuousClock.Instant>) -> ServerLinkStore {
     let store = ServerLinkStore(
       health: { server throws(OpenCodeClientError) in calls.withValue { $0.append(server.url) } },
       now: { now.value }
@@ -148,7 +148,7 @@ nonisolated struct ServerLinkTests {
   /// in a row forgets it.
   @Test func aFailureWhileTheStreamKeepsTalkingKeepsTheAddressOnce() async {
     let calls = LockIsolated<[String]>([])
-    let now = LockIsolated(ContinuousClock.now)
+    let now = LockIsolated(CompatContinuousClock.now)
     let store = Self.streamingOnLAN(calls: calls, now: now)
     let sent = now.value
     now.withValue { $0 += .seconds(16) }
@@ -164,7 +164,7 @@ nonisolated struct ServerLinkTests {
 
   @Test func anAnswerFromTheServerStartsTheCountAgain() async {
     let calls = LockIsolated<[String]>([])
-    let now = LockIsolated(ContinuousClock.now)
+    let now = LockIsolated(CompatContinuousClock.now)
     let store = Self.streamingOnLAN(calls: calls, now: now)
     let sent = now.value
     now.withValue { $0 += .seconds(1) }
@@ -181,7 +181,7 @@ nonisolated struct ServerLinkTests {
 
   @Test func noLineSinceTheRequestWentOrAnEndedStreamForgetsTheAddress() async {
     let calls = LockIsolated<[String]>([])
-    let now = LockIsolated(ContinuousClock.now)
+    let now = LockIsolated(CompatContinuousClock.now)
     // The stream's last line was before the request went: no proof it's up.
     let quiet = Self.streamingOnLAN(calls: calls, now: now)
     now.withValue { $0 += .seconds(1) }
@@ -211,7 +211,7 @@ nonisolated struct ServerLinkTests {
   /// Settling on an address (the stream adopting it, a race) starts its count over.
   @Test func adoptingAnAddressStartsItsCountOver() async {
     let calls = LockIsolated<[String]>([])
-    let now = LockIsolated(ContinuousClock.now)
+    let now = LockIsolated(CompatContinuousClock.now)
     let store = Self.streamingOnLAN(calls: calls, now: now)
     let sent = now.value
     now.withValue { $0 += .seconds(1) }
@@ -424,34 +424,34 @@ nonisolated struct ServerLinkTests {
   // MARK: Event stream watchdog
 
   @Test func aStreamThatNeverOpensExpiresAtItsConnectDeadline() async {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let watchdog = EventStreamWatchdog(clock: clock)
     let fired = LockIsolated(0)
     watchdog.start { fired.withValue { $0 += 1 } }
-    await clock.advance(by: EventStreamWatchdog.connectDeadline - .milliseconds(1))
+    clock.advance(by: EventStreamWatchdog.connectDeadline - .milliseconds(1))
     #expect(fired.value == 0)
-    await clock.advance(by: .milliseconds(1))
+    clock.advance(by: .milliseconds(1))
     await settle(fired)
     #expect(fired.value == 1)
     #expect(watchdog.expiry == .connect)
   }
 
   @Test func heartbeatsKeepAStreamAliveAndSilenceEndsIt() async {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let watchdog = EventStreamWatchdog(clock: clock)
     let fired = LockIsolated(0)
     watchdog.start { fired.withValue { $0 += 1 } }
     watchdog.noteLine()
-    await clock.advance(by: EventStreamWatchdog.connectDeadline)
+    clock.advance(by: EventStreamWatchdog.connectDeadline)
     // A heartbeat every 15 s for two minutes.
     for _ in 0..<8 {
-      await clock.advance(by: .seconds(15))
+      clock.advance(by: .seconds(15))
       watchdog.noteLine()
     }
     #expect(fired.value == 0)
-    await clock.advance(by: EventStreamWatchdog.idleDeadline - .milliseconds(1))
+    clock.advance(by: EventStreamWatchdog.idleDeadline - .milliseconds(1))
     #expect(fired.value == 0)
-    await clock.advance(by: .milliseconds(1))
+    clock.advance(by: .milliseconds(1))
     await settle(fired)
     #expect(fired.value == 1, "Three missed heartbeats, 45 s after the last line exactly")
     #expect(watchdog.expiry == .idle)
@@ -460,18 +460,18 @@ nonisolated struct ServerLinkTests {
   /// A line between the watchdog's checks doesn't buy a second full wait:
   /// silence still ends the stream 45 s after that line.
   @Test func silenceCountsFromTheLastLineNotTheLastCheck() async {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let watchdog = EventStreamWatchdog(clock: clock)
     let fired = LockIsolated(0)
     watchdog.start { fired.withValue { $0 += 1 } }
     watchdog.noteLine()
-    await clock.advance(by: EventStreamWatchdog.connectDeadline)
-    await clock.advance(by: .seconds(1))
+    clock.advance(by: EventStreamWatchdog.connectDeadline)
+    clock.advance(by: .seconds(1))
     watchdog.noteLine()
     // The last line came 1 s after the check that began the wait.
-    await clock.advance(by: EventStreamWatchdog.idleDeadline - .milliseconds(1))
+    clock.advance(by: EventStreamWatchdog.idleDeadline - .milliseconds(1))
     #expect(fired.value == 0)
-    await clock.advance(by: .milliseconds(1))
+    clock.advance(by: .milliseconds(1))
     await settle(fired)
     #expect(fired.value == 1)
   }
@@ -482,12 +482,12 @@ nonisolated struct ServerLinkTests {
   }
 
   @Test func aStoppedWatchdogNeverFires() async {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let watchdog = EventStreamWatchdog(clock: clock)
     let fired = LockIsolated(0)
     watchdog.start { fired.withValue { $0 += 1 } }
     watchdog.stop()
-    await clock.advance(by: .seconds(120))
+    clock.advance(by: .seconds(120))
     #expect(fired.value == 0)
   }
 
@@ -509,8 +509,8 @@ nonisolated struct ServerLinkTests {
     try await expectTimeout(fixture, after: EventStreamWatchdog.connectDeadline)
   }
 
-  private func expectTimeout(_ fixture: WireFixture, after deadline: Duration) async throws {
-    let clock = TestClock()
+  private func expectTimeout(_ fixture: WireFixture, after deadline: CompatDuration) async throws {
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let outcome = LockIsolated<OpenCodeClientError?>(nil)
     let done = LockIsolated(false)
     let reader = NetworkRetry.$clock.withValue(clock) {
@@ -528,11 +528,11 @@ nonisolated struct ServerLinkTests {
     // Let the request and its first frame land before time moves.
     for _ in 0..<50 where fixture.requests.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
     try await Task.sleep(for: .milliseconds(50))
-    await clock.advance(by: deadline - .seconds(1))
+    clock.advance(by: deadline - .seconds(1))
     try await Task.sleep(for: .milliseconds(50))
     #expect(!done.value, "Not before the deadline")
     for _ in 0..<40 where !done.value {
-      await clock.advance(by: .milliseconds(500))
+      clock.advance(by: .milliseconds(500))
       try await Task.sleep(for: .milliseconds(10))
     }
     #expect(done.value)

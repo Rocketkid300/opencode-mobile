@@ -117,7 +117,7 @@ struct NewMessagesReceiptTests {
   }
 
   @Test func receiptsMatchOnceExpireAfterTheirGraceAndStayPerServer() {
-    let clock = LockIsolated(ContinuousClock.now)
+    let clock = LockIsolated(CompatContinuousClock.now)
     let receipts = SelfViewReceipts { clock.value }
     let answered = receipts.begin(serverID: "a", sessionID: "s", idle: 1)
     receipts.answered(answered)

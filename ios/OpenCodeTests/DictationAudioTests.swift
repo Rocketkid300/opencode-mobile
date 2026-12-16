@@ -76,12 +76,12 @@ struct DictationAudioTests {
   /// A hold's timer, fired by the test.
   nonisolated final class Timers: @unchecked Sendable {
     private let lock = NSLock()
-    private var waiting: [(Duration, CheckedContinuation<Void, Never>)] = []
+    private var waiting: [(CompatDuration, CheckedContinuation<Void, Never>)] = []
     private var watchers: [(Int, CheckedContinuation<Void, Never>)] = []
 
-    var requested: [Duration] { lock.withLock { waiting.map(\.0) } }
+    var requested: [CompatDuration] { lock.withLock { waiting.map(\.0) } }
 
-    func sleep(_ duration: Duration) async {
+    func sleep(_ duration: CompatDuration) async {
       await withCheckedContinuation { continuation in
         let ready = lock.withLock {
           waiting.append((duration, continuation))
@@ -95,7 +95,7 @@ struct DictationAudioTests {
     }
 
     /// Returns once `count` holds are waiting: a hold's timer starts on its own task.
-    func requests(_ count: Int = 1) async -> [Duration] {
+    func requests(_ count: Int = 1) async -> [CompatDuration] {
       await withCheckedContinuation { continuation in
         let now = lock.withLock {
           if waiting.count >= count { return true }

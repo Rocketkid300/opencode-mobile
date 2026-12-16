@@ -412,7 +412,7 @@ struct OpenCodeClientDecodingTests {
       }
     }()
     async let retryingFamily = NetworkRetry.$policy.withValue(.request) {
-      try await NetworkRetry.$clock.withValue(ImmediateClock()) {
+      try await NetworkRetry.$clock.withValue(ScriptedClock()) {
         try await OpenCodeClient.liveValue.sessionFamily(retryServer, rootSession)
       }
     }

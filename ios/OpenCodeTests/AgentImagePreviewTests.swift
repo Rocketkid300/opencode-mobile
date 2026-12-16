@@ -268,7 +268,7 @@ struct AgentImagePreviewReadTests {
   static func makePreviews(
     sizes: AgentImageSizeCache = .inMemory,
     loader: Loader,
-    sleep: @escaping @Sendable (Duration) async throws -> Void = { _ in },
+    sleep: @escaping @Sendable (CompatDuration) async throws -> Void = { _ in },
     prober: (@Sendable (URLRequest, String?) async throws -> AgentImageProbeResult)? = nil
   ) -> AgentImagePreviews {
     if let prober {

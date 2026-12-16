@@ -6,32 +6,78 @@ import Testing
 
 /// A clock whose sleeps return at once, advancing its time and recording
 /// each wait, so a test can read the schedule a retry loop chose.
-nonisolated final class ScriptedClock: Clock, @unchecked Sendable {
-  struct Instant: InstantProtocol {
-    var offset: Swift.Duration
-    func advanced(by duration: Swift.Duration) -> Self { Self(offset: offset + duration) }
-    func duration(to other: Self) -> Swift.Duration { other.offset - offset }
+nonisolated final class ScriptedClock: CompatClock, @unchecked Sendable {
+  struct Instant: CompatInstant {
+    var offset: CompatDuration
+    func advanced(by duration: CompatDuration) -> Self { Self(offset: offset + duration) }
+    func duration(to other: Self) -> CompatDuration { other.offset - offset }
     static func < (lhs: Self, rhs: Self) -> Bool { lhs.offset < rhs.offset }
   }
 
-  private let state = Mutex<(now: Swift.Duration, sleeps: [Swift.Duration])>((.zero, []))
+  private struct Waiter {
+    let id: UUID
+    let deadline: CompatDuration
+    let continuation: CheckedContinuation<Void, any Error>
+  }
+
+  private struct State {
+    var now: CompatDuration = .zero
+    var sleeps: [CompatDuration] = []
+    var waiters: [Waiter] = []
+  }
+
+  private let state = Mutex<State>(State())
   /// Sleeps longer than this never end on their own (only by cancellation),
   /// so a race against them goes to the other side.
-  private let holdsSleepsLongerThan: Swift.Duration?
+  private let holdsSleepsLongerThan: CompatDuration?
+  /// Sleeps suspend until `advance` passes their deadline, like a manually
+  /// advanced test clock, instead of returning at once.
+  private let waitsUntilAdvanced: Bool
 
-  init(holdsSleepsLongerThan: Swift.Duration? = nil) {
+  init(holdsSleepsLongerThan: CompatDuration? = nil, waitsUntilAdvanced: Bool = false) {
     self.holdsSleepsLongerThan = holdsSleepsLongerThan
+    self.waitsUntilAdvanced = waitsUntilAdvanced
   }
 
   var now: Instant { Instant(offset: state.withLock { $0.now }) }
-  var minimumResolution: Swift.Duration { .zero }
-  var sleeps: [Swift.Duration] { state.withLock { $0.sleeps } }
+  var minimumResolution: CompatDuration { .zero }
+  var sleeps: [CompatDuration] { state.withLock { $0.sleeps } }
 
   /// Time passing inside an attempt (a request that takes a while to fail).
-  func advance(by duration: Swift.Duration) { state.withLock { $0.now += duration } }
+  func advance(by duration: CompatDuration) {
+    let due = state.withLock { state -> [Waiter] in
+      state.now += duration
+      let due = state.waiters.filter { $0.deadline <= state.now }
+      state.waiters.removeAll { $0.deadline <= state.now }
+      return due
+    }
+    due.forEach { $0.continuation.resume() }
+  }
 
-  func sleep(until deadline: Instant, tolerance: Swift.Duration?) async throws {
+  func sleep(until deadline: Instant, tolerance: CompatDuration?) async throws {
     try Task.checkCancellation()
+    if waitsUntilAdvanced {
+      let id = UUID()
+      let deadlineOffset = deadline.offset
+      try await withTaskCancellationHandler {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+          let outcome: Result<Void, any Error>? = state.withLock { state in
+            state.sleeps.append(max(.zero, deadlineOffset - state.now))
+            if Task.isCancelled { return .failure(CancellationError()) }
+            if deadlineOffset <= state.now { return .success(()) }
+            state.waiters.append(Waiter(id: id, deadline: deadlineOffset, continuation: continuation))
+            return nil
+          }
+          if let outcome { continuation.resume(with: outcome) }
+        }
+      } onCancel: {
+        let waiter = state.withLock { state -> Waiter? in
+          state.waiters.firstIndex { $0.id == id }.map { state.waiters.remove(at: $0) }
+        }
+        waiter?.continuation.resume(throwing: CancellationError())
+      }
+      return
+    }
     if let limit = holdsSleepsLongerThan, deadline.offset - state.withLock({ $0.now }) > limit {
       while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) }
       throw CancellationError()
@@ -229,8 +275,8 @@ enum RetryScopeProbe: Equatable {
   /// where a request stops after five attempts.
   @Test func aSendKeepsTryingForItsWindow() {
     var backoff = RetryBackoff(.send)
-    var elapsed = Duration.zero
-    var waits: [Duration] = []
+    var elapsed = CompatDuration.zero
+    var waits: [CompatDuration] = []
     while case let .retry(delay) = backoff.decide(.transient(retryAfter: nil), elapsed: elapsed, offline: false, unit: 1) {
       waits.append(delay)
       elapsed += delay
@@ -389,7 +435,7 @@ enum RetryScopeProbe: Equatable {
   }
 
   @Test func cancellationDuringBackoffEndsAtOnce() async {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let calls = Mutex(0)
     let failed = AsyncStream<Void>.makeStream()
     let task = Task {
@@ -461,20 +507,20 @@ enum RetryScopeProbe: Equatable {
   /// Fast for a handoff's worth of time, then doubling to five minutes, so
   /// a host that stays away isn't sent a packet every couple of seconds.
   @Test func streamBackoffSlowsAfterFifteenSecondsToFiveMinutesAndAConnectionResetsIt() async {
-    let clock = TestClock()
+    let clock = ScriptedClock()
     var schedule = RetrySchedule(.stream, clock: clock, environment: .online(unit: 1))
     let transient = RetryVerdict.transient(retryAfter: nil)
     #expect(schedule.next(after: transient)?.kind == .sleep(.seconds(1)))
-    await clock.advance(by: .seconds(15))
+    clock.advance(by: .seconds(15))
     #expect(schedule.next(after: transient)?.kind == .sleep(.seconds(2)))
-    await clock.advance(by: .seconds(1))
+    clock.advance(by: .seconds(1))
     for seconds in [4, 8, 16, 32, 64, 128, 256, 300, 300] {
       #expect(schedule.next(after: transient)?.kind == .sleep(.seconds(seconds)))
-      await clock.advance(by: .seconds(seconds))
+      clock.advance(by: .seconds(seconds))
     }
     schedule.reset()
     #expect(schedule.next(after: transient)?.kind == .sleep(.seconds(1)))
-    await clock.advance(by: .seconds(15))
+    clock.advance(by: .seconds(15))
     #expect(schedule.next(after: transient)?.kind == .sleep(.seconds(2)))
   }
 

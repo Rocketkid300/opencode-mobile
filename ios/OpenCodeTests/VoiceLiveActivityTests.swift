@@ -330,7 +330,7 @@ struct VoiceLiveActivityTests {
     let foreground = AsyncStream<Void>.makeStream()
     var stateUpdates: [String: AsyncStream<LiveVoiceActivity.State>.Continuation] = [:]
 
-    func system(clock: some Clock<Duration>) -> LiveVoiceActivity.System {
+    func system(clock: any CompatClock<CompatDuration>) -> LiveVoiceActivity.System {
       LiveVoiceActivity.System(
         areActivitiesEnabled: { [unowned self] in isEnabled },
         state: { [unowned self] id in states[id] ?? (showing.contains(id) ? .active : nil) },
@@ -374,7 +374,7 @@ struct VoiceLiveActivityTests {
 
   @Test func theHeartbeatStopsWithoutACall() async {
     let fake = FakeActivities()
-    let activity = LiveVoiceActivity(system: fake.system(clock: TestClock()))
+    let activity = LiveVoiceActivity(system: fake.system(clock: ScriptedClock(waitsUntilAdvanced: true)))
     await activity.enqueue(.update(content(.live, startedAt: t0), attributes))
     #expect(activity.isHeartbeating)
     await activity.enqueue(.update(nil, nil))
@@ -392,7 +392,7 @@ struct VoiceLiveActivityTests {
 
   @Test func aSwipedAwayCallStaysHiddenButARejoinStartsAfresh() async {
     let fake = FakeActivities()
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let activity = LiveVoiceActivity(system: fake.system(clock: clock))
 
     // Swiped away during the call: it doesn't come back for this call.
@@ -419,7 +419,7 @@ struct VoiceLiveActivityTests {
     #expect(activity.isHeartbeating)
 
     // The cancelled linger never ends the rejoined call's activity.
-    await clock.advance(by: .seconds(LiveVoiceActivity.endedLinger))
+    clock.advance(by: .seconds(LiveVoiceActivity.endedLinger))
     await activity.enqueue(.refresh)
     #expect(fake.ended.isEmpty)
     #expect(fake.showing == ["activity-3"])
@@ -430,7 +430,7 @@ struct VoiceLiveActivityTests {
 
   @Test func theCallTakesOverABackgroundIntentsActivity() async {
     let fake = FakeActivities()
-    let activity = LiveVoiceActivity(system: fake.system(clock: TestClock()))
+    let activity = LiveVoiceActivity(system: fake.system(clock: ScriptedClock(waitsUntilAdvanced: true)))
     #expect(await activity.prestart(attributes))
     #expect(fake.requested == ["activity-1"])
 
@@ -445,14 +445,14 @@ struct VoiceLiveActivityTests {
 
   @Test func aCallThatNeverStartsEndsTheIntentsActivity() async {
     let fake = FakeActivities()
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let activity = LiveVoiceActivity(system: fake.system(clock: clock))
     #expect(await activity.prestart(attributes))
 
     async let started = activity.awaitCall(timeout: .seconds(8))
     // Lets the timeout's sleep start before the clock moves.
     for _ in 0..<20 { await Task.yield() }
-    await clock.advance(by: .seconds(8))
+    clock.advance(by: .seconds(8))
     #expect(await started == false)
     #expect(fake.ended == ["activity-1"])
     #expect(fake.showing.isEmpty)
@@ -462,14 +462,14 @@ struct VoiceLiveActivityTests {
     guard #available(iOS 16.1, *) else { return }
     let fake = FakeActivities()
     fake.refusal = ActivityAuthorizationError.denied
-    let activity = LiveVoiceActivity(system: fake.system(clock: TestClock()))
+    let activity = LiveVoiceActivity(system: fake.system(clock: ScriptedClock(waitsUntilAdvanced: true)))
     #expect(await activity.prestart(attributes) == false)
     #expect(await activity.awaitCall(timeout: .seconds(8)) == false)
   }
 
   @Test func aCallAlreadyShowingCountsAsStarted() async {
     let fake = FakeActivities()
-    let activity = LiveVoiceActivity(system: fake.system(clock: TestClock()))
+    let activity = LiveVoiceActivity(system: fake.system(clock: ScriptedClock(waitsUntilAdvanced: true)))
     await activity.enqueue(.update(content(.live, startedAt: t0), attributes))
     #expect(await activity.prestart(attributes))
     #expect(await activity.awaitCall(timeout: .seconds(8)))
@@ -484,7 +484,7 @@ struct VoiceLiveActivityTests {
     let fake = FakeActivities()
     fake.isEnabled = false
     fake.refusal = ActivityAuthorizationError.denied
-    let activity = LiveVoiceActivity(system: fake.system(clock: TestClock()))
+    let activity = LiveVoiceActivity(system: fake.system(clock: ScriptedClock(waitsUntilAdvanced: true)))
     #expect(fake.recorded == ["live_activity_enablement off"])
 
     await activity.enqueue(.update(content(.connecting), attributes))
@@ -516,7 +516,7 @@ struct VoiceLiveActivityTests {
     let fake = FakeActivities()
     fake.isEnabled = false
     fake.refusal = ActivityAuthorizationError.denied
-    let activity = LiveVoiceActivity(system: fake.system(clock: TestClock()))
+    let activity = LiveVoiceActivity(system: fake.system(clock: ScriptedClock(waitsUntilAdvanced: true)))
     await activity.enqueue(.update(content(.connecting), attributes))
 
     // No enablement update arrived (the app was suspended), but Settings now allows it.
@@ -532,7 +532,7 @@ struct VoiceLiveActivityTests {
     let fake = FakeActivities()
     // Started in the background: ActivityKit only starts activities in the foreground.
     fake.refusal = ActivityAuthorizationError.visibility
-    let activity = LiveVoiceActivity(system: fake.system(clock: TestClock()))
+    let activity = LiveVoiceActivity(system: fake.system(clock: ScriptedClock(waitsUntilAdvanced: true)))
 
     await activity.enqueue(.update(content(.connecting), attributes))
     #expect(fake.recorded("live_activity_failed") == ["live_activity_failed enabled=true error=ActivityAuthorizationError.visibility"])
@@ -555,7 +555,7 @@ struct VoiceLiveActivityTests {
     let fake = FakeActivities()
     fake.isEnabled = false
     fake.refusal = ActivityAuthorizationError.denied
-    let activity = LiveVoiceActivity(system: fake.system(clock: TestClock()))
+    let activity = LiveVoiceActivity(system: fake.system(clock: ScriptedClock(waitsUntilAdvanced: true)))
     await activity.enqueue(.update(content(.connecting), attributes))
 
     fake.isEnabled = true
@@ -569,7 +569,7 @@ struct VoiceLiveActivityTests {
 
   @Test func aDismissalTheSystemReportsKeepsTheCallsActivityAway() async {
     let fake = FakeActivities()
-    let activity = LiveVoiceActivity(system: fake.system(clock: TestClock()))
+    let activity = LiveVoiceActivity(system: fake.system(clock: ScriptedClock(waitsUntilAdvanced: true)))
     await activity.enqueue(.update(content(.live, startedAt: t0), attributes))
     #expect(fake.requested == ["activity-1"])
 
@@ -595,7 +595,7 @@ struct VoiceLiveActivityTests {
 
   @Test func aPendingActivityIsStillTheCalls() async {
     let fake = FakeActivities()
-    let activity = LiveVoiceActivity(system: fake.system(clock: TestClock()))
+    let activity = LiveVoiceActivity(system: fake.system(clock: ScriptedClock(waitsUntilAdvanced: true)))
     await activity.enqueue(.update(content(.connecting), attributes))
     fake.states["activity-1"] = .pending
     await activity.enqueue(.update(content(.live, startedAt: t0), attributes))
@@ -608,7 +608,7 @@ struct VoiceLiveActivityTests {
 
   @Test func aSwipeTheAppNoticesIsRecorded() async {
     let fake = FakeActivities()
-    let activity = LiveVoiceActivity(system: fake.system(clock: TestClock()))
+    let activity = LiveVoiceActivity(system: fake.system(clock: ScriptedClock(waitsUntilAdvanced: true)))
     await activity.enqueue(.update(content(.live, startedAt: t0), attributes))
     fake.showing.removeAll()
     await activity.enqueue(.update(content(.live, isMuted: true, startedAt: t0), attributes))

@@ -25,7 +25,7 @@ struct SessionActivityStepThrottleTests {
     return content
   }
 
-  private func makeThrottle(_ clock: TestClock<Duration>, _ sent: LockIsolated<[Content?]>) -> SessionActivityStepThrottle {
+  private func makeThrottle(_ clock: ScriptedClock, _ sent: LockIsolated<[Content?]>) -> SessionActivityStepThrottle {
     SessionActivityStepThrottle(clock: clock) { content, _ in sent.withValue { $0.append(content) } }
   }
 
@@ -36,7 +36,7 @@ struct SessionActivityStepThrottleTests {
 
   @Test
   func twentyQuickStepsReachTheActivityTwiceAndDoneGoesAtOnce() async {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let sent = LockIsolated<[Content?]>([])
     let throttle = makeThrottle(clock, sent)
     await throttle.update(start, attributes)
@@ -44,21 +44,21 @@ struct SessionActivityStepThrottleTests {
     for name in steps { await throttle.update(step(name), attributes) }
     #expect(sent.value == [start])
 
-    await clock.advance(by: SessionActivityStepThrottle.interval)
+    clock.advance(by: SessionActivityStepThrottle.interval)
     await settle(sent, count: 2)
     #expect(sent.value == [start, step("Glob 19")])
 
     // Done doesn't wait for the interval the last step opened.
     await throttle.update(settled(.done), attributes)
     #expect(sent.value == [start, step("Glob 19"), settled(.done)])
-    await clock.advance(by: SessionActivityStepThrottle.interval * 2)
+    clock.advance(by: SessionActivityStepThrottle.interval * 2)
     await settle(sent, count: 4)
     #expect(sent.value.count == 3)
   }
 
   @Test
   func needsInputFailedAndAnEndTakeAHeldStepsPlace() async {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let sent = LockIsolated<[Content?]>([])
     let throttle = makeThrottle(clock, sent)
     await throttle.update(start, attributes)
@@ -74,14 +74,14 @@ struct SessionActivityStepThrottleTests {
     await throttle.update(nil, nil)
     #expect(sent.value == [start, settled(.needsInput), step("Edit"), settled(.failed), nil])
 
-    await clock.advance(by: SessionActivityStepThrottle.interval * 2)
+    clock.advance(by: SessionActivityStepThrottle.interval * 2)
     await settle(sent, count: 6)
     #expect(sent.value.count == 5)
   }
 
   @Test
   func leavingSendsAHeldStepAtOnce() async {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let sent = LockIsolated<[Content?]>([])
     let throttle = makeThrottle(clock, sent)
     await throttle.update(start, attributes)
@@ -96,7 +96,7 @@ struct SessionActivityStepThrottleTests {
 
   @Test
   func anotherRunsStartIsNeverHeld() async {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let sent = LockIsolated<[Content?]>([])
     let throttle = makeThrottle(clock, sent)
     await throttle.update(start, attributes)

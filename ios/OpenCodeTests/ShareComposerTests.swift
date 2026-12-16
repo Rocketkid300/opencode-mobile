@@ -400,7 +400,7 @@ struct ShareSenderTests {
   }
 
   @Test func unreachableEndsWithinTheBudget() async {
-    let clock = LockIsolated(ContinuousClock.now)
+    let clock = LockIsolated(CompatContinuousClock.now)
     let fake = FakeServer(Array(repeating: offline, count: 50))
     var sender = sender(fake)
     sender.now = { clock.value }

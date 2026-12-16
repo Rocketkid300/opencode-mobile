@@ -308,13 +308,13 @@ struct VoiceTickRaceTests {
 /// during startup don't tick.
 @MainActor
 struct VoiceCallStartupTests {
-  private func waitUntil(_ deadline: ContinuousClock.Instant) async throws {
-    try await Task.sleep(until: deadline, clock: .continuous)
+  private func waitUntil(_ deadline: CompatContinuousClock.Instant) async throws {
+    try await CompatTask.sleep(until: deadline, clock: CompatContinuousClock())
   }
 
   @Test func connectingRunsFromTheTapBeforeTheEngineIsUp() async throws {
     let sounds = VoiceCallSounds()
-    let tapped = ContinuousClock.now
+    let tapped = CompatContinuousClock.now
     sounds.recordHaptic(.callStarted)
     let first = try #require(sounds.stageElapsed(for: .connecting))
     try await waitUntil(tapped + .milliseconds(80))
@@ -329,7 +329,7 @@ struct VoiceCallStartupTests {
   @Test func noTickForATurnaroundPassedBeforeTheEngineWasReady() async throws {
     let sounds = VoiceCallSounds()
     let played = Mutex(0)
-    let tapped = ContinuousClock.now
+    let tapped = CompatContinuousClock.now
     sounds.recordHaptic(.callStarted)
     // The engine takes past the first turnaround (Mute, 0.57 s) to start.
     let ready = tapped + .seconds(DotScopeSimulation.SoundScheduler.pingTime(1) + 0.08)
@@ -356,7 +356,7 @@ struct VoiceCallStartupTests {
   @Test func theFirstCueIsReportedOnceFromTheTap() async throws {
     let sounds = VoiceCallSounds()
     let reports = AsyncStream.makeStream(of: VoiceCallSounds.FirstCue.self)
-    let tapped = ContinuousClock.now
+    let tapped = CompatContinuousClock.now
     sounds.recordHaptic(.callStarted)
     // Audio up well before the first turnaround (Mute, 0.57 s).
     try await waitUntil(tapped + .milliseconds(200))
@@ -454,7 +454,7 @@ struct VoiceCallStartupTests {
     // Kept for a call so the hang-up's pattern can be read back.
     engine.isCallActive = true
     let haptics = LiveHaptics(isActive: { true }, sounds: sounds, voiceEngine: engine)
-    let tapped = ContinuousClock.now
+    let tapped = CompatContinuousClock.now
     haptics.voice(.callStarted)
     try await waitUntil(tapped + .milliseconds(100))
     haptics.voice(.ended)
@@ -477,7 +477,7 @@ struct VoiceHangUpEngineTests {
     var isCallActive = false
     var plays: [VoiceHapticPattern] = []
     func prepare() { isCallActive = true }
-    func play(_ pattern: VoiceHapticPattern, at anchor: ContinuousClock.Instant, kind: VoiceHapticEngine.Kind) -> Bool {
+    func play(_ pattern: VoiceHapticPattern, at anchor: CompatContinuousClock.Instant, kind: VoiceHapticEngine.Kind) -> Bool {
       plays.append(pattern)
       return true
     }

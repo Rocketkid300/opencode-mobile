@@ -208,7 +208,7 @@ struct VoiceAudioStuckStopTests {
     let hung = Task { await first.stop() }
     try await Task.sleep(for: .milliseconds(10))
 
-    let clock = ContinuousClock()
+    let clock = CompatContinuousClock()
     for _ in 0..<5 {
       let began = clock.now
       // A tap, replaced by another, then a call that adopts the second.
@@ -216,7 +216,7 @@ struct VoiceAudioStuckStopTests {
       prestart!.discard(token: token)
       _ = prestart!.prepare(atEar: false)
       _ = try await prestart!.start(atEar: false)
-      #expect(clock.now - began < .milliseconds(200), "No wait for the stuck stop")
+      #expect(began.duration(to: clock.now) < .milliseconds(200), "No wait for the stuck stop")
     }
     try await Task.sleep(for: .milliseconds(50))
     prestart = nil
@@ -395,10 +395,10 @@ struct AudioSessionOwnerTests {
 
   /// Retries a test schedules, run when the test says.
   nonisolated private final class Scheduled: Sendable {
-    let delays = LockIsolated<[Duration]>([])
+    let delays = LockIsolated<[CompatDuration]>([])
     let pending = LockIsolated<[@Sendable () -> Void]>([])
 
-    func schedule(_ delay: Duration, _ work: @escaping @Sendable () -> Void) {
+    func schedule(_ delay: CompatDuration, _ work: @escaping @Sendable () -> Void) {
       delays.withValue { $0.append(delay) }
       pending.withValue { $0.append(work) }
     }
@@ -480,14 +480,14 @@ struct CallAudioTeardownTests {
     let log = LockIsolated<[String]>([])
     await teardown(log).run(tail: .milliseconds(900))
     #expect(log.value == [
-      "sleep \(Duration.milliseconds(900))", "tail", "sleep \(Duration.milliseconds(250))", "haptics", "release",
+      "sleep \(CompatDuration.milliseconds(900))", "tail", "sleep \(CompatDuration.milliseconds(250))", "haptics", "release",
     ])
   }
 
   @Test func theSessionGoesLastWithoutATail() async {
     let log = LockIsolated<[String]>([])
     await teardown(log).run(tail: nil)
-    #expect(log.value == ["tail", "sleep \(Duration.milliseconds(500))", "haptics", "release"])
+    #expect(log.value == ["tail", "sleep \(CompatDuration.milliseconds(500))", "haptics", "release"])
   }
 
   @Test func theBackstopOutlastsTheLongestTeardown() {

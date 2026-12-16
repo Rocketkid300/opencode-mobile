@@ -10,7 +10,7 @@ import Testing
 struct VoiceContextHoldTests {
   @Test func contextWaitsForTheReplyTheUserIsOwed() {
     var gate = ReplyWatch.QuietGate(quietWindow: .milliseconds(900), replyWait: .milliseconds(1_500), maxHold: .seconds(5))
-    let start = ContinuousClock.now
+    let start = CompatContinuousClock.now
     gate.noteUserSpoke(at: start)
     let later = start + .seconds(2)
     #expect(gate.delay(at: later) == nil, "Past the reply wait, a result goes out")

@@ -351,7 +351,7 @@ struct SoundEffectsTests {
 
   private final class Moment {
     var volume = 1.0
-    var now = ContinuousClock.now
+    var now = CompatContinuousClock.now
   }
 
   private func live(_ moment: Moment, _ output: Output) -> LiveSoundEffects {

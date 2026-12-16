@@ -10,21 +10,21 @@ import Testing
 nonisolated final class VoiceTestClock: Sendable {
   private struct Sleeper {
     let id: UUID
-    let deadline: Duration
+    let deadline: CompatDuration
     let continuation: CheckedContinuation<Void, any Error>
   }
 
-  private let base = ContinuousClock.now
-  private let elapsed = LockIsolated(Duration.zero)
+  private let base = CompatContinuousClock.now
+  private let elapsed = LockIsolated(CompatDuration.zero)
   private let sleepers = LockIsolated<[Sleeper]>([])
 
   var clock: VoiceCallClock {
     VoiceCallClock(now: { [self] in now }, sleepUntil: { [self] in try await sleep(until: $0) })
   }
 
-  var now: ContinuousClock.Instant { base + elapsed.value }
+  var now: CompatContinuousClock.Instant { base + elapsed.value }
 
-  func advance(by duration: Duration) async {
+  func advance(by duration: CompatDuration) async {
     let due = elapsed.withValue { elapsed in
       elapsed += duration
       let now = elapsed
@@ -38,7 +38,7 @@ nonisolated final class VoiceTestClock: Sendable {
     await Task.megaYield()
   }
 
-  private func sleep(until deadline: ContinuousClock.Instant) async throws {
+  private func sleep(until deadline: CompatContinuousClock.Instant) async throws {
     let offset = base.duration(to: deadline)
     let id = UUID()
     try await withTaskCancellationHandler {
@@ -85,8 +85,8 @@ nonisolated struct VoiceClockedCall: Sendable {
   /// Results and answers wait out a 150 ms pause, 300 ms for a reply the
   /// user is owed, and 400 ms for an answer to start.
   static func idle(
-    resultMaxHold: Duration = .seconds(1),
-    answerSpeakingHold: Duration = .seconds(4),
+    resultMaxHold: CompatDuration = .seconds(1),
+    answerSpeakingHold: CompatDuration = .seconds(4),
     progress: VoiceProgressLine.Timing = .init(),
     delegation: LiveDelegation = .client
   ) async throws -> Self {

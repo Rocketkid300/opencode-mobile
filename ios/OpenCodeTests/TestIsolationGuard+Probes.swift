@@ -179,7 +179,7 @@ extension TestIsolationGuard {
         let id = UUID()
         VoiceCallSounds.shared.startCallClock(id: id) { _ in }
         _ = VoiceCallSounds.shared.endCallClock(id: id, playEndCue: false)
-        VoiceCallSounds.shared.cancelPendingStart(began: ContinuousClock.now + .seconds(60))
+        VoiceCallSounds.shared.cancelPendingStart(began: CompatContinuousClock.now + .seconds(60))
       }
     ),
     Probe(

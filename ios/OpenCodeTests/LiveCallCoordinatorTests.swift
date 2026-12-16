@@ -461,7 +461,7 @@ struct LiveCallCoordinatorTests {
   }
 
   @Test func answerDelayWaitsOnlyForSpeechAndCapsTheVoiceAgentOnceTheUserPresses() {
-    let t0 = ContinuousClock.Instant.now
+    let t0 = CompatContinuousClock.Instant.now
     let ms = { (value: Int) in t0.advanced(by: .milliseconds(value)) }
     var gate = VoiceCallTiming.live.quietGate
     gate.noteUserSpoke(at: t0)

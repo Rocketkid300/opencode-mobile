@@ -30,6 +30,11 @@
 #     IPHONEOS_DEPLOYMENT_TARGET to xcodebuild (ios/AGENTS.md: it breaks
 #     swift-perception); the floor comes from Project.swift via Keel.
 #   - xcbeautify is not assumed present on the runner image.
+#   - Diet 2026-12-16 (run 49839935173 cancelled after 15m queue+build):
+#     the serial compile-only sim leg was deleted (unit-tests leg already
+#     proves Debug-sim compile on arm64; device leg proves Release compile
+#     + IPA). Legs now run in parallel. Metal Toolchain dmg cached.
+#     verify-artifact folded into the device job. Push paths filtered.
 #
 # Verified commands (from the repository, not invented):
 #   - Project generation:  ios/scripts/ensure-project.sh   (Keel; bootstraps
@@ -52,10 +57,11 @@ on:
     paths: ["ios/**", ".github/workflows/ios15-ci.yml"]
   push:
     branches: [ios15-backport]
+    paths: ["ios/**", ".github/workflows/ios15-ci.yml"]
   workflow_dispatch:
 
 concurrency:
-  group: ios15-ci-${{ github.ref }}
+  group: ios15-ci-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 permissions:
@@ -66,62 +72,6 @@ env:
   KEEL_CACHE_DIR: /tmp/keel-cache
 
 jobs:
-  build-simulator:
-    name: Build (iOS Simulator, compile-only)
-    # Intel pool: cross-compiles the arm64 simulator slice. Unit tests need
-    # an arm64 host (see header) and run in the unit-tests job below.
-    runs-on: macos-26-intel
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
-          persist-credentials: false
-
-      - name: Select Xcode 26 (hard fail if absent)
-        run: |
-          ls /Applications | grep -i xcode || true
-          app=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
-          test -n "$app" || { echo "no Xcode 26.x on this runner; refusing to fall back to an older SDK"; exit 1; }
-          sudo xcode-select -s "$app"
-          xcodebuild -version
-          swift --version
-          xcrun simctl list runtimes | grep -i ios || true
-
-      - name: Download Metal Toolchain (if absent)
-        run: |
-          # Xcode 26 images on hosted runners omit the Metal Toolchain
-          # component; the app's .metal shaders fail with "cannot execute
-          # tool 'metal' due to missing Metal Toolchain" (run 49728348575).
-          if ! xcrun --find metal >/dev/null 2>&1; then
-            xcodebuild -downloadComponent MetalToolchain
-          fi
-          xcrun --find metal
-
-      - name: Generate project
-        working-directory: ios
-        run: scripts/ensure-project.sh
-
-      - name: Build (Debug, generic simulator)
-        working-directory: ios
-        run: |
-          set -o pipefail
-          xcodebuild build \
-            -project OpenCode.xcodeproj \
-            -scheme OpenCode \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath .build/ios15-ci \
-            -skipMacroValidation -skipPackagePluginValidation \
-            COMPILER_INDEX_STORE_ENABLE=NO \
-            2>&1 | tee .build/build-sim.log || {
-              grep -E 'error:' .build/build-sim.log | sort -u | head -200; exit 1; }
-
-      - name: Upload build log
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: build-sim-log
-          path: ios/.build/build-sim.log
-
   unit-tests:
     name: Unit tests (smoke tier, arm64 simulator)
     # Needs an Apple Silicon host: EXCLUDED_ARCHS x86_64 (Debug, simulator
@@ -130,24 +80,43 @@ jobs:
     # compile/IPA legs above are not blocked on it.
     runs-on: macos-26
     timeout-minutes: 90
-    needs: build-simulator
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
       - name: Select Xcode 26 (hard fail if absent)
+        id: xcodever
         run: |
           app=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
           test -n "$app" || { echo "no Xcode 26.x on this runner; refusing to fall back to an older SDK"; exit 1; }
           sudo xcode-select -s "$app"
           xcodebuild -version
+          echo "v=$(xcodebuild -version | head -1 | tr ' .-' '---')" >> "$GITHUB_OUTPUT"
 
-      - name: Download Metal Toolchain (if absent)
+      - name: Cache Metal Toolchain dmg
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/metalToolchain.dmg
+          key: metal-${{ runner.arch }}-${{ steps.xcodever.outputs.v }}
+
+      - name: Install Metal Toolchain (if absent)
         run: |
           # Xcode 26 images on hosted runners omit the Metal Toolchain
           # component; the app's .metal shaders fail with "cannot execute
           # tool 'metal' due to missing Metal Toolchain" (run 49728348575).
+          # Cached dmg (keyed by exact Xcode version) avoids re-download;
+          # every failure path falls back to today's plain download.
+          if xcrun --find metal >/dev/null 2>&1; then exit 0; fi
+          if [ -f "$RUNNER_TEMP/metalToolchain.dmg" ]; then
+            xcodebuild -importComponent metalToolchain "$RUNNER_TEMP/metalToolchain.dmg" || true
+          fi
+          if ! xcrun --find metal >/dev/null 2>&1; then
+            mkdir -p "$RUNNER_TEMP/metal-export"
+            if xcodebuild -downloadComponent metalToolchain -exportPath "$RUNNER_TEMP/metal-export" && mv "$RUNNER_TEMP"/metal-export/*.dmg "$RUNNER_TEMP/metalToolchain.dmg" 2>/dev/null; then
+              xcodebuild -importComponent metalToolchain "$RUNNER_TEMP/metalToolchain.dmg" || true
+            fi
+          fi
           if ! xcrun --find metal >/dev/null 2>&1; then
             xcodebuild -downloadComponent MetalToolchain
           fi
@@ -185,24 +154,43 @@ jobs:
     name: Build unsigned .app for TrollStore IPA (generic iOS device)
     runs-on: macos-26-intel
     timeout-minutes: 60
-    needs: build-simulator
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
       - name: Select Xcode 26 (hard fail if absent)
+        id: xcodever
         run: |
           app=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
           test -n "$app" || { echo "no Xcode 26.x on this runner"; exit 1; }
           sudo xcode-select -s "$app"
           xcodebuild -version
+          echo "v=$(xcodebuild -version | head -1 | tr ' .-' '---')" >> "$GITHUB_OUTPUT"
 
-      - name: Download Metal Toolchain (if absent)
+      - name: Cache Metal Toolchain dmg
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/metalToolchain.dmg
+          key: metal-${{ runner.arch }}-${{ steps.xcodever.outputs.v }}
+
+      - name: Install Metal Toolchain (if absent)
         run: |
           # Xcode 26 images on hosted runners omit the Metal Toolchain
           # component; the app's .metal shaders fail with "cannot execute
           # tool 'metal' due to missing Metal Toolchain" (run 49728348575).
+          # Cached dmg (keyed by exact Xcode version) avoids re-download;
+          # every failure path falls back to today's plain download.
+          if xcrun --find metal >/dev/null 2>&1; then exit 0; fi
+          if [ -f "$RUNNER_TEMP/metalToolchain.dmg" ]; then
+            xcodebuild -importComponent metalToolchain "$RUNNER_TEMP/metalToolchain.dmg" || true
+          fi
+          if ! xcrun --find metal >/dev/null 2>&1; then
+            mkdir -p "$RUNNER_TEMP/metal-export"
+            if xcodebuild -downloadComponent metalToolchain -exportPath "$RUNNER_TEMP/metal-export" && mv "$RUNNER_TEMP"/metal-export/*.dmg "$RUNNER_TEMP/metalToolchain.dmg" 2>/dev/null; then
+              xcodebuild -importComponent metalToolchain "$RUNNER_TEMP/metalToolchain.dmg" || true
+            fi
+          fi
           if ! xcrun --find metal >/dev/null 2>&1; then
             xcodebuild -downloadComponent MetalToolchain
           fi
@@ -239,6 +227,15 @@ jobs:
           zip -qry OpenCode-$(scripts/version.sh).ipa Payload
           shasum -a 256 OpenCode-*.ipa > OpenCode-*.ipa.sha256
 
+      # Folded from the old verify-artifact job (audit 2026-12-16): same
+      # checks, no extra macOS VM / runner acquisition.
+      - name: Checksum + bundle sanity
+        working-directory: ios
+        run: |
+          shasum -a 256 -c OpenCode-*.ipa.sha256
+          unzip -l OpenCode-*.ipa | grep -E 'Payload/OpenCode.app/(OpenCode|Info.plist)'
+          unzip -l OpenCode-*.ipa | grep -E '\.appex$' | wc -l
+
       - name: Upload IPA artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -247,6 +244,15 @@ jobs:
             ios/OpenCode-*.ipa
             ios/OpenCode-*.ipa.sha256
           if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+
+      - name: Upload device build log
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: device-build-log
+          path: ios/.build/device-build.log
 
   # Distinct from the build leg: genuine iOS 15 runtime verification needs the
   # iOS 15.5 simulator runtime, which GitHub-hosted macOS images do not ship.
@@ -260,19 +266,3 @@ jobs:
     runs-on: self-hosted
     steps:
       - run: echo "iOS 15.5 simulator smoke tier — see job notes"
-
-  # Smoke artifact sanity only — real device interaction runs from Arch via
-  # scripts/ios15-deploy (OpenSSH + TrollStore), outside CI.
-  verify-artifact:
-    runs-on: macos-26-intel
-    needs: build-device-ipa
-    steps:
-      - uses: actions/download-artifact@9586c22538a4b4c0464af5ae51bc4d8bc6d8a2ee
-        with:
-          name: opencode-ios15-ipa
-      - name: Checksum + bundle sanity
-        run: |
-          shasum -a 256 -c OpenCode-*.ipa.sha256
-          unzip -l OpenCode-*.ipa | grep -E 'Payload/OpenCode.app/(OpenCode|Info.plist)'
-          # Extensions present in the bundle:
-          unzip -l OpenCode-*.ipa | grep -E '\.appex$' | wc -l

@@ -365,12 +365,13 @@ struct RequestDockView: View {
       mcpServer: form.mcpServer
     )
     let collapsed = store.requestDock.collapsedRequestIDs.contains(form.id)
-    return RequestCollapseLayout(progress: fold, cap: cap, gesture: panelGesture) {
+    return RequestCollapseContainer(progress: fold, cap: cap, gesture: panelGesture, panel: {
       openFormPanel(form, fields: fields, page: page, pageCount: pageCount, caption: caption, answers: answers)
         .modifier(RequestCollapseFade(progress: fold, isBar: false, gesture: panelGesture))
         .allowsHitTesting(!collapsed)
         .accessibilityHidden(collapsed)
         .accessibilityAction(named: "Collapse") { settleCollapse(form.id, collapsed: true, velocity: 0) }
+    }) {
       collapsedBar(form, caption: caption, answers: answers)
         .modifier(RequestCollapseFade(progress: fold, isBar: true))
         .allowsHitTesting(collapsed)

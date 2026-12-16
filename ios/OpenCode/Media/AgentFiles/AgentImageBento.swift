@@ -292,6 +292,12 @@ nonisolated struct AgentImageBento: Equatable {
 }
 
 /// Lays out a batch's tiles at their `AgentImageBento` frames.
+/// iOS 16+ (`Layout`). NOTE (Layout Batch E1): the <16 fallback is not
+/// built here — it needs the tiles enumerated at frames, which only the
+/// call site in `AgentImageGallery` can supply (a `View` wrapper cannot
+/// frame a `ForEach`'s children one by one), so that site must gate and
+/// rebuild there, revising its row when the measured width arrives.
+@available(iOS 16.0, *)
 struct AgentImageBentoLayout: Layout {
   let aspects: [CGFloat]
   var spacing: CGFloat = 4

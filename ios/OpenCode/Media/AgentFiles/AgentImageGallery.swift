@@ -238,6 +238,12 @@ struct AgentImageGallery: View {
   /// The height last laid out, for this gallery's place (a reused cell's
   /// state belongs to another).
   @State private var laidOut: (place: String, height: CGFloat)?
+  /// The row's place in the transcript, to say its height is about to change
+  /// when the <16 fallback's measured width decides it.
+  @State private var row = AgentImageRowAnchor()
+  /// The width the <16 fallback was last measured at, so its tiles stand at
+  /// exact frames and a changed width can revise the row before recording.
+  @State private var measuredWidth: CGFloat?
   @Shared(.experimental(.mediaCarousel)) private var mediaCarouselExperiment
   private var previews: AgentImagePreviews { .shared }
 
@@ -383,22 +389,28 @@ struct AgentImageGallery: View {
         }
         let outer = TranscriptMetrics.cardCornerRadius
         let inner = run.count == 1 ? outer : AgentImageTunables.innerRadius.value
-        AgentImageBentoLayout(
-          // The shapes it was decided for, whatever arrived since: nothing in it moves.
-          aspects: aspects,
-          spacing: AgentImageTunables.gutter.value,
-          loneMaxHeight: AgentImagePlan.loneMaxHeight
-        ) {
-          ForEach(Array(run.enumerated()), id: \.element.0.id) { n, item in
-            tile(item.0, target: item.1, radius: inner, pixelsNotBefore: AgentImagePreviews.pixelsNotBefore(batch, index: n))
+        Group {
+          if #available(iOS 16.0, *) {
+            AgentImageBentoLayout(
+              // The shapes it was decided for, whatever arrived since: nothing in it moves.
+              aspects: aspects,
+              spacing: AgentImageTunables.gutter.value,
+              loneMaxHeight: AgentImagePlan.loneMaxHeight
+            ) {
+              ForEach(Array(run.enumerated()), id: \.element.0.id) { n, item in
+                tile(item.0, target: item.1, radius: inner, pixelsNotBefore: AgentImagePreviews.pixelsNotBefore(batch, index: n))
+              }
+            }
+            // Its outer corners are a card's; inside, tiles meet at small ones.
+            .clipShape(.rect(cornerRadius: outer, style: .continuous))
+            .overlay {
+              RoundedRectangle(cornerRadius: outer, style: .continuous)
+                .strokeBorder(Color(.separator).opacity(0.6), lineWidth: 0.5)
+                .allowsHitTesting(false)
+            }
+          } else {
+            bentoFallback(run: run, aspects: aspects, inner: inner, batch: batch, outer: outer)
           }
-        }
-        // Its outer corners are a card's; inside, tiles meet at small ones.
-        .clipShape(.rect(cornerRadius: outer, style: .continuous))
-        .overlay {
-          RoundedRectangle(cornerRadius: outer, style: .continuous)
-            .strokeBorder(Color(.separator).opacity(0.6), lineWidth: 0.5)
-            .allowsHitTesting(false)
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("agent-image-gallery")
@@ -430,6 +442,72 @@ struct AgentImageGallery: View {
             }
           }
         }
+    }
+  }
+
+  /// The <16 lane of `AgentImageBentoLayout`: every tile of the run at the
+  /// exact frame `AgentImageBento` computes for the measured width (no width
+  /// yet: zero frames and height, until the measurer answers and revises the
+  /// row). The clipped container is the frames' own size — their `maxX`, so
+  /// a lone tall image keeps its narrower width, and `bento.height` — inside
+  /// a full-width wrapper, so the measurer answers at the offered width even
+  /// while the container is still zero or narrower than it.
+  private func bentoFallback(
+    run: [(AgentFileReference, AgentFileReference.Target)],
+    aspects: [CGFloat],
+    inner: CGFloat,
+    batch: AgentImagePreviews.BentoBatch?,
+    outer: CGFloat
+  ) -> some View {
+    let bento = AgentImageBento(
+      aspects: aspects,
+      width: measuredWidth ?? 0,
+      spacing: AgentImageTunables.gutter.value,
+      loneMaxHeight: AgentImagePlan.loneMaxHeight
+    )
+    let containerWidth = bento.frames.map(\.maxX).max() ?? measuredWidth ?? 0
+    return ZStack(alignment: .topLeading) {
+      ForEach(Array(run.enumerated()), id: \.element.0.id) { n, item in
+        let frame = bento.frames.indices.contains(n) ? bento.frames[n] : .zero
+        tile(item.0, target: item.1, radius: inner, pixelsNotBefore: AgentImagePreviews.pixelsNotBefore(batch, index: n))
+          .frame(width: max(frame.width, 0), height: max(frame.height, 0))
+          .offset(x: frame.minX, y: frame.minY)
+      }
+    }
+    .frame(width: containerWidth, height: bento.height, alignment: .topLeading)
+    // Its outer corners are a card's; inside, tiles meet at small ones.
+    .clipShape(RoundedRectangle(cornerRadius: outer, style: .continuous))
+    .overlay {
+      RoundedRectangle(cornerRadius: outer, style: .continuous)
+        .strokeBorder(Color(.separator).opacity(0.6), lineWidth: 0.5)
+        .allowsHitTesting(false)
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .compatMeasuredWidth { newWidth in
+      measuredWidthArrived(newWidth, aspects: aspects)
+    }
+    .background { AgentImageRowAnchor.Placement(anchor: row) }
+  }
+
+  /// A new measured width changes the fallback's height: mark the row
+  /// revised first (so the hosted cell drops the measurement taken at the
+  /// old width — height 0 before the first answer), then record the width.
+  private func measuredWidthArrived(_ newWidth: CGFloat, aspects: [CGFloat]) {
+    let oldHeight = AgentImageBento(
+      aspects: aspects, width: measuredWidth ?? 0,
+      spacing: AgentImageTunables.gutter.value, loneMaxHeight: AgentImagePlan.loneMaxHeight
+    ).height
+    let newHeight = AgentImageBento(
+      aspects: aspects, width: newWidth,
+      spacing: AgentImageTunables.gutter.value, loneMaxHeight: AgentImagePlan.loneMaxHeight
+    ).height
+    if abs(newHeight - oldHeight) >= 0.5 {
+      row.revised()
+    }
+    var transaction = Transaction()
+    transaction.disablesAnimations = true
+    withTransaction(transaction) {
+      measuredWidth = newWidth
     }
   }
 

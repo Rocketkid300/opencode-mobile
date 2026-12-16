@@ -97,6 +97,10 @@ struct CaptionWordReveal: TextAttribute {
 }
 
 /// Each word fades in where it lies, out of a light blur.
+/// Below iOS 16 `captionWordReveal(now:reduceMotion:)` renders the same
+/// words plain: they show at rest as they are revealed, without the fade
+/// or blur; their layout and text are unchanged.
+@available(iOS 16.0, *)
 struct CaptionWordRenderer: TextRenderer {
   static let duration: TimeInterval = 0.42
   var now: TimeInterval
@@ -121,6 +125,23 @@ struct CaptionWordRenderer: TextRenderer {
           word.addFilter(.blur(radius: (1 - eased) * 3))
         }
         word.draw(run)
+      }
+    }
+  }
+}
+
+extension View {
+  /// Fades each caption word in as it is revealed (`CaptionWordRenderer`).
+  /// Below iOS 16 there is no such renderer here, so the words appear at
+  /// rest as they are revealed: no fade or blur, the same text in the same
+  /// layout.
+  @ViewBuilder
+  func captionWordReveal(now: TimeInterval, reduceMotion: Bool) -> some View {
+    Group {
+      if #available(iOS 16.0, *) {
+        textRenderer(CaptionWordRenderer(now: now, reduceMotion: reduceMotion))
+      } else {
+        self
       }
     }
   }

@@ -789,221 +789,241 @@ extension SessionView {
       hasNonLocationAttachments: opensNonLocationAttachments,
       reduceMotion: reducedMotion
     )
-    return ComposerFoldLayout(isFolded: recording, attachmentRevealProgress: attachmentRevealProgress) {
-        if hasComposerAttachments {
-          pendingAttachmentsRow(composerExpanded: composerExpanded)
-            #if DEBUG
-            .background { if ComposerMorphTrace.isEnabled { PhotoReturnComposerProbe(isAttachment: true) } }
-            #endif
-            .modifier(SentImageDeparture(flight: scrollEdgeBridge.sendTransition.images))
-            .transition(.asymmetric(insertion: .identity, removal: scrollEdgeBridge.sendTransition.images.isActive
-              // motion-allow: linear-on-spatial -- gone in the send's first frame: its flying copies carry the images
-              // motion-allow: literal-timing -- a zero-length removal, not a duration
-              ? .opacity.animation(.linear(duration: 0))
-              : AttachmentRemoval.transition(reduceMotion: reducedMotion)))
-            .animation(rowFade) { $0.opacity(recording ? 0 : 1) }
-            .allowsHitTesting(!recording && !scrollEdgeBridge.sendTransition.images.isSending)
-            .accessibilityHidden(recording || scrollEdgeBridge.sendTransition.images.isSending)
-            .composerFolds()
-        }
-
-        KeyboardDrivenComposerLayout(inline: bar.map { bar in
-          ComposerLayout.Inline(hasLeading: { if case .answer = bar { true } else { false } }(), lineHeight: bodyLineHeight)
-        }) {
-          KeyboardDrivenTextInset(inline: bar != nil) { expansion in
-            ZStack(alignment: .topLeading) {
-              ZStack(alignment: .topLeading) {
-                // One placeholder at a time: the message's and an answer's
-                // blur-replace each other in turn, never drawn over each other.
-                // Hidden without animation when the draft has text so a
-                // programmatic insert (Quote, Share, paste) never cross-fades
-                // "Message" over the new words while the composer expands.
-                Text(bar?.placeholder ?? "Message")
-                  .font(ComposerTunables.textStyle.value.font)
-                  .lineLimit(1)
-                  .foregroundStyle(Color(.placeholderText))
-                  .composerFocusProbe(.placeholder)
-                  .id(bar?.placeholder ?? "Message")
-                  .transition(RequestBarSwap.transition(reducedMotion: reducedMotion))
-                  #if DEBUG
-                  .background { if ComposerExpandTrace.isEnabled { ComposerExpandProbeView(role: .placeholder) } }
-                  #endif
-              }
-              .padding(.top, ComposerTextInput.expandedTopInset * expansion)
-              .opacity(store.draftShape.isEmpty && !scrollEdgeBridge.sendTransition.images.isSending ? 1 : 0)
-              .animation(nil, value: store.draftShape.isEmpty)
-              .animation(scrollEdgeBridge.sendTransition.images.isSending ? nil : Motion.swap.animation(reduceMotion: reducedMotion),
-                         value: scrollEdgeBridge.sendTransition.images.isSending)
-              .allowsHitTesting(false)
-              .accessibilityHidden(true)
-              // Its own scope: every keystroke updates the field, not the composer.
-              ComposerFieldScope(store: store) {
-                ComposerTextInput(
-                  // Folded while dictating: keys typed into the hidden field
-                  // don't reach the draft (or end the recording).
-                  text: recording ? .constant(store.draft) : $store.draft,
-                  currentText: { store.draft },
-                  onEdit: recording ? nil : { text, caret in
-                    store.send(.autocomplete(.textEdited(text, caret: caret)))
-                  },
-                  isFocused: $messageFieldFocused,
-                  expanded: composerExpanded,
-                  textStyle: ComposerTunables.textStyle.value.uiTextStyle,
-                  topInset: ComposerTextInput.expandedTopInset,
-                  topInsetFraction: expansion,
-                  onImagePaste: { providers in
-                    // An answer or a reason takes text, never an attachment.
-                    guard store.takesPasteAttachments else { return }
-                    startImageImport(providers.map(ComposerImageSource.itemProvider))
-                  },
-                  // Nil while answering a request: the paste goes in as text.
-                  onLongTextPaste: store.takesPasteAttachments ? { (text: String) in
-                    withAnimation(Motion.layout.animation(reduceMotion: reducedMotion)) {
-                      _ = store.send(.attachmentAdded(PastedText.attachment(text)))
-                    }
-                  } : nil,
-                  onFileDrop: store.takesPasteAttachments ? { providers in
-                    startFileImport(providers.map(ComposerFileSource.itemProvider))
-                  } : nil,
-                  onDismissKeyboard: dismissComposerKeyboard,
-                  onFocusKeyboard: focusComposerFromSwipe,
-                  onCommandReturn: {
-                    guard !recording else { return }
-                    if store.isAnsweringRequest {
-                      (scrollEdgeBridge.sendTransition.input as? ImagePasteTextView)?
-                        .finishInputSessionForProgrammaticSend(keepingFocus: true)
-                      store.send(.commandReturnTapped, animation: requestMotion)
-                    } else if !imageImporter.isLoading {
-                      sendMessage(.commandReturnTapped)
-                    }
-                  },
-                  onNonSendNewline: {
-                    guard !recording else { return }
-                    store.send(.nonSendNewlineInserted($0))
-                  },
-                  onDropTargetedChange: { isImageDropTargeted = $0 },
-                  refusesFocus: { [onePicker, covered = floatingCallCovers] in onePicker.isOpen || covered },
-                  returnKeySends: store.returnKeySends,
-                  sendTransition: scrollEdgeBridge.sendTransition,
-                  autocompleteBridge: configuredAutocompleteBridge,
-                  lineLimit: bar == nil ? nil : 4,
-                  accessibilityLabel: bar?.fieldLabel ?? "Message",
-                  focusRequest: store.composerFocusRequest
-                )
-              }
-            }
-            .composerTextReach((ComposerLayout.expandedRowGap + ComposerLayout.pickerTargetDrop) * expansion) {
-              composerTapped(recording: recording)
-            }
-          }
-          // Hidden, not removed: the field keeps its focus and selection.
-          #if DEBUG
-          .background { if ComposerExpandTrace.isEnabled { ComposerExpandProbeView(role: .input) } }
-          #endif
-          .animation(rowFade) { $0.opacity(recording ? 0 : 1) }
-          .accessibilityHidden(recording)
-          // In a leaf of its own: only it observes every keystroke.
-          .modifier(ComposerDraftWatch(store: store) { old, new in
-            // The photo sheet rests on the keyboard over the field: typing
-            // folds it away so the text shows where it lands.
-            if photoSheet.isOpen, old != new { closePhotoSheet() }
-            // Vertical-axis fields swallow the send key as a newline; a single
-            // appended "\n" is the return key (pastes never match this shape).
-            guard store.returnKeySends,
-                  store.nonSendNewlineDraft != new,
-                  ImagePasteTextView.isSingleAppendedNewline(new, after: old) else { return }
-            if store.isAnsweringRequest {
-              (scrollEdgeBridge.sendTransition.input as? ImagePasteTextView)?
-                .finishInputSessionForProgrammaticSend(keepingFocus: true)
-              store.send(.returnKeyTapped, animation: requestMotion)
-            } else {
-              sendMessage(.returnKeyTapped)
-            }
-          })
-
-          // While dictating, + stays as the recording's ×. Answering, the
-          // mark and +, like everything else in the row, blur-replace.
-          ZStack(alignment: .leading) {
-            if let bar {
-              answerLeadingControls(bar, recording: recording, fading: rowFade)
-                .transition(RequestBarSwap.transition(reducedMotion: reducedMotion))
-            } else {
-              composerLeadingControls(
-                expanded: composerExpanded,
-                recording: recording,
-                fading: rowFade
-              )
+    // Both lanes build the same slot contents from these builders, so each
+    // child mounts in exactly one lane (availability never changes at
+    // runtime; the field's identity/focus never migrate).
+    func attachmentsContent() -> some View {
+      pendingAttachmentsRow(composerExpanded: composerExpanded)
+        #if DEBUG
+        .background { if ComposerMorphTrace.isEnabled { PhotoReturnComposerProbe(isAttachment: true) } }
+        #endif
+        .modifier(SentImageDeparture(flight: scrollEdgeBridge.sendTransition.images))
+        .transition(.asymmetric(insertion: .identity, removal: scrollEdgeBridge.sendTransition.images.isActive
+          // motion-allow: linear-on-spatial -- gone in the send's first frame: its flying copies carry the images
+          // motion-allow: literal-timing -- a zero-length removal, not a duration
+          ? .opacity.animation(.linear(duration: 0))
+          : AttachmentRemoval.transition(reduceMotion: reducedMotion)))
+        .animation(rowFade) { $0.opacity(recording ? 0 : 1) }
+        .allowsHitTesting(!recording && !scrollEdgeBridge.sendTransition.images.isSending)
+        .accessibilityHidden(recording || scrollEdgeBridge.sendTransition.images.isSending)
+    }
+    func inputContent() -> some View {
+      KeyboardDrivenTextInset(inline: bar != nil) { expansion in
+        ZStack(alignment: .topLeading) {
+          ZStack(alignment: .topLeading) {
+            // One placeholder at a time: the message's and an answer's
+            // blur-replace each other in turn, never drawn over each other.
+            // Hidden without animation when the draft has text so a
+            // programmatic insert (Quote, Share, paste) never cross-fades
+            // "Message" over the new words while the composer expands.
+            Text(bar?.placeholder ?? "Message")
+              .font(ComposerTunables.textStyle.value.font)
+              .lineLimit(1)
+              .foregroundStyle(Color(.placeholderText))
+              .composerFocusProbe(.placeholder)
+              .id(bar?.placeholder ?? "Message")
               .transition(RequestBarSwap.transition(reducedMotion: reducedMotion))
-            }
+              #if DEBUG
+              .background { if ComposerExpandTrace.isEnabled { ComposerExpandProbeView(role: .placeholder) } }
+              #endif
           }
-          // `ComposerLayout` places exactly three subviews, so everything at the
-          // trailing edge travels as one group: Send/Stop rightmost, dictation
-          // to its left.
-          ZStack(alignment: .trailing) {
-            if let dictation = composerControls.dictation {
-              dictationTrailingControls(dictation)
-            } else if let bar {
-              answerTrailingControls(bar)
-                .transition(RequestBarSwap.transition(reducedMotion: reducedMotion))
-            } else {
-              HStack(spacing: ComposerTunables.trailingSpacing.value) {
-                if composerControls.secondaryMic != .none {
-                  // Collapsed mid-run: the trailing control is Stop, so dictation
-                  // keeps a home beside it instead of disappearing.
-                  secondaryMicButton
-                    #if DEBUG
-                    .background { if ComposerExpandTrace.isEnabled { ComposerExpandProbeView(role: .mic) } }
-                    #endif
+          .padding(.top, ComposerTextInput.expandedTopInset * expansion)
+          .opacity(store.draftShape.isEmpty && !scrollEdgeBridge.sendTransition.images.isSending ? 1 : 0)
+          .animation(nil, value: store.draftShape.isEmpty)
+          .animation(scrollEdgeBridge.sendTransition.images.isSending ? nil : Motion.swap.animation(reduceMotion: reducedMotion),
+                     value: scrollEdgeBridge.sendTransition.images.isSending)
+          .allowsHitTesting(false)
+          .accessibilityHidden(true)
+          // Its own scope: every keystroke updates the field, not the composer.
+          ComposerFieldScope(store: store) {
+            ComposerTextInput(
+              // Folded while dictating: keys typed into the hidden field
+              // don't reach the draft (or end the recording).
+              text: recording ? .constant(store.draft) : $store.draft,
+              currentText: { store.draft },
+              onEdit: recording ? nil : { text, caret in
+                store.send(.autocomplete(.textEdited(text, caret: caret)))
+              },
+              isFocused: $messageFieldFocused,
+              expanded: composerExpanded,
+              textStyle: ComposerTunables.textStyle.value.uiTextStyle,
+              topInset: ComposerTextInput.expandedTopInset,
+              topInsetFraction: expansion,
+              onImagePaste: { providers in
+                // An answer or a reason takes text, never an attachment.
+                guard store.takesPasteAttachments else { return }
+                startImageImport(providers.map(ComposerImageSource.itemProvider))
+              },
+              // Nil while answering a request: the paste goes in as text.
+              onLongTextPaste: store.takesPasteAttachments ? { (text: String) in
+                withAnimation(Motion.layout.animation(reduceMotion: reducedMotion)) {
+                  _ = store.send(.attachmentAdded(PastedText.attachment(text)))
                 }
-                trailingButton(composerControls.trailing)
-                  #if DEBUG
-                  .background { if ComposerExpandTrace.isEnabled { ComposerExpandProbeView(role: .send) } }
-                  #endif
-              }
-              .transition(RequestBarSwap.transition(reducedMotion: reducedMotion))
-            }
-          }
-          .animation(rowFade) { $0.opacity(recording ? 0 : 1) }
-          // The bar replaces these, the run's Stop included, so its own ■
-          // (Stop recording) is the only Stop while dictating.
-          .accessibilityHidden(recording)
-        }
-        .overlay(alignment: .bottom) {
-          if let hold = shownDictationHold {
-            DictationScopeBar(
-              pose: dictationPose(hold),
-              // The bar's ↑ answers the request; it never steers.
-              isRunning: store.isRunning && bar == nil,
-              micCenter: dictationMicFrame == .zero || dictationBarFrame == .zero ? nil : CGPoint(
-                x: dictationMicFrame.midX - dictationBarFrame.minX,
-                y: dictationMicFrame.midY - dictationBarFrame.minY
-              ),
-              // The words land in the draft; the keyboard stays as it was.
-              onStop: { store.send(.dictationInsertTapped) },
-              onSend: { sendDictation($0) }
+              } : nil,
+              onFileDrop: store.takesPasteAttachments ? { providers in
+                startFileImport(providers.map(ComposerFileSource.itemProvider))
+              } : nil,
+              onDismissKeyboard: dismissComposerKeyboard,
+              onFocusKeyboard: focusComposerFromSwipe,
+              onCommandReturn: {
+                guard !recording else { return }
+                if store.isAnsweringRequest {
+                  (scrollEdgeBridge.sendTransition.input as? ImagePasteTextView)?
+                    .finishInputSessionForProgrammaticSend(keepingFocus: true)
+                  store.send(.commandReturnTapped, animation: requestMotion)
+                } else if !imageImporter.isLoading {
+                  sendMessage(.commandReturnTapped)
+                }
+              },
+              onNonSendNewline: {
+                guard !recording else { return }
+                store.send(.nonSendNewlineInserted($0))
+              },
+              onDropTargetedChange: { isImageDropTargeted = $0 },
+              refusesFocus: { [onePicker, covered = floatingCallCovers] in onePicker.isOpen || covered },
+              returnKeySends: store.returnKeySends,
+              sendTransition: scrollEdgeBridge.sendTransition,
+              autocompleteBridge: configuredAutocompleteBridge,
+              lineLimit: bar == nil ? nil : 4,
+              accessibilityLabel: bar?.fieldLabel ?? "Message",
+              focusRequest: store.composerFocusRequest
             )
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(dictationRowSpace)) } action: { dictationBarFrame = $0 }
-            #if DEBUG
-            .background { if ComposerExpandTrace.isEnabled { ComposerExpandProbeView(role: .bar) } }
-            #endif
-            .modifier(DictationBarPresence(isLeaving: !recording, reducedMotion: reducedMotion, onLeft: dictationBarLeft))
-            .transition(DictationBarTransition.appearing(reducedMotion: reducedMotion))
           }
         }
-
-        if store.isPreparingDictation, !recording {
-          HStack(spacing: 8) {
-            ProgressView().controlSize(.small)
-            Text("Preparing dictation…").font(.footnote).foregroundStyle(.secondary)
-          }
-          .padding(.horizontal, 14)
-          .composerFolds()
-        } else if let dictationError = store.dictationError {
-          Text(dictationError).font(.footnote).foregroundStyle(.red)
-            .padding(.horizontal, 14)
-            .composerFolds()
+        .composerTextReach((ComposerLayout.expandedRowGap + ComposerLayout.pickerTargetDrop) * expansion) {
+          composerTapped(recording: recording)
         }
       }
+      // Hidden, not removed: the field keeps its focus and selection.
+      #if DEBUG
+      .background { if ComposerExpandTrace.isEnabled { ComposerExpandProbeView(role: .input) } }
+      #endif
+      .animation(rowFade) { $0.opacity(recording ? 0 : 1) }
+      .accessibilityHidden(recording)
+      // In a leaf of its own: only it observes every keystroke.
+      .modifier(ComposerDraftWatch(store: store) { old, new in
+        // The photo sheet rests on the keyboard over the field: typing
+        // folds it away so the text shows where it lands.
+        if photoSheet.isOpen, old != new { closePhotoSheet() }
+        // Vertical-axis fields swallow the send key as a newline; a single
+        // appended "\n" is the return key (pastes never match this shape).
+        guard store.returnKeySends,
+              store.nonSendNewlineDraft != new,
+              ImagePasteTextView.isSingleAppendedNewline(new, after: old) else { return }
+        if store.isAnsweringRequest {
+          (scrollEdgeBridge.sendTransition.input as? ImagePasteTextView)?
+            .finishInputSessionForProgrammaticSend(keepingFocus: true)
+          store.send(.returnKeyTapped, animation: requestMotion)
+        } else {
+          sendMessage(.returnKeyTapped)
+        }
+      })
+    }
+    func leadingContent() -> some View {
+      // While dictating, + stays as the recording's ×. Answering, the
+      // mark and +, like everything else in the row, blur-replace.
+      ZStack(alignment: .leading) {
+        if let bar {
+          answerLeadingControls(bar, recording: recording, fading: rowFade)
+            .transition(RequestBarSwap.transition(reducedMotion: reducedMotion))
+        } else {
+          composerLeadingControls(expanded: composerExpanded, recording: recording, fading: rowFade)
+          .transition(RequestBarSwap.transition(reducedMotion: reducedMotion))
+        }
+      }
+    }
+    func trailingContent() -> some View {
+      // `ComposerLayout` places exactly three subviews, so everything at the
+      // trailing edge travels as one group: Send/Stop rightmost, dictation
+      // to its left.
+      ZStack(alignment: .trailing) {
+        if let dictation = composerControls.dictation {
+          dictationTrailingControls(dictation)
+        } else if let bar {
+          answerTrailingControls(bar)
+            .transition(RequestBarSwap.transition(reducedMotion: reducedMotion))
+        } else {
+          HStack(spacing: ComposerTunables.trailingSpacing.value) {
+            if composerControls.secondaryMic != .none {
+              // Collapsed mid-run: the trailing control is Stop, so dictation
+              // keeps a home beside it instead of disappearing.
+              secondaryMicButton
+                #if DEBUG
+                .background { if ComposerExpandTrace.isEnabled { ComposerExpandProbeView(role: .mic) } }
+                #endif
+            }
+            trailingButton(composerControls.trailing)
+              #if DEBUG
+              .background { if ComposerExpandTrace.isEnabled { ComposerExpandProbeView(role: .send) } }
+              #endif
+          }
+          .transition(RequestBarSwap.transition(reducedMotion: reducedMotion))
+        }
+      }
+      .animation(rowFade) { $0.opacity(recording ? 0 : 1) }
+      // The bar replaces these, the run's Stop included, so its own ■
+      // (Stop recording) is the only Stop while dictating.
+      .accessibilityHidden(recording)
+    }
+    @ViewBuilder func dictationBarOverlay() -> some View {
+      if let hold = shownDictationHold {
+        DictationScopeBar(
+          pose: dictationPose(hold),
+          // The bar's ↑ answers the request; it never steers.
+          isRunning: store.isRunning && bar == nil,
+          micCenter: dictationMicFrame == .zero || dictationBarFrame == .zero ? nil : CGPoint(
+            x: dictationMicFrame.midX - dictationBarFrame.minX,
+            y: dictationMicFrame.midY - dictationBarFrame.minY
+          ),
+          // The words land in the draft; the keyboard stays as it was.
+          onStop: { store.send(.dictationInsertTapped) },
+          onSend: { sendDictation($0) }
+        )
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(dictationRowSpace)) } action: { dictationBarFrame = $0 }
+        #if DEBUG
+        .background { if ComposerExpandTrace.isEnabled { ComposerExpandProbeView(role: .bar) } }
+        #endif
+        .modifier(DictationBarPresence(isLeaving: !recording, reducedMotion: reducedMotion, onLeft: dictationBarLeft))
+        .transition(DictationBarTransition.appearing(reducedMotion: reducedMotion))
+      }
+    }
+    @ViewBuilder func statusContent() -> some View {
+      if store.isPreparingDictation, !recording {
+        HStack(spacing: 8) {
+          ProgressView().controlSize(.small)
+          Text("Preparing dictation…").font(.footnote).foregroundStyle(.secondary)
+        }
+        .padding(.horizontal, 14)
+      } else if let dictationError = store.dictationError {
+        Text(dictationError).font(.footnote).foregroundStyle(.red)
+          .padding(.horizontal, 14)
+      }
+    }
+    let composerInline = bar.map { bar in ComposerLayout.Inline(hasLeading: { if case .answer = bar { true } else { false } }(), lineHeight: bodyLineHeight) }
+    return Group {
+      if #available(iOS 16.0, *) {
+        ComposerFoldLayout(isFolded: recording, attachmentRevealProgress: attachmentRevealProgress) {
+          if hasComposerAttachments { attachmentsContent().composerFolds() }
+          KeyboardDrivenComposerLayout(inline: composerInline) {
+            inputContent()
+            leadingContent()
+            trailingContent()
+          }
+          .overlay(alignment: .bottom) { dictationBarOverlay() }
+          statusContent().composerFolds()
+        }
+      } else {
+        ComposerFoldFallbackLayout(
+          isFolded: recording, attachmentRevealProgress: attachmentRevealProgress,
+          hasAttachments: hasComposerAttachments,
+          hasStatus: (store.isPreparingDictation && !recording) || store.dictationError != nil,
+          composerStaysFromControlRow: composerExpanded || bar != nil,
+          attachments: { attachmentsContent() },
+          composer: { ComposerLayoutFallback(inline: composerInline, input: { inputContent() }, leading: { leadingContent() }, trailing: { trailingContent() }).overlay(alignment: .bottom) { dictationBarOverlay() } },
+          status: { statusContent() }
+        )
+      }
+    }
     .padding(.horizontal, ComposerTunables.innerHorizontal.value)
     .padding(.bottom, ComposerTunables.innerVertical.value)
     .modifier(ComposerKeyboardSpacing(top: true, recording: recording))

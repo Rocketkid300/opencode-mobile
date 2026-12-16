@@ -306,12 +306,21 @@ private struct ClosingBand<Band: View>: View {
   var band: Band
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var settled = false
+  /// The <16 lane's measured band height: how far below the host the
+  /// overlay's bottom edge must move the band (see `belowFallback`).
+  @State private var bandHeight: CGFloat?
 
   var body: some View {
     if !reduceMotion, !settled,
        disclosure.motion(id).map({ !$0.opening && !$0.isSettled(at: AnimationTimeScale.shared.now()) }) == true {
-      BelowLayout(spacing: TranscriptMetrics.clustered) {
-        BandClock(disclosure: disclosure, id: id, opening: false) { band }
+      Group {
+        if #available(iOS 16.0, *) {
+          BelowLayout(spacing: TranscriptMetrics.clustered) {
+            BandClock(disclosure: disclosure, id: id, opening: false) { band }
+          }
+        } else {
+          belowFallback
+        }
       }
       .allowsHitTesting(false)
       .accessibilityHidden(true)
@@ -334,10 +343,56 @@ private struct ClosingBand<Band: View>: View {
       }
     }
   }
+
+  /// Below iOS 16 there is no `Layout` to place the band under the host:
+  /// the `closingBand` overlay already anchors this view at the host's
+  /// bottom-leading edge without affecting the host's measurement
+  /// (hosted-safe), so move the band down from there by its own measured
+  /// height plus the spacing — its top then stands where `BelowLayout`
+  /// places it, a spacing below the host's bottom. Until the measurer
+  /// first answers the band sits a spacing below the host's bottom edge
+  /// less its height (overlapping the host's last points for a pass);
+  /// the offset is layout-neutral, so the measurement cannot chase it.
+  private var belowFallback: some View {
+    BandClock(disclosure: disclosure, id: id, opening: false) { band }
+      .offset(y: (bandHeight ?? 0) + TranscriptMetrics.clustered)
+      .modifier(ClosingBandHeightProbeModifier { bandHeight = $0 })
+  }
+}
+
+/// Reports the band's laid-out height (once on first measurement, then
+/// only on change) from a background `GeometryReader`, whose size never
+/// feeds back into the layout it measures — the height lane of
+/// `compatMeasuredWidth`, which has no height form yet.
+private struct ClosingBandHeightProbeModifier: ViewModifier {
+  var onHeight: (CGFloat) -> Void
+
+  @State private var lastHeight: CGFloat?
+
+  func body(content: Content) -> some View {
+    content.background {
+      GeometryReader { proxy in
+        Color.clear
+          .onAppear { report(proxy.size.height) }
+          .onChange(of: proxy.size.height) { newHeight in
+            report(newHeight)
+          }
+      }
+    }
+  }
+
+  private func report(_ height: CGFloat) {
+    guard lastHeight != height else { return }
+    lastHeight = height
+    onHeight(height)
+  }
 }
 
 /// Takes its container's size and places its one child below it, at the
 /// child's own height, where the row's layout no longer reaches.
+/// iOS 16+ (`Layout`); below 16 `ClosingBand.belowFallback` moves the
+/// band below the host by measured height instead.
+@available(iOS 16.0, *)
 private struct BelowLayout: Layout {
   var spacing: CGFloat
 

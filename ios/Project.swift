@@ -100,10 +100,12 @@ let openCodeShare = ExtensionTarget(
         // all shims are Foundation/SwiftUI/AVFoundation-only and compile in
         // this target. CompatGlass/CompatAudioPermission added when the
         // Share target's own glass/permission sites surfaced (run 49788424784).
+        // CompatNavigation (SwiftUI-only) backs ShareView's CompatNavigationStack sites.
         "OpenCode/Core/Compat/CompatConcurrency.swift",
         "OpenCode/Core/Compat/CompatModifiers.swift",
         "OpenCode/Core/Compat/CompatGlass.swift",
         "OpenCode/Core/Compat/CompatAudioPermission.swift",
+        "OpenCode/Core/Compat/CompatNavigation.swift",
     ],
     packages: [swiftAtomics.product(), swiftPerception.product()],
     entitlements: .file(

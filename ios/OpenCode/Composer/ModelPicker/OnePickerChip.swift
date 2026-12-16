@@ -21,6 +21,12 @@ struct OnePickerChip: View {
 
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+  // The <16 lane's measurements (below): the with-word row's ideal width
+  // and the width the chip is laid out in. Nil until the background
+  // measurers answer.
+  @State private var idealWidthWithWord: CGFloat?
+  @State private var containerWidth: CGFloat?
+
   struct ModelKey: Hashable {
     var id: String
     var shortName: String
@@ -61,9 +67,15 @@ struct OnePickerChip: View {
     } label: {
       // The level word gives way before the model name truncates; the picker
       // still shows and changes the level.
-      ViewThatFits(in: .horizontal) {
-        chipRow(key: key, scale: scale, levelLabel: levelLabel, withWord: showWord)
-        chipRow(key: key, scale: scale, levelLabel: levelLabel, withWord: false)
+      Group {
+        if #available(iOS 16.0, *) {
+          ViewThatFits(in: .horizontal) {
+            chipRow(key: key, scale: scale, levelLabel: levelLabel, withWord: showWord)
+            chipRow(key: key, scale: scale, levelLabel: levelLabel, withWord: false)
+          }
+        } else {
+          chipFallback(key: key, scale: scale, levelLabel: levelLabel, showWord: showWord)
+        }
       }
       .geometryGroup()
       .animation(chipAnim, value: key)
@@ -106,6 +118,49 @@ struct OnePickerChip: View {
   }
   }
 
+  /// Below iOS 16 there is no `ViewThatFits`: the with-word row shows
+  /// while its ideal width (measured on a hidden fixed-size copy always
+  /// laid out with the word, whatever branch shows) fits the width the
+  /// chip is laid out in, else the wordless row, `ViewThatFits`' second
+  /// candidate — and until both measurements arrive the with-word row
+  /// shows, so the laid-out width is first the clamped proposal (or the
+  /// with-word ideal, where the proposal is the ideal itself).
+  ///
+  /// <16 risk (known): this chip is measured by `ComposerLayout`, which
+  /// proposes its width, so the measured container width can feed back
+  /// through the branch chosen — laid out without the word, the chip is
+  /// narrower than the proposal it was measured in, and the word stays
+  /// dropped even after the proposal grows, until the model or level
+  /// re-measures the ideal. The failure is safe (the picker still shows
+  /// and changes the level); where the proposal is the ideal width
+  /// itself the word instead never drops and the model name truncates
+  /// first. The ≥16 lane above is untouched either way.
+  private func chipFallback(key: ModelKey, scale: ModelLevelScale?, levelLabel: String?, showWord: Bool) -> some View {
+    let showsWord: Bool
+    if !showWord {
+      showsWord = false
+    } else if let idealWidthWithWord, let containerWidth {
+      showsWord = idealWidthWithWord <= containerWidth
+    } else {
+      showsWord = true
+    }
+    return Group {
+      if showsWord {
+        chipRow(key: key, scale: scale, levelLabel: levelLabel, withWord: true)
+      } else {
+        chipRow(key: key, scale: scale, levelLabel: levelLabel, withWord: false)
+      }
+    }
+    .compatMeasuredWidth { containerWidth = $0 }
+    .background {
+      chipRow(key: key, scale: scale, levelLabel: levelLabel, withWord: true)
+        .compatIdealSize { idealWidthWithWord = $0.width }
+        .opacity(0)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+  }
+
   private func chipRow(key: ModelKey, scale: ModelLevelScale?, levelLabel: String?, withWord: Bool) -> some View {
     let showLogo = OnePickerTunables.chipShowsLogo.value
     let showArc = OnePickerTunables.chipShowsArc.value
@@ -143,23 +198,55 @@ struct OnePickerChip: View {
         if withWord, let levelLabel {
           // Fits only when the model's longest level word would, so stepping
           // levels never shows the word for some and drops it for others.
-          LevelWordFit {
-            ZStack(alignment: .leading) {
-              Text(levelLabel)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.primary.opacity(levelAlpha))
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
-                .id(levelLabel)
-                .transition(chipRollTransition)
-            }
-            ForEach(scale.variants, id: \.self) { level in
-              Text(ModelLevelScale.label(level))
-                .font(.subheadline.weight(.medium))
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
-                .hidden()
-                .accessibilityHidden(true)
+          Group {
+            if #available(iOS 16.0, *) {
+              LevelWordFit {
+                ZStack(alignment: .leading) {
+                  Text(levelLabel)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.primary.opacity(levelAlpha))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .id(levelLabel)
+                    .transition(chipRollTransition)
+                }
+                ForEach(scale.variants, id: \.self) { level in
+                  Text(ModelLevelScale.label(level))
+                    .font(.subheadline.weight(.medium))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .hidden()
+                    .accessibilityHidden(true)
+                }
+              }
+            } else {
+              // Below iOS 16 there is no `Layout`: a leading `ZStack` of
+              // the shown word over the hidden fixed-size variants
+              // reports the widest child's width, where `LevelWordFit`
+              // asks for it under an ideal (unspecified) proposal. Under
+              // a definite proposal it reports the widest too, where the
+              // layout reports the shown word alone — the <16 chip then
+              // keeps the widest word's room and truncates the shown
+              // word down to it, never the reverse.
+              ZStack(alignment: .leading) {
+                ZStack(alignment: .leading) {
+                  Text(levelLabel)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(.primary.opacity(levelAlpha))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .id(levelLabel)
+                    .transition(chipRollTransition)
+                }
+                ForEach(scale.variants, id: \.self) { level in
+                  Text(ModelLevelScale.label(level))
+                    .font(.subheadline.weight(.medium))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    .hidden()
+                    .accessibilityHidden(true)
+                }
+              }
             }
           }
         }
@@ -185,6 +272,9 @@ struct OnePickerChip: View {
 /// asks for the widest of all its subviews (every level word) when measured
 /// for its ideal width, as `ViewThatFits` does. The chip then keeps or drops
 /// the word for the model as a whole, not level by level.
+/// iOS 16+ (`Layout`); below 16 the leading `ZStack` at the call site
+/// reports the widest variant's width instead.
+@available(iOS 16.0, *)
 private struct LevelWordFit: Layout {
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     guard let shown = subviews.first else { return .zero }

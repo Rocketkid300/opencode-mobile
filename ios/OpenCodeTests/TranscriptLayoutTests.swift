@@ -596,13 +596,15 @@ struct JustifiedImageRowsTests {
     verifyHosted(justifiedView, width: 0, expectZero: true)
     verifyHosted(justifiedView, width: 8, expectZero: false)
 
-    let bentoView = AgentImageBentoLayout(aspects: aspects) {
-      ForEach(0..<4, id: \.self) { index in
-        MediaThumbnail(image: huge, ids: ["b-\(index)"], fits: true)
+    if #available(iOS 16.0, *) {
+      let bentoView = AgentImageBentoLayout(aspects: aspects) {
+        ForEach(0..<4, id: \.self) { index in
+          MediaThumbnail(image: huge, ids: ["b-\(index)"], fits: true)
+        }
       }
+      verifyHosted(bentoView, width: 0, expectZero: true)
+      verifyHosted(bentoView, width: 8, expectZero: false)
     }
-    verifyHosted(bentoView, width: 0, expectZero: true)
-    verifyHosted(bentoView, width: 8, expectZero: false)
 
     // Extra subviews beyond aspect count are placed at .zero instead of .unspecified (2000x1250).
     let extraJustified = UIHostingController(

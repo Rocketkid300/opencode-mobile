@@ -208,13 +208,12 @@ nonisolated enum ComposerTunables {
 
 /// Three stable children: input, leading controls, trailing control. Only their
 /// placement changes, so keyboard focus doesn't move to a replacement field.
-struct ComposerLayout: Layout {
+///
+/// The `Layout` conformance is the gated extension below (iOS 16+); the
+/// stored values, constants and <16 geometry stay ungated here.
+struct ComposerLayout {
   var progress: CGFloat
   var expanded: Bool { progress > 0 }
-  var animatableData: CGFloat {
-    get { progress }
-    set { progress = newValue }
-  }
   init(expanded: Bool, inline: Inline? = nil) {
     self.progress = expanded ? 1 : 0
     self.inline = inline
@@ -259,6 +258,50 @@ struct ComposerLayout: Layout {
     // panel's 20 pt edge (the row is inset 6 pt in the glass).
     if let inline { return inline.hasLeading ? 48 : 14 }
     return Self.collapsedTextInset + (Self.expandedTextInset - Self.collapsedTextInset) * progress
+  }
+
+  /// Where the <16 lane (`ComposerLayoutFallback`) puts the three children,
+  /// from the container width and the sizes its background measurers
+  /// reported: the same formulas `measurements`/`sizeThatFits`/
+  /// `placeSubviews` use over subview proposals, so the end states at
+  /// progress 0 and 1 are the native ones.
+  struct FallbackGeometry: Equatable {
+    var inputX: CGFloat, inputWidth: CGFloat, height: CGFloat
+    var inputY: CGFloat, leadingWidth: CGFloat, controlsCenterY: CGFloat, targetHeight: CGFloat
+  }
+
+  static func fallbackGeometry(width: CGFloat, progress: CGFloat, inline: Inline?, trailingWidth: CGFloat, inputHeight: CGFloat) -> FallbackGeometry {
+    let inputX: CGFloat = inline.map { $0.hasLeading ? 48 : 14 }
+      ?? (Self.collapsedTextInset + (Self.expandedTextInset - Self.collapsedTextInset) * progress)
+    let collapsedWidth = width - (Self.collapsedTextInset + 4) - trailingWidth
+    let expandedWidth = width - inputX - Self.expandedTextInset
+    let inputWidth = inline != nil
+      ? width - inputX - 4 - trailingWidth
+      : collapsedWidth + (expandedWidth - collapsedWidth) * progress
+    let controls = Self.configuredRowHeight
+    let lines = inline != nil ? inputHeight : inputHeight - ComposerTextInput.expandedTopInset * progress
+    let height: CGFloat
+    let inputY: CGFloat
+    if inline != nil {
+      let pad = max(0, (controls - (inline?.lineHeight ?? 0)) / 2)
+      height = max(controls, inputHeight + 2 * pad)
+      inputY = height - pad - inputHeight
+    } else {
+      let collapsed = max(lines, controls)
+      let expanded = lines + ComposerTextInput.expandedTopInset + Self.expandedRowGap + controls
+      height = collapsed + (expanded - collapsed) * progress
+      inputY = (controls - lines) / 2 * (1 - progress)
+    }
+    return FallbackGeometry(inputX: inputX, inputWidth: max(0, inputWidth), height: height, inputY: inputY,
+      leadingWidth: inline == nil ? max(44, width - trailingWidth - 4) : 44, controlsCenterY: height - controls / 2, targetHeight: max(44, controls))
+  }
+}
+
+@available(iOS 16.0, *)
+extension ComposerLayout: Layout {
+  var animatableData: CGFloat {
+    get { progress }
+    set { progress = newValue }
   }
 
   private func measurements(width: CGFloat, subviews: Subviews) -> (input: CGSize, controls: CGFloat, trailingWidth: CGFloat) {
@@ -329,6 +372,89 @@ struct ComposerLayout: Layout {
   }
 }
 
+/// Reports a view's laid-out size without affecting it: the <16 lanes'
+/// measurement channel (a background `GeometryReader`, as in
+/// `CompatLayout`). Fires on first measurement, then only on change.
+private struct ComposerMeasuredSizeModifier: ViewModifier {
+  var onSize: (CGSize) -> Void
+  @State private var last: CGSize?
+
+  func body(content: Content) -> some View {
+    content.background {
+      GeometryReader { proxy in
+        // 1-param onChange (iOS 14+ deprecated perform form): the
+        // two-parameter form is iOS 17+.
+        Color.clear
+          .onAppear { report(proxy.size) }
+          .onChange(of: proxy.size) { report($0) }
+      }
+    }
+  }
+
+  private func report(_ size: CGSize) {
+    guard last != size else { return }
+    last = size
+    onSize(size)
+  }
+}
+
+extension View {
+  fileprivate func composerMeasuredSize(_ onSize: @escaping (CGSize) -> Void) -> some View {
+    modifier(ComposerMeasuredSizeModifier(onSize: onSize))
+  }
+}
+
+/// The <16 lane of `ComposerLayout`: the same three children in a
+/// `topLeading` `ZStack` at their native frames from `fallbackGeometry`,
+/// over background-measurer sizes and the `compatMeasuredWidth` width —
+/// never a `GeometryReader` as proposal, so typing cannot chase itself.
+/// End states match native at progress 0/1 (same formulas, measured
+/// sizes). Best-effort divergences: measurer answers land a pass late
+/// (mid-expansion steps; the first pass seeds width 320, trailing 0, one
+/// field line), and typing height animates on `Motion.layout`. The
+/// children keep their `ZStack` positions for life: focus never migrates.
+struct ComposerLayoutFallback<Input: View, Leading: View, Trailing: View>: View {
+  var inline: ComposerLayout.Inline?
+  @ViewBuilder let input: () -> Input
+  @ViewBuilder let leading: () -> Leading
+  @ViewBuilder let trailing: () -> Trailing
+  @Environment(ComposerKeyboardProgress.self) private var keyboard
+  @Environment(\.composerKeyboardPose) private var pose
+  @Environment(\.accessibilityReduceMotion) private var reducedMotion
+  @State private var containerWidth: CGFloat?
+  @State private var trailingWidth: CGFloat?
+  @State private var inputHeight: CGFloat?
+
+  init(inline: ComposerLayout.Inline?, @ViewBuilder input: @escaping () -> Input, @ViewBuilder leading: @escaping () -> Leading, @ViewBuilder trailing: @escaping () -> Trailing) {
+    self.inline = inline; self.input = input; self.leading = leading; self.trailing = trailing
+  }
+
+  private var progress: CGFloat { inline != nil ? 0 : pose.expansion(keyboard: keyboard.progress) }
+
+  var body: some View {
+    let geometry = ComposerLayout.fallbackGeometry(
+      width: containerWidth ?? 320, progress: progress, inline: inline,
+      trailingWidth: trailingWidth ?? 0, inputHeight: inputHeight ?? inline?.lineHeight ?? 22)
+    ZStack(alignment: .topLeading) {
+      input()
+        .frame(width: geometry.inputWidth, alignment: .leading)
+        .composerMeasuredSize { inputHeight = $0.height }
+        .offset(x: geometry.inputX, y: geometry.inputY)
+      leading()
+        .frame(width: geometry.leadingWidth, height: geometry.targetHeight, alignment: .leading)
+        .offset(y: geometry.controlsCenterY - geometry.targetHeight / 2)
+      trailing()
+        .composerMeasuredSize { trailingWidth = $0.width }
+        .frame(height: geometry.targetHeight)
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .offset(y: geometry.controlsCenterY - geometry.targetHeight / 2)
+    }
+    .frame(height: geometry.height, alignment: .topLeading)
+    .compatMeasuredWidth { containerWidth = $0 }
+    .animation(Motion.layout.animation(reduceMotion: reducedMotion), value: inputHeight)
+  }
+}
+
 /// The composer's column (attachments, the field and its controls, status
 /// lines), stacked like a leading `VStack`. Folded, it's only as tall as what
 /// stays: the subviews not marked `composerFolds()`, from their
@@ -336,7 +462,11 @@ struct ComposerLayout: Layout {
 /// Everything else keeps its place, outside the bounds, for the composer's
 /// edge to pass over. A one-line live preview would be one more subview that
 /// stays.
-struct ComposerFoldLayout: Layout, Animatable {
+///
+/// The `Layout` conformance is the gated extension below (iOS 16+); the
+/// values and the pure `frames`/`attachmentRevealProgress` math stay
+/// ungated, for the <16 lane (`ComposerFoldFallbackLayout`) and its tests.
+struct ComposerFoldLayout {
   /// 0 unfolded … 1 folded. Animated, so the column's height (and with it
   /// the glass, the clip, and everything stacked above the composer) passes
   /// through every height in between instead of landing on the folded one
@@ -349,14 +479,6 @@ struct ComposerFoldLayout: Layout, Animatable {
     self.foldProgress = isFolded ? 1 : 0
     self.attachmentRevealProgress = attachmentRevealProgress
     self.spacing = spacing
-  }
-
-  var animatableData: AnimatablePair<CGFloat, CGFloat> {
-    get { AnimatablePair(attachmentRevealProgress, foldProgress) }
-    set {
-      attachmentRevealProgress = newValue.first
-      foldProgress = newValue.second
-    }
   }
 
   static func attachmentRevealProgress(
@@ -413,6 +535,17 @@ struct ComposerFoldLayout: Layout, Animatable {
     let upper = upper.isFinite ? upper : 0
     return lower...max(lower, upper)
   }
+}
+
+@available(iOS 16.0, *)
+extension ComposerFoldLayout: Layout, Animatable {
+  var animatableData: AnimatablePair<CGFloat, CGFloat> {
+    get { AnimatablePair(attachmentRevealProgress, foldProgress) }
+    set {
+      attachmentRevealProgress = newValue.first
+      foldProgress = newValue.second
+    }
+  }
 
   private func frames(width: CGFloat?, subviews: Subviews) -> (frames: [CGRect], visible: ClosedRange<CGFloat>) {
     let sizes = subviews.map { $0.sizeThatFits(.init(width: width, height: nil)) }
@@ -452,10 +585,72 @@ struct ComposerFoldLayout: Layout, Animatable {
   }
 }
 
+/// The <16 lane of `ComposerFoldLayout`: the column as a `VStack` whose
+/// folded rows shift out of a clipped frame of the visible height (what
+/// native places at `frame.minY - visible.lowerBound`). Folds are
+/// explicit slots (attachments/status fold, composer stays), replacing
+/// the native lane's fold marks; `firstStayingFoldTop` is the composer
+/// slot's height less its control row when expanded/inline, else 0 (the
+/// guide's values and its nil default). End states reuse
+/// `ComposerFoldLayout.frames` over measured slot heights, so both
+/// visible ranges match native. Best-effort: slot heights step a pass
+/// late, `attachmentRevealProgress` steps instead of interpolating, and
+/// the column stands at natural height until every slot has measured.
+struct ComposerFoldFallbackLayout<Attachments: View, Composer: View, Status: View>: View, Animatable {
+  var foldProgress: CGFloat
+  var attachmentRevealProgress: CGFloat = 1
+  var spacing: CGFloat = 8
+  var hasAttachments: Bool
+  var hasStatus: Bool
+  var composerStaysFromControlRow: Bool
+  @ViewBuilder let attachments: () -> Attachments
+  @ViewBuilder let composer: () -> Composer
+  @ViewBuilder let status: () -> Status
+  @State private var heights: [Int: CGFloat] = [:]
+
+  init(isFolded: Bool, attachmentRevealProgress: CGFloat = 1, spacing: CGFloat = 8, hasAttachments: Bool, hasStatus: Bool, composerStaysFromControlRow: Bool, @ViewBuilder attachments: @escaping () -> Attachments, @ViewBuilder composer: @escaping () -> Composer, @ViewBuilder status: @escaping () -> Status) {
+    foldProgress = isFolded ? 1 : 0; self.attachmentRevealProgress = attachmentRevealProgress; self.spacing = spacing
+    self.hasAttachments = hasAttachments; self.hasStatus = hasStatus; self.composerStaysFromControlRow = composerStaysFromControlRow
+    self.attachments = attachments; self.composer = composer; self.status = status
+  }
+
+  var animatableData: CGFloat {
+    get { foldProgress }
+    set { foldProgress = newValue }
+  }
+
+  private var slots: [(key: Int, folds: Bool)] {
+    (hasAttachments ? [(key: 0, folds: true)] : []) + [(key: 1, folds: false)] + (hasStatus ? [(key: 2, folds: true)] : [])
+  }
+
+  private func record(_ height: CGFloat, key: Int) { heights[key] = height }
+
+  var body: some View {
+    let slots = slots
+    let measured = slots.allSatisfy { heights[$0.key] != nil }
+    let sizes = slots.map { CGSize(width: 0, height: heights[$0.key] ?? 0) }
+    let foldTop: CGFloat = composerStaysFromControlRow
+      ? (heights[1] ?? 0) - ComposerLayout.configuredRowHeight : 0
+    let result = ComposerFoldLayout.frames(sizes: sizes, folds: slots.map { $0.folds }, firstStayingFoldTop: foldTop,
+      isFolded: foldProgress >= 1, foldProgress: foldProgress, attachmentRevealProgress: attachmentRevealProgress, spacing: spacing)
+    let visibleHeight = result.visible.upperBound - result.visible.lowerBound
+    return VStack(alignment: .leading, spacing: spacing) {
+      if hasAttachments { attachments().composerMeasuredSize { record($0.height, key: 0) } }
+      composer().composerMeasuredSize { record($0.height, key: 1) }
+      if hasStatus { status().composerMeasuredSize { record($0.height, key: 2) } }
+    }
+    .offset(y: measured ? -result.visible.lowerBound : 0)
+    .frame(height: measured ? visibleHeight : nil, alignment: .top)
+    .clipped()
+  }
+}
+
+@available(iOS 16.0, *)
 private nonisolated struct ComposerFolds: LayoutValueKey {
   static let defaultValue = false
 }
 
+@available(iOS 16.0, *)
 private extension VerticalAlignment {
   private nonisolated enum ComposerFoldTop: AlignmentID {
     static func defaultValue(in context: ViewDimensions) -> CGFloat { context[.top] }
@@ -490,8 +685,18 @@ extension View {
     }
   }
 
-  /// Folds away with the composer while dictating.
-  func composerFolds() -> some View { layoutValue(key: ComposerFolds.self, value: true) }
+  /// Folds away with the composer while dictating. Below 16 the fold
+  /// slots are explicit (`ComposerFoldFallbackLayout`), so this is a no-op
+  /// there and its call sites are left out of that lane.
+  func composerFolds() -> some View {
+    Group {
+      if #available(iOS 16.0, *) {
+        layoutValue(key: ComposerFolds.self, value: true)
+      } else {
+        self
+      }
+    }
+  }
 }
 
 enum ComposerTrailingControl: Equatable {

@@ -29,19 +29,111 @@ struct ComposerPillRows<Activity: View, ActivityProbe: View, Call: View, Queued:
   /// Jump to latest floating over its rows' top trailing corner.
   @ViewBuilder let floatingJump: () -> FloatingJump
 
+  // The <16 lane's measurements (below): each row variant's narrowest width
+  // and the width the rows are laid out in. Nil until the background
+  // measurers answer; the stacked layout shows until then.
+  @State private var rowWidthWithJump: CGFloat?
+  @State private var rowWidthWithoutJump: CGFloat?
+  @State private var stackedJumpWidth: CGFloat?
+  @State private var containerWidth: CGFloat?
+
   var body: some View {
-    ViewThatFits(in: .horizontal) {
-      ZStack {
-        rowProbe(jumpSlot: true)
-        row(jumpInRow: true)
+    Group {
+      if #available(iOS 16.0, *) {
+        ViewThatFits(in: .horizontal) {
+          ZStack {
+            rowProbe(jumpSlot: true)
+            row(jumpInRow: true)
+          }
+          ZStack {
+            rowProbe(jumpSlot: false)
+            row(jumpInRow: false)
+          }
+          .overlay(alignment: .topTrailing) { floatingJump() }
+          stacked(jumpInRow: true)
+          stacked(jumpInRow: false)
+        }
+      } else {
+        pillRowsFallback
       }
-      ZStack {
-        rowProbe(jumpSlot: false)
-        row(jumpInRow: false)
+    }
+  }
+
+  /// Below iOS 16 there is no `ViewThatFits`: the first variant whose
+  /// measured narrowest width fits the measured container width shows, in
+  /// `ViewThatFits`' order — the row with Jump to latest in it, the row
+  /// with it floating, then stacked with it in the queued pill's row, then
+  /// stacked with it floating. The narrowest widths are the row probes'
+  /// (see `rowMeasure`), measured on hidden fixed-size copies in the
+  /// background whatever branch shows, so the decision cannot chase
+  /// itself; until they and the container width arrive the last candidate
+  /// shows. The container is framed to the proposal (trailing, where the
+  /// stacked rows stand) so its measured width is the proposal whatever
+  /// branch shows — mostly the row's spacer already makes it so.
+  private var pillRowsFallback: some View {
+    Group {
+      if let rowWidthWithJump, let containerWidth, rowWidthWithJump <= containerWidth {
+        ZStack {
+          rowProbe(jumpSlot: true)
+          row(jumpInRow: true)
+        }
+      } else if let rowWidthWithoutJump, let containerWidth, rowWidthWithoutJump <= containerWidth {
+        ZStack {
+          rowProbe(jumpSlot: false)
+          row(jumpInRow: false)
+        }
+        .overlay(alignment: .topTrailing) { floatingJump() }
+      } else if let stackedJumpWidth, let containerWidth, stackedJumpWidth <= containerWidth {
+        stacked(jumpInRow: true)
+      } else {
+        stacked(jumpInRow: false)
       }
-      .overlay(alignment: .topTrailing) { floatingJump() }
-      stacked(jumpInRow: true)
-      stacked(jumpInRow: false)
+    }
+    .frame(maxWidth: .infinity, alignment: .trailing)
+    .compatMeasuredWidth { containerWidth = $0 }
+    .background {
+      ZStack {
+        rowMeasure(jumpSlot: true)
+          .compatIdealSize { rowWidthWithJump = $0.width }
+        rowMeasure(jumpSlot: false)
+          .compatIdealSize { rowWidthWithoutJump = $0.width }
+        stackedJumpMeasure
+          .compatIdealSize { stackedJumpWidth = $0.width }
+      }
+      .opacity(0)
+      .allowsHitTesting(false)
+      .accessibilityHidden(true)
+    }
+  }
+
+  /// `rowProbe` with its spacer at zero width: the row at its narrowest,
+  /// its pills at full width — the width the row variant needs, both
+  /// spacings around the spacer included. (The probe's own ideal width
+  /// is the same sum, but a real spacer's share of a fixed-size proposal
+  /// is not something to rest a width on.)
+  private func rowMeasure(jumpSlot: Bool) -> some View {
+    HStack(spacing: 8) {
+      if hasActivity { activityProbe() }
+      Color.clear.frame(width: 0, height: 0)
+      HStack(spacing: 0) {
+        if hasCall { call() }
+        if hasQueued { queuedProbe().padding(.leading, hasCall ? 8 : 0) }
+        if jumpSlot { Self.jumpSlot(collapses: trailsPill) }
+      }
+    }
+  }
+
+  /// The stacked queued row with Jump to latest in it at full width: what
+  /// `stacked(jumpInRow: true)`'s own hidden probe lays out, and exactly
+  /// the visible row's width (the jump pill takes its slot's width).
+  private var stackedJumpMeasure: some View {
+    Group {
+      if hasQueued {
+        HStack(spacing: 0) {
+          queuedProbe()
+          Self.jumpSlot(collapses: true)
+        }
+      }
     }
   }
 

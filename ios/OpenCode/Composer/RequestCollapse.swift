@@ -114,6 +114,9 @@ nonisolated final class RequestPanelGesture {
 /// The open panel is measured against `cap`, never the height it's offered:
 /// its parent offers back the folded height, and the panel, whose parts
 /// scroll, would shrink to it, taking the fold's travel with it.
+/// iOS 16+ (`Layout`); below 16 `RequestCollapseContainer`'s fallback lays
+/// the same two children out at the same blended height.
+@available(iOS 16.0, *)
 struct RequestCollapseLayout: Layout, Animatable {
   var progress: CGFloat
   var cap: CGFloat?
@@ -144,6 +147,125 @@ struct RequestCollapseLayout: Layout, Animatable {
     gesture.drew(progress)
     for (index, subview) in subviews.enumerated() {
       subview.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: index == 0 ? full : nil))
+    }
+  }
+}
+
+/// The docked panel's fold container: `RequestCollapseLayout` on iOS 16+,
+/// exactly as before, and below 16 a `ZStack` of the same two children at
+/// the same blended height.
+struct RequestCollapseContainer<Panel: View, Bar: View>: View {
+  var progress: CGFloat
+  var cap: CGFloat?
+  var gesture: RequestPanelGesture
+
+  @ViewBuilder let panel: Panel
+  @ViewBuilder let bar: Bar
+
+  /// The panel's full height under the cap, measured below iOS 16.
+  @State private var fullHeight: CGFloat?
+  /// The bar's natural height, measured below iOS 16.
+  @State private var barHeight: CGFloat?
+
+  init(
+    progress: CGFloat,
+    cap: CGFloat?,
+    gesture: RequestPanelGesture,
+    @ViewBuilder panel: () -> Panel,
+    @ViewBuilder bar: () -> Bar
+  ) {
+    self.progress = progress
+    self.cap = cap
+    self.gesture = gesture
+    self.panel = panel()
+    self.bar = bar()
+  }
+
+  var body: some View {
+    Group {
+      if #available(iOS 16.0, *) {
+        RequestCollapseLayout(progress: progress, cap: cap, gesture: gesture) {
+          panel
+          bar
+        }
+      } else {
+        fallback
+      }
+    }
+  }
+
+  /// The <16 lane: both children at the top leading corner — the panel
+  /// proposed the cap height (its full height measured from a background
+  /// measurer on the panel itself, which the cap-height frame proposes to
+  /// exactly as the native layout proposes `full`, so the panel never
+  /// shrinks to the folded height), the bar at its natural height — under a
+  /// container framed at the native layout's blended height. The vertical
+  /// crop is the call site's `RequestCollapseClip` (which also lets the
+  /// sides overhang to the glass's edges, as the native lane does); an
+  /// inner `.clipped()` here would cut that horizontal overhang.
+  ///
+  /// The fold animates through `progress` state — this view re-renders as
+  /// it changes and the container's height follows — not through the native
+  /// layout's interpolation. The gesture side effects the native layout
+  /// does in `placeSubviews` (`travel`, `drew`) move to the measurers and
+  /// `onChange(of: progress)`. Before the measurers first answer, the
+  /// container takes the children's natural height, so a folded panel may
+  /// stand open for its first frame(s); with no cap yet the panel is
+  /// offered the blended height until the cap arrives and the measurer
+  /// re-reports. Both are <16 only.
+  private var fallback: some View {
+    ZStack(alignment: .topLeading) {
+      measuredPanel
+      bar
+        .fixedSize(horizontal: false, vertical: true)
+        .background {
+          heightMeasurer { newHeight in
+            barHeight = newHeight
+            gesture.travel = max((fullHeight ?? newHeight) - newHeight, 0)
+          }
+        }
+    }
+    .frame(height: blendedHeight, alignment: .topLeading)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .onChange(of: progress) { _, newProgress in
+      gesture.travel = max((fullHeight ?? barHeight ?? 0) - (barHeight ?? 0), 0)
+      gesture.drew(newProgress)
+    }
+  }
+
+  /// The native layout's height: `full` at progress 0, the bar's at 1.
+  private var blendedHeight: CGFloat? {
+    guard let fullHeight, let barHeight else { return nil }
+    let full = cap.map { min(fullHeight, max($0, 0)) } ?? fullHeight
+    let clamped = min(max(progress, 0), 1)
+    return max(full - clamped * (full - barHeight), 0)
+  }
+
+  @ViewBuilder
+  private var measuredPanel: some View {
+    let measured = panel.background {
+      heightMeasurer { newHeight in
+        fullHeight = newHeight
+        gesture.travel = max(newHeight - (barHeight ?? newHeight), 0)
+      }
+    }
+    if let cap {
+      measured
+        .frame(height: max(cap, 0), alignment: .topLeading)
+    } else {
+      measured
+    }
+  }
+
+  /// Reports the laid-out height of the view it backgrounds, first on
+  /// appear, then on change (the measurer never affects layout).
+  private func heightMeasurer(_ report: @escaping (CGFloat) -> Void) -> some View {
+    GeometryReader { proxy in
+      Color.clear
+        .onAppear { report(proxy.size.height) }
+        .onChange(of: proxy.size.height) { _, newHeight in
+          report(newHeight)
+        }
     }
   }
 }

@@ -120,6 +120,11 @@ struct TranscriptVoiceMessageView: View {
   /// As `TranscriptUserMessageView.morphs`: the list morphs the promotion.
   @Environment(\.promotionMorph) private var morphs
   @ScaledMetric(relativeTo: .caption) private var scaledBadgeDiameter: CGFloat = 20
+  /// The width the <16 TrailingFraction lane was last measured at.
+  @State private var bubbleMeasuredWidth: CGFloat?
+  /// The hosted row's anchor, to mark it revised before that lane records
+  /// a new width (`AgentImageRowAnchor`, as in `ToolImageMosaic`).
+  @State private var row = AgentImageRowAnchor()
 
   private var isPending: Bool { pending != nil }
   /// Capped, so at accessibility sizes the badge stays clear of the text.
@@ -167,52 +172,25 @@ struct TranscriptVoiceMessageView: View {
         .background(SendLandingProbe(itemID: messageID + SendLandingProbe.labelSuffix).accessibilityHidden(true))
         .transition(morphs ? .identity : .opacity)
       }
-      TrailingFractionLayout(fraction: TranscriptMetrics.maximumUserBubbleFraction) {
-        Text(delegation.displayText)
-          .font(.body)
-          .lineSpacing(2)
-          .foregroundStyle(ThemePalette.text)
-          .opacity(isPending ? 0.6 : 1)
-          .opacity(reveal.text)
-          .padding(.horizontal, TranscriptMetrics.contentGutter)
-          .padding(.vertical, TranscriptMetrics.bubbleVertical)
-          .modifier(VoiceMessageBackground(style: style, isPending: isPending, reveal: reveal, corners: corners))
-          .background(SendLandingProbe(itemID: messageID).accessibilityHidden(true))
-          // Where its surfaces start, the badge's overhang included, so a
-          // promotion's morph carries the whole badge with the bubble. On the
-          // bubble, not the row-wide layout, so the message's accessibility
-          // frame stays the bubble's.
-          .background(
-            SendLandingProbe(itemID: messageID + SendLandingProbe.surfacesSuffix)
-              .padding(.top, chrome.badge ? -VoiceMessageBadge.overhang(diameter: badgeDiameter) : 0)
-              .accessibilityHidden(true)
-          )
-          .contentShape(.contextMenuPreview, corners.shape(radius: TranscriptMetrics.bubbleCornerRadius))
-          // Long press opens the menu (and the prompt's preview), not text selection.
-          .contextMenu {
-            Button("Copy", systemImage: "square.on.square") { onCopy(delegation.displayText) }
-            Button("Copy Full Message", systemImage: "doc.plaintext") { onCopy(prompt) }
-            pendingActions?.queueAndDelete
-          } preview: {
-            ScrollView {
-              Text(prompt)
-                .font(TranscriptMetrics.codeFont)
-                .foregroundStyle(.primary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(16)
-            }
-            .frame(width: 340)
-            .frame(maxHeight: 480)
+      Group {
+        if #available(iOS 16.0, *) {
+          TrailingFractionLayout(fraction: TranscriptMetrics.maximumUserBubbleFraction) {
+            bubble(reveal: reveal, chrome: chrome, corners: corners)
           }
-          .overlay(alignment: .topLeading) {
-            if chrome.badge {
-              let overhang = VoiceMessageBadge.overhang(diameter: badgeDiameter)
-              VoiceMessageBadge(diameter: badgeDiameter)
-                .compositingGroup()
-                .opacity(reveal.body)
-                .offset(x: -overhang, y: -overhang)
+        } else {
+          // The <16 lane of `TrailingFractionLayout`, as in
+          // `TranscriptUserBubble`: the bubble framed at the measured
+          // container width times the fraction, trailing-aligned in the
+          // full width, revising the hosted row when the width arrives
+          // (see `trailingWidthArrived`).
+          bubble(reveal: reveal, chrome: chrome, corners: corners)
+            .frame(width: bubbleMeasuredWidth.map { $0 * TranscriptMetrics.maximumUserBubbleFraction }, alignment: .trailing)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .compatMeasuredWidth { newWidth in
+              trailingWidthArrived(newWidth)
             }
-          }
+            .background { AgentImageRowAnchor.Placement(anchor: row) }
+        }
       }
       // The badge overhangs the bubble's top; keep it inside the row, except
       // in a run, where it overlaps the 4 pt gap like a tapback rather than
@@ -228,6 +206,71 @@ struct TranscriptVoiceMessageView: View {
           .opacity(reveal.body)
           .padding(.trailing, TranscriptMetrics.contentGutter)
       }
+    }
+  }
+
+  /// The voice bubble itself, laid out by `TrailingFractionLayout` on
+  /// iOS 16+ and by the measured-width frame below it.
+  private func bubble(reveal: AgentMessageReveal.Frame, chrome: VoiceMessageIndicator.Chrome, corners: UserSurfaceCorners) -> some View {
+    Text(delegation.displayText)
+      .font(.body)
+      .lineSpacing(2)
+      .foregroundStyle(ThemePalette.text)
+      .opacity(isPending ? 0.6 : 1)
+      .opacity(reveal.text)
+      .padding(.horizontal, TranscriptMetrics.contentGutter)
+      .padding(.vertical, TranscriptMetrics.bubbleVertical)
+      .modifier(VoiceMessageBackground(style: style, isPending: isPending, reveal: reveal, corners: corners))
+      .background(SendLandingProbe(itemID: messageID).accessibilityHidden(true))
+      // Where its surfaces start, the badge's overhang included, so a
+      // promotion's morph carries the whole badge with the bubble. On the
+      // bubble, not the row-wide layout, so the message's accessibility
+      // frame stays the bubble's.
+      .background(
+        SendLandingProbe(itemID: messageID + SendLandingProbe.surfacesSuffix)
+          .padding(.top, chrome.badge ? -VoiceMessageBadge.overhang(diameter: badgeDiameter) : 0)
+          .accessibilityHidden(true)
+      )
+      .contentShape(.contextMenuPreview, corners.shape(radius: TranscriptMetrics.bubbleCornerRadius))
+      // Long press opens the menu (and the prompt's preview), not text selection.
+      .contextMenu {
+        Button("Copy", systemImage: "square.on.square") { onCopy(delegation.displayText) }
+        Button("Copy Full Message", systemImage: "doc.plaintext") { onCopy(prompt) }
+        pendingActions?.queueAndDelete
+      } preview: {
+        ScrollView {
+          Text(prompt)
+            .font(TranscriptMetrics.codeFont)
+            .foregroundStyle(.primary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(16)
+        }
+        .frame(width: 340)
+        .frame(maxHeight: 480)
+      }
+      .overlay(alignment: .topLeading) {
+        if chrome.badge {
+          let overhang = VoiceMessageBadge.overhang(diameter: badgeDiameter)
+          VoiceMessageBadge(diameter: badgeDiameter)
+            .compositingGroup()
+            .opacity(reveal.body)
+            .offset(x: -overhang, y: -overhang)
+        }
+      }
+  }
+
+  /// A new measured width changes the <16 lane's bubble width, and so its
+  /// height: mark the hosted row revised first (dropping the cell's cached
+  /// measurement at the old width, `TranscriptHostingCell`), then record
+  /// the width without animating the height in SwiftUI as well.
+  /// `compatMeasuredWidth` fires only on change, so this runs once a width.
+  private func trailingWidthArrived(_ newWidth: CGFloat) {
+    guard bubbleMeasuredWidth != newWidth else { return }
+    row.revised()
+    var transaction = Transaction()
+    transaction.disablesAnimations = true
+    withTransaction(transaction) {
+      bubbleMeasuredWidth = newWidth
     }
   }
 }

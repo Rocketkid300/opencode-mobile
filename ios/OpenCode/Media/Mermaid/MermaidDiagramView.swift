@@ -23,6 +23,9 @@ struct MermaidDiagramCard: View {
   @State private var retries = 0
   /// Marks the hosting row revised before a fallback to code, retry, or uncached size changes height.
   @State private var row = AgentImageRowAnchor()
+  /// The width the <16 fallback was last measured at, so its height is
+  /// explicit and a changed width can revise the row before it is recorded.
+  @State private var measuredWidth: CGFloat?
 
   nonisolated static let maxHeight: CGFloat = 360
   nonisolated static let placeholderHeight: CGFloat = 180
@@ -107,9 +110,15 @@ struct MermaidDiagramCard: View {
   }
 
   private var card: some View {
-    MermaidCardLayout(natural: naturalSize) {
-      GeometryReader { proxy in
-        content(width: proxy.size.width)
+    Group {
+      if #available(iOS 16.0, *) {
+        MermaidCardLayout(natural: naturalSize) {
+          GeometryReader { proxy in
+            content(width: proxy.size.width)
+          }
+        }
+      } else {
+        fallbackCard
       }
     }
     .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
@@ -126,6 +135,43 @@ struct MermaidDiagramCard: View {
     .accessibilityAction { Task { await open() } }
     .accessibilityAction(named: "View Source") { showSource() }
     .accessibilityIdentifier("mermaid-diagram")
+  }
+
+  /// The <16 lane of `MermaidCardLayout`: the same explicit height the
+  /// layout reports, at the measured width (320 until it arrives, as in
+  /// `sizeThatFits`), over the full offered width.
+  private var fallbackCard: some View {
+    GeometryReader { proxy in
+      content(width: proxy.size.width)
+    }
+    .frame(maxWidth: .infinity)
+    .frame(height: fallbackHeight)
+    .compatMeasuredWidth { newWidth in
+      measuredWidthArrived(newWidth)
+    }
+  }
+
+  private var fallbackHeight: CGFloat {
+    fallbackHeight(at: measuredWidth ?? 320)
+  }
+
+  private func fallbackHeight(at width: CGFloat) -> CGFloat {
+    guard let naturalSize else { return Self.placeholderHeight }
+    return max(Self.displaySize(naturalSize, width: width).height, 44)
+  }
+
+  /// A new measured width changes the card's height only through
+  /// `fallbackHeight`: mark the row revised first (so the hosted cell
+  /// drops its cached measurement), then record the width.
+  private func measuredWidthArrived(_ newWidth: CGFloat) {
+    if abs(fallbackHeight(at: newWidth) - fallbackHeight(at: measuredWidth ?? 320)) >= 0.5 {
+      row.revised()
+    }
+    var transaction = Transaction()
+    transaction.disablesAnimations = true
+    withTransaction(transaction) {
+      measuredWidth = newWidth
+    }
   }
 
   @ViewBuilder
@@ -230,6 +276,9 @@ struct MermaidDiagramCard: View {
 
 /// The card's width is what it's offered; its height follows the diagram's
 /// aspect (a steady placeholder height until that's known).
+/// iOS 16+ (`Layout`); below 16 `MermaidDiagramCard.fallbackCard` reports
+/// the same height from the measured width.
+@available(iOS 16.0, *)
 private struct MermaidCardLayout: Layout {
   let natural: CGSize?
 

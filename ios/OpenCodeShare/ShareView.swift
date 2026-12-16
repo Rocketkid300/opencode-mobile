@@ -46,12 +46,12 @@ struct ShareView: View {
       .modifier(ShareHaptics(sent: model.phase == .sent, dictation: model.dictation.feedback))
       // The scope and the hold circle follow this recording's mic. Foreground
       // state (`model.isHostActive`) is passed directly instead of overriding
-      // `\.scenePhase`, which `NavigationStack` inside an `NSExtension` can reset.
+      // `\.scenePhase`, which `CompatNavigationStack` inside an `NSExtension` can reset.
       .environment(\.dictationLevels, model.dictation.levels)
   }
 
   private var navigation: some View {
-    NavigationStack {
+    CompatNavigationStack {
       rootContent
         .navigationTitle("OpenCode")
         .navigationBarTitleDisplayMode(.inline)
@@ -819,7 +819,7 @@ private struct ShareSessionSearch: View {
   @State private var query = ""
 
   var body: some View {
-    NavigationStack {
+    CompatNavigationStack {
       List {
         section("Pinned", model.targets?.pinned ?? [])
         section("Recents", model.targets?.recents ?? [])

@@ -19,6 +19,9 @@ struct ToolImageMosaic: View {
   @State private var loadedAspects: [String: CGFloat] = [:]
   /// The row's place in the transcript, to say its height is about to change.
   @State private var row = AgentImageRowAnchor()
+  /// The width the <16 fallback was last measured at, so its tiles stand at
+  /// exact frames and a changed width can revise the row before recording.
+  @State private var measuredWidth: CGFloat?
   @Shared(.experimental(.mediaCarousel)) private var mediaCarouselExperiment
 
   var body: some View {
@@ -63,20 +66,15 @@ struct ToolImageMosaic: View {
         MediaReferenceResolver.headerPixelSize(for: attachment) ?? image?.size
       }
       let aspects = Self.aspects(visibleImages, decoded: sizes, loaded: loadedAspects)
-      JustifiedImagesLayout(aspects: aspects) {
-        ForEach(Array(visibleImages.enumerated()), id: \.element.id) { index, attachment in
-          let isOverflowTile = overflowCount > 0 && index == visibleCount - 1
-          ToolImageMosaicTile(
-            attachment: attachment,
-            initialImage: cached[index],
-            index: index,
-            total: images.count,
-            maxLongEdge: maxLongEdge,
-            overflowCount: isOverflowTile ? overflowCount : 0,
-            mediaIDs: isOverflowTile ? images[index...].map(\.id) : [attachment.id],
-            onPreview: onPreview,
-            onLoad: { size in loaded(size, for: attachment.id, laidOutAt: aspects[index], revisesRowHeight: true) }
-          )
+      Group {
+        if #available(iOS 16.0, *) {
+          JustifiedImagesLayout(aspects: aspects) {
+            ForEach(Array(visibleImages.enumerated()), id: \.element.id) { index, attachment in
+              mosaicTile(index: index, attachment: attachment, initialImage: cached[index], aspect: aspects[index], maxLongEdge: maxLongEdge, overflowCount: overflowCount, visibleCount: visibleCount)
+            }
+          }
+        } else {
+          justifiedFallback(visibleImages: visibleImages, cached: cached, aspects: aspects, maxLongEdge: maxLongEdge, overflowCount: overflowCount, visibleCount: visibleCount)
         }
       }
       .clipped()
@@ -148,9 +146,78 @@ struct ToolImageMosaic: View {
     transaction.disablesAnimations = true
     withTransaction(transaction) { loadedAspects[id] = aspect }
   }
+
+  private func mosaicTile(
+    index: Int,
+    attachment: OpenCodeImageAttachment,
+    initialImage: UIImage?,
+    aspect: CGFloat,
+    maxLongEdge: Int,
+    overflowCount: Int,
+    visibleCount: Int
+  ) -> some View {
+    let isOverflowTile = overflowCount > 0 && index == visibleCount - 1
+    return ToolImageMosaicTile(
+      attachment: attachment,
+      initialImage: initialImage,
+      index: index,
+      total: images.count,
+      maxLongEdge: maxLongEdge,
+      overflowCount: isOverflowTile ? overflowCount : 0,
+      mediaIDs: isOverflowTile ? images[index...].map(\.id) : [attachment.id],
+      onPreview: onPreview,
+      onLoad: { size in loaded(size, for: attachment.id, laidOutAt: aspect, revisesRowHeight: true) }
+    )
+  }
+
+  /// The <16 lane of `JustifiedImagesLayout`: every tile at the exact frame
+  /// `JustifiedImageRows` computes for the measured width (no width yet:
+  /// zero frames and height, until the measurer answers and revises the row).
+  private func justifiedFallback(
+    visibleImages: [OpenCodeImageAttachment],
+    cached: [UIImage?],
+    aspects: [CGFloat],
+    maxLongEdge: Int,
+    overflowCount: Int,
+    visibleCount: Int
+  ) -> some View {
+    let rows = JustifiedImageRows(aspects: aspects, width: measuredWidth ?? 0)
+    return ZStack(alignment: .topLeading) {
+      ForEach(Array(visibleImages.enumerated()), id: \.element.id) { index, attachment in
+        let frame = rows.frames.indices.contains(index) ? rows.frames[index] : .zero
+        mosaicTile(index: index, attachment: attachment, initialImage: cached[index], aspect: aspects[index], maxLongEdge: maxLongEdge, overflowCount: overflowCount, visibleCount: visibleCount)
+          .frame(width: max(frame.width, 0), height: max(frame.height, 0))
+          .offset(x: frame.minX, y: frame.minY)
+      }
+    }
+    .frame(height: rows.height)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .compatMeasuredWidth { newWidth in
+      measuredWidthArrived(newWidth, aspects: aspects)
+    }
+  }
+
+  /// A new measured width changes the fallback's height: mark the row
+  /// revised first (so the hosted cell drops the measurement taken at the
+  /// old width — height 0 before the first answer), then record the width.
+  private func measuredWidthArrived(_ newWidth: CGFloat, aspects: [CGFloat]) {
+    let oldHeight = JustifiedImageRows(aspects: aspects, width: measuredWidth ?? 0).height
+    let newHeight = JustifiedImageRows(aspects: aspects, width: newWidth).height
+    if abs(newHeight - oldHeight) >= 0.5 {
+      row.revised()
+    }
+    var transaction = Transaction()
+    transaction.disablesAnimations = true
+    withTransaction(transaction) {
+      measuredWidth = newWidth
+    }
+  }
 }
 
 /// Lays out images by `JustifiedImageRows`, each at its exact frame.
+/// iOS 16+ (`Layout`); below 16 `ToolImageMosaic.justifiedFallback`
+/// places the same frames from the measured width.
+@available(iOS 16.0, *)
 struct JustifiedImagesLayout: Layout {
   let aspects: [CGFloat]
   /// How tall a lone image may stand.

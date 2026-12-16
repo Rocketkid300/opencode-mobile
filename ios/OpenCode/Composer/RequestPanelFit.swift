@@ -133,24 +133,121 @@ struct RequestPanelFallback<Column: View, Footer: View>: View {
   @ViewBuilder var column: Column
   @ViewBuilder var footer: Footer
 
+  // The <16 lane's measurements (below): the column+footer stack's ideal
+  // height (its parts at their floors) and the height this fallback is
+  // laid out in — the cap `RequestPanelCap` proposes, as clamped by its
+  // frame. Nil until the background measurers answer.
+  @State private var idealHeight: CGFloat?
+  @State private var containerHeight: CGFloat?
+
+  /// The stack at its floors fits the height it's laid out in.
+  private var fitsWithoutScrolling: Bool {
+    guard let idealHeight, let containerHeight else { return false }
+    return idealHeight <= containerHeight
+  }
+
   var body: some View {
-    ViewThatFits(in: .vertical) {
-      VStack(alignment: .leading, spacing: 0) {
-        column
-        footer.anchorPreference(key: RequestPanelFooterBounds.self, value: .bounds) { $0 }
-      }
-      VStack(alignment: .leading, spacing: 0) {
-        ScrollView {
-          column
-            .environment(\.requestPanelScrolls, true)
+    Group {
+      if #available(iOS 16.0, *) {
+        ViewThatFits(in: .vertical) {
+          VStack(alignment: .leading, spacing: 0) {
+            column
+            footer.anchorPreference(key: RequestPanelFooterBounds.self, value: .bounds) { $0 }
+          }
+          VStack(alignment: .leading, spacing: 0) {
+            ScrollView {
+              column
+                .environment(\.requestPanelScrolls, true)
+            }
+            .scrollBounceBehaviorCompat(.basedOnSize)
+            .accessibilityIdentifier("request-panel-scroll")
+            // It takes what the footer leaves.
+            .layoutPriority(-1)
+            footer.anchorPreference(key: RequestPanelFooterBounds.self, value: .bounds) { $0 }
+          }
         }
-        .scrollBounceBehaviorCompat(.basedOnSize)
-        .accessibilityIdentifier("request-panel-scroll")
-        // It takes what the footer leaves.
-        .layoutPriority(-1)
-        footer.anchorPreference(key: RequestPanelFooterBounds.self, value: .bounds) { $0 }
+      } else {
+        panelFallback
       }
     }
+  }
+
+  /// Below iOS 16 there is no `ViewThatFits`: the stack at its floors
+  /// shows while its ideal height fits the laid-out (cap-clamped) height,
+  /// else the scrolling stack, `ViewThatFits`' second candidate — and
+  /// until both measurements arrive the scrolling stack shows, as the
+  /// safe side: `requestPanelScrolls` is set exactly as in the native
+  /// candidate, so the parts show whole inside it and the footer stays
+  /// pinned, where a stack squeezed past its floors would overflow the
+  /// cap. The cost when it shows unneeded is the floors themselves: in
+  /// the scrolling stack a part takes its natural height whole instead
+  /// of giving up room to its floor. The ideal height is measured on a
+  /// hidden fixed-size copy (no footer anchor — it must not compete for
+  /// `RequestPanelFooterBounds`) with `requestPanelScrolls` off, so it
+  /// is the floors whatever branch shows and cannot chase itself.
+  private var panelFallback: some View {
+    Group {
+      if fitsWithoutScrolling {
+        VStack(alignment: .leading, spacing: 0) {
+          column
+          footer.anchorPreference(key: RequestPanelFooterBounds.self, value: .bounds) { $0 }
+        }
+      } else {
+        VStack(alignment: .leading, spacing: 0) {
+          ScrollView {
+            column
+              .environment(\.requestPanelScrolls, true)
+          }
+          .scrollBounceBehaviorCompat(.basedOnSize)
+          .accessibilityIdentifier("request-panel-scroll")
+          // It takes what the footer leaves.
+          .layoutPriority(-1)
+          footer.anchorPreference(key: RequestPanelFooterBounds.self, value: .bounds) { $0 }
+        }
+      }
+    }
+    .modifier(RequestPanelHeightProbeModifier { containerHeight = $0 })
+    .background {
+      VStack(alignment: .leading, spacing: 0) {
+        column
+        footer
+      }
+      .environment(\.requestPanelScrolls, false)
+      .compatIdealSize { idealHeight = $0.height }
+      .opacity(0)
+      .allowsHitTesting(false)
+      .accessibilityHidden(true)
+    }
+  }
+}
+
+/// Reports this view's laid-out height, once on first measurement and
+/// then only on change: a background `GeometryReader`, whose size never
+/// feeds back into the parent's measurement (the height lane of
+/// `compatMeasuredWidth`; there is no measured-height helper yet). The
+/// measure it reports is the size the parent actually laid the view out
+/// at — for a stack under a cap frame, the cap-clamped height.
+private struct RequestPanelHeightProbeModifier: ViewModifier {
+  var onHeight: (CGFloat) -> Void
+
+  @State private var lastHeight: CGFloat?
+
+  func body(content: Content) -> some View {
+    content.background {
+      GeometryReader { proxy in
+        Color.clear
+          .onAppear { report(proxy.size.height) }
+          .onChange(of: proxy.size.height) { newHeight in
+            report(newHeight)
+          }
+      }
+    }
+  }
+
+  private func report(_ height: CGFloat) {
+    guard lastHeight != height else { return }
+    lastHeight = height
+    onHeight(height)
   }
 }
 

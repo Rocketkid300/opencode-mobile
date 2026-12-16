@@ -513,6 +513,10 @@ struct TranscriptPendingLabel: View {
 }
 
 /// Places the bubble at the trailing edge within `fraction` of the width.
+/// iOS 16+ (`Layout`); below 16 the call sites frame the bubble at the
+/// measured container width times `fraction` instead (see
+/// `TranscriptUserBubble`, `TranscriptVoiceMessageView`).
+@available(iOS 16.0, *)
 struct TrailingFractionLayout: Layout {
   var fraction: CGFloat
 
@@ -562,6 +566,11 @@ private struct TranscriptUserBubble: View {
   var fold = UserBubbleFold.State()
   @State private var isSelecting = false
   @State private var folds = false
+  /// The width the <16 TrailingFraction lane was last measured at.
+  @State private var bubbleMeasuredWidth: CGFloat?
+  /// The hosted row's anchor, to mark it revised before that lane records
+  /// a new width (`AgentImageRowAnchor`, as in `ToolImageMosaic`).
+  @State private var row = AgentImageRowAnchor()
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.sessionLinks) private var sessionLinks
@@ -578,42 +587,83 @@ private struct TranscriptUserBubble: View {
   }
 
   var body: some View {
-    TrailingFractionLayout(fraction: TranscriptMetrics.maximumUserBubbleFraction) {
-      if let failedSend {
-        Menu {
-          failedSend.actions
-        } label: {
-          bubble
+    Group {
+      if #available(iOS 16.0, *) {
+        TrailingFractionLayout(fraction: TranscriptMetrics.maximumUserBubbleFraction) {
+          bubbleContent
         }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .modifier(failedSend.accessibilityActions)
       } else {
-        // Long press opens the bubble's menu (lifting the bubble shape), not
-        // word-by-word text selection; Select enters native range selection.
-        bubble
-          .contentShape(.contextMenuPreview, corners.shape(radius: TranscriptMetrics.bubbleCornerRadius))
-          .contextMenu {
-            if let pendingActions {
-              pendingActions.menu(copying: text, selecting: beginSelection)
-            } else if !text.isEmpty {
-              Button("Copy", systemImage: "square.on.square") { onCopy(text) }
-              Button("Select", systemImage: "selection.pin.in.out", action: beginSelection)
-              if let onRevertToHere {
-                Button("Revert to Here", systemImage: "arrow.uturn.backward", action: onRevertToHere)
-              }
-            }
+        // The <16 lane of `TrailingFractionLayout`: the bubble framed at
+        // the measured container width times the fraction, trailing-aligned
+        // in the full width. Until the background measurer answers the
+        // frame's width is nil (the container's own width), so the bubble
+        // stands full-width and the hosted cell's first measurement is at
+        // that width; the measurer's arrival revises the row first (see
+        // `trailingWidthArrived`), and the cell re-measures at the fraction
+        // width. A bare `GeometryReader` as the container would report that
+        // shape here instead and poison the cached height.
+        bubbleContent
+          .frame(width: bubbleMeasuredWidth.map { $0 * TranscriptMetrics.maximumUserBubbleFraction }, alignment: .trailing)
+          .frame(maxWidth: .infinity, alignment: .trailing)
+          .compatMeasuredWidth { newWidth in
+            trailingWidthArrived(newWidth)
           }
-          .transcriptDragSource(
-            isSelecting || isPending || pendingActions != nil ? nil : .text(text),
-            cornerRadius: TranscriptMetrics.bubbleCornerRadius,
-            surface: .bubble
-          )
+          .background { AgentImageRowAnchor.Placement(anchor: row) }
       }
     }
     .onChange(of: itemID) { _, _ in isSelecting = false }
     .onChange(of: fold.isExpanded) {
       _, _ in if !fold.isExpanded { isSelecting = false }
+    }
+  }
+
+  /// A new measured width changes the <16 lane's bubble width, and so its
+  /// height: mark the hosted row revised first (dropping the cell's cached
+  /// measurement at the old width, `TranscriptHostingCell`), then record
+  /// the width without animating the height in SwiftUI as well.
+  /// `compatMeasuredWidth` fires only on change, so this runs once a width.
+  private func trailingWidthArrived(_ newWidth: CGFloat) {
+    guard bubbleMeasuredWidth != newWidth else { return }
+    row.revised()
+    var transaction = Transaction()
+    transaction.disablesAnimations = true
+    withTransaction(transaction) {
+      bubbleMeasuredWidth = newWidth
+    }
+  }
+
+  @ViewBuilder
+  private var bubbleContent: some View {
+    if let failedSend {
+      Menu {
+        failedSend.actions
+      } label: {
+        bubble
+      }
+      .menuStyle(.button)
+      .buttonStyle(.plain)
+      .modifier(failedSend.accessibilityActions)
+    } else {
+      // Long press opens the bubble's menu (lifting the bubble shape), not
+      // word-by-word text selection; Select enters native range selection.
+      bubble
+        .contentShape(.contextMenuPreview, corners.shape(radius: TranscriptMetrics.bubbleCornerRadius))
+        .contextMenu {
+          if let pendingActions {
+            pendingActions.menu(copying: text, selecting: beginSelection)
+          } else if !text.isEmpty {
+            Button("Copy", systemImage: "square.on.square") { onCopy(text) }
+            Button("Select", systemImage: "selection.pin.in.out", action: beginSelection)
+            if let onRevertToHere {
+              Button("Revert to Here", systemImage: "arrow.uturn.backward", action: onRevertToHere)
+            }
+          }
+        }
+        .transcriptDragSource(
+          isSelecting || isPending || pendingActions != nil ? nil : .text(text),
+          cornerRadius: TranscriptMetrics.bubbleCornerRadius,
+          surface: .bubble
+        )
     }
   }
 
@@ -624,35 +674,51 @@ private struct TranscriptUserBubble: View {
       }
   }
 
+  /// The text as shown in the bubble. Its `folds` flag (whether Select must
+  /// open the fold first) comes from its laid-out height on iOS 16+ (see
+  /// `foldsGeometryFlag`); below 16 `UserBubbleFoldView`'s measured
+  /// decision drives the same flag through `onFoldsChange`.
+  private var displayText: some View {
+    // Opacity rather than a secondary style, so promotion can animate it.
+    SessionMentionText(text: text)
+      .lineSpacing(UserBubbleFold.lineSpacing)
+      .foregroundStyle(ThemePalette.text)
+      .opacity(isSelecting ? 0 : (isPending ? 0.6 : 1)) // tap-target: ok its selectable copy stands in while selecting; hidden from VoiceOver below
+      .opacity(reveal.text)
+      .accessibilityHidden(isSelecting)
+      .foldsGeometryFlag(metrics: metrics, onFolds: { folds = $0 })
+      .overlay {
+        if isSelecting {
+          UserBubbleSelectableText(
+            text: SessionMentionText.shown(text, context: sessionLinks),
+            dynamicTypeSize: dynamicTypeSize,
+            isPending: isPending,
+            onEndSelection: { isSelecting = false }
+          )
+          .opacity(reveal.text)
+        }
+      }
+  }
+
+  /// The plain text the <16 fold lane measures its full height from: the
+  /// same font and line spacing as `displayText` (the rest — colour,
+  /// opacity, the selection overlay — does not affect height), without the
+  /// overlay's `UITextView`, which a hidden measuring copy must never
+  /// duplicate (it would mount and take first responder off-screen).
+  private var measureText: some View {
+    SessionMentionText(text: text)
+      .lineSpacing(UserBubbleFold.lineSpacing)
+  }
+
   private var face: some View {
     UserBubbleFoldView(
       metrics: metrics,
       fold: fold,
-      reduceMotion: reduceMotion
+      reduceMotion: reduceMotion,
+      onFoldsChange: { folds = $0 },
+      measureContent: { measureText }
     ) {
-      // Opacity rather than a secondary style, so promotion can animate it.
-      SessionMentionText(text: text)
-        .lineSpacing(UserBubbleFold.lineSpacing)
-        .foregroundStyle(ThemePalette.text)
-        .opacity(isSelecting ? 0 : (isPending ? 0.6 : 1)) // tap-target: ok its selectable copy stands in while selecting; hidden from VoiceOver below
-        .opacity(reveal.text)
-        .accessibilityHidden(isSelecting)
-        .onGeometryChange(for: Bool.self) { [metrics] in
-          UserBubbleFold.folds(height: $0.size.height, metrics: metrics)
-        } action: {
-          folds = $0
-        }
-        .overlay {
-          if isSelecting {
-            UserBubbleSelectableText(
-              text: SessionMentionText.shown(text, context: sessionLinks),
-              dynamicTypeSize: dynamicTypeSize,
-              isPending: isPending,
-              onEndSelection: { isSelecting = false }
-            )
-            .opacity(reveal.text)
-          }
-        }
+      displayText
     } control: {
       // Inside the bubble, a quiet line under the text.
       fold.label
@@ -663,6 +729,26 @@ private struct TranscriptUserBubble: View {
       .padding(.vertical, TranscriptMetrics.bubbleVertical)
       .modifier(VoiceMessageBackground(style: .standard, isPending: isPending, reveal: reveal, corners: corners))
       .contentShape(corners.shape(radius: TranscriptMetrics.bubbleCornerRadius))
+  }
+}
+
+extension View {
+  /// The bubble text's `folds` flag from its laid-out height: the iOS 16+
+  /// lane is the text's own `onGeometryChange`; below 16 there is none, and
+  /// `UserBubbleFoldView`'s measured decision drives the same flag instead
+  /// (see `TranscriptUserBubble.displayText`), so this lane is the identity.
+  @ViewBuilder
+  fileprivate func foldsGeometryFlag(metrics: UserBubbleFold.Metrics, onFolds: @escaping (Bool) -> Void) -> some View {
+    if #available(iOS 16.0, *) {
+      self
+        .onGeometryChange(for: Bool.self) { [metrics] in
+          UserBubbleFold.folds(height: $0.size.height, metrics: metrics)
+        } action: {
+          onFolds($0)
+        }
+    } else {
+      self
+    }
   }
 }
 
@@ -737,22 +823,127 @@ enum UserBubbleFold {
 
 /// Lays the text out whole when it fits `limit`, otherwise folded with its
 /// control: one measurement (`ViewThatFits` against the limit), so the row's
-/// first layout is already its height.
-private struct UserBubbleFoldView<Content: View, Control: View>: View {
+/// first layout is already its height. Below iOS 16 there is no
+/// one-measurement equivalent in a hosted cell (see `fallback`): the height
+/// is measured after layout, and the row may jump on its first frame(s)
+/// there. iOS 16+ is unchanged.
+private struct UserBubbleFoldView<Content: View, Control: View, Measure: View>: View {
   let metrics: UserBubbleFold.Metrics
   let fold: UserBubbleFold.State
   let reduceMotion: Bool
+  /// The <16 lane's folds decision, for the bubble's selection gate: the
+  /// same decision the lane displays by, reported as it settles. Never
+  /// called on iOS 16+, where the text's geometry drives the flag.
+  var onFoldsChange: (Bool) -> Void = { _ in }
+  /// The plain text the <16 lane measures its full height from (see
+  /// `TranscriptUserBubble.measureText`).
+  @ViewBuilder let measureContent: Measure
   @ViewBuilder let content: Content
   @ViewBuilder let control: Control
 
+  /// The width the <16 lane was last measured at.
+  @State private var measuredWidth: CGFloat?
+  /// The full content height measured at `measuredWidth` (<16 lane).
+  @State private var fullHeight: CGFloat?
+  /// The folds decision last reported to `onFoldsChange` (<16 lane).
+  @State private var reportedFolds: Bool?
+  /// Marks the hosted row revised before a <16 decision changes its height.
+  @State private var row = AgentImageRowAnchor()
+
   var body: some View {
-    FoldProposal(height: metrics.limit) {
-      ViewThatFits(in: .vertical) {
-        content
-          .fixedSize(horizontal: false, vertical: true)
-        folded.fixedSize(horizontal: false, vertical: true)
+    Group {
+      if #available(iOS 16.0, *) {
+        FoldProposal(height: metrics.limit) {
+          ViewThatFits(in: .vertical) {
+            content
+              .fixedSize(horizontal: false, vertical: true)
+            folded.fixedSize(horizontal: false, vertical: true)
+          }
+        }
+      } else {
+        fallback
       }
     }
+  }
+
+  /// The <16 lane. The full height is measured after layout — a hidden
+  /// fixed-size copy of the plain text at the measured container width
+  /// (`compatIdealSize`) — the content-vs-folded decision (past 12 lines)
+  /// is taken from it, and the hosted cell's measurement is invalidated
+  /// (`row.revised()`) before a decision that changes the displayed height
+  /// is recorded. Until the measurer answers, the whole text shows at full
+  /// height, so a long message's first frame(s) stand tall and jump to the
+  /// folded height once the decision lands: the one-measurement,
+  /// first-layout-correct guarantee above cannot be had pre-16 in a cell
+  /// that caches its measurement. Accepted on <16 only.
+  private var fallback: some View {
+    Group {
+      if foldsDecision {
+        folded
+      } else {
+        content
+      }
+    }
+    .fixedSize(horizontal: false, vertical: true)
+    .compatMeasuredWidth { newWidth in
+      measuredWidthArrived(newWidth)
+    }
+    .background {
+      if let measuredWidth {
+        measureContent
+          .frame(width: measuredWidth)
+          .opacity(0)
+          .allowsHitTesting(false)
+          .accessibilityHidden(true)
+          .compatIdealSize { size in
+            fullHeightArrived(size.height)
+          }
+      }
+    }
+    .background { AgentImageRowAnchor.Placement(anchor: row) }
+  }
+
+  /// Whether the measured full height folds (undecided: shows whole).
+  private var foldsDecision: Bool {
+    fullHeight.map { UserBubbleFold.folds(height: $0, metrics: metrics) } ?? false
+  }
+
+  /// A new container width rewraps the text: mark the hosted row revised
+  /// first (its cached measurement was at the old width), then record the
+  /// width; the hidden copy then re-reports the height at it.
+  private func measuredWidthArrived(_ newWidth: CGFloat) {
+    guard measuredWidth != newWidth else { return }
+    row.revised()
+    recordWithoutAnimation { measuredWidth = newWidth }
+  }
+
+  /// The full height at the measured width. A changed decision changes the
+  /// displayed height (whole text ↔ folded), and a same-decision height
+  /// change does too while the whole text or the expanded fold shows, so
+  /// mark the row revised before recording either; then report a flipped
+  /// decision to the selection gate. The first height at a width whose
+  /// whole text already shows needs no revision: its height is what's
+  /// measured. `compatIdealSize` suppresses duplicate reports, so this
+  /// cannot loop through its own recording.
+  private func fullHeightArrived(_ newHeight: CGFloat) {
+    guard fullHeight != newHeight else { return }
+    let wasFolds = foldsDecision
+    let nowFolds = UserBubbleFold.folds(height: newHeight, metrics: metrics)
+    let displaysFullHeight = !nowFolds || fold.isExpanded
+    if wasFolds != nowFolds || (displaysFullHeight && fullHeight != nil) {
+      row.revised()
+    }
+    recordWithoutAnimation { fullHeight = newHeight }
+    if reportedFolds != nowFolds {
+      reportedFolds = nowFolds
+      onFoldsChange(nowFolds)
+    }
+  }
+
+  private func recordWithoutAnimation(_ record: () -> Void) {
+    var transaction = Transaction()
+    transaction.disablesAnimations = true
+    withTransaction(transaction, record)
   }
 
   private var folded: some View {
@@ -798,6 +989,9 @@ private struct UserBubbleFoldView<Content: View, Control: View>: View {
 
 /// Proposes `height` to its content, which reports its own size: lets
 /// `ViewThatFits` test against a limit while the row self-sizes freely.
+/// iOS 16+ (`Layout`); below 16 `UserBubbleFoldView` measures and decides
+/// after layout instead (see its `fallback`).
+@available(iOS 16.0, *)
 private struct FoldProposal: Layout {
   var height: CGFloat
 

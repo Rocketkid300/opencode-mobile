@@ -448,13 +448,32 @@ private struct StreamSweepOverlay<Styled: View>: View {
     // arrives (under a second).
     TimelineView(.animation) { context in
       let now = AnimationTimeScale.shared.referenceNow(at: context.date.timeIntervalSinceReferenceDate)
-      styled(text).textRenderer(StreamSweepRenderer(
-        progress: chunks.map { min(1, max(0, (now - $0.time) / max(0.01, $0.duration))) },
-        focus: style == .focus,
-        feather: feather,
-        blurRadius: blurRadius,
-        lift: lift
-      ))
+      Group {
+        if #available(iOS 16.0, *) {
+          styled(text).textRenderer(StreamSweepRenderer(
+            progress: chunks.map { min(1, max(0, (now - $0.time) / max(0.01, $0.duration))) },
+            focus: style == .focus,
+            feather: feather,
+            blurRadius: blurRadius,
+            lift: lift
+          ))
+        } else {
+          // Per-chunk-unit fade on the same clock and tick: each chunk's
+          // layer (its held text, as the `.chunk` reveal draws it) takes an
+          // opacity from its own progress, eased as `ArrivalFade` eases it.
+          // Layer opacity, not attributed foreground runs: prose runs carry
+          // no foreground colour (the `styled` closure supplies it), so a
+          // run colour would guess the ink and miss link-icon slots and
+          // inline-code fills, which a faded layer keeps together.
+          ZStack(alignment: .topLeading) {
+            ForEach(chunks, id: \.offset) { slice in
+              let u = min(1, max(0, (now - slice.time) / max(0.01, slice.duration)))
+              styled(render(slice.heldText(holding: suffix != nil)))
+                .opacity(1 - (1 - u) * (1 - u))
+            }
+          }
+        }
+      }
     }
   }
 
@@ -480,6 +499,10 @@ nonisolated struct StreamChunkTag: TextAttribute {
 
 /// Draws each tagged chunk's glyphs with the sweep's opacity for their place
 /// in the chunk's reading order; untagged text (already shown by the base) is skipped.
+/// Below iOS 16 `StreamSweepOverlay` fades each chunk as one layer on the
+/// same clock (see its call site): the feathered sweep, focus blur and
+/// phosphor lift are lost, the chunk's arrival fade is not.
+@available(iOS 16.0, *)
 nonisolated struct StreamSweepRenderer: TextRenderer {
   var progress: [Double]
   var focus: Bool

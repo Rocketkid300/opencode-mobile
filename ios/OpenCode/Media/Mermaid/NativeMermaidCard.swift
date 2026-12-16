@@ -290,6 +290,9 @@ struct NativeMermaidCard: View {
   @State private var animationEndTime: TimeInterval?
   /// Marks the hosting row revised before any async height change or fallback.
   @State private var row = AgentImageRowAnchor()
+  /// The width the <16 fallback was last measured at, so its height is
+  /// explicit and a changed width can revise the row before it is recorded.
+  @State private var measuredWidth: CGFloat?
 
   private struct RenderedScene {
     let scope: DiagramScope
@@ -342,10 +345,10 @@ struct NativeMermaidCard: View {
     return rendered.streamingMinHeight
   }
 
-  private var cardLayout: NativeMermaidCardLayout {
+  private var cardLayout: NativeMermaidCardSizing {
     let scene = activeScene
     let warm = scene == nil ? NativeMermaidCache.warmGeometry(source: source) : nil
-    return NativeMermaidCardLayout(
+    return NativeMermaidCardSizing(
       scene: scene,
       warmGeometry: warm,
       streamingMinHeight: effectiveStreamingMinHeight,
@@ -387,9 +390,24 @@ struct NativeMermaidCard: View {
     let borderColor = scene.map { Color(cgColor: $0.surfaceBorder.cgColor) } ?? Color(.separator).opacity(0.45)
     let shape = RoundedRectangle(cornerRadius: TranscriptMetrics.cardCornerRadius, style: .continuous)
 
-    return cardLayout {
-      GeometryReader { proxy in
-        canvasContent(width: proxy.size.width, height: proxy.size.height, scene: scene)
+    return Group {
+      if #available(iOS 16.0, *) {
+        NativeMermaidCardLayout(sizing: cardLayout) {
+          GeometryReader { proxy in
+            canvasContent(width: proxy.size.width, height: proxy.size.height, scene: scene)
+          }
+        }
+      } else {
+        // The <16 lane: the layout's height at the measured width (320
+        // until it arrives, as in `sizeThatFits`), over the full width.
+        GeometryReader { proxy in
+          canvasContent(width: proxy.size.width, height: proxy.size.height, scene: scene)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: cardLayout.height(forWidth: measuredWidth ?? 320))
+        .compatMeasuredWidth { newWidth in
+          measuredWidthArrived(newWidth)
+        }
       }
     }
     .background(surfaceColor, in: shape)
@@ -611,6 +629,21 @@ struct NativeMermaidCard: View {
     withTransaction(transaction, body)
   }
 
+  /// A new measured width changes the <16 card's height only through
+  /// `cardLayout.height(forWidth:)`: mark the row revised first (so the
+  /// hosted cell drops its cached measurement), then record the width.
+  /// Scene and streaming-minimum changes revise through `commitScene`.
+  private func measuredWidthArrived(_ newWidth: CGFloat) {
+    let oldHeight = cardLayout.height(forWidth: measuredWidth ?? 320)
+    let newHeight = cardLayout.height(forWidth: newWidth)
+    if abs(newHeight - oldHeight) >= 0.5 {
+      row.revised()
+    }
+    withoutAnimation {
+      measuredWidth = newWidth
+    }
+  }
+
   /// Opens the full-screen zoomable viewer backed by a crisp vector PDF render.
   private func open() async {
     guard let scene = activeScene else { return }
@@ -629,9 +662,10 @@ struct NativeMermaidCard: View {
   }
 }
 
-/// Sizes `NativeMermaidCard` to its offered width and aspect-fitted height, holding
-/// monotonic height while streaming and matching `NativeMermaidDrawing.cardHeight` on warm hits.
-private struct NativeMermaidCardLayout: Layout {
+/// The card's height at a width, apart from the layout that asks for it:
+/// aspect-fitted, holding monotonic height while streaming (`streamingMinHeight`
+/// can only grow it) and matching `NativeMermaidDrawing.cardHeight` on warm hits.
+private struct NativeMermaidCardSizing {
   let scene: RuneMermaidScene?
   let warmGeometry: NativeMermaidCache.WarmGeometry?
   let streamingMinHeight: CGFloat
@@ -663,10 +697,18 @@ private struct NativeMermaidCardLayout: Layout {
     }
     return MermaidDiagramCard.placeholderHeight
   }
+}
+
+/// Sizes `NativeMermaidCard` to its offered width and the height
+/// `NativeMermaidCardSizing` reports for it. iOS 16+ (`Layout`); below 16
+/// the card frames the same height from the measured width.
+@available(iOS 16.0, *)
+private struct NativeMermaidCardLayout: Layout {
+  let sizing: NativeMermaidCardSizing
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let width = proposal.width ?? 320
-    return CGSize(width: width, height: height(forWidth: width))
+    return CGSize(width: width, height: sizing.height(forWidth: width))
   }
 
   func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {

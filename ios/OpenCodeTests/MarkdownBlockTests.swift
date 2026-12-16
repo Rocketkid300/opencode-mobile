@@ -1273,14 +1273,14 @@ struct StreamRevealNoFlashTests {
 @MainActor
 struct StreamLineHoldTests {
   final class Box { var lines: [Int] = [] }
-  struct Recorder: TextRenderer {
+  @available(iOS 16.0, *) struct Recorder: TextRenderer {
     let box: Box
     func draw(layout: Text.Layout, in ctx: inout GraphicsContext) {
       box.lines = layout.map { line in line.reduce(0) { $0 + $1.count } }
     }
   }
 
-  func lineLengths(_ text: AttributedString, width: CGFloat) -> [Int] {
+  @available(iOS 16.0, *) func lineLengths(_ text: AttributedString, width: CGFloat) -> [Int] {
     let box = Box()
     let view = Text(text).font(.body).lineSpacing(4).textRenderer(Recorder(box: box)).frame(width: width, alignment: .leading)
     let renderer = ImageRenderer(content: view)
@@ -1296,7 +1296,7 @@ struct StreamLineHoldTests {
   ]
 
   /// How many prefixes break a line somewhere the finished text doesn't.
-  func movedLines(hold: Bool) -> (moved: Int, extraLines: Int) {
+  @available(iOS 16.0, *) func movedLines(hold: Bool) -> (moved: Int, extraLines: Int) {
     var moved = 0, extra = 0
     let held: (AttributedString) -> AttributedString = { hold ? $0 + ArrivingText<Text>.lineHold : $0 }
     for paragraph in Self.paragraphs {
@@ -1319,14 +1319,14 @@ struct StreamLineHoldTests {
     return (moved, extra)
   }
 
-  @Test func heldTextNeverMovesAWordToAnotherLine() {
+  @Test func heldTextNeverMovesAWordToAnotherLine() { guard #available(iOS 16.0, *) else { return }
     #expect(movedLines(hold: false).moved > 0, "SwiftUI pulls words down without the hold; if not, the hold may be unnecessary")
     let held = movedLines(hold: true)
     #expect(held.moved == 0)
     #expect(held.extraLines == 0)
   }
 
-  @Test func theHoldLeavesSettledParagraphsAsTheyWere() {
+  @Test func theHoldLeavesSettledParagraphsAsTheyWere() { guard #available(iOS 16.0, *) else { return }
     for paragraph in Self.paragraphs {
       for width: CGFloat in [300, 358, 398] {
         let plain = lineLengths(AttributedString(paragraph), width: width)

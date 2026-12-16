@@ -122,6 +122,10 @@ enum SessionChipText {
 /// Draws each tagged chip's rounded rect under its text, and its glyph over
 /// the leading end. Layout is the text's own, so taps, holds and selection
 /// (`LinkHitLayout`) land where the chip shows.
+/// Below iOS 16 `sessionChips(drawn:)` renders the same text plain: the pill
+/// and glyph are lost, its content and link taps are not (this renderer draws
+/// over the text's own layout and never moves a glyph).
+@available(iOS 16.0, *)
 nonisolated struct SessionChipRenderer: TextRenderer {
   var fill: Double
 
@@ -208,7 +212,13 @@ extension View {
   @ViewBuilder
   func sessionChips(drawn: Bool) -> some View {
     if drawn {
-      textRenderer(SessionChipRenderer(fill: SessionLinkTunables.fill.value))
+      Group {
+        if #available(iOS 16.0, *) {
+          textRenderer(SessionChipRenderer(fill: SessionLinkTunables.fill.value))
+        } else {
+          self
+        }
+      }
     } else {
       self
     }

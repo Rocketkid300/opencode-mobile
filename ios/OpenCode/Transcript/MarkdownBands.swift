@@ -12,7 +12,7 @@ struct MarkdownBand<Content: View>: View {
       content().padding(.horizontal, TranscriptMetrics.contentGutter)
     }
     .scrollIndicators(.hidden)
-    .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+    .scrollBounceBehaviorCompat(.basedOnSize, axes: .horizontal)
     .horizontalOverflowFade(width: 32)
     return VStack(spacing: 0) {
       HairlineRule()
@@ -102,7 +102,14 @@ struct TranscriptBand<Content: View>: View {
 
 extension EnvironmentValues {
   /// How much of a `TranscriptBand` is drawn, 0…1.
-  @Entry var bandReveal: Double = 1
+  private struct BandRevealEnvironmentKey: EnvironmentKey {
+    static var defaultValue: Double { 1 }
+  }
+
+  var bandReveal: Double {
+    get { self[BandRevealEnvironmentKey.self] }
+    set { self[BandRevealEnvironmentKey.self] = newValue }
+  }
 }
 
 /// `-lab-scroll-trace` (DEBUG): marks where a band is drawn, fill and

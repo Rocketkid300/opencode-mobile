@@ -426,7 +426,14 @@ struct ComposerSurface<Panel: View>: ViewModifier {
 extension EnvironmentValues {
   /// True while One Picker owns the composer's glass so only one Liquid CompatGlass
   /// surface exists across the entire open/close transition.
-  @Entry var composerGlassOwnedByOnePicker = false
+  private struct ComposerGlassOwnedByOnePickerEnvironmentKey: EnvironmentKey {
+    static var defaultValue: Bool { false }
+  }
+
+  var composerGlassOwnedByOnePicker: Bool {
+    get { self[ComposerGlassOwnedByOnePickerEnvironmentKey.self] }
+    set { self[ComposerGlassOwnedByOnePickerEnvironmentKey.self] = newValue }
+  }
 }
 
 extension View {

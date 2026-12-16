@@ -91,10 +91,8 @@ struct VoiceCallReplayView: View {
   @State private var speed: Double = 1
   /// Where playback last (re)started: wall clock and call time.
   @State private var anchor: (date: Date, time: Double)?
-  // iOS 17's `ScrollPosition` keeps the playhead in view while playing.
-  // Pre-17 there is no pixel-offset scrollTo; the playhead scrolls manually.
-  @available(iOS 17.0, *)
-  @State private var scrollPosition = ScrollPosition(edge: .leading)
+  // The iOS 17 ScrollPosition playhead lives in NativePlayheadScroll below;
+  // this view's own scrollPosition state was orphaned by that gating.
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   private static let pointsPerSecond: CGFloat = 40
@@ -191,7 +189,7 @@ struct VoiceCallReplayView: View {
           Image(systemName: playing ? "pause.fill" : "play.fill")
             .font(.title3)
             .frame(width: 44, height: 44)
-            .contentTransition()
+            .contentTransition(.opacity)
         }
         .accessibilityLabel(playing ? "Pause" : "Play")
 

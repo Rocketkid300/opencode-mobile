@@ -1,7 +1,14 @@
 import SwiftUI
 
 extension EnvironmentValues {
-  @Entry var agentActivityScope: String? = nil
+  private struct AgentActivityScopeEnvironmentKey: EnvironmentKey {
+    static var defaultValue: String? { nil }
+  }
+
+  var agentActivityScope: String? {
+    get { self[AgentActivityScopeEnvironmentKey.self] }
+    set { self[AgentActivityScopeEnvironmentKey.self] = newValue }
+  }
 }
 
 /// The agent activity glyph: a small round LED orb whose dots draw one of

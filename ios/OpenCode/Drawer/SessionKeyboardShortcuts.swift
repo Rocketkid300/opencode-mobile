@@ -246,7 +246,14 @@ struct SessionKeyboardShortcutsScene: Equatable {
 }
 
 extension FocusedValues {
-  @Entry var sessionKeyboardShortcuts: SessionKeyboardShortcutsScene?
+  private struct SessionKeyboardShortcutsEnvironmentKey: EnvironmentKey {
+    static var defaultValue: SessionKeyboardShortcutsScene? { nil }
+  }
+
+  var sessionKeyboardShortcuts: SessionKeyboardShortcutsScene? {
+    get { self[SessionKeyboardShortcutsEnvironmentKey.self] }
+    set { self[SessionKeyboardShortcutsEnvironmentKey.self] = newValue }
+  }
 }
 
 /// Publishes the enclosing window's `SessionKeyboardShortcutsScene` in its own

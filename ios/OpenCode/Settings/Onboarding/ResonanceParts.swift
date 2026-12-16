@@ -697,7 +697,7 @@ struct ResonanceAccessibleFlow<Top: View, Content: View, Actions: View>: View {
           .frame(maxWidth: .infinity)
           .padding(.vertical, 8)
       }
-      .scrollBounceBehavior(.basedOnSize)
+      .scrollBounceBehaviorCompat(.basedOnSize)
       VStack(spacing: 6) { actions }
         .padding(.horizontal, 24)
         .padding(.bottom, 28)

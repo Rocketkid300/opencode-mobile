@@ -25,7 +25,14 @@ final class FloatingCallWindowContent {
 
 extension EnvironmentValues {
   /// The floating call's window, for the surface to say what takes touches.
-  @Entry var floatingCallWindow: FloatingCallWindowContent?
+  private struct FloatingCallWindowEnvironmentKey: EnvironmentKey {
+    static var defaultValue: FloatingCallWindowContent? { nil }
+  }
+
+  var floatingCallWindow: FloatingCallWindowContent? {
+    get { self[FloatingCallWindowEnvironmentKey.self] }
+    set { self[FloatingCallWindowEnvironmentKey.self] = newValue }
+  }
 }
 
 /// Puts the floating call in a window of its own just above the app's, so

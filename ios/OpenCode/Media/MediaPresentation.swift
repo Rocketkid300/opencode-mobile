@@ -251,7 +251,14 @@ final class MediaViewerState {
 }
 
 extension EnvironmentValues {
-  @Entry var mediaViewer: MediaViewerState?
+  private struct MediaViewerEnvironmentKey: EnvironmentKey {
+    static var defaultValue: MediaViewerState? { nil }
+  }
+
+  var mediaViewer: MediaViewerState? {
+    get { self[MediaViewerEnvironmentKey.self] }
+    set { self[MediaViewerEnvironmentKey.self] = newValue }
+  }
 }
 
 /// A badge on a thumbnail's corner (a composer photo's ×, a video's

@@ -309,7 +309,7 @@ struct TuningPanel: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
           }
           .scrollIndicators(.hidden)
-          .scrollBounceBehavior(.basedOnSize)
+          .scrollBounceBehaviorCompat(.basedOnSize)
           .frame(height: min(listHeight, max(maxHeight - Self.headerHeight - slowMotionHeight, 60)))
           .onChange(of: store.highlightedKey) { _, key in
             guard let key else { return }

@@ -452,7 +452,14 @@ nonisolated struct AttachmentMenuAnchorSample: Equatable, Sendable {
 extension EnvironmentValues {
   /// The composer is sinking under the photo sheet, resting under it or
   /// rising back from it (`AttachmentMenuAnchorHold`).
-  @Entry var attachmentMenuAnchorHold = AttachmentMenuAnchorHold.follows
+  private struct AttachmentMenuAnchorHoldEnvironmentKey: EnvironmentKey {
+    static var defaultValue: AttachmentMenuAnchorHold { AttachmentMenuAnchorHold.follows }
+  }
+
+  var attachmentMenuAnchorHold: AttachmentMenuAnchorHold {
+    get { self[AttachmentMenuAnchorHoldEnvironmentKey.self] }
+    set { self[AttachmentMenuAnchorHoldEnvironmentKey.self] = newValue }
+  }
 }
 
 extension View {
@@ -470,7 +477,7 @@ private struct AttachmentMenuAnchor: ViewModifier {
   @Environment(\.attachmentMenuAnchorHold) private var hold
 
   func body(content: Content) -> some View {
-    content.onGeometryChange(for: AttachmentMenuAnchorSample.self) { [hold] proxy in
+    content.onGeometryChangeCompat(for: AttachmentMenuAnchorSample.self) { [hold] proxy in
       let viewport = proxy.bounds(of: .named(AttachmentMenuAnchors.space))?.size ?? .zero
       return AttachmentMenuAnchorSample(
         hold: hold,

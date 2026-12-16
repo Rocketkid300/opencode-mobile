@@ -102,7 +102,14 @@ struct TranscriptRule<Label: View>: View {
 extension EnvironmentValues {
   /// The transcript supplies viewport tracking for named-image previews.
   /// Other Markdown surfaces keep file cards because they have no image viewport.
-  @Entry var imagePreviews = false
+  private struct ImagePreviewsEnvironmentKey: EnvironmentKey {
+    static var defaultValue: Bool { false }
+  }
+
+  var imagePreviews: Bool {
+    get { self[ImagePreviewsEnvironmentKey.self] }
+    set { self[ImagePreviewsEnvironmentKey.self] = newValue }
+  }
 }
 
 enum InlineRowMetrics {

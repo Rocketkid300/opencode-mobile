@@ -101,7 +101,7 @@ struct ResonanceManualSheet: View {
         }
         .padding(.bottom, 12)
       }
-      .scrollBounceBehavior(.basedOnSize)
+      .scrollBounceBehaviorCompat(.basedOnSize)
       ResonancePrimaryButton("Connect", palette: palette, isEnabled: screen.isConnectEnabled, action: onConnect)
         .padding(.horizontal, 4)
         .padding(.top, 12)

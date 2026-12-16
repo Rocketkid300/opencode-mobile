@@ -158,7 +158,6 @@ struct AgentFilePlayer: UIViewControllerRepresentable {
 
   private struct AudioArtwork: View {
     let name: String
-    @Environment(\.accessibilityReduceMotion) private var reducedMotion
 
     var body: some View {
       VStack(spacing: TranscriptMetrics.turn) {

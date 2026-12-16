@@ -237,7 +237,7 @@ private struct AgentMarkdownTable: View {
         .background { TableScrollMember(group: group) }
       }
       .scrollIndicators(.hidden)
-      .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+      .scrollBounceBehaviorCompat(.basedOnSize, axes: .horizontal)
       .horizontalOverflowFade(width: reduceTransparency || style.contrast == .increased ? 0 : 32)
       .background(TranscriptBandStyle.fill(scheme))
       if rows.upperBound == table.rows.count + 1 { HairlineRule() }

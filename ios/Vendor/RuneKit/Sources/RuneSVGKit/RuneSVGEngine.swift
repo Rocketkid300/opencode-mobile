@@ -3,7 +3,6 @@ import Darwin
 import Foundation
 import ImageIO
 import RuneBridge
-import Synchronization
 import UniformTypeIdentifiers
 
 /// Hardened Display P3 SVG rasterizer backed by `resvg` / `usvg` 0.50 (`RuneKit.xcframework`).
@@ -11,6 +10,21 @@ import UniformTypeIdentifiers
 /// Every Rust FFI call executes on a bounded worker pool (max 4 concurrent) of 4 MiB-stack
 /// `pthread`s so deep SVG parsing/rendering never runs on 512 KiB Swift cooperative pool or GCD
 /// stacks. Zero network, filesystem, or JavaScript access.
+private final class RuneLockedValue<Value>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: Value
+
+    init(_ value: Value) {
+        self.value = value
+    }
+
+    func withLock<Result>(_ body: (inout Value) -> Result) -> Result {
+        lock.lock()
+        defer { lock.unlock() }
+        return body(&value)
+    }
+}
+
 public enum RuneSVGEngine {
     public struct Rendered: @unchecked Sendable {
         public let cgImage: CGImage
@@ -268,7 +282,7 @@ private final class SVGWorkerPool: @unchecked Sendable {
         let dark: Bool
         let finish: @Sendable (RuneSVGEngine.Rendered?) -> Void
     }
-    private let queue = Mutex<[Job]>([])
+    private let queue = RuneLockedValue<[Job]>([])
     private let ready = DispatchSemaphore(value: 0)
     private var workerCount = 0
 
@@ -303,7 +317,7 @@ private final class SVGWorkerPool: @unchecked Sendable {
 
     func rasterize(data: Data, maxSide: UInt32, dark: Bool) -> RuneSVGEngine.Rendered? {
         let done = DispatchSemaphore(value: 0)
-        let result = Mutex<RuneSVGEngine.Rendered?>(nil)
+        let result = RuneLockedValue<RuneSVGEngine.Rendered?>(nil)
         submit(data: data, maxSide: maxSide, dark: dark) { rendered in
             result.withLock { $0 = rendered }
             done.signal()

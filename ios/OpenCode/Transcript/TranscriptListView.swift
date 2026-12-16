@@ -33,7 +33,14 @@ nonisolated struct TranscriptLayoutTuning: Equatable, Sendable {
 }
 
 extension EnvironmentValues {
-  @Entry var transcriptLayoutTuning = TranscriptLayoutTuning()
+  private struct TranscriptLayoutTuningEnvironmentKey: EnvironmentKey {
+    static var defaultValue: TranscriptLayoutTuning { TranscriptLayoutTuning() }
+  }
+
+  var transcriptLayoutTuning: TranscriptLayoutTuning {
+    get { self[TranscriptLayoutTuningEnvironmentKey.self] }
+    set { self[TranscriptLayoutTuningEnvironmentKey.self] = newValue }
+  }
 }
 
 @MainActor

@@ -195,7 +195,7 @@ struct AgentFileCards: View {
       }
     }
     .scrollIndicators(.hidden)
-    .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
+    .scrollBounceBehaviorCompat(.basedOnSize, axes: .horizontal)
     .frame(maxWidth: .infinity, alignment: .leading)
   }
 }

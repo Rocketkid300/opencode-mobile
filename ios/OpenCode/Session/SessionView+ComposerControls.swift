@@ -447,7 +447,7 @@ extension SessionView {
     .passesDragsToTranscript(scrollEdgeBridge)
     .animation(reducedMotion ? BackgroundWorkMotion.fade : BackgroundWorkMotion.resize, value: count)
     .coveredByBackgroundWork()
-    .matchedTransitionSource(id: "queued-messages", in: queuedMessagesZoom)
+    .matchedTransitionSourceCompat(id: "queued-messages", in: queuedMessagesZoom)
     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { scrollEdgeBridge.queuedPillFrame = $0 }
     .onDisappear { scrollEdgeBridge.queuedPillFrame = nil }
     .accessibilityIdentifier("queued-messages")
@@ -469,6 +469,7 @@ extension SessionView {
       onCancel: { store.send(.pendingInputCancelTapped($0)) },
       onClose: { showsQueuedMessages = false }
     )
-    .navigationTransition(.zoom(sourceID: "queued-messages", in: queuedMessagesZoom))
+    // iOS 18 zoom navigationTransition deleted by the iOS 15/16 backport
+    // (audit 2026-12-16); the sheet presents without the zoom morph.
   }
 }

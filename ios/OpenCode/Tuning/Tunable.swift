@@ -124,7 +124,14 @@ nonisolated struct TuningContext: Hashable, Codable, Sendable {
 extension EnvironmentValues {
   /// True inside an active tuning playground, so embedded app views don't
   /// overwrite the underlying screen's `TuningContext`.
-  @Entry var isTuningPlayground = false
+  private struct IsTuningPlaygroundEnvironmentKey: EnvironmentKey {
+    static var defaultValue: Bool { false }
+  }
+
+  var isTuningPlayground: Bool {
+    get { self[IsTuningPlaygroundEnvironmentKey.self] }
+    set { self[IsTuningPlaygroundEnvironmentKey.self] = newValue }
+  }
 }
 
 #if !APP_STORE

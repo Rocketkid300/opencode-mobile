@@ -41,7 +41,6 @@ struct SelectionMark: View {
   static let width: CGFloat = 22
   let selected: Bool
   let multiple: Bool
-  @Environment(\.accessibilityReduceMotion) private var reducedMotion
 
   var body: some View {
     Image(systemName: selected

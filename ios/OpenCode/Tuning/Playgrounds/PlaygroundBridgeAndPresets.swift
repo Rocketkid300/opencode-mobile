@@ -65,10 +65,24 @@ final class ComposerPlaygroundBridge {
 }
 
 extension EnvironmentValues {
-  @Entry var composerPlaygroundBridge: ComposerPlaygroundBridge? = nil
+  private struct ComposerPlaygroundBridgeEnvironmentKey: EnvironmentKey {
+    static var defaultValue: ComposerPlaygroundBridge? { nil }
+  }
+
+  var composerPlaygroundBridge: ComposerPlaygroundBridge? {
+    get { self[ComposerPlaygroundBridgeEnvironmentKey.self] }
+    set { self[ComposerPlaygroundBridgeEnvironmentKey.self] = newValue }
+  }
   /// The playground's photo library (its fixture), for the photo sheet,
   /// whose state is made outside the playground's dependencies.
-  @Entry var playgroundPhotoLibrary: PhotoLibraryClient? = nil
+  private struct PlaygroundPhotoLibraryEnvironmentKey: EnvironmentKey {
+    static var defaultValue: PhotoLibraryClient? { nil }
+  }
+
+  var playgroundPhotoLibrary: PhotoLibraryClient? {
+    get { self[PlaygroundPhotoLibraryEnvironmentKey.self] }
+    set { self[PlaygroundPhotoLibraryEnvironmentKey.self] = newValue }
+  }
 }
 
 /// Which transcript preset scene the Transcript Playground displays.

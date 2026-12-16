@@ -56,7 +56,8 @@ struct ServerDetailsView: View {
     .refreshable { await store.send(.refreshPulled).finish() }
     .sheet(item: Binding(get: { store.tray }, set: { store.send(.trayChanged($0)) })) { tray in
       ServerDetailsTray(store: store, tray: tray)
-        .navigationTransition(.zoom(sourceID: tray.id, in: zoom))
+        // iOS 18 zoom navigationTransition deleted by the iOS 15/16 backport
+        // (audit 2026-12-16); the sheet presents without the zoom morph.
     }
     .alert(
       "Paste the Code",
@@ -94,7 +95,7 @@ struct ServerDetailsView: View {
           ProblemBanner(mcp: mcp) {
             if let action = ServerDetailsFeature.Action.primaryAction(for: mcp) { store.send(action) }
           }
-            .matchedTransitionSource(id: ServerDetailsFeature.Tray.server(mcp.name).id, in: zoom)
+            .matchedTransitionSourceCompat(id: ServerDetailsFeature.Tray.server(mcp.name).id, in: zoom)
             .onTapGesture { store.send(.trayChanged(.server(mcp.name))) }
             .motionSwapTransition()
         }
@@ -241,7 +242,7 @@ struct ServerDetailsView: View {
         .serverDetailsCard()
     }
     .openCodePressStyle()
-    .matchedTransitionSource(id: tray.id, in: zoom)
+    .matchedTransitionSourceCompat(id: tray.id, in: zoom)
     .accessibilityElement(children: .ignore)
     .accessibilityLabel(title)
     .accessibilityValue(value)

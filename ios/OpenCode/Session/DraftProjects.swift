@@ -323,7 +323,7 @@ struct ProjectPickerSheet: View {
     }
     .listStyle(.insetGrouped)
     .listSectionSpacing(ProjectPickerTunables.sectionGap.value)
-    .contentMargins(.top, ProjectPickerTunables.searchGap.value, for: .scrollContent)
+    .contentMarginsCompat(.top, ProjectPickerTunables.searchGap.value)
     .overlay {
       if !store.projectFilter.isEmpty, store.filteredProjects.isEmpty {
         ContentUnavailableView.search(text: store.projectFilter)

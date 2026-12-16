@@ -10,11 +10,14 @@ let hotReload = Env.flag("HOT_RELOAD")
 let appStore = Env.flag("APP_STORE")
 let appStoreConditions: Settings = appStore ? .compilationConditions(["APP_STORE"]) : Settings([])
 
-// Stage 1 of the iOS 15 backport (docs/IOS15_PROJECT_PATCH.md): the 16.0
-// floor where stdlib Duration/Clock compile natively. Stage 2 lowers to 15.0
-// together with the CompatClock shim. Single source of deployment truth for
-// every target (Keel maps this to IPHONEOS_DEPLOYMENT_TARGET).
-let platform = Platform.iOS("16.0")
+// Stage 1 of the iOS 15 backport (docs/IOS15_PROJECT_PATCH.md): the floor
+// where stdlib Duration/Clock compile natively. Audit 2026-12-16 raised it
+// 16.0 -> 16.1: ActivityKit (Live Activities) is iOS 16.1+ and its attribute
+// types are compiled ungated into the app and widgets targets. Stage 2
+// lowers to 15.0 together with the CompatClock shim and gates/excludes the
+// Live Activities subsystem. Single source of deployment truth for every
+// target (Keel maps this to IPHONEOS_DEPLOYMENT_TARGET).
+let platform = Platform.iOS("16.1")
 let signing = Settings.signing(team: "5NZ4Q7NXJ4")
 /// TestFlight builds stay on 9.0.0, far above any App Store version: Apple closes a version
 /// to new uploads once the App Store approves it, and TestFlight has to keep uploading.
@@ -92,6 +95,11 @@ let openCodeShare = ExtensionTarget(
         "OpenCode/Voice/DotScopeSimulation.swift",
         "OpenCode/Voice/DotScopeBeamField.swift",
         "OpenCode/Voice/DotScopeShaders.metal",
+        // iOS 15/16 backport (audit 2026-12-16): shared sources use Mutex and
+        // the Compat modifiers (scrollBounceBehaviorCompat in ShareView);
+        // both shims are Foundation/SwiftUI-only and compile in this target.
+        "OpenCode/Core/Compat/CompatConcurrency.swift",
+        "OpenCode/Core/Compat/CompatModifiers.swift",
     ],
     entitlements: .file(
         "OpenCodeShare/OpenCodeShare.entitlements",
@@ -117,6 +125,9 @@ let openCodeNotifications = ExtensionTarget(
         "OpenCode/System/Notifications/NotificationCrypto.swift",
         "OpenCode/System/Notifications/NotificationKeyStore.swift",
         "OpenCode/System/Notifications/NotificationContent.swift",
+        // NotificationKeyStore uses Mutex (audit 2026-12-16): the shim and
+        // its swift-atomics backing must ship in this target too.
+        "OpenCode/Core/Compat/CompatConcurrency.swift",
     ],
     entitlements: .file(
         "OpenCodeNotifications/OpenCodeNotifications.entitlements",
@@ -126,6 +137,7 @@ let openCodeNotifications = ExtensionTarget(
             .communicationNotifications,
         ]
     ),
+    packages: [swiftAtomics.product()],
     settings: signing <> versioning <> .swift(.v6) <> nonTestableDebug <> appStoreConditions
 )
 
@@ -143,11 +155,15 @@ let openCodeWidgets = ExtensionTarget(
         "OpenCode/System/Intents/SessionDirectory.swift",
         "OpenCode/System/LiveActivity/DictationActivity.swift",
         "OpenCode/System/LiveActivity/SessionActivity.swift",
+        // VoiceCallActivity/SessionDirectory/KeychainStorage use Mutex
+        // (audit 2026-12-16): ship the shim + swift-atomics here too.
+        "OpenCode/Core/Compat/CompatConcurrency.swift",
     ],
     entitlements: .file(
         "OpenCodeWidgets/OpenCodeWidgets.entitlements",
         asserting: [controlsKeychain.capability]
     ),
+    packages: [swiftAtomics.product()],
     settings: signing
         <> versioning
         <> swift6Main

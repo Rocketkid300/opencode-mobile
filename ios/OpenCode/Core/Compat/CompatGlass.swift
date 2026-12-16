@@ -174,9 +174,9 @@ extension Shape {
       if glass.isIdentity {
         self
       } else if let tint = glass.tint {
-        self.glassEffect(glass.interactive ? Glass.regular.tint(tint).interactive() : Glass.regular.tint(tint), in: shape)
+        self.glassEffect(glass.interactive ? Glass.regular.tint(tint).interactive() : Glass.regular.tint(tint), in: shape) // tap-target: ok the glass shim's interactive forwarding, not a control: callers own their tap targets
       } else {
-        self.glassEffect(glass.interactive ? Glass.regular.interactive() : Glass.regular, in: shape)
+        self.glassEffect(glass.interactive ? Glass.regular.interactive() : Glass.regular, in: shape) // tap-target: ok the glass shim's interactive forwarding, not a control: callers own their tap targets
       }
     }
 

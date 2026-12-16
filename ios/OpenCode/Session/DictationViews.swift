@@ -489,7 +489,7 @@ struct DictationHoldLayer: View {
       Image(systemName: p.lockArmed ? "lock.fill" : "lock.open.fill")
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(p.lockArmed ? Color(.systemBackground) : Color.secondary)
-        .contentTransition()
+        .contentTransition(.opacity)
     }
     .frame(width: DictationBarPose.targetDiameter, height: DictationBarPose.targetDiameter)
     .scaleEffect(p.lockArmed && !p.reducedMotion ? 1.1 : 1)
@@ -591,5 +591,12 @@ struct DictationBarPresence: ViewModifier {
 }
 
 private extension EnvironmentValues {
-  @Entry var dictationBarIsLeaving = false
+  private struct DictationBarIsLeavingEnvironmentKey: EnvironmentKey {
+    static var defaultValue: Bool { false }
+  }
+
+  var dictationBarIsLeaving: Bool {
+    get { self[DictationBarIsLeavingEnvironmentKey.self] }
+    set { self[DictationBarIsLeavingEnvironmentKey.self] = newValue }
+  }
 }

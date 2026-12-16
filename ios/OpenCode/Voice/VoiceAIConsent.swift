@@ -82,7 +82,7 @@ struct VoiceAIConsentSheet: View {
       .padding(.horizontal, 24)
       .padding(.top, 32)
     }
-    .scrollBounceBehavior(.basedOnSize)
+    .scrollBounceBehaviorCompat(.basedOnSize)
     .safeAreaInset(edge: .bottom, spacing: 16) {
       VStack(spacing: 12) {
         Button { onAnswer(true) } label: {

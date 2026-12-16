@@ -1,5 +1,6 @@
 #if os(iOS)
   import Network
+  import Perception
   import Security
   import SwiftUI
   import UIKit
@@ -220,7 +221,7 @@
   /// Every touch goes on the timeline with the label of the element it hit; nothing is drawn for
   /// it on screen (Scrawl on the Mac draws touches from the timeline). Holding still gives a tick.
   @MainActor
-  @Observable
+  @Perceptible
   public final class Scrawl {
     public static let shared = Scrawl()
     static let configurationDidChangeNotification = Notification.Name("dev.kitlangton.scrawl.configurationDidChange")
@@ -289,68 +290,68 @@
     static let limitWarning: Duration = .seconds(10)
 
     private static let undoWindow: Duration = .seconds(5)
-    @ObservationIgnored private var events: [[String: Any]] = []
-    @ObservationIgnored private var touchLog: [[String: Any]] = []
-    @ObservationIgnored private var strokeLog: [[String: Any]] = []
-    @ObservationIgnored private var lastTouchLog: [Int: TimeInterval] = [:]
-    @ObservationIgnored private var touchLabels: [Int: String] = [:]
+    @PerceptionIgnored private var events: [[String: Any]] = []
+    @PerceptionIgnored private var touchLog: [[String: Any]] = []
+    @PerceptionIgnored private var strokeLog: [[String: Any]] = []
+    @PerceptionIgnored private var lastTouchLog: [Int: TimeInterval] = [:]
+    @PerceptionIgnored private var touchLabels: [Int: String] = [:]
     /// Small sequential IDs per finger (1, 2, 3…), stable for a touch's lifetime.
-    @ObservationIgnored private var touchIDs: [ObjectIdentifier: Int] = [:]
-    @ObservationIgnored private var nextTouchID = 1
+    @PerceptionIgnored private var touchIDs: [ObjectIdentifier: Int] = [:]
+    @PerceptionIgnored private var nextTouchID = 1
     /// Touches that may become a press-and-hold, by ID: where each went down.
-    @ObservationIgnored private var holdStarts: [Int: CGPoint] = [:]
+    @PerceptionIgnored private var holdStarts: [Int: CGPoint] = [:]
     /// Touches currently moving across the screen, plus the scroll views they touched.
-    @ObservationIgnored private var draggingTouchIDs: Set<Int> = []
-    @ObservationIgnored private var trackedScrollViews: [WeakScrollView] = []
-    @ObservationIgnored private(set) var lastTouchMoveMediaTime: TimeInterval?
+    @PerceptionIgnored private var draggingTouchIDs: Set<Int> = []
+    @PerceptionIgnored private var trackedScrollViews: [WeakScrollView] = []
+    @PerceptionIgnored private(set) var lastTouchMoveMediaTime: TimeInterval?
     /// The window the touches are measured in, for the timeline's `screen`.
-    @ObservationIgnored weak var touchWindow: UIWindow?
-    @ObservationIgnored private var overlay: OverlayWindow?
-    @ObservationIgnored private var prewarmExpiry: Task<Void, Never>?
+    @PerceptionIgnored weak var touchWindow: UIWindow?
+    @PerceptionIgnored private var overlay: OverlayWindow?
+    @PerceptionIgnored private var prewarmExpiry: Task<Void, Never>?
     private(set) var preparedAt: Date?
-    @ObservationIgnored private var failedRecording: Recording?
+    @PerceptionIgnored private var failedRecording: Recording?
     /// The current recording's recorder.
-    @ObservationIgnored private var recorder: (any ScrawlRecorder)?
+    @PerceptionIgnored private var recorder: (any ScrawlRecorder)?
     /// The recorder is starting (or asking permission) and the overlay is already up.
     public private(set) var isStarting = false
-    @ObservationIgnored private var pendingFinish: Bool?
-    @ObservationIgnored private let makeRecorder: @MainActor (ScrawlCaptureMethod, Bool) -> any ScrawlRecorder
+    @PerceptionIgnored private var pendingFinish: Bool?
+    @PerceptionIgnored private let makeRecorder: @MainActor (ScrawlCaptureMethod, Bool) -> any ScrawlRecorder
     /// Optional startup measurements, called on the stage's own queue. Keep the callback cheap.
-    @ObservationIgnored public var startupObserver: (@Sendable (ScrawlStartupEvent) -> Void)?
-    @ObservationIgnored public var microphoneFailureObserver: (@Sendable (ScrawlMicrophoneFailure) -> Void)?
-    @ObservationIgnored var startupTrace: StartupTrace?
-    @ObservationIgnored private var discardID = 0
-    @ObservationIgnored private var discarded: FinishedRecording?
+    @PerceptionIgnored public var startupObserver: (@Sendable (ScrawlStartupEvent) -> Void)?
+    @PerceptionIgnored public var microphoneFailureObserver: (@Sendable (ScrawlMicrophoneFailure) -> Void)?
+    @PerceptionIgnored var startupTrace: StartupTrace?
+    @PerceptionIgnored private var discardID = 0
+    @PerceptionIgnored private var discarded: FinishedRecording?
     /// Undo was tapped before the recorder finished writing this discard's movie.
-    @ObservationIgnored private var undoneDiscardID: Int?
+    @PerceptionIgnored private var undoneDiscardID: Int?
     /// The Scrawl address that answered when the current recording started.
-    @ObservationIgnored private var reachableURL: URL?
-    @ObservationIgnored private var lastSetupURLHandled: (url: URL, at: ContinuousClock.Instant)?
+    @PerceptionIgnored private var reachableURL: URL?
+    @PerceptionIgnored private var lastSetupURLHandled: (url: URL, at: ContinuousClock.Instant)?
     /// Durable delivery to an HTTPS endpoint; exists only while paired with one.
-    @ObservationIgnored private var outbox: Outbox?
-    @ObservationIgnored private var outboxCredentials: (target: URL, token: String)?
-    @ObservationIgnored private var outboxObservers: [any NSObjectProtocol] = []
-    @ObservationIgnored private var pathMonitor: NWPathMonitor?
-    @ObservationIgnored private var backgroundEventsCompletion: (() -> Void)?
+    @PerceptionIgnored private var outbox: Outbox?
+    @PerceptionIgnored private var outboxCredentials: (target: URL, token: String)?
+    @PerceptionIgnored private var outboxObservers: [any NSObjectProtocol] = []
+    @PerceptionIgnored private var pathMonitor: NWPathMonitor?
+    @PerceptionIgnored private var backgroundEventsCompletion: (() -> Void)?
     /// The HTTPS endpoint's /health answered 401: recordings are kept, marked failed.
-    @ObservationIgnored private var pairingRevoked = false
+    @PerceptionIgnored private var pairingRevoked = false
     /// The outbox entry the strip is reporting on while it's sending or queued.
-    @ObservationIgnored private var shownEntry: String?
+    @PerceptionIgnored private var shownEntry: String?
     /// What the strip should say about the last recording sent to the HTTPS endpoint, until it
     /// lands or fails (or a new recording starts).
-    @ObservationIgnored private var delivery: DeliveryTracker?
+    @PerceptionIgnored private var delivery: DeliveryTracker?
     /// From `NWPathMonitor`; assumed online until it says otherwise.
-    @ObservationIgnored private var pathSatisfied = true
+    @PerceptionIgnored private var pathSatisfied = true
     /// Re-checks `delivery` when its upload would count as stalled.
-    @ObservationIgnored private var stallCheck: Task<Void, Never>?
+    @PerceptionIgnored private var stallCheck: Task<Void, Never>?
     /// An HTTPS upload landed while its "Sent to …" couldn't be shown (the app was in the
     /// background, or the strip was busy or gone): shown at the next chance.
-    @ObservationIgnored private var pendingSent: IngestReply?
+    @PerceptionIgnored private var pendingSent: IngestReply?
     /// The permanently failed outbox entry the strip's Share button shares.
-    @ObservationIgnored private var failedEntry: String?
-    @ObservationIgnored private var limitTask: Task<Void, Never>?
-    @ObservationIgnored private var noticeID = 0
-    @ObservationIgnored private var statusID = 0
+    @PerceptionIgnored private var failedEntry: String?
+    @PerceptionIgnored private var limitTask: Task<Void, Never>?
+    @PerceptionIgnored private var noticeID = 0
+    @PerceptionIgnored private var statusID = 0
 
     /// Whether to record the microphone with the screen.
     public var narration = true
@@ -366,7 +367,7 @@
       didSet { syncSystemIntegration() }
     }
     /// Windows with the three-finger trigger installed.
-    @ObservationIgnored var threeFingerTriggers = 0 {
+    @PerceptionIgnored var threeFingerTriggers = 0 {
       didSet { syncSystemIntegration() }
     }
     /// Whether to show the share sheet when a recording stops (used as fallback if Mac ingest is unreachable).
@@ -433,12 +434,12 @@
       return true
     }
 
-    @ObservationIgnored private var teamEndpoint: (url: URL, token: String)?
+    @PerceptionIgnored private var teamEndpoint: (url: URL, token: String)?
     /// Optional async supplement merged into `timeline.json` before a recording is written.
-    @ObservationIgnored public var timelineSupplement: (@MainActor @Sendable ([String: Any]) async -> [String: Any])?
+    @PerceptionIgnored public var timelineSupplement: (@MainActor @Sendable ([String: Any]) async -> [String: Any])?
     /// Called on the main actor when a finished recording is handed to delivery. Returning `true`
     /// marks the recording as handled in-process without queuing an outbox upload.
-    @ObservationIgnored public var onRecordingSubmitted: (@MainActor @Sendable (URL, URL) async -> Bool)?
+    @PerceptionIgnored public var onRecordingSubmitted: (@MainActor @Sendable (URL, URL) async -> Bool)?
 
     /// Configures or clears a team-feedback endpoint in memory without altering the device's
     /// saved personal Scrawl Keychain configuration. Passing `nil` restores the saved config.

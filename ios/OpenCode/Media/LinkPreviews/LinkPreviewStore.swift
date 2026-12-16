@@ -539,7 +539,21 @@ final class LinkPreviewStore {
 }
 
 extension EnvironmentValues {
-  @Entry var linkPreviewStore: LinkPreviewStore?
+  private struct LinkPreviewStoreEnvironmentKey: EnvironmentKey {
+    static var defaultValue: LinkPreviewStore? { nil }
+  }
+
+  var linkPreviewStore: LinkPreviewStore? {
+    get { self[LinkPreviewStoreEnvironmentKey.self] }
+    set { self[LinkPreviewStoreEnvironmentKey.self] = newValue }
+  }
   /// The row's `LinkPreviewStore.revision(of:)`, set when it's configured.
-  @Entry var linkPreviewRevision = 0
+  private struct LinkPreviewRevisionEnvironmentKey: EnvironmentKey {
+    static var defaultValue: Int { 0 }
+  }
+
+  var linkPreviewRevision: Int {
+    get { self[LinkPreviewRevisionEnvironmentKey.self] }
+    set { self[LinkPreviewRevisionEnvironmentKey.self] = newValue }
+  }
 }

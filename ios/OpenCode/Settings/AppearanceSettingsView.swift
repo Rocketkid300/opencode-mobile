@@ -196,7 +196,7 @@ struct ThemesSettingsView: View {
       }
     }
     .listSectionSpacing(.compact)
-    .contentMargins(.top, 4, for: .scrollContent)
+    .contentMarginsCompat(.top, 4)
     .scrollContentBackground(.hidden)
     .scrollEdgeEffectHidden(true, for: .top)
     .background(surface.groupedCanvas.ignoresSafeArea())

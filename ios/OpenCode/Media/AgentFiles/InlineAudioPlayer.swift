@@ -1116,5 +1116,12 @@ nonisolated extension DependencyValues {
 
 extension EnvironmentValues {
   /// Shared single-active inline audio controller for transcript audio cards.
-  @Entry var inlineAudioPlayer: InlineAudioPlayerController? = nil
+  private struct InlineAudioPlayerEnvironmentKey: EnvironmentKey {
+    static var defaultValue: InlineAudioPlayerController? { nil }
+  }
+
+  var inlineAudioPlayer: InlineAudioPlayerController? {
+    get { self[InlineAudioPlayerEnvironmentKey.self] }
+    set { self[InlineAudioPlayerEnvironmentKey.self] = newValue }
+  }
 }

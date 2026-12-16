@@ -201,7 +201,14 @@ struct LinkMenuHandler {
 }
 
 extension EnvironmentValues {
-  @Entry var linkMenu: LinkMenuHandler?
+  private struct LinkMenuEnvironmentKey: EnvironmentKey {
+    static var defaultValue: LinkMenuHandler? { nil }
+  }
+
+  var linkMenu: LinkMenuHandler? {
+    get { self[LinkMenuEnvironmentKey.self] }
+    set { self[LinkMenuEnvironmentKey.self] = newValue }
+  }
 }
 
 /// Presents the share sheet for a link over whatever is frontmost.

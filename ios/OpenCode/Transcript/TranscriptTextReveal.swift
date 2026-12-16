@@ -246,5 +246,12 @@ final class TranscriptTextReveal {
 }
 
 extension EnvironmentValues {
-  @Entry var transcriptTextReveal: TranscriptTextReveal?
+  private struct TranscriptTextRevealEnvironmentKey: EnvironmentKey {
+    static var defaultValue: TranscriptTextReveal? { nil }
+  }
+
+  var transcriptTextReveal: TranscriptTextReveal? {
+    get { self[TranscriptTextRevealEnvironmentKey.self] }
+    set { self[TranscriptTextRevealEnvironmentKey.self] = newValue }
+  }
 }

@@ -106,7 +106,14 @@ extension View {
 
 extension EnvironmentValues {
   /// The panel is its scrolling fallback: its parts show whole.
-  @Entry var requestPanelScrolls = false
+  private struct RequestPanelScrollsEnvironmentKey: EnvironmentKey {
+    static var defaultValue: Bool { false }
+  }
+
+  var requestPanelScrolls: Bool {
+    get { self[RequestPanelScrollsEnvironmentKey.self] }
+    set { self[RequestPanelScrollsEnvironmentKey.self] = newValue }
+  }
 }
 
 /// Where a request panel's footer is drawn (`RequestPanelFitTests` checks it
@@ -137,7 +144,7 @@ struct RequestPanelFallback<Column: View, Footer: View>: View {
           column
             .environment(\.requestPanelScrolls, true)
         }
-        .scrollBounceBehavior(.basedOnSize)
+        .scrollBounceBehaviorCompat(.basedOnSize)
         .accessibilityIdentifier("request-panel-scroll")
         // It takes what the footer leaves.
         .layoutPriority(-1)

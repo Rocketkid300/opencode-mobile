@@ -1,13 +1,31 @@
+import Foundation
 import Network
-import Synchronization
 import XCTest
+
+/// iOS 15/16 backport (audit 2026-12-16): stdlib `Synchronization.Mutex` is
+/// iOS 18+ and this target cannot see the app's CompatConcurrency shim, so
+/// the tune-socket state locks through NSLock, same shape as RuneKit's.
+private final class TuneSocketLockedValue<Value>: @unchecked Sendable {
+  private let lock = NSLock()
+  private var value: Value
+
+  init(_ value: Value) {
+    self.value = value
+  }
+
+  func withLock<Result>(_ body: (inout Value) -> Result) -> Result {
+    lock.lock()
+    defer { lock.unlock() }
+    return body(&value)
+  }
+}
 
 /// A real tune socket beside the app, without an external fixture server.
 final class InProcessTuneSocketServer: @unchecked Sendable {
   let code = "PGTEST"
   private let listener: NWListener
   private let queue = DispatchQueue(label: "ai.opencode.tests.tune-ws")
-  private let state = Mutex<(connections: [NWConnection], messages: [Data])>(([], []))
+  private let state = TuneSocketLockedValue<(connections: [NWConnection], messages: [Data])>(([], []))
 
   init() throws {
     let parameters = NWParameters(tls: nil)

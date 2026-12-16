@@ -1,6 +1,32 @@
 # iOS 15 backport CI — builds on GitHub's macOS runners (upstream uses Xcode
 # Cloud; this workflow is the backport's own build/test/packaging loop).
 #
+# Audit 2026-12-16 (why this file changed shape):
+#   - Every previous run failed before a single compile: "The job was not
+#     acquired by Runner of type hosted" after ~15 min. macos-15 /
+#     macos-15-intel never acquired in that window, and macos-15 images
+#     cannot satisfy this build anyway: they carry Xcode 16.x at most, but
+#     the source needs the Xcode 26 SDK (CompatGlass references
+#     `Glass.regular` / `GlassEffectContainer` guarded only by
+#     `#if compiler(>=6.2)`; `sudo xcode-select ... || true` used to mask
+#     the missing Xcode_26.0.app and silently fall back to Xcode 16).
+#   - macos-26-intel (GA Feb 2026) has Xcode 26.x, but Project.swift sets
+#     EXCLUDED_ARCHS x86_64 for the simulator SDK in Debug, so unit tests
+#     cannot run on an Intel host. macos-26 (Apple Silicon, Xcode 26.x GA
+#     Feb 2026) is therefore the only hosted runner that can both compile
+#     this source and run its simulator tests.
+#   - `scripts/test-tier.sh` hard-requires SIM_UDID/SIM_DD (it is designed
+#     for mac-sim-lease/hivemind). The test step below boots an available
+#     simulator and exports both, instead of letting the script die with
+#     "run inside mac-sim-lease or hivemind run".
+#   - Simulator destinations are `generic/platform=iOS Simulator` for the
+#     compile-only leg (the old `name=iPhone 16` destination does not exist
+#     on Xcode 26 images, which ship iPhone 17-era runtimes) and a
+#     dynamically booted device for tests. Never pass
+#     IPHONEOS_DEPLOYMENT_TARGET to xcodebuild (ios/AGENTS.md: it breaks
+#     swift-perception); the floor comes from Project.swift via Keel.
+#   - xcbeautify is not assumed present on the runner image.
+#
 # Verified commands (from the repository, not invented):
 #   - Project generation:  ios/scripts/ensure-project.sh   (Keel; bootstraps
 #     Vendor/Keel, ~1.5 s once, then ~2 ms when clean)
@@ -12,15 +38,8 @@
 #         CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO
 #     (verbatim from scripts/app-store-check.sh; reuse here for the .app
 #     artifact that the TrollStore IPA packages)
-#   - Unit tests: scripts/test-tier.sh <tier> (tiers from TestPlans/tiers.json;
-#     smoke/full/area-*)
-#   - Version stamping: scripts/version.sh
-#
-# Xcode requirement: the iOS 26-era source needs a recent Xcode for its Swift
-# 6.2 syntax; on the runner pick a version image that has Xcode 26.x
-# (maximumpackage suffix per GitHub's macos-15 images) and, for the iOS 15
-# simulator leg, install the iOS 15.5 simulator runtime manually if available
-# (see the 'ios15-sim' job notes — GitHub-hosted images no longer ship it).
+#   - Unit tests: scripts/test-tier.sh <tier> with SIM_UDID/SIM_DD exported
+#     (tiers from TestPlans/README.md; smoke/full/area-*)
 
 name: ios15-backport-ci
 
@@ -44,48 +63,64 @@ env:
 
 jobs:
   build-simulator:
-    name: Build (iOS Simulator)
-    # macos-15 is arm64 and has repeatedly failed before runner acquisition
-    # under the current regional capacity constraint. Intel has the same Xcode
-    # toolchain and a separate public hosted capacity pool.
-    runs-on: macos-15-intel
-    timeout-minutes: 60
+    name: Build (iOS Simulator) + unit tests
+    runs-on: macos-26
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
 
-      - name: Select Xcode
+      - name: Select Xcode 26 (hard fail if absent)
         run: |
           ls /Applications | grep -i xcode || true
-          # Adjust to the newest image Xcode; the source uses Swift 6 features
-          # (default main-actor isolation, approachable concurrency).
-          sudo xcode-select -s /Applications/Xcode_26.0.app || true
+          app=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          test -n "$app" || { echo "no Xcode 26.x on this runner; refusing to fall back to an older SDK"; exit 1; }
+          sudo xcode-select -s "$app"
           xcodebuild -version
+          swift --version
+          xcrun simctl list runtimes | grep -i ios || true
 
       - name: Generate project
         working-directory: ios
         run: scripts/ensure-project.sh
 
-      - name: Build (Debug, simulator)
+      - name: Build (Debug, generic simulator)
         working-directory: ios
         run: |
+          set -o pipefail
           xcodebuild build \
             -project OpenCode.xcodeproj \
             -scheme OpenCode \
-            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath .build/ios15-ci \
             -skipMacroValidation -skipPackagePluginValidation \
             COMPILER_INDEX_STORE_ENABLE=NO \
-            2>&1 | tee .build/build-sim.log | xcbeautify || {
-              grep -E 'error:' .build/build-sim.log | sort -u | head -50; exit 1; }
+            2>&1 | tee .build/build-sim.log || {
+              grep -E 'error:' .build/build-sim.log | sort -u | head -80; exit 1; }
 
-      - name: Unit tests (smoke tier)
+      - name: Boot simulator + unit tests (smoke tier)
         working-directory: ios
         run: |
-          # test-tier.sh drives the tier's xcodebuild test invocation; verified
-          # from TestPlans/README.md. Start with smoke; full tier in a
-          # scheduled job.
+          set -euo pipefail
+          # test-tier.sh requires SIM_UDID/SIM_DD (mac-sim-lease contract).
+          # Pick the first available iPhone runtime device on this image.
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)
+          for rt, devs in d.get("devices", {}).items():
+              if "iOS" not in rt: continue
+              for dev in devs:
+                  if dev.get("isAvailable") and "iPhone" in dev.get("name",""):
+                      print(dev["udid"]); sys.exit(0)
+          sys.exit(1)')
+          test -n "$udid" || { echo "no available iPhone simulator on this image"; xcrun simctl list devices available; exit 1; }
+          echo "SIM_UDID=$udid"
+          xcrun simctl boot "$udid" || true
+          xcrun simctl bootstatus "$udid" -b
+          export SIM_UDID="$udid"
+          export SIM_DD="$PWD/.build/ios15-ci-dd"
+          mkdir -p "$SIM_DD"
           scripts/test-tier.sh smoke
 
       - name: Upload build log
@@ -97,7 +132,7 @@ jobs:
 
   build-device-ipa:
     name: Build unsigned .app for TrollStore IPA (generic iOS device)
-    runs-on: macos-15-intel
+    runs-on: macos-26
     timeout-minutes: 60
     needs: build-simulator
     steps:
@@ -105,9 +140,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Select Xcode
+      - name: Select Xcode 26 (hard fail if absent)
         run: |
-          sudo xcode-select -s /Applications/Xcode_26.0.app || true
+          app=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          test -n "$app" || { echo "no Xcode 26.x on this runner"; exit 1; }
+          sudo xcode-select -s "$app"
           xcodebuild -version
 
       - name: Generate project
@@ -117,6 +154,7 @@ jobs:
       - name: Build Release for generic iOS device (unsigned)
         working-directory: ios
         run: |
+          set -o pipefail
           # Same invocation as scripts/app-store-check.sh's build step.
           dd=$PWD/.build/ios15-device
           APP_STORE=1 xcodebuild build \
@@ -127,8 +165,8 @@ jobs:
             -derivedDataPath "$dd" \
             -skipMacroValidation -skipPackagePluginValidation \
             CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO \
-            </dev/null 2>&1 | tee .build/device-build.log | xcbeautify || {
-              grep -E 'error:|\*\* BUILD FAILED' .build/device-build.log | sort -u | head -50; exit 1; }
+            </dev/null 2>&1 | tee .build/device-build.log || {
+              grep -E 'error:|\*\* BUILD FAILED' .build/device-build.log | sort -u | head -80; exit 1; }
 
       - name: Package IPA (Payload zip, TrollStore-compatible)
         working-directory: ios
@@ -165,7 +203,7 @@ jobs:
   # Smoke artifact sanity only — real device interaction runs from Arch via
   # scripts/ios15-deploy (OpenSSH + TrollStore), outside CI.
   verify-artifact:
-    runs-on: macos-15-intel
+    runs-on: macos-26
     needs: build-device-ipa
     steps:
       - uses: actions/download-artifact@9586c22538a4b4c0464af5ae51bc4d8bc6d8a2ee

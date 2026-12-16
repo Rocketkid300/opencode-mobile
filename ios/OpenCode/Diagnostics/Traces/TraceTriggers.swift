@@ -196,7 +196,7 @@ struct ProblemReportSheet: View {
       .padding(.bottom, 24)
       .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { contentHeight = max(260, $0) }
     }
-    .scrollBounceBehavior(.basedOnSize)
+    .scrollBounceBehaviorCompat(.basedOnSize)
     .modifier(SheetGlassBackground())
     .accessibilityIdentifier("problem-report-sheet")
     .screenName("Report a Problem")
@@ -445,7 +445,7 @@ struct TeamFeedbackSheet: View {
       .padding(.bottom, 24)
       .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { contentHeight = max(380, $0) }
     }
-    .scrollBounceBehavior(.basedOnSize)
+    .scrollBounceBehaviorCompat(.basedOnSize)
     .modifier(SheetGlassBackground())
     .accessibilityIdentifier("team-feedback-sheet")
     .screenName(isTutorial ? "Team Feedback Tutorial" : "Join Team Feedback")

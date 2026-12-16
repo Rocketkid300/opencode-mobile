@@ -23,7 +23,14 @@ final class TranscriptTimelineGate {
 }
 
 extension EnvironmentValues {
-  @Entry var transcriptTimelineGate: TranscriptTimelineGate? = nil
+  private struct TranscriptTimelineGateEnvironmentKey: EnvironmentKey {
+    static var defaultValue: TranscriptTimelineGate? { nil }
+  }
+
+  var transcriptTimelineGate: TranscriptTimelineGate? {
+    get { self[TranscriptTimelineGateEnvironmentKey.self] }
+    set { self[TranscriptTimelineGateEnvironmentKey.self] = newValue }
+  }
 }
 
 extension TranscriptListViewController {

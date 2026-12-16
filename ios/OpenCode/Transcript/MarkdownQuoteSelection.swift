@@ -10,7 +10,14 @@ struct QuoteTextHandler: Equatable {
 }
 
 extension EnvironmentValues {
-  @Entry var quoteText: QuoteTextHandler?
+  private struct QuoteTextEnvironmentKey: EnvironmentKey {
+    static var defaultValue: QuoteTextHandler? { nil }
+  }
+
+  var quoteText: QuoteTextHandler? {
+    get { self[QuoteTextEnvironmentKey.self] }
+    set { self[QuoteTextEnvironmentKey.self] = newValue }
+  }
 }
 
 extension View {

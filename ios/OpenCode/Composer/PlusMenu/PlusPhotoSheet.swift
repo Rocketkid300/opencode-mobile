@@ -643,9 +643,9 @@ struct PlusPhotoSheetContent: View {
           // be rubber banding”).
           .offset(y: holdsOverscroll && scrollOffset < 0 ? scrollOffset : 0)
         }
-        .contentMargins(.bottom, PlusPhotoSheetFoot.height + PlusPhotoSheetFoot.inset * 2, for: .scrollContent)
+        .contentMarginsCompat(.bottom, PlusPhotoSheetFoot.height + PlusPhotoSheetFoot.inset * 2)
         .scrollIndicators(.hidden)
-        .scrollBounceBehavior(.always, axes: .vertical)
+        .scrollBounceBehaviorCompat(.always, axes: .vertical)
         .scrollDisabled(!isExpanded)
         .modifier(ScrollOffsetWatcher(offset: $scrollOffset, onOffset: { offset in
           if holdsOverscroll, offset >= 0, collapseBaseline == nil { holdsOverscroll = false }

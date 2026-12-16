@@ -115,7 +115,7 @@ struct VoiceProviderDetailPage: View {
         }
       }
     }
-    .contentMargins(.top, 8, for: .scrollContent)
+    .contentMarginsCompat(.top, 8)
     .navigationTitle("Voice Provider")
     .navigationBarTitleDisplayMode(.inline)
     .screenName("Settings › Voice › Voice Provider")
@@ -192,7 +192,7 @@ struct VoiceProviderAccountPage: View {
         }
       }
     }
-    .contentMargins(.top, 8, for: .scrollContent)
+    .contentMarginsCompat(.top, 8)
     .navigationTitle("Your Account")
     .navigationBarTitleDisplayMode(.inline)
     .screenName("Settings › Voice › Your OpenAI Account")

@@ -124,6 +124,7 @@ private struct CompatPush<Destination: View>: View {
     if let destination {
       NavigationLink(destination: { destination }, isActive: $isActive) { EmptyView() }
         .hidden()
+        .accessibilityHidden(true)
     } else {
       Color.clear.frame(width: 0, height: 0)
     }

@@ -67,9 +67,9 @@ struct QueuedMessagesSheet: View {
       .listStyle(.plain)
       .scrollContentBackground(.hidden)
       .environment(\.defaultMinListRowHeight, 0)
-      .contentMargins(.top, Self.listTop, for: .scrollContent)
-      .contentMargins(.bottom, Self.listBottom, for: .scrollContent)
-      .scrollBounceBehavior(.basedOnSize)
+      .contentMarginsCompat(.top, Self.listTop)
+      .contentMarginsCompat(.bottom, Self.listBottom)
+      .scrollBounceBehaviorCompat(.basedOnSize)
       .animation(Motion.layout.animation(reduceMotion: reducedMotion), value: messages.map(\.id))
       .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { chrome = $0 }
       .accessibilityIdentifier("queued-message-list")

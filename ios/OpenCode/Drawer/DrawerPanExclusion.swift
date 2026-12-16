@@ -75,7 +75,14 @@ extension DrawerPanExclusionSpace {
 }
 
 extension EnvironmentValues {
-  @Entry var drawerPanExclusionSpace: DrawerPanExclusionSpace?
+  private struct DrawerPanExclusionSpaceEnvironmentKey: EnvironmentKey {
+    static var defaultValue: DrawerPanExclusionSpace? { nil }
+  }
+
+  var drawerPanExclusionSpace: DrawerPanExclusionSpace? {
+    get { self[DrawerPanExclusionSpaceEnvironmentKey.self] }
+    set { self[DrawerPanExclusionSpaceEnvironmentKey.self] = newValue }
+  }
 }
 
 extension View {

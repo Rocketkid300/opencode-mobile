@@ -5,15 +5,21 @@ let package = Package(
   name: "ScrawlKit",
   // macOS only so `swift test` can run the platform-independent parts (the outbox) on a Mac;
   // everything UIKit is `#if os(iOS)`.
-  platforms: [.iOS(.v18), .macOS(.v15)],
+  platforms: [.iOS(.v15), .macOS(.v15)],
   products: [
     .library(name: "ScrawlKit", targets: ["ScrawlKit"]),
+  ],
+  dependencies: [
+    .package(url: "https://github.com/pointfreeco/swift-perception", exact: "2.0.12"),
   ],
   targets: [
     .target(name: "ScrawlAudioException", path: "Sources/ScrawlAudioException"),
     .target(
       name: "ScrawlKit",
-      dependencies: ["ScrawlAudioException"],
+      dependencies: [
+        "ScrawlAudioException",
+        .product(name: "Perception", package: "swift-perception"),
+      ],
       path: "Sources/ScrawlKit",
       resources: [.copy("PrivacyInfo.xcprivacy")],
       swiftSettings: [.swiftLanguageMode(.v5)]

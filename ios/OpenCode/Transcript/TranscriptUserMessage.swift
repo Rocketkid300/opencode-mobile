@@ -979,5 +979,12 @@ struct SmallGlyphLabelStyle: LabelStyle {
 
 extension EnvironmentValues {
   /// See `TranscriptUserMessageView.morphs`.
-  @Entry var promotionMorph = false
+  private struct PromotionMorphEnvironmentKey: EnvironmentKey {
+    static var defaultValue: Bool { false }
+  }
+
+  var promotionMorph: Bool {
+    get { self[PromotionMorphEnvironmentKey.self] }
+    set { self[PromotionMorphEnvironmentKey.self] = newValue }
+  }
 }

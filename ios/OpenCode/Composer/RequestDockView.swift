@@ -821,7 +821,7 @@ private struct FadingScroll<Content: View>: View {
           withTransaction(transaction) { height = measured }
         }
     }
-    .scrollBounceBehavior(.basedOnSize)
+    .scrollBounceBehaviorCompat(.basedOnSize)
     .scrollIndicators(.hidden)
     .modifier(EdgesWatcher(height: height, cap: cap, edges: $edges))
     .mask {

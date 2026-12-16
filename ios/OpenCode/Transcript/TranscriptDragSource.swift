@@ -13,7 +13,14 @@ nonisolated struct TranscriptDragContext: Equatable, Sendable {
 }
 
 extension EnvironmentValues {
-  @Entry var transcriptDragContext = TranscriptDragContext()
+  private struct TranscriptDragContextEnvironmentKey: EnvironmentKey {
+    static var defaultValue: TranscriptDragContext { TranscriptDragContext() }
+  }
+
+  var transcriptDragContext: TranscriptDragContext {
+    get { self[TranscriptDragContextEnvironmentKey.self] }
+    set { self[TranscriptDragContextEnvironmentKey.self] = newValue }
+  }
 }
 
 /// Visual framing used when capturing a lifted drag preview.

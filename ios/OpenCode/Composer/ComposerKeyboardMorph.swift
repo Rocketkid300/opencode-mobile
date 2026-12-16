@@ -92,7 +92,14 @@ struct ComposerKeyboardPose {
 }
 
 extension EnvironmentValues {
-  @Entry var composerKeyboardPose = ComposerKeyboardPose()
+  private struct ComposerKeyboardPoseEnvironmentKey: EnvironmentKey {
+    static var defaultValue: ComposerKeyboardPose { ComposerKeyboardPose() }
+  }
+
+  var composerKeyboardPose: ComposerKeyboardPose {
+    get { self[ComposerKeyboardPoseEnvironmentKey.self] }
+    set { self[ComposerKeyboardPoseEnvironmentKey.self] = newValue }
+  }
 }
 
 /// Observation stays on these tiny layout/effect nodes. Rebuilding the session's

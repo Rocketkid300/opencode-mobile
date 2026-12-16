@@ -9,7 +9,6 @@ struct ShellOutputView: View {
   @Bindable var store: StoreOf<ShellOutputFeature>
   @Environment(\.dismiss) private var dismiss
   @Environment(\.scenePhase) private var scenePhase
-  @Environment(\.accessibilityReduceMotion) private var reducedMotion
   @State private var isFollowing = true
   @State private var jumpRequest = 0
   @State private var didCopy = false

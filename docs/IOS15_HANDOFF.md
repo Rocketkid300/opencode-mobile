@@ -1,5 +1,19 @@
 # Handoff — iOS 15 Backport (for the coding agent with filesystem/terminal access)
 
+> **Status 2026-12-16 (OpenCode continuation):** the DeepAI session's work
+> below is done through the glass/perception/manual-gating stages and pushed
+> to the fork. A full audit (`docs/IOS15_AUDIT_2026-12-16.md`) found that no
+> CI run ever acquired a runner (zero compiles to date), that the old CI
+> could not have worked (Xcode 16 images, missing SIM env, dead simulator
+> destination), that the three extensions were missing the Mutex shim, and
+> that `@Entry` (45 sites), scrollBounceBehavior, contentMargins, zoom
+> transitions, `Animation.smooth` and the two-parameter `onGeometryChange`
+> were unshimmed. All fixed source-side; `correct-check.py` is green again.
+> The floor is now 16.1 (ActivityKit). **Next action: watch the first real
+> CI build on macos-26 and triage its diagnostics; Stage 2 (15.0 floor +
+> clock rewrite + NavigationStack/Live-Activity gating) follows the
+> Stage-1 compile baseline.** The execution order below is historical.
+
 Branch: `ios15-backport` (local, on top of upstream `dev` @ `4ff42cd`).
 This session had no macOS/Xcode and no push credentials; everything below is
 source-verified and prepared, nothing here has compiled yet.

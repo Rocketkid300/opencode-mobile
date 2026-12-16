@@ -314,9 +314,23 @@ final class AgentImageRowGrowth {
 
 extension EnvironmentValues {
   /// The row's `AgentImageRowGrowth`, from the list (Image Previews only).
-  @Entry var agentImageRowGrowth: AgentImageRowGrowth?
+  private struct AgentImageRowGrowthEnvironmentKey: EnvironmentKey {
+    static var defaultValue: AgentImageRowGrowth? { nil }
+  }
+
+  var agentImageRowGrowth: AgentImageRowGrowth? {
+    get { self[AgentImageRowGrowthEnvironmentKey.self] }
+    set { self[AgentImageRowGrowthEnvironmentKey.self] = newValue }
+  }
   /// The block a gallery is in, so it can report its growth.
-  @Entry var agentImageBlock: Int?
+  private struct AgentImageBlockEnvironmentKey: EnvironmentKey {
+    static var defaultValue: Int? { nil }
+  }
+
+  var agentImageBlock: Int? {
+    get { self[AgentImageBlockEnvironmentKey.self] }
+    set { self[AgentImageBlockEnvironmentKey.self] = newValue }
+  }
 }
 
 /// Holds a preview's read while it's on screen. Lives behind the preview,

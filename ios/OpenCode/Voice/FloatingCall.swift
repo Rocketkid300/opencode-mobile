@@ -1003,7 +1003,7 @@ struct FloatingCallControl: View {
         .opacity(isPlaceholder || !isEnabled ? 0.35 : 1)
         // Mute turning on, or every control dimming as the call ends, eases
         // rather than flipping.
-        .contentTransition()
+        .contentTransition(.opacity)
         .animation(Motion.swap.animation(reduceMotion: reduceMotion), value: isOn)
         .animation(Motion.swap.animation(reduceMotion: reduceMotion), value: isEnabled)
     }

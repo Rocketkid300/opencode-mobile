@@ -183,15 +183,43 @@ nonisolated enum AgentImageSegment: Equatable, Sendable {
 
 extension EnvironmentValues {
   /// The gap above a gallery, which it keeps only while it shows something.
-  @Entry var agentImageGap: CGFloat?
+  private struct AgentImageGapEnvironmentKey: EnvironmentKey {
+    static var defaultValue: CGFloat? { nil }
+  }
+
+  var agentImageGap: CGFloat? {
+    get { self[AgentImageGapEnvironmentKey.self] }
+    set { self[AgentImageGapEnvironmentKey.self] = newValue }
+  }
   /// The gallery's block ends a reply still streaming, so more images may
   /// be named in it: its bento gathers them a moment before deciding.
-  @Entry var agentImageGathering = false
+  private struct AgentImageGatheringEnvironmentKey: EnvironmentKey {
+    static var defaultValue: Bool { false }
+  }
+
+  var agentImageGathering: Bool {
+    get { self[AgentImageGatheringEnvironmentKey.self] }
+    set { self[AgentImageGatheringEnvironmentKey.self] = newValue }
+  }
   /// Every image a reply names, in order, so full screen swipes through them.
-  @Entry var agentImageSiblings: [AgentFileReference] = []
+  private struct AgentImageSiblingsEnvironmentKey: EnvironmentKey {
+    static var defaultValue: [AgentFileReference] { [] }
+  }
+
+  var agentImageSiblings: [AgentFileReference] {
+    get { self[AgentImageSiblingsEnvironmentKey.self] }
+    set { self[AgentImageSiblingsEnvironmentKey.self] = newValue }
+  }
   /// The place these blocks are shown (a reply's item): each new place an
   /// image is named rechecks it, and its full-screen flight starts there.
-  @Entry var agentImageOccurrence = "blocks"
+  private struct AgentImageOccurrenceEnvironmentKey: EnvironmentKey {
+    static var defaultValue: String { "blocks" }
+  }
+
+  var agentImageOccurrence: String {
+    get { self[AgentImageOccurrenceEnvironmentKey.self] }
+    set { self[AgentImageOccurrenceEnvironmentKey.self] = newValue }
+  }
 }
 
 struct AgentImageGallery: View {

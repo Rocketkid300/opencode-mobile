@@ -604,7 +604,7 @@ private struct ShareItemsPreview: View {
         .padding(.vertical, 12)
         .frame(minHeight: proxy.size.height)
       }
-      .scrollBounceBehavior(.basedOnSize)
+      .scrollBounceBehaviorCompat(.basedOnSize)
     }
   }
 

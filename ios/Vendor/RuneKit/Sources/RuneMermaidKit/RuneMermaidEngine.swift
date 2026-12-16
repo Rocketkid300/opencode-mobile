@@ -2,7 +2,6 @@ import CoreGraphics
 import CoreText
 import Foundation
 import RuneBridge
-import Synchronization
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -230,6 +229,21 @@ private let coreTextMeasureCallback: RuneMermaidMeasureFn = { _, utf8Ptr, utf8Le
     outHeight?.pointee = Float(size.height)
 }
 
+private final class RuneLockedValue<Value>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var value: Value
+
+    init(_ value: Value) {
+        self.value = value
+    }
+
+    func withLock<Result>(_ body: (inout Value) -> Result) -> Result {
+        lock.lock()
+        defer { lock.unlock() }
+        return body(&value)
+    }
+}
+
 private enum CoreTextMeasurer {
     private struct FontKey: Hashable, Sendable {
         let sizeTenths: Int
@@ -241,7 +255,7 @@ private enum CoreTextMeasurer {
         let font: CTFont
     }
 
-    private static let fontCache = Mutex<[FontKey: SendableFont]>([:])
+    private static let fontCache = RuneLockedValue<[FontKey: SendableFont]>([:])
 
     static func measure(
         text: String,

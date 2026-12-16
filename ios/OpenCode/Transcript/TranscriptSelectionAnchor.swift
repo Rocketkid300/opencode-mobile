@@ -27,8 +27,22 @@ final class TranscriptSelectionArming {
 }
 
 extension EnvironmentValues {
-  @Entry var transcriptSelectionBlock: TranscriptSelectionBlockScope?
-  @Entry var transcriptSelectionArming: TranscriptSelectionArming? = nil
+  private struct TranscriptSelectionBlockEnvironmentKey: EnvironmentKey {
+    static var defaultValue: TranscriptSelectionBlockScope? { nil }
+  }
+
+  var transcriptSelectionBlock: TranscriptSelectionBlockScope? {
+    get { self[TranscriptSelectionBlockEnvironmentKey.self] }
+    set { self[TranscriptSelectionBlockEnvironmentKey.self] = newValue }
+  }
+  private struct TranscriptSelectionArmingEnvironmentKey: EnvironmentKey {
+    static var defaultValue: TranscriptSelectionArming? { nil }
+  }
+
+  var transcriptSelectionArming: TranscriptSelectionArming? {
+    get { self[TranscriptSelectionArmingEnvironmentKey.self] }
+    set { self[TranscriptSelectionArmingEnvironmentKey.self] = newValue }
+  }
 }
 
 extension View {

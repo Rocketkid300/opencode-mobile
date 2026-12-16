@@ -35,11 +35,23 @@ extension Animation {
     bounce: Double = 0,
     blendDuration: TimeInterval = 0
   ) -> Animation {
+    // motion-allow: raw-spring -- this shadow IS the pre-17 implementation of spring(duration:bounce:); response/dampingFraction is its only formulation
     .spring(
       response: duration,
       dampingFraction: max(0.15, min(1, 1 - bounce)),
       blendDuration: blendDuration
     )
+  }
+
+  /// iOS 17's perceptual `.smooth(duration:)` shadowed the same way as
+  /// `spring(duration:bounce:)` above (module-local declaration wins on a
+  /// sub-17 target). Smooth is the default perceptual curve, so an ease-in-out
+  /// of the same duration is the faithful pre-17 approximation; there are no
+  /// `.bouncy`/`.snappy` call sites to shadow. Audit 2026-12-16: 1 app site
+  /// (SessionView+ComposerControls) + 1 test site.
+  static func smooth(duration: TimeInterval = 0.35, extraBounce: Double = 0) -> Animation {
+    // motion-allow: bare-system-curve -- this shadow IS the pre-17 implementation of smooth(duration:); easeInOut is its resting curve
+    .easeInOut(duration: duration)
   }
 }
 
@@ -118,4 +130,89 @@ extension View {
       self.safeAreaInset(edge: edge_, spacing: spacing, content: content)
     }
   }
+}
+
+// MARK: - Audit 2026-12-16 additions (surfaces the first census missed)
+
+/// Two-parameter `onGeometryChange` (old/new values) is iOS 18+; the
+/// one-parameter form is back-deployed to iOS 16 and the ~63 one-parameter
+/// call sites stay native at the Stage-1 floor. This shim layers old-value
+/// tracking on the native one-parameter form via `@State`. Only 2 call sites
+/// use the two-parameter form (AttachmentPicker's anchor sampler,
+/// SessionView+PhotoSheet's detent tracker); both were renamed to
+/// `onGeometryChangeCompat`. The first observed value sets the baseline
+/// without firing, matching the native "fire only on change" contract.
+private struct OnGeometryChangeCompatModifier<Value: Equatable>: ViewModifier {
+  var transform: (GeometryProxy) -> Value
+  var action: (Value, Value) -> Void
+
+  @State private var previous: Value?
+
+  func body(content: Content) -> some View {
+    content.onGeometryChange(for: Value.self) { transform($0) } action: { newValue in
+      if let previous, previous != newValue {
+        action(previous, newValue)
+      }
+      previous = newValue
+    }
+  }
+}
+
+extension View {
+  public func onGeometryChangeCompat<Value: Equatable>(
+    for type: Value.Type = Value.self,
+    _ transform: @escaping (GeometryProxy) -> Value,
+    action: @escaping (_ oldValue: Value, _ newValue: Value) -> Void
+  ) -> some View {
+    modifier(OnGeometryChangeCompatModifier(transform: transform, action: action))
+  }
+
+  /// Replaces `.scrollBounceBehavior(_:axes:)` (iOS 16.4+). Below 16.4 the
+  /// system default bounce applies (no pre-16.4 equivalent exists).
+  @ViewBuilder
+  public func scrollBounceBehaviorCompat(
+    _ behavior: CompatScrollBounceBehavior,
+    axes: Axis.Set = .vertical
+  ) -> some View {
+    if #available(iOS 16.4, *) {
+      let native: ScrollBounceBehavior = behavior == .basedOnSize ? .basedOnSize : .always
+      self.scrollBounceBehavior(native, axes: axes)
+    } else {
+      self
+    }
+  }
+
+  /// Replaces `.contentMargins(_:_:for:)` (iOS 17+, `.scrollContent`
+  /// placement). Pre-17 approximation: plain padding on the container.
+  /// For `.top` on a List/Form this reads the same; for `.bottom` on a
+  /// ScrollView (PlusPhotoSheet) it does not add scrollable inset and the
+  /// footer-clearance needs a device visual check at Stage 2.
+  @ViewBuilder
+  public func contentMarginsCompat(_ edges: Edge.Set, _ length: CGFloat?) -> some View {
+    if #available(iOS 17.0, *) {
+      self.contentMargins(edges, length, for: .scrollContent)
+    } else if let length {
+      self.padding(edges, length)
+    } else {
+      self
+    }
+  }
+
+  /// Replaces `.matchedTransitionSource(id:in:)` (iOS 18+ zoom transitions).
+  /// No pre-18 equivalent; identity. The matching `.navigationTransition`
+  /// call sites were deleted (2 sites) rather than shimmed, since a zoom
+  /// transition type cannot be expressed pre-18.
+  public func matchedTransitionSourceCompat<ID: Hashable>(
+    id: ID,
+    in namespace: Namespace.ID
+  ) -> some View {
+    self
+  }
+}
+
+/// Mirror of the iOS 16.4 `ScrollBounceBehavior` values the app uses, so
+/// call sites keep their `.basedOnSize` / `.always` spelling.
+public enum CompatScrollBounceBehavior {
+  case basedOnSize
+  case always
 }

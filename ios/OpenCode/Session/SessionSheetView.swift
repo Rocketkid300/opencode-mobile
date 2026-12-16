@@ -90,7 +90,7 @@ private struct SessionSheetContent: View {
       .padding(.bottom, 24)
       .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { contentHeight = $0 }
     }
-    .scrollBounceBehavior(.basedOnSize)
+    .scrollBounceBehaviorCompat(.basedOnSize)
     .modifier(SheetGlassBackground())
     .accessibilityIdentifier("session-sheet")
     // Inside the sheet's root, not around it: wrapping the scoped content
@@ -521,7 +521,6 @@ private struct SessionSheetTile: View {
   var inFlight = false
   /// Another action is running.
   var dimmed = false
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @ScaledMetric(relativeTo: .caption) private var iconSize: CGFloat = 22
 
   var body: some View {

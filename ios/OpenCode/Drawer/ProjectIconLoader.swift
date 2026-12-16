@@ -419,5 +419,12 @@ extension DependencyValues {
 }
 
 extension EnvironmentValues {
-  @Entry var projectIconClient: ProjectIconClient = .liveValue
+  private struct ProjectIconClientEnvironmentKey: EnvironmentKey {
+    static var defaultValue: ProjectIconClient { .liveValue }
+  }
+
+  var projectIconClient: ProjectIconClient {
+    get { self[ProjectIconClientEnvironmentKey.self] }
+    set { self[ProjectIconClientEnvironmentKey.self] = newValue }
+  }
 }

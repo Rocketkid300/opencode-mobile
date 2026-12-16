@@ -358,7 +358,14 @@ struct InlineLinkPresentation {
 
 extension EnvironmentValues {
   /// The transcript row's list identity, which `LinkPreviewStore` reloads.
-  @Entry var linkPreviewRow: String?
+  private struct LinkPreviewRowEnvironmentKey: EnvironmentKey {
+    static var defaultValue: String? { nil }
+  }
+
+  var linkPreviewRow: String? {
+    get { self[LinkPreviewRowEnvironmentKey.self] }
+    set { self[LinkPreviewRowEnvironmentKey.self] = newValue }
+  }
 }
 
 extension View {

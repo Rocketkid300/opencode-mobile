@@ -135,7 +135,14 @@ nonisolated struct RollingNumberStyle: Hashable, Sendable {
 extension EnvironmentValues {
   /// Marks an invisible layout-measurement copy (such as `BackgroundWorkCapsuleSpace`)
   /// so it sizes to the final string without running a duplicate `TimelineView` or shader.
-  @Entry var isRollingNumberSizingOnly = false
+  private struct IsRollingNumberSizingOnlyEnvironmentKey: EnvironmentKey {
+    static var defaultValue: Bool { false }
+  }
+
+  var isRollingNumberSizingOnly: Bool {
+    get { self[IsRollingNumberSizingOnlyEnvironmentKey.self] }
+    set { self[IsRollingNumberSizingOnlyEnvironmentKey.self] = newValue }
+  }
 }
 
 /// A number whose digits roll on independent per-place critically damped springs with

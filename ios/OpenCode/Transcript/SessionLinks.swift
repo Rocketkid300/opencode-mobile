@@ -271,7 +271,14 @@ struct SessionLinkContext: Equatable {
 }
 
 extension EnvironmentValues {
-  @Entry var sessionLinks = SessionLinkContext()
+  private struct SessionLinksEnvironmentKey: EnvironmentKey {
+    static var defaultValue: SessionLinkContext { SessionLinkContext() }
+  }
+
+  var sessionLinks: SessionLinkContext {
+    get { self[SessionLinksEnvironmentKey.self] }
+    set { self[SessionLinksEnvironmentKey.self] = newValue }
+  }
 }
 
 extension View {

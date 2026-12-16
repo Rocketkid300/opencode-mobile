@@ -1,5 +1,6 @@
 #if os(iOS)
   import Combine
+  import Perception
   import QuartzCore
   import SwiftUI
   import UIKit
@@ -493,7 +494,7 @@
   /// (the far edge leads a pour), staggered per-row springs, velocity kicks (shake, throw), and
   /// stretch that follows a drag's speed.
   @MainActor
-  @Observable
+  @Perceptible
   final class LiquidStrip {
     typealias Phase = ScrawlStrip.Mode.Phase
 
@@ -554,13 +555,13 @@
     private(set) var isDrawing = false
     /// How much of the upload has gone out, while sending.
     private(set) var sendProgress: Double?
-    @ObservationIgnored private var sendStalled = false
+    @PerceptionIgnored private var sendStalled = false
 
-    @ObservationIgnored var side = StripSide.trailing {
+    @PerceptionIgnored var side = StripSide.trailing {
       didSet { if side != oldValue { wake() } }
     }
 
-    @ObservationIgnored var reduceMotion = false
+    @PerceptionIgnored var reduceMotion = false
 
     private enum Key: Int, CaseIterable {
       case alpha, slide, scale, top, bottom, squashX, squashY, throwX, throwY, shake
@@ -607,7 +608,7 @@
       let done: ((LiquidStrip) -> Void)?
     }
 
-    @ObservationIgnored private var values: [Value] = Key.allCases.map { key in
+    @PerceptionIgnored private var values: [Value] = Key.allCases.map { key in
       switch key {
       case .slide: Value(16)
       case .scale, .squashX, .squashY, .throwX, .throwY, .iconScale: Value(1)
@@ -619,24 +620,24 @@
       }
     }
 
-    @ObservationIgnored private var phase: Phase?
-    @ObservationIgnored private var clock = 0.0
-    @ObservationIgnored private var timers: [Timer] = []
-    @ObservationIgnored private var fade: Fade?
-    @ObservationIgnored private var fadeLevel = 1.0
-    @ObservationIgnored private var instant = false
-    @ObservationIgnored private var exiting = false
-    @ObservationIgnored private var holding = false
+    @PerceptionIgnored private var phase: Phase?
+    @PerceptionIgnored private var clock = 0.0
+    @PerceptionIgnored private var timers: [Timer] = []
+    @PerceptionIgnored private var fade: Fade?
+    @PerceptionIgnored private var fadeLevel = 1.0
+    @PerceptionIgnored private var instant = false
+    @PerceptionIgnored private var exiting = false
+    @PerceptionIgnored private var holding = false
     /// Where the controls gather from or into, relative to the strip's centre.
-    @ObservationIgnored private var gatherY = 0.0
-    @ObservationIgnored private var bubbleActive = false
-    @ObservationIgnored private var notice: ScrawlStrip.Notice?
-    @ObservationIgnored private var bubbleY = 0.0
-    @ObservationIgnored private var measured: (bubble: Bubble, size: CGSize)?
-    @ObservationIgnored private var restPoint: CGPoint?
-    @ObservationIgnored private var held = false
-    @ObservationIgnored private var link: CADisplayLink?
-    @ObservationIgnored private var lastTimestamp: CFTimeInterval?
+    @PerceptionIgnored private var gatherY = 0.0
+    @PerceptionIgnored private var bubbleActive = false
+    @PerceptionIgnored private var notice: ScrawlStrip.Notice?
+    @PerceptionIgnored private var bubbleY = 0.0
+    @PerceptionIgnored private var measured: (bubble: Bubble, size: CGSize)?
+    @PerceptionIgnored private var restPoint: CGPoint?
+    @PerceptionIgnored private var held = false
+    @PerceptionIgnored private var link: CADisplayLink?
+    @PerceptionIgnored private var lastTimestamp: CFTimeInterval?
 
     // MARK: Inputs
 

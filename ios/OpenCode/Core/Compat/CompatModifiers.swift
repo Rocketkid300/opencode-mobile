@@ -166,12 +166,27 @@ extension CompatTraitObservable {
     handler: @escaping (Self, UITraitCollection) -> Void
   ) -> CompatTraitRegistration {
     if #available(iOS 17.0, *) {
-      let nativeTraits = traits.compactMap { $0 as? UITrait.Type }
-      if let view = self as? UIView {
-        return CompatTraitRegistration(native: view.registerForTraitChanges(nativeTraits, handler: handler))
+      // `UITrait` is itself `any UITraitDefinition.Type`, so casting to
+      // `UITrait.Type` yields a metatype-of-metatype the native call
+      // rejects (run 49804719734); cast to `UITrait` and annotate
+      // `[UITrait]`. The `is` checks + force casts give concrete
+      // UIView/UIViewController receivers — `self as? UIView` stays
+      // `Self`-typed in a protocol extension, which then demands
+      // `Self: UITraitEnvironment` at the call; the wrapped handler
+      // pins the registration's object type to the concrete receiver
+      // and casts back to the call-site `Self`.
+      let nativeTraits: [UITrait] = traits.compactMap { $0 as? UITrait }
+      if self is UIView {
+        let view = self as! UIView
+        return CompatTraitRegistration(native: view.registerForTraitChanges(nativeTraits) { (object: UIView, collection: UITraitCollection) in
+          handler(object as! Self, collection)
+        })
       }
-      if let controller = self as? UIViewController {
-        return CompatTraitRegistration(native: controller.registerForTraitChanges(nativeTraits, handler: handler))
+      if self is UIViewController {
+        let controller = self as! UIViewController
+        return CompatTraitRegistration(native: controller.registerForTraitChanges(nativeTraits) { (object: UIViewController, collection: UITraitCollection) in
+          handler(object as! Self, collection)
+        })
       }
     }
     return CompatTraitRegistration(native: nil)

@@ -130,6 +130,8 @@ WebRTC 154.0.0, SwiftMath 1.7.3, atomics 1.2.0, Perception 2.0.12.
 | 49792141699 | `a481f5c` | failure 14m27s | Trait subscript read iOS 17 (1) — **fix ready** |
 | 49795164644 | `cffa1d9` | failure | Trait compat `[AnyObject.Type]`/concrete-`Self` signature errors (2) |
 | 49800314905 | `6c05424` | failure 20m09s | `UITraitDefinition` itself iOS 17-only; `@retroactive` on same-module protocol (3 unique) — fixed: `[Any.Type]` currency, `@retroactive` dropped |
+| 49804719734 | `5f7f520` | failure 20m04s | Trait forwarding branch: `Self: UITraitEnvironment` required + metatype-of-metatype `compactMap` inference (4 errors, CompatModifiers:171,174). Fix independently reviewed (APPROVE-WITH-CHANGES: `[UITrait]` cast, not `[UITrait.Type]`), mock-verified locally, parse + correct-check green |
+| — (suspect, unverified) | — | — | Grep audits flag ungated `ScreenCoveredTrait`/`AppThemeTrait: UITraitDefinition`, `LiveActivityIntent` structs, `SessionControlConfiguration: ControlConfigurationIntent` — but **zero** of 7+ CI runs at 16.1 ever errored on these declaration lines; do not churn without compile evidence (annotating @available(iOS 17,*) would break `[ScreenCoveredTrait.self]` call sites at 16.1) |
 
 ## Device-test record
 - Device: iPhone 7 Plus (`iPhone9,4` expected), iOS 15.8.3, Dopamine rootless, TrollStore.

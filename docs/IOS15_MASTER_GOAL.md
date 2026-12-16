@@ -55,6 +55,18 @@ backport exists for those protocols).
 | First successful build | not yet | zero compiler diagnostics exist — no runner ever acquired | Stage 1 build on macOS 26 runner |
 | Runtime verification | not yet | — | Layer 2/3 of test matrix |
 
+## Continuation ledger (2026-12-16, OpenCode agent)
+
+Authoritative current state: `TASKS.md` (repo root) — state table, Stage 1–4
+checklists, CI run ledger, device record. Method transfer from the proven
+OpenBot iOS 15 port: `docs/OPENBOT_PORTING_LEARNINGS.md`. DeepAI-era
+execution order in `docs/IOS15_HANDOFF.md` is historical.
+
+Stage-1 floor is **16.1** (ActivityKit). Simulator compile error count per
+CI round has collapsed 21 → 10 → 1 → 3 → 1; first green simulator build,
+device build, IPA, and unit tests are still outstanding (see TASKS.md
+ledger). Nothing has run on the iPhone yet.
+
 ## Non-goals preserved from upstream policy
 
 - We knowingly override upstream's "no pre-iOS-26 fallbacks" instruction

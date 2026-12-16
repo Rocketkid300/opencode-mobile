@@ -1,0 +1,88 @@
+# TASKS — OpenCode iOS 15 Backport (authoritative continuation ledger)
+
+Updated: 2026-12-16 (OpenCode agent continuation). Read this first; it
+supersedes older status claims in `docs/IOS15_HANDOFF.md` (kept as history).
+Deep history: `docs/IOS15_AUDIT_2026-12-16.md`. Method: `docs/OPENBOT_PORTING_LEARNINGS.md`.
+
+## State comparison (live, 2026-12-16)
+
+| Area | Current actual state | Evidence | Next action |
+|---|---|---|---|
+| Branch/HEAD | `ios15-backport` @ `a481f5c` (+ trait-gate fix), clean tree, pushed to fork | `git log` | — |
+| DeepAI export | Done | `~/deepai-chat-exporter/exports/deepai-code-scratch-2026-12-15-continuation-master-p/…20261216T012237Z.md` | — |
+| Project generation (Keel) | **Green** since `6b0b6e9` | CI runs 49698504929+ | keep green |
+| Simulator build (16.1) | **In progress** — error count collapsed 21→10→1→3→1 per round | run ledger below | fix last diagnostics, rerun |
+| Generic device build + IPA | Not reached (needs sim leg) | workflow `needs:` | after sim green |
+| Unit tests | Never run (arm64 leg never acquired) | annotation "not acquired" ×3 | retry when pool frees |
+| Deployment target | **16.1** (`ios/Project.swift` `platform`) | Project.swift:17 | Stage 2 → 15.0 |
+| iOS 15.0 readiness | Shims/wiring mostly in; clock/nav/Layout/TextRenderer/ViewThatFits untouched | censuses below | Stage-2 batches |
+| Physical device | Profiled only: iPhone 7 Plus, iOS 15.8.3, `root@192.168.1.2`, legacy ssh-rsa (`8f72bf5`) | `scripts/ios15-deploy/` | SSH key auth (user, device-side), then Stage-2 IPA only |
+
+## Stage 1 — iOS 16.1 compile baseline
+
+- [x] Export DeepAI chat; audit branch vs `a959482`
+- [x] Rewrite CI to a runner that can work (macos-26-intel compile + macos-26 tests; Xcode 26 hard-fail; Metal Toolchain download; booted-sim `SIM_UDID/SIM_DD`)
+- [x] Keel `packages:` before `entitlements:` (all extensions)
+- [x]correct-check green (941 files; `dev` baseline also green — all violations were backport-introduced and fixed)
+- [ ] Simulator (Debug, generic) build green — **current blocker set**: trait-subscript gate (fix ready), then rerun
+- [ ] Generic iOS device build (Release, `APP_STORE=1`) green
+- [ ] IPA packaging + `verify-artifact` (checksum, bundle, appex count)
+- [ ] Unit tests (smoke tier) green on arm64 simulator
+- [ ] Record: run IDs, Xcode version, exact remaining diagnostics
+
+## Stage 2 — iOS 15.0 migration (small compile-verified batches)
+
+Inventory first (subagent/read-only audits running 2026-12-16; fold results in):
+- [ ] **Duration/Clock**: 273 refs/80 files + 191 clock refs/44 files; `CompatDuration` usage 0. Rewrite via `ios/scripts/ios15-compat-rewrite.py --stage clock`, close `CompatClock.swift` member surface at compile. Re-register TCA `continuousClock` against compat clock.
+- [ ] **NavigationStack**: 19 hits/17 files. Fix `CompatNavigation.swift` depth>1 (currently head-only) before wiring.
+- [ ] **Layout**: 20 files/25 conformances (iOS 16 protocol) — manual per-file rewrites, no backport.
+- [ ] **TextRenderer**: 4 files (`TitleBreathing`, `ArrivingText`, `SessionLinkChips`, `VoiceCaptions`) — manual rewrites.
+- [ ] **ViewThatFits**: 10 files/12 hits — replace with availability branches / GeometryReader sizing.
+- [ ] **Presentation/system**: presentationDetents shim exists; Live Activities gate/exclude for 15.0 (`OpenCode/System/LiveActivity/*`, `OpenCodeWidgets/*`); ScrawlKit excluded at 15.0 (already out under `APP_STORE`); SpeechAnalyzer → unavailable below 26 (SFSpeechRecognizer port = later batch).
+- [ ] **Deployment sweep**: Project.swift platform 15.0 in ONE commit; every target + local packages (`RuneKit` 15 ✓, `ScrawlKit` 16 → exclude/fix) + extension Info.plists; verify IPA `MinimumOSVersion` = 15.0.
+- [x] Shims landed Stage-1-side: Mutex/Atomic, Perception/`@Entry` rewrite, glass, scrollBounce/contentMargins/zoom/smooth/onGeometryChange2, onChange shadow, trait-registration compat, mic-permission compat, UIGestureRecognizerRepresentable hosts.
+
+## Stage 3 — Device diagnostics (build early, remove before final)
+- [ ] Dev-only diagnostic path (startup/crash/network/session failures → LAN receiver), no secrets/content, build-ID tagged, off-switch; marker-grep the final IPA to prove removal. (OpenBot §C7 pattern; receiver `~/build-bridge/log-receiver.py` exists from that project.)
+
+## Stage 4 — Physical iPhone (iPhone 7 Plus, iOS 15.8.3, Dopamine + TrollStore)
+- [ ] User: one-time SSH publickey authorization on device (key lives on Arch host; never in repo/logs)
+- [ ] Download CI IPA artifact, verify sha256 + `MinimumOSVersion`, serve LAN + QR (OpenBot flow), install via TrollStore — never re-sign on device with plain `ldid`
+- [ ] Launch, collect diagnostics, correlate to commit/run ID
+- [ ] Acceptance pass (record per-feature: implemented/compiled/unit/simulator/installed/launched/runtime/verified — never upgrade without evidence): launch, onboarding, server+pairing, auth, project select, session create/history, streaming, composer/keyboard, tools, permissions, interrupt, todos, attachments/media, navigation, settings, notifications, error recovery, accessibility/layout.
+
+## CI run ledger (significant runs; 30 listed by 2026-12-16, 24F/5C/1 running)
+
+| Run | Commit | Result | Actual blocker |
+|---|---|---|---|
+| 49572308343…49590309034 (9 runs, Dec 15) | DeepAI `ed3790c`…`a959482` | failure/cancelled | Runner never acquired (macos-15/-intel); no compile ever ran |
+| 49695614294 | `c70ad25` | failure 15m2s | macOS arm64 acquisition (annotation) |
+| 49697906641 | `6047d75` | failure 2m34s | Keel: `packages` must precede `entitlements` (Project.swift:108/140/166) |
+| 49698504929 | `6b0b6e9` | failure 6m52s | First compile diag: Widgets iOS17/18/26 surfaces + Mutex isolation (21 unique) |
+| 49699992030 | `f882af6` | failure 15m4s | LiveActivity `isStale`/`fill.tertiary`/`Button(intent:)` (10) |
+| 49702693201 | `094940a` | failure 8m20s | `Activity.end(_:dismissalPolicy:)` 16.2 (1) |
+| 49703975696 | `b357862` | failure 13m46s | ActivityContent also 16.2 (3) |
+| 49705947192 | `5693534` | failure 9m25s | `@ViewBuilder` branch mismatch (2) |
+| 49707510923 | `8aa07f2` | failure | `Self` return type (2) |
+| 49709910168 | `0e81889` | failure 9m13s | strict-concurrency sending `self`/state (8) |
+| 49711284791 | `abcbedf` | failure 13m8s | sending `self` (4) |
+| 49713216513 | `709db0e` | failure 11m34s | sending `activity` param (4) |
+| 49715118906 | `67326fc` | failure 13m42s | ScrawlKit floor: Duration/Spring/OSAllocatedUnfairLock (~40) |
+| 49717178966 | `2e36306` | failure 2m52s | `.v16_1` unresolved in SwiftPM |
+| 49717644399 | `76810f7` | failure 12m25s | ScrawlSpring `private` access (20) |
+| 49719416721 | `d9fcf39` | **runner lost comms 47m** (attempt 1); attempt 2 failure | AVAudioApplication iOS 17 (4) |
+| 49728348575 | `83baeee` | failure 17m51s | Metal Toolchain missing (Swift compile had passed) |
+| 49730842975 | `b054eb4` | failure 9m43s | Share surfaces (traits/transitions/Speech/Bindable/Spring) |
+| 49733062982 | `57a8f6b` | failure 17m15s | `requestRecordPermission` label (1) |
+| 49735693787 | `5c4d665` | failure 12m56s | ScrawlKit onChange/union/phaseAnimator (~14) |
+| 49737875654 | `11b0f62` | failure 8m20s | Group has no `.fill` (1) |
+| 49779892633 | `f652c60` | failure 12m18s | UIGestureRecognizerRepresentable + 2 wrong gates (3) |
+| 49782480489 | `c600aa5` | failure 15m36s | `registerForTraitChanges` iOS 17 (1 shown; 18 sites) |
+| 49785514314 | `16c891e` | failure 15m47s | `UITrait` currency iOS 17 (2) |
+| 49788424784 | `c3de91f` | failure 15m24s | Share batch (glass/audio/txn/blurReplace/ContentUnavailableView/Spring/Bindable) |
+| 49792141699 | `a481f5c` | failure 14m27s | Trait subscript read iOS 17 (1) — **fix ready** |
+
+## Device-test record
+- Device: iPhone 7 Plus (`iPhone9,4` expected), iOS 15.8.3, Dopamine rootless, TrollStore.
+- SSH: `root@192.168.1.2:22`, legacy ssh-rsa algorithms (`8f72bf5`); publickey auth **pending user device-side step**. No session established this continuation; no credentials reproduced here.
+- IPA installed/launched/tested: **none yet** (no successful build). Previous-good IPA: none yet — first green IPA becomes it.

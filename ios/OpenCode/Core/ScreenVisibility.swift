@@ -9,7 +9,15 @@ nonisolated struct ScreenCoveredTrait: UITraitDefinition {
 }
 
 extension UITraitCollection {
-  nonisolated var isScreenCovered: Bool { self[ScreenCoveredTrait.self] }
+  /// Custom-trait subscript reads are iOS 17+ too; below 17 the trait is
+  /// never set (see the UIMutableTraits note below), so this is false.
+  nonisolated var isScreenCovered: Bool {
+    if #available(iOS 17.0, *) {
+      self[ScreenCoveredTrait.self]
+    } else {
+      false
+    }
+  }
 }
 
 // The writable UIMutableTraits side of this trait is iOS 17+ (custom trait

@@ -25,7 +25,11 @@ nonisolated enum VoiceCallCommand: Equatable, Sendable {
   case toggleMute
 }
 
-extension Activity {
+// Constrained like the generic Activity extension in
+// VoiceLiveActivityClient: the compat helpers send `self`/state across
+// await boundaries, which strict concurrency only allows for Sendable
+// content states (run 49709910168 diagnostics).
+extension Activity where Attributes.ContentState: Sendable {
   nonisolated static func endAll() async {
     for activity in activities {
       await activity.endCompat(activity.currentState, dismissalPolicy: .immediate)

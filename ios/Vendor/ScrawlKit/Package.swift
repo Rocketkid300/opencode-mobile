@@ -5,7 +5,11 @@ let package = Package(
   name: "ScrawlKit",
   // macOS only so `swift test` can run the platform-independent parts (the outbox) on a Mac;
   // everything UIKit is `#if os(iOS)`.
-  platforms: [.iOS(.v15), .macOS(.v15)],
+  // iOS floor matches the host app's Stage-1 backport floor (16.1): the
+  // sources use Duration/ContinuousClock/OSAllocatedUnfairLock (16.0+).
+  // The iOS 15 endgame drops ScrawlKit from the build (the APP_STORE
+  // variant already excludes it) rather than porting the strip physics.
+  platforms: [.iOS(.v16_1), .macOS(.v15)],
   products: [
     .library(name: "ScrawlKit", targets: ["ScrawlKit"]),
   ],

@@ -415,44 +415,72 @@
 
   // MARK: - Motion
 
+  /// SwiftUI's `Spring` value (iOS 17+) as used by the strip's own integrator:
+  /// `update(value:velocity:target:deltaTime:)` and `settlingDuration`. The
+  /// integrator below uses SwiftUI's documented mapping (stiffness (2π/d)²,
+  /// damping 4π(1−b)/d) with semi-implicit Euler at the caller's ≤4 ms
+  /// substeps; `settlingDuration` approximates the envelope decay
+  /// (only consumed by `overlayLinger`). iOS 15/16 backport (run 49715118906).
+  private struct ScrawlSpring {
+    var duration: TimeInterval
+    var bounce: Double
+
+    init(duration: TimeInterval, bounce: Double = 0) {
+      self.duration = duration
+      self.bounce = bounce
+    }
+
+    var settlingDuration: TimeInterval {
+      duration * max(2.5, 1.15 / max(0.05, 1 - bounce))
+    }
+
+    func update(value: inout Double, velocity: inout Double, target: Double, deltaTime: TimeInterval) {
+      let stiffness = (2 * Double.pi / duration) * (2 * Double.pi / duration)
+      let damping = 4 * Double.pi * (1 - bounce) / duration
+      let acceleration = -stiffness * (value - target) - damping * velocity
+      velocity += acceleration * deltaTime
+      value += velocity * deltaTime
+    }
+  }
+
   /// Every spring and timing of prototype variant A ("Liquid morph", chosen by Kit) at its default
   /// knobs: response 0.42 s, bounce 0.18, exit 0.34 s, stagger 0.045 s. The prototype uses
   /// SwiftUI's mapping (stiffness (2π/d)², damping 4π(1−b)/d), so these are its exact springs; its
   /// "× m" configs are written out as durations.
   enum StripMotion {
     /// The knobs: appearing, pouring, settling.
-    static let change = Spring(duration: 0.42, bounce: 0.18)
+    static let change = ScrawlSpring(duration: 0.42, bounce: 0.18)
     /// Half the response, no bounce: the glass fading in, the icon fading out.
-    static let quick = Spring(duration: 0.21, bounce: 0)
+    static let quick = ScrawlSpring(duration: 0.21, bounce: 0)
     /// Leaving: sliding off after send, shrinking after discard.
-    static let exit = Spring(duration: 0.34, bounce: 0)
+    static let exit = ScrawlSpring(duration: 0.34, bounce: 0)
     /// The glass fading away after send (exit × 1.25).
-    static let exitFade = Spring(duration: 0.425, bounce: 0)
+    static let exitFade = ScrawlSpring(duration: 0.425, bounce: 0)
     /// The bottom edge as the droplet stretches (× 1.12), and as it pours (× 1.15): the near
     /// edge lags the far one.
-    static let stretchLag = Spring(duration: 0.4704, bounce: 0.18)
-    static let pourLag = Spring(duration: 0.483, bounce: 0.18)
+    static let stretchLag = ScrawlSpring(duration: 0.4704, bounce: 0.18)
+    static let pourLag = ScrawlSpring(duration: 0.483, bounce: 0.18)
     /// The droplet's squash relaxing (× 1.1, bounce + 0.2).
-    static let unsquash = Spring(duration: 0.462, bounce: 0.38)
+    static let unsquash = ScrawlSpring(duration: 0.462, bounce: 0.38)
     /// Stretch along a throw (× 0.55, bounce 0.35).
-    static let throwStretch = Spring(duration: 0.231, bounce: 0.35)
+    static let throwStretch = ScrawlSpring(duration: 0.231, bounce: 0.35)
     /// The failed send's shake (× 0.45, bounce 0.55).
-    static let shake = Spring(duration: 0.189, bounce: 0.55)
+    static let shake = ScrawlSpring(duration: 0.189, bounce: 0.55)
     /// Controls fanning out (× 0.8), gathering into the tapped button (× 0.7), fading (× 0.4).
-    static let rowIn = Spring(duration: 0.336, bounce: 0)
-    static let rowGather = Spring(duration: 0.294, bounce: 0)
-    static let rowOut = Spring(duration: 0.168, bounce: 0)
+    static let rowIn = ScrawlSpring(duration: 0.336, bounce: 0)
+    static let rowGather = ScrawlSpring(duration: 0.294, bounce: 0)
+    static let rowOut = ScrawlSpring(duration: 0.168, bounce: 0)
     /// The status icon fading in (× 0.7) and popping from half size (× 0.8, with bounce).
-    static let iconIn = Spring(duration: 0.294, bounce: 0)
-    static let iconPop = Spring(duration: 0.336, bounce: 0.18)
+    static let iconIn = ScrawlSpring(duration: 0.294, bounce: 0)
+    static let iconPop = ScrawlSpring(duration: 0.336, bounce: 0.18)
     /// A bubble budding out (× 1.05, bounce + 0.2), growing (× 1, × 0.9), its text fading in
     /// (× 1.25); and being absorbed (× 0.9) with its text gone first (× 0.35).
-    static let bubbleBud = Spring(duration: 0.441, bounce: 0.38)
-    static let bubbleWidth = Spring(duration: 0.42, bounce: 0.18)
-    static let bubbleHeight = Spring(duration: 0.378, bounce: 0.18)
-    static let bubbleTextIn = Spring(duration: 0.525, bounce: 0)
-    static let bubbleTextOut = Spring(duration: 0.147, bounce: 0)
-    static let bubbleAbsorb = Spring(duration: 0.378, bounce: 0)
+    static let bubbleBud = ScrawlSpring(duration: 0.441, bounce: 0.38)
+    static let bubbleWidth = ScrawlSpring(duration: 0.42, bounce: 0.18)
+    static let bubbleHeight = ScrawlSpring(duration: 0.378, bounce: 0.18)
+    static let bubbleTextIn = ScrawlSpring(duration: 0.525, bounce: 0)
+    static let bubbleTextOut = ScrawlSpring(duration: 0.147, bounce: 0)
+    static let bubbleAbsorb = ScrawlSpring(duration: 0.378, bounce: 0)
 
     /// Between rows fanning out from the middle.
     static let stagger = 0.045
@@ -477,7 +505,7 @@
     /// Reduce Motion: fade out, change, fade in.
     static let reducedFade = 0.11
     /// Glass (de)materialising as the strip appears and once it has faded.
-    static let glassPresence = Animation.smooth(duration: 0.2)
+    static let glassPresence = Animation.easeInOut(duration: 0.2)
 
     /// How long the overlay window stays after the strip is told to leave: the bubble absorbed,
     /// then the slowest exit spring settled, plus a couple of frames.
@@ -949,7 +977,7 @@
 
     private var direction: CGFloat { side == .trailing ? 1 : -1 }
 
-    private func to(_ key: Key, _ target: Double, _ spring: Spring) {
+    private func to(_ key: Key, _ target: Double, _ spring: ScrawlSpring) {
       values[key.rawValue].target = target
       values[key.rawValue].spring = spring
       if instant {

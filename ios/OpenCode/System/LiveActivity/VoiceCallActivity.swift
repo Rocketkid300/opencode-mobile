@@ -49,7 +49,7 @@ extension Activity {
     attributes: Attributes,
     state: Attributes.ContentState,
     staleDate: Date?
-  ) throws -> Self {
+  ) throws -> Activity<Attributes> {
     if #available(iOS 16.2, *) {
       return try request(attributes: attributes, content: ActivityContent(state: state, staleDate: staleDate), pushType: nil)
     }

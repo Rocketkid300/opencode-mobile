@@ -133,7 +133,7 @@ struct TraceUploadsFeature {
     case toast
   }
 
-  static let toastDuration: CompatDuration = .seconds(2.5)
+  static let toastDuration: Duration = .seconds(2.5)
 
   @Dependency(\.uuid) var uuid
   @Dependency(\.date.now) var now

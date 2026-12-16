@@ -196,7 +196,7 @@ final class DotScopeMTKView: MTKView {
 
   override init(frame: CGRect, device: MTLDevice?) {
     super.init(frame: frame, device: device)
-    registerForTraitChangesCompat([ScreenCoveredTrait.self]) { (view: Self, _) in view.updatePause(redraw: true) }
+    registerForTraitChangesCompat([ScreenCoveredTrait.self]) { (view: DotScopeMTKView, _) in view.updatePause(redraw: true) }
   }
 
   @available(*, unavailable) required init(coder: NSCoder) { fatalError() }

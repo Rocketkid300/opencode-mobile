@@ -146,12 +146,35 @@ extension Atomic where Value: AtomicInteger {
   ) -> (oldValue: Value, newValue: Value) {
     wrappingAdd(1, ordering: ordering)
   }
+
+  /// stdlib `Atomic.add` (fetch-add). Swift-atomics offers only wrapping
+  /// variants, so loop with replace on the plain sum — exactly stdlib's
+  /// own shape: `old + operand` traps on overflow in checked builds and
+  /// wraps in `-Ounchecked`, matching `Synchronization.Atomic.add`.
+  /// All three call sites (mint counter, two test counters) are far from
+  /// overflow, but do not alias `wrappingAdd` silently.
+  @_semantics("atomics.requires_constant_orderings")
+  @_alwaysEmitIntoClient
+  @discardableResult
+  public func add(
+    _ operand: Value,
+    ordering: AtomicUpdateOrdering
+  ) -> (oldValue: Value, newValue: Value) {
+    while true {
+      let old = atomic.load(ordering: .relaxed)
+      let desired = old + operand
+      if compareExchange(expected: old, desired: desired, ordering: ordering).exchanged {
+        return (oldValue: old, newValue: desired)
+      }
+    }
+  }
 }
 
 // MARK: - Mutex
 
 /// `Mutex` backport of the stdlib `Synchronization.Mutex` (iOS 18+) for
 /// iOS 15+. A class, because the lock must never be copied with the value.
+@dynamicMemberLookup
 public nonisolated final class Mutex<Value>: @unchecked Sendable {
 
   private let lockBox = UnfairLock()

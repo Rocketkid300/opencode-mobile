@@ -89,6 +89,86 @@ slices ios-arm64 + ios-arm64-simulator only), ScrawlKit iOS 16 (exclude at
 `Package.resolved` stale (upstream 1.26.2 + swift-clocks 1.1.1 listed);
 WebRTC 154.0.0, SwiftMath 1.7.3, atomics 1.2.0, Perception 2.0.12.
 
+### Stage-2 implementation dependency graph (coordinator, 2026-12-16, from Wave-1 audits)
+
+Gate G0: Stage-1 green (sim+device+IPA+tests at 16.1). **Nothing below starts
+before G0.** Batches marked ∥ run in parallel (disjoint files); → = must precede.
+
+```
+B0  Clock (design DONE Wave-2, adjudicated): REAL gaps = .components   ∥ B1
+    prop, BinaryInteger factories, Instant +=, NO Task.sleep(for:)
+    script rule (2535 sites), comma-until bug, Swift.Duration guard,
+    UITests excluded, stored `seconds` CONFLICTS with app extension
+    `var seconds: Double` (rename backing to _seconds), protocols
+    stricter than all conformers (shrink to defaults). FALSE claim:
+    deadline(after:) binds Self.Duration — correct as-is.
+    RECOMMENDED path A1: fork swift-clocks generalized (Compat types
+    in Clocks module) + fork swift-dependencies (ungated
+    compatContinuousClock key) + amend TCA fork (2 sites); app file →
+    ~45-line typealiases. Interim fallback: complete in-app shim.
+    External forks F1-F3 are prerequisites (Rocketkid300, rev-pinned).
+B1  Rewrite-script fixes (scripts/ios15-compat-rewrite.py ONLY:
+    Task.sleep(for:) rule, comma-safe until:, (?<!Swift\.) guard, UITests)
+B2  Navigation shim depth fix (CompatNavigation.swift ONLY)         ∥ B0,B1
+B3  ActivityKit (design DONE, Wave-2): C1 extract framework-free    ∥ B0-B2 (files disjoint)
+    ContentState/Data types + retarget signatures (behavior-identical
+    at 16.1) → C2 @available(16.1) wrappers/owners/widgets + @17
+    intents + stub liveValues → C3 floor+weak ActivityKit link+otool
+    gate. COMPANION (15.0 compile blocker): AppIntents 16+ gating
+    for System/Intents/* — separate design needed (Wave-3).
+B4  Project.swift wiring: CompatClock+CompatNavigation → Share       → after B0,B2
+    sharedSources; ScrawlKit exclusion at 15.0 (APP_STORE precedent)
+B5  Clock call-site rewrite via script, leaf→core order:              → B0+B1+B4
+    Core/Diagnostics → Media/Composer → Server → Voice
+B6  Navigation (design DONE Wave-2): N1 recursive-chain shim fix +  → B2+B4
+    adjacent-modifier shims (toolbarVisibility/navigationSubtitle/
+    toolbarTitleMenu/containerBackground/toolbarBackground/ColorScheme
+    — census complete, incl. missed toolbarColorScheme + item: site)
+    → N2 rename-only A1-A16 → N3 WhatsNewActions item→isPresented →
+    N4 ServerDetailsTrays plain-link → N5 TranscriptImageViewer →
+    N6 DraftProjects FolderRouteLink forks → N7 Share membership
+B7  Layout/TR/VTF (design DONE, Wave-2): A infra (CompatLayout.swift,
+    15-lane onGeometryChange measurer — existing compat shim breaks at
+    15 too) → B LOW frame swaps (#19,#20,#22,#23,#18, RollingNumber,
+    TranscriptEntry, AnyLayout×2, TitleWave→shimmer) → C LOW-MED
+    non-hosted → D TextRenderer degradations → E hosted arithmetic +
+    invalidateMeasurement (Mermaid/bento/justified are MED-HIGH hosted,
+    NOT low GeometryReader swaps) → F HIGH coupled (ComposerLayout/
+    Fold, TrailingFraction, UserBubbleFold, RequestCollapse) → G
+    NO-SAFE sign-off degradations (Text.Layout selection system →
+    .textSelection fallback; ResonanceBalancedLines; CaptionWordFlow)
+B8  HIGH-risk layouts — see B7-F; spike-gated, one file per commit
+B9  @Dependency(\.continuousClock) decision (swift-clocks fork vs    → DECISION GATE:
+    new key + compat test clocks) + Session AnyClock watchdog        blocks B5 Session/
+    + tests/UITests sweep (2003 Task.sleep(for:) sites in UITests)   Drawer tail + tests
+B9c Concurrency (audit DONE Wave-2): Atomic.add(3 sites) shim gap  ∥ B5 (fix implemented
+    locally, uncommitted); OSAllocatedUnfairLock ×3 files/26 sites     locally 2026-12-16)
+    iOS16+ — shim type or migrate to Compat Mutex before B10 (Stage-2)
+B10 Floor flip Project.swift:20 16.1→15.0 + regen + pbxproj check    → ALL above
+    + Package.resolved re-resolution vs fork (currently stale)       + G0
+B11 Ungated-decl suspects RESOLVED by AppIntents design (Wave-3):
+    IndexedEntity(18.0)/ControlConfigurationIntent(18.0)/
+    AudioRecordingIntent(**18.0**)/LiveActivityIntent(17.0)/
+    ControlCenter.reloadControls(18.0) are LATENT 16.1 errors masked
+    behind trait errors (expect them in run 49811245234). Fix = A1
+    extract plain SessionEntity/ProjectEntity + gated conformance
+    extensions, A2 type gates @16/@17/@18 + 6 restructures (design
+    done; ActivityKit-C2 owns the 3 LiveActivityIntent lines).
+    ScreenCoveredTrait/AppThemeTrait UITraitDefinition decls: still
+    0 CI errors — leave unless compile proves otherwise.
+B3b AppIntents A1∥C1, A2∥C2 (disjoint files); A3 = fold into B10/C3
+    with weak AppIntents+ActivityKit link + otool gate.
+```
+
+Parallel-safe implementation wave (post-G0): B0+B1+B2+B3+B7 concurrently
+(exclusive files: CompatClock.swift / rewrite script / CompatNavigation.swift /
+LiveActivity files / Layout leaf files). Sequential spine: G0 → B0/B2 → B4 →
+B5/B6 → B9 decision → B10. CI: ONE run per merged wave, never per agent.
+
+Wave-2 design agents (running): clock batch-0, navigation, layout/TR/VTF,
+ActivityKit gating, concurrency deep-audit, test/regression audit — outputs
+convert to the assignments above; no edits until G0.
+
 ## Stage 3 — Device diagnostics (build early, remove before final)
 - [ ] Dev-only diagnostic path (startup/crash/network/session failures → LAN receiver), no secrets/content, build-ID tagged, off-switch; marker-grep the final IPA to prove removal. (OpenBot §C7 pattern; receiver `~/build-bridge/log-receiver.py` exists from that project.)
 
@@ -131,6 +211,7 @@ WebRTC 154.0.0, SwiftMath 1.7.3, atomics 1.2.0, Perception 2.0.12.
 | 49795164644 | `cffa1d9` | failure | Trait compat `[AnyObject.Type]`/concrete-`Self` signature errors (2) |
 | 49800314905 | `6c05424` | failure 20m09s | `UITraitDefinition` itself iOS 17-only; `@retroactive` on same-module protocol (3 unique) — fixed: `[Any.Type]` currency, `@retroactive` dropped |
 | 49804719734 | `5f7f520` | failure 20m04s | Trait forwarding branch: `Self: UITraitEnvironment` required + metatype-of-metatype `compactMap` inference (4 errors, CompatModifiers:171,174). Fix independently reviewed (APPROVE-WITH-CHANGES: `[UITrait]` cast, not `[UITrait.Type]`), mock-verified locally, parse + correct-check green |
+| 49811245234 | `51b83d0` | failure 14m47s | **1 error**: DotScopeView:199 `(view: Self)` in `init` doesn't bind → annotate concrete type. Same latent bug fixed at 3 more init sites (BackgroundWorkProbe ProbeView, DrawerListGhostCell, DrawerListHeaderCell). Batch also carries Atomic.add shim (CAS loop, stdlib-exact overflow) + @dynamicMemberLookup + 13 CompatShim tests — independently reviewed APPROVE-WITH-CHANGES, all required changes applied, parse + correct-check green |
 | — (suspect, unverified) | — | — | Grep audits flag ungated `ScreenCoveredTrait`/`AppThemeTrait: UITraitDefinition`, `LiveActivityIntent` structs, `SessionControlConfiguration: ControlConfigurationIntent` — but **zero** of 7+ CI runs at 16.1 ever errored on these declaration lines; do not churn without compile evidence (annotating @available(iOS 17,*) would break `[ScreenCoveredTrait.self]` call sites at 16.1) |
 
 ## Device-test record

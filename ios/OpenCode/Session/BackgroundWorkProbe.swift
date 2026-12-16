@@ -35,7 +35,7 @@ struct DrawnProbe: UIViewRepresentable {
       super.init(frame: frame)
       isUserInteractionEnabled = false
       isAccessibilityElement = false
-      registerForTraitChangesCompat([ScreenCoveredTrait.self]) { (self: Self, _) in self.report() }
+      registerForTraitChangesCompat([ScreenCoveredTrait.self]) { (self: ProbeView, _) in self.report() }
     }
 
     @available(*, unavailable)

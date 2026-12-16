@@ -182,10 +182,10 @@ nonisolated final class SystemIntegrationPublisher: Sendable {
 
   private let state = Mutex(State())
   private let jobs: AsyncStream<Job>.Continuation
-  private let delay: Duration
+  private let delay: CompatDuration
 
   /// `perform` runs one job at a time, in order.
-  init(delay: Duration = .milliseconds(500), perform: @escaping @Sendable (Job) async -> Void) {
+  init(delay: CompatDuration = .milliseconds(500), perform: @escaping @Sendable (Job) async -> Void) {
     let (stream, continuation) = AsyncStream<Job>.makeStream()
     jobs = continuation
     self.delay = delay
@@ -201,7 +201,7 @@ nonisolated final class SystemIntegrationPublisher: Sendable {
     state.withLock { state in
       state.pending[key]?.task.cancel()
       let task = Task.detached(priority: .utility) { [weak self] in
-        try? await Task.sleep(for: delay)
+        try? await CompatTask.sleep(for: delay)
         guard !Task.isCancelled else { return }
         self?.enqueue(.publish(entry(), voiceAvailable: voiceAvailable), key: key, id: id)
       }

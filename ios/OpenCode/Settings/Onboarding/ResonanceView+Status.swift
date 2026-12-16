@@ -113,7 +113,7 @@ struct ResonanceFailurePage: View {
     .onAppear { hasAppeared = true }
     .task(id: copied) {
       guard copied else { return }
-      try? await Task.sleep(for: .seconds(ResonanceTunables.copiedHold.value)) // motion-allow: sleep-visual-timer -- the Copied label's dwell
+      try? await CompatTask.sleep(for: .seconds(ResonanceTunables.copiedHold.value)) // motion-allow: sleep-visual-timer -- the Copied label's dwell
       copied = false
     }
   }

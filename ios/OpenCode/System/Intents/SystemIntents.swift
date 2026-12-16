@@ -91,7 +91,7 @@ struct StartBackgroundVoiceCallIntent: AudioRecordingIntent, LiveActivityIntent 
   static let supportedModes: IntentModes = [.background, .foreground(.dynamic)]
 
   /// How long the call has to reach Connecting before the app opens instead.
-  static let callTimeout: Duration = .seconds(8)
+  static let callTimeout: CompatDuration = .seconds(8)
 
   @Parameter(title: "Session")
   var session: SessionEntity?

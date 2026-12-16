@@ -367,7 +367,7 @@ struct PlaygroundHostView: View {
       guard playground == .composer else {
         onSelectPlayground(.composer)
         Task { @MainActor in
-          try? await Task.sleep(for: .milliseconds(400))
+          try? await CompatTask.sleep(for: .milliseconds(400))
           playgroundCommands.enqueue(PlaygroundCommand(action: "replay", value: action))
         }
         return
@@ -410,7 +410,7 @@ struct PlaygroundHostView: View {
     case "floatExpand":
       withFloatingCall {
         FloatingCallCenter.shared.requestPanel(true)
-        try? await Task.sleep(for: .seconds(3))
+        try? await CompatTask.sleep(for: .seconds(3))
         FloatingCallCenter.shared.requestPanel(false)
       }
     case "title":
@@ -428,7 +428,7 @@ struct PlaygroundHostView: View {
         // Played once the Composer playground is up.
         onSelectPlayground(.composer)
         Task { @MainActor in
-          try? await Task.sleep(for: .milliseconds(400))
+          try? await CompatTask.sleep(for: .milliseconds(400))
           playgroundCommands.enqueue(PlaygroundCommand(action: "replay", value: action))
         }
         return
@@ -447,7 +447,7 @@ struct PlaygroundHostView: View {
       guard playground == .composer else {
         onSelectPlayground(.composer)
         Task { @MainActor in
-          try? await Task.sleep(for: .milliseconds(400))
+          try? await CompatTask.sleep(for: .milliseconds(400))
           playgroundCommands.enqueue(PlaygroundCommand(action: "replay", value: action))
         }
         return
@@ -491,7 +491,7 @@ struct PlaygroundHostView: View {
     let started = floatingCallTask
     floatingCallTask = Task { @MainActor in
       await started?.value
-      try? await Task.sleep(for: .seconds(2.2))
+      try? await CompatTask.sleep(for: .seconds(2.2))
       guard !Task.isCancelled else { return }
       await scene()
     }
@@ -505,7 +505,7 @@ struct PlaygroundHostView: View {
     composerState = .empty
     host.applyComposerState(.empty)
     floatingCallTask = Task { @MainActor in
-      try? await Task.sleep(for: .milliseconds(900))
+      try? await CompatTask.sleep(for: .milliseconds(900))
       guard !Task.isCancelled else { return }
       // As a tap on the drawer's Call button would: out of it, while the
       // drawer is open; otherwise the call appears where it rests.
@@ -514,10 +514,10 @@ struct PlaygroundHostView: View {
         host.store.send(.sessionDetail(.presented(.voiceTapped)))
       }
       guard showsPanel else { return }
-      try? await Task.sleep(for: .seconds(7))
+      try? await CompatTask.sleep(for: .seconds(7))
       guard !Task.isCancelled else { return }
       FloatingCallCenter.shared.requestPanel(true)
-      try? await Task.sleep(for: .seconds(3.5))
+      try? await CompatTask.sleep(for: .seconds(3.5))
       guard !Task.isCancelled else { return }
       FloatingCallCenter.shared.requestPanel(false)
     }
@@ -680,20 +680,20 @@ struct PlaygroundHostView: View {
         let transcriptActions: Set<String> = ["stream", "promote", "tools", "disclosures", "jump"]
         if composerActions.contains(actionName), playground != .composer {
           onSelectPlayground(.composer)
-          try? await Task.sleep(for: .milliseconds(350))
+          try? await CompatTask.sleep(for: .milliseconds(350))
         } else if transcriptActions.contains(actionName), playground != .transcript {
           onSelectPlayground(.transcript)
-          try? await Task.sleep(for: .milliseconds(350))
+          try? await CompatTask.sleep(for: .milliseconds(350))
         }
         guard !Task.isCancelled else { return }
         MotionXRay.shared.start(title: title, action: actionName, playground: playground.rawValue)
         runReplayAction(actionName)
-        try? await Task.sleep(for: .milliseconds(120))
+        try? await CompatTask.sleep(for: .milliseconds(120))
         while !Task.isCancelled, host.engine.isReplaying {
-          try? await Task.sleep(for: .milliseconds(40))
+          try? await CompatTask.sleep(for: .milliseconds(40))
         }
         let settleMs = 650.0 / max(0.1, min(1.0, timeScale))
-        try? await Task.sleep(for: .milliseconds(settleMs))
+        try? await CompatTask.sleep(for: .milliseconds(settleMs))
         _ = MotionXRay.shared.stop(emitToServer: true)
         syncPlaygroundStatus()
       }
@@ -715,14 +715,14 @@ struct PlaygroundHostView: View {
       while !Task.isCancelled, loopingAction == action {
         if !host.engine.isReplaying {
           runReplayAction(action, restoringPreset: preset)
-          try? await Task.sleep(for: .milliseconds(80))
+          try? await CompatTask.sleep(for: .milliseconds(80))
         }
         while !Task.isCancelled, host.engine.isReplaying {
-          try? await Task.sleep(for: .milliseconds(40))
+          try? await CompatTask.sleep(for: .milliseconds(40))
         }
         guard !Task.isCancelled, loopingAction == action else { return }
         let settleMs = 450.0 / max(0.25, min(1.0, timeScale))
-        try? await Task.sleep(for: .milliseconds(settleMs))
+        try? await CompatTask.sleep(for: .milliseconds(settleMs))
       }
     }
   }
@@ -768,7 +768,7 @@ struct PlaygroundHostView: View {
         }
         clearJumps()
         updateReplayContext(action: "scenario:\(scenario.id)")
-        try? await Task.sleep(for: .milliseconds(120))
+        try? await CompatTask.sleep(for: .milliseconds(120))
         guard !Task.isCancelled else { return }
 
         TranscriptMotionTrace.shared.beginCapture()
@@ -778,7 +778,7 @@ struct PlaygroundHostView: View {
           let waitMs = max(0, step.atMs - elapsedMs)
           if waitMs > 0 {
             let scaledWait = Double(waitMs) / max(0.1, min(1.0, timeScale))
-            try? await Task.sleep(for: .milliseconds(scaledWait))
+            try? await CompatTask.sleep(for: .milliseconds(scaledWait))
           }
           guard !Task.isCancelled else {
             _ = TranscriptMotionTrace.shared.endCapture()
@@ -801,7 +801,7 @@ struct PlaygroundHostView: View {
         }
         let tailMs = max(250, scenario.durationMs - elapsedMs)
         let scaledTail = Double(tailMs) / max(0.1, min(1.0, timeScale))
-        try? await Task.sleep(for: .milliseconds(scaledTail))
+        try? await CompatTask.sleep(for: .milliseconds(scaledTail))
         guard !Task.isCancelled else {
           _ = TranscriptMotionTrace.shared.endCapture()
           return

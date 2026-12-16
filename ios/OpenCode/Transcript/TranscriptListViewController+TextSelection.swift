@@ -112,7 +112,7 @@ extension TranscriptListViewController {
     // any hold or double tap is long decided; a scroll lets go at rest.
     selectionDisarmTask?.cancel()
     selectionDisarmTask = Task { [weak self] in
-      try? await Task.sleep(for: .seconds(2))
+      try? await CompatTask.sleep(for: .seconds(2))
       guard !Task.isCancelled, let self, !isUserScrolling else { return }
       disarmTouchedSelection()
     }

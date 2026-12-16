@@ -411,10 +411,10 @@ actor ClientMcpSockets {
 
 private nonisolated enum ClientMcpSocket {
   /// Keeps NAT and proxy paths open between the server's own pings.
-  static let keepAlive: Duration = .seconds(25)
+  static let keepAlive: CompatDuration = .seconds(25)
   /// A torn-down socket stays this long, so replies already on their way
   /// (a call's own reason) land before the generic refusal.
-  static let closeGrace: Duration = .milliseconds(250)
+  static let closeGrace: CompatDuration = .milliseconds(250)
   static let refusal = "The OpenCode iOS app disconnected before the user answered."
 
   static func connect(_ target: ClientToolsTarget, session: URLSession, sockets: ClientMcpSockets) -> AsyncStream<ClientToolsEvent> {
@@ -433,7 +433,7 @@ private nonisolated enum ClientMcpSocket {
         AppLog.network.info("client tools: socket opening")
         let pinger = Task {
           while !Task.isCancelled {
-            try? await Task.sleep(for: keepAlive)
+            try? await CompatTask.sleep(for: keepAlive)
             guard !Task.isCancelled else { return }
             // A failed ping means a dead path: close, and the reducer reconnects.
             task.sendPing { error in if error != nil { task.cancel(with: .goingAway, reason: nil) } }
@@ -478,7 +478,7 @@ private nonisolated enum ClientMcpSocket {
         // Torn down (a new target, off, backgrounded): the receive loop ends
         // when the socket does, after unanswered calls are refused.
         Task {
-          try? await Task.sleep(for: closeGrace)
+          try? await CompatTask.sleep(for: closeGrace)
           await sockets.close(id, refusal: refusal)
           task.cancel(with: .normalClosure, reason: nil)
           runner.cancel()

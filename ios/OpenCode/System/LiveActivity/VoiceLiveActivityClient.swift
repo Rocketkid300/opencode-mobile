@@ -72,7 +72,7 @@ nonisolated struct VoiceLiveActivityClient: Sendable {
   var prestart: @Sendable (VoiceCallActivityData) async -> Bool = { _ in false }
   /// Waits up to `timeout` for the call to take over the prestarted
   /// activity, ending it and returning false if the call never starts.
-  var awaitCall: @Sendable (Duration) async -> Bool = { _ in false }
+  var awaitCall: @Sendable (CompatDuration) async -> Bool = { _ in false }
 }
 
 nonisolated extension VoiceLiveActivityClient: DependencyKey {
@@ -150,7 +150,7 @@ final class LiveVoiceActivity {
     var update: (String, Content, Date) async -> Void
     var end: (String, Content) async -> Void
     var endAll: () async -> Void
-    var clock: any Clock<Duration>
+    var clock: any CompatClock<CompatDuration>
     /// The app's Live Activities switch in Settings, as it changes.
     var enablementUpdates: () -> AsyncStream<Bool> = { AsyncStream { $0.finish() } }
     /// The app becoming active: an activity can only start in the foreground.
@@ -179,7 +179,7 @@ final class LiveVoiceActivity {
 
   /// The activity reads as ended if the app stops refreshing it this long.
   nonisolated static let staleInterval: TimeInterval = 15 * 60
-  nonisolated static let heartbeatInterval: Duration = .seconds(5 * 60)
+  nonisolated static let heartbeatInterval: CompatDuration = .seconds(5 * 60)
   nonisolated static let endedLinger: TimeInterval = 3
 
   private let system: System
@@ -242,7 +242,7 @@ final class LiveVoiceActivity {
   /// True once the call's first update reaches the prestarted activity (or
   /// nothing was waiting for one); false, with the activity ended, after
   /// `timeout`.
-  func awaitCall(timeout: Duration) async -> Bool {
+  func awaitCall(timeout: CompatDuration) async -> Bool {
     guard awaitsCall else { return content != nil }
     let clock = system.clock
     let expiry = Task { [weak self] in
@@ -505,13 +505,13 @@ final class LiveVoiceActivity {
 /// heartbeat while an activity is showing.
 @MainActor
 final class LiveActivityRunner {
-  private let clock: any Clock<Duration>
+  private let clock: any CompatClock<CompatDuration>
   private var heartbeat: Task<Void, Never>?
   private var tail: Task<Void, Never>?
 
   var isHeartbeating: Bool { heartbeat != nil }
 
-  init(clock: any Clock<Duration> = ContinuousClock()) {
+  init(clock: any CompatClock<CompatDuration> = CompatContinuousClock()) {
     self.clock = clock
   }
 
@@ -631,7 +631,7 @@ extension LiveVoiceActivity.System {
       update: Activity<VoiceCallActivityAttributes>.update(id:_:staleDate:),
       end: Activity<VoiceCallActivityAttributes>.end(id:_:),
       endAll: Activity<VoiceCallActivityAttributes>.endAll,
-      clock: ContinuousClock(),
+      clock: CompatContinuousClock(),
       enablementUpdates: {
         AsyncStream { continuation in
           let task = Task { @MainActor in

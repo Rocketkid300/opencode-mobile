@@ -35,7 +35,7 @@ struct TranscriptHistoryStatusView: View {
 /// A spinner that only appears once a wait has lasted long enough to
 /// notice, fading in on `Motion.swap`.
 struct DelayedProgressView: View {
-  var delay: Duration = .milliseconds(400)
+  var delay: CompatDuration = .milliseconds(400)
   @State private var isVisible = false
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -47,7 +47,7 @@ struct DelayedProgressView: View {
       .animation(Motion.swap.animation(reduceMotion: reduceMotion), value: isVisible)
       .task {
         // motion-allow: sleep-visual-timer -- the wait before a spinner is worth showing (a dwell, not an exit)
-        try? await Task.sleep(for: delay)
+        try? await CompatTask.sleep(for: delay)
         guard !Task.isCancelled else { return }
         isVisible = true
       }
@@ -534,7 +534,7 @@ struct TranscriptEmptyView: View {
       let startNow = AnimationTimeScale.shared.referenceNow()
       guard isMoving, let wait = motion.remainingSettleSeconds(at: startNow) else { return }
       if wait > 0 {
-        try? await Task.sleep(for: .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: wait)))
+        try? await CompatTask.sleep(for: .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: wait)))
       }
       guard !Task.isCancelled else { return }
       let endNow = AnimationTimeScale.shared.referenceNow()

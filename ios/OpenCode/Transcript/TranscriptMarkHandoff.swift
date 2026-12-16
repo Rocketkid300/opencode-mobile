@@ -18,7 +18,7 @@ final class TranscriptMarkHandoff {
 
   init(
     picture: UIView, owner: AnyObject, frame: CGRect, collectionView: UICollectionView,
-    hold: Double, clock: any Clock<Duration> = ContinuousClock(),
+    hold: Double, clock: any CompatClock<CompatDuration> = CompatContinuousClock(),
     timeScale: AnimationTimeScale = .shared, startedAt: TimeInterval = CACurrentMediaTime()
   ) {
     self.startedAt = startedAt

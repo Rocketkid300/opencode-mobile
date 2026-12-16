@@ -409,7 +409,7 @@ final class SessionNotifications {
         }
         tokenWaiters[id] = continuation
         Task { [weak self] in
-          try? await Task.sleep(for: .milliseconds(1500))
+          try? await CompatTask.sleep(for: .milliseconds(1500))
           self?.tokenWaiters.removeValue(forKey: id)?.resume(returning: nil)
         }
       }

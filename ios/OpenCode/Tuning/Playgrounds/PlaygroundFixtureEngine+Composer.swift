@@ -247,7 +247,7 @@ extension PlaygroundFixtureEngine {
   func scheduleBridgeCommand(_ command: ComposerPlaygroundBridge.Command, on bridge: ComposerPlaygroundBridge) {
     panelTask?.cancel()
     panelTask = Task { @MainActor in
-      try? await Task.sleep(for: .milliseconds(50))
+      try? await CompatTask.sleep(for: .milliseconds(50))
       guard !Task.isCancelled else { return }
       bridge.send(command)
     }
@@ -408,7 +408,7 @@ extension PlaygroundFixtureEngine {
       guard let self else { return }
       defer { if !Task.isCancelled { self.isReplaying = false } }
       while !Task.isCancelled, LaunchBloomController.coldLaunchController.isRunning {
-        try? await Task.sleep(for: .milliseconds(30))
+        try? await CompatTask.sleep(for: .milliseconds(30))
       }
     }
   }
@@ -561,7 +561,7 @@ extension PlaygroundFixtureEngine {
             store.send(.playgroundSetSessionDetail(detail))
           }
         }
-        try? await Task.sleep(for: .milliseconds(16))
+        try? await CompatTask.sleep(for: .milliseconds(16))
       }
     }
   }
@@ -586,7 +586,7 @@ extension PlaygroundFixtureEngine {
             store.send(.playgroundSetSessionDetail(detail))
           }
         }
-        try? await Task.sleep(for: .milliseconds(16))
+        try? await CompatTask.sleep(for: .milliseconds(16))
       }
     }
   }

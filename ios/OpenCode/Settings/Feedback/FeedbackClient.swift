@@ -24,7 +24,7 @@ nonisolated extension FeedbackClient: DependencyKey {
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         return (data, http)
       } sleep: { seconds in
-        try? await Task.sleep(for: .seconds(seconds))
+        try? await CompatTask.sleep(for: .seconds(seconds))
       }
     }
   )

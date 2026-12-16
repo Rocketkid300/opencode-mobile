@@ -80,7 +80,7 @@ nonisolated struct ShareSender: Sendable {
   /// What the sheet uploads itself; past it, Send Later hands the files to
   /// the app, whose uploads ride out a long drop.
   static let maximumFileBytes: Int64 = 25 * 1024 * 1024
-  static let uploadAllowance: Duration = .seconds(90)
+  static let uploadAllowance: CompatDuration = .seconds(90)
   /// One try's timeout: short enough that a dead address leaves time to
   /// retry or reach another within the budget.
   static let attemptTimeout: TimeInterval = 8
@@ -88,9 +88,9 @@ nonisolated struct ShareSender: Sendable {
   var server: OpenCodeServer
   var transport: Transport
   /// Total time for one send's retries.
-  var budget: Duration = .seconds(20)
-  var sleep: @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
-  var now: @Sendable () -> ContinuousClock.Instant = { ContinuousClock.now }
+  var budget: CompatDuration = .seconds(20)
+  var sleep: @Sendable (CompatDuration) async throws -> Void = { try await CompatTask.sleep(for: $0) }
+  var now: @Sendable () -> CompatContinuousClock.Instant = { CompatContinuousClock.now }
 
   init(server: OpenCodeServer, transport: @escaping Transport = ShareSender.liveTransport) {
     self.server = server
@@ -128,7 +128,7 @@ nonisolated struct ShareSender: Sendable {
 
   // MARK: Steps
 
-  private mutating func createSession(id: String, directory: String, deadline: ContinuousClock.Instant) async throws(ShareSendFailure) {
+  private mutating func createSession(id: String, directory: String, deadline: CompatContinuousClock.Instant) async throws(ShareSendFailure) {
     struct CreateBody: Encodable {
       struct Location: Encodable { var directory: String }
       var id: String
@@ -140,7 +140,7 @@ nonisolated struct ShareSender: Sendable {
     _ = try await perform(path: "/api/session", method: "POST", body: .data(data), deadline: deadline)
   }
 
-  private mutating func temporaryDirectory(deadline: ContinuousClock.Instant) async throws(ShareSendFailure) -> String {
+  private mutating func temporaryDirectory(deadline: CompatContinuousClock.Instant) async throws(ShareSendFailure) -> String {
     struct Info: Decodable {
       struct Paths: Decodable { var tmp: String }
       var paths: Paths?
@@ -163,7 +163,7 @@ nonisolated struct ShareSender: Sendable {
     _ file: ComposerStagedFile,
     tmp: String,
     directory: String?,
-    deadline: ContinuousClock.Instant
+    deadline: CompatContinuousClock.Instant
   ) async throws(ShareSendFailure) -> ShareFileReference {
     struct Written: Decodable {
       struct Payload: Decodable { var path: String }
@@ -200,7 +200,7 @@ nonisolated struct ShareSender: Sendable {
     body: Body,
     contentType: String = "application/json",
     timeout: TimeInterval = ShareSender.attemptTimeout,
-    deadline: ContinuousClock.Instant
+    deadline: CompatContinuousClock.Instant
   ) async throws(ShareSendFailure) -> Data {
     var attempt = 0
     var triedAlternates = false
@@ -217,7 +217,7 @@ nonisolated struct ShareSender: Sendable {
       if case .none = body {} else { request.setValue(contentType, forHTTPHeaderField: "Content-Type") }
       server.authorize(&request)
 
-      var wait: Duration
+      var wait: CompatDuration
       do {
         let (data, response) = try await transport(request, body)
         let status = response.statusCode
@@ -271,18 +271,18 @@ nonisolated struct ShareSender: Sendable {
     }
   }
 
-  static func seconds(_ duration: Duration) -> TimeInterval {
+  static func seconds(_ duration: CompatDuration) -> TimeInterval {
     let (seconds, attoseconds) = duration.components
     return TimeInterval(seconds) + TimeInterval(attoseconds) / 1e18
   }
 
   static let retryableStatuses: Set<Int> = [408, 429, 502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 527, 530]
 
-  static func backoff(_ attempt: Int) -> Duration {
+  static func backoff(_ attempt: Int) -> CompatDuration {
     .milliseconds(min(4000, 500 * (1 << min(attempt - 1, 3))))
   }
 
-  static func retryAfter(_ response: HTTPURLResponse) -> Duration? {
+  static func retryAfter(_ response: HTTPURLResponse) -> CompatDuration? {
     guard let value = response.value(forHTTPHeaderField: "Retry-After"),
           let seconds = Double(value.trimmingCharacters(in: .whitespaces)), seconds >= 0 else { return nil }
     return .milliseconds(Int(seconds * 1000))

@@ -20,7 +20,7 @@ struct ExperimentalSettingsView: View {
         await Task.yield()
         proxy.scrollTo(focus, anchor: .center)
         highlighted = focus
-        try? await Task.sleep(for: .seconds(1.2)) // motion-allow: sleep-visual-timer -- the pointed-out row's tint holds before it fades
+        try? await CompatTask.sleep(for: .seconds(1.2)) // motion-allow: sleep-visual-timer -- the pointed-out row's tint holds before it fades
         withAnimation(Motion.dim.animation(.exit, reduceMotion: reduceMotion)) { highlighted = nil }
       }
     }

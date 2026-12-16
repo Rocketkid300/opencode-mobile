@@ -43,7 +43,7 @@ nonisolated extension ConnectionProbeClient: DependencyKey {
     send: @Sendable (URLRequest) async throws -> (Data, URLResponse) = { try await URLSession.shared.data(for: $0) }
   ) async throws -> Answer {
     let request = try Self.request(for: server)
-    let clock = ContinuousClock()
+    let clock = CompatContinuousClock()
     let start = clock.now
     let (data, response) = try await NetworkRetry.$policy.withValue(.once) {
       try await send(request)
@@ -255,7 +255,7 @@ final class ConnectionMonitor {
       tick()
     }
     while !Task.isCancelled {
-      try? await Task.sleep(for: .seconds(3600))
+      try? await CompatTask.sleep(for: .seconds(3600))
     }
     runners -= 1
     guard runners == 0 else { return }
@@ -319,7 +319,7 @@ final class ConnectionMonitor {
     guard let next else { wake = nil; return }
     let delay = max(0.01, next - now)
     wake = Task { [weak self] in
-      try? await Task.sleep(for: .seconds(delay))
+      try? await CompatTask.sleep(for: .seconds(delay))
       guard !Task.isCancelled else { return }
       self?.tick()
     }
@@ -332,7 +332,7 @@ final class ConnectionMonitor {
     if let lab {
       guard let milliseconds = lab.outcome(check: id, at: now) else { return }
       checks[id] = Task { [weak self] in
-        try? await Task.sleep(for: .milliseconds(milliseconds))
+        try? await CompatTask.sleep(for: .milliseconds(milliseconds))
         guard !Task.isCancelled else { return }
         self?.answered(id, ConnectionProbeClient.Answer(milliseconds: milliseconds, version: "2.0.14"), server: server.persistenceID)
       }

@@ -68,7 +68,7 @@ final class TranscriptTextReveal {
   /// Short enough to keep up with a fast stream.
   nonisolated static var duration: TimeInterval { TranscriptTunables.textFadeDuration.value }
 
-  /// Clock used by `MarkdownBlocksView` and `ArrivingText` (injectable for deterministic benchmarks).
+  /// CompatClock used by `MarkdownBlocksView` and `ArrivingText` (injectable for deterministic benchmarks).
   var now: () -> TimeInterval = { AnimationTimeScale.shared.referenceNow() }
   /// Each new chunk's reveal duration and the least time between chunk starts,
   /// read as it arrives (tunables; injectable for tests).
@@ -81,7 +81,7 @@ final class TranscriptTextReveal {
   static func wait(
     until ends: TimeInterval,
     now: () -> TimeInterval = { AnimationTimeScale.shared.referenceNow() },
-    sleep: (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+    sleep: (CompatDuration) async throws -> Void = { try await CompatTask.sleep(for: $0) }
   ) async -> Bool {
     while now() < ends {
       let waitSeconds = AnimationTimeScale.shared.wallSeconds(forVirtual: ends - now())

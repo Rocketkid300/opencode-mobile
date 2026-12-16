@@ -268,11 +268,11 @@ struct BandClock<Content: View>: View {
           }
           let waitSec = min(0.1, max(0.016, AnimationTimeScale.shared.wallSeconds(forVirtual: remaining)))
           // motion-allow: sleep-visual-timer -- rechecks the live disclosure spring on the virtual clock; ends nothing early
-          try? await Task.sleep(for: .seconds(waitSec))
+          try? await CompatTask.sleep(for: .seconds(waitSec))
           continue
         }
         // motion-allow: sleep-visual-timer -- waits for the list to start the disclosure's edge animation
-        try? await Task.sleep(for: .milliseconds(16))
+        try? await CompatTask.sleep(for: .milliseconds(16))
       }
     }
   }
@@ -338,7 +338,7 @@ private struct ClosingBand<Band: View>: View {
           let remaining = end - AnimationTimeScale.shared.now()
           let waitSec = min(0.1, max(0.016, AnimationTimeScale.shared.wallSeconds(forVirtual: max(0.016, remaining))))
           // motion-allow: sleep-visual-timer -- rechecks the live disclosure spring on the virtual clock; ends nothing early
-          try? await Task.sleep(for: .seconds(waitSec))
+          try? await CompatTask.sleep(for: .seconds(waitSec))
         }
       }
     }

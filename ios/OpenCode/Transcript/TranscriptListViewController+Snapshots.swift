@@ -738,14 +738,14 @@ extension TranscriptListViewController {
     repaintTask?.cancel()
     repaintTask = Task { [weak self] in
       // Long enough for in-row transitions (the rolling tool count) to finish.
-      try? await Task.sleep(for: .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: 0.4)))
+      try? await CompatTask.sleep(for: .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: 0.4)))
       guard !Task.isCancelled, let self else { return }
       let motion = visit.promotionMotionUntil - AnimationTimeScale.shared.now()
-      if motion > 0 { try? await Task.sleep(for: .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: motion))) }
+      if motion > 0 { try? await CompatTask.sleep(for: .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: motion))) }
       // Nor mid-slide, while the reader's finger/inertia owns the list, or while rows arrive
       // from the loading mark (a reload replaces their cells mid-arrival).
       while (visit.revealGlide != nil || isUserScrolling || markHandoff != nil), !Task.isCancelled {
-        try? await Task.sleep(for: .milliseconds(50))
+        try? await CompatTask.sleep(for: .milliseconds(50))
       }
       guard !Task.isCancelled else { return }
       // Nor under a reply selection (a reload remounts the leaves under its
@@ -793,7 +793,7 @@ extension TranscriptListViewController {
     deferredReconfigureTask = Task { [weak self] in
       while let self, !Task.isCancelled, self.isPromoting || !self.activeMorphs.isEmpty {
         let remaining = self.visit.promotionMotionUntil - AnimationTimeScale.shared.now()
-        try? await Task.sleep(for: .seconds(max(0.016, AnimationTimeScale.shared.wallSeconds(forVirtual: remaining))))
+        try? await CompatTask.sleep(for: .seconds(max(0.016, AnimationTimeScale.shared.wallSeconds(forVirtual: remaining))))
       }
       guard let self, !Task.isCancelled else { return }
       deferredReconfigureTask = nil

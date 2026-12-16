@@ -422,7 +422,7 @@ struct ResonanceCommandButton: View {
       onCopy()
       withAnimation(ResonanceTunables.thumb.animation(reduceMotion: reduceMotion)) { copied = true }
       Task {
-        try? await Task.sleep(for: .seconds(ResonanceTunables.copiedHold.value)) // motion-allow: sleep-visual-timer -- the Copied check's dwell
+        try? await CompatTask.sleep(for: .seconds(ResonanceTunables.copiedHold.value)) // motion-allow: sleep-visual-timer -- the Copied check's dwell
         withAnimation(ResonanceTunables.thumb.animation(reduceMotion: reduceMotion)) { copied = false }
       }
     } label: {

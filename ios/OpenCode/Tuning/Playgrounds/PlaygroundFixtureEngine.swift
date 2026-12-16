@@ -214,7 +214,7 @@ final class PlaygroundFixtureEngine {
   func pause(milliseconds: Double) async -> Bool {
     let timeScale = min(1.0, max(0.1, AnimationTimeScale.shared.scale))
     let scaled = max(15, milliseconds / (max(0.1, eventSpeed) * timeScale))
-    try? await Task.sleep(for: .milliseconds(scaled))
+    try? await CompatTask.sleep(for: .milliseconds(scaled))
     return !Task.isCancelled
   }
 }

@@ -8,14 +8,14 @@ nonisolated enum ShareComposition {
   enum SendMotion {
     /// The spinner shows at least this long, so a fast send never flashes
     /// it for a frame.
-    static let minimumSending: Duration = .milliseconds(180)
+    static let minimumSending: CompatDuration = .milliseconds(180)
     /// From the checkmark to `completeRequest`: long enough to see it land.
-    static let closeDelay: Duration = .milliseconds(280)
+    static let closeDelay: CompatDuration = .milliseconds(280)
     /// The checkmark's pop.
     static let popScale: CGFloat = 1.12
 
     /// How much longer the spinner stays after a send took `elapsed`.
-    static func remainingSending(after elapsed: Duration) -> Duration {
+    static func remainingSending(after elapsed: CompatDuration) -> CompatDuration {
       max(.zero, minimumSending - elapsed)
     }
   }

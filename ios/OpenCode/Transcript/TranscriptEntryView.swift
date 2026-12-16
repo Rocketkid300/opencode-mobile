@@ -920,7 +920,7 @@ private struct ReplyActions: View {
     .padding(.leading, ReplyCopyGlyph.leading)
     .task(id: copied) {
       guard copied else { return }
-      try? await Task.sleep(for: .seconds(1.5))
+      try? await CompatTask.sleep(for: .seconds(1.5))
       copied = false
     }
     .accessibilityLabel(copied ? "Copied" : "Copy reply")

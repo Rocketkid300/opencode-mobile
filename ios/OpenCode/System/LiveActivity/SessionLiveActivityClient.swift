@@ -40,7 +40,7 @@ enum SessionLiveActivity {
   static let settledReadLimit = 20
   /// How long the background wait may hold the app, inside the system's
   /// background time.
-  static let backgroundWait: Duration = .seconds(25)
+  static let backgroundWait: CompatDuration = .seconds(25)
   /// The Done preview's longest, in characters, ellipsis included.
   static let previewLength = 80
 
@@ -170,16 +170,16 @@ final class SessionActivityStepThrottle {
     }
   }
 
-  nonisolated static let interval: Duration = .milliseconds(1500)
+  nonisolated static let interval: CompatDuration = .milliseconds(1500)
 
-  private let clock: any Clock<Duration>
+  private let clock: any CompatClock<CompatDuration>
   private let send: Send
   private var sent: (content: Content?, attributes: SessionActivityData?)?
   private var held: (content: Content, attributes: SessionActivityData?)?
   /// Open from a working update going out until `interval` later.
   private var window: Task<Void, Never>?
 
-  init(clock: any Clock<Duration> = ContinuousClock(), send: @escaping Send) {
+  init(clock: any CompatClock<CompatDuration> = CompatContinuousClock(), send: @escaping Send) {
     self.clock = clock
     self.send = send
     // The app's one instance keeps its observer for good.
@@ -252,7 +252,7 @@ final class LiveSessionActivity {
 
   /// A settled run's preview may still arrive (its settlement read) this
   /// long after; then the activity ends, still showing, for `settledLinger`.
-  nonisolated static let settleWindow: Duration = .seconds(3)
+  nonisolated static let settleWindow: CompatDuration = .seconds(3)
   nonisolated static let settledLinger: TimeInterval = 4 * 60
 
   private typealias System = Activity<SessionActivityAttributes>
@@ -349,7 +349,7 @@ final class LiveSessionActivity {
       }
     }
     pendingEnd = Task { [weak self] in
-      try? await Task.sleep(for: Self.settleWindow)
+      try? await CompatTask.sleep(for: Self.settleWindow)
       guard !Task.isCancelled else { return }
       await self?.enqueue(.finishSettled(activityID: id))
     }

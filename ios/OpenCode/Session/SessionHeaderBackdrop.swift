@@ -123,7 +123,7 @@ final class VariableBlurView: UIVisualEffectView {
     hideTint()
     // The effect view resets its backdrop's filters, and its tint's alpha, on
     // a trait change (on iOS 26 also on theme and contrast changes).
-    let traits: [UITrait] = Self.reassertsHiddenTint
+    let traits: [AnyObject.Type] = Self.reassertsHiddenTint
       ? [UITraitUserInterfaceStyle.self, AppThemeTrait.self, UITraitAccessibilityContrast.self]
       : [UITraitUserInterfaceStyle.self]
     registerForTraitChangesCompat(traits) { (view: VariableBlurView, _) in

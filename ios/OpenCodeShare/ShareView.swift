@@ -1,10 +1,13 @@
+import Perception
 import SwiftUI
 
 /// The share sheet as a composer: what was shared, large, at the top; the
 /// sessions as chips right above an app-style composer; Send in the
 /// composer and Continue in OpenCode beside the title.
 struct ShareView: View {
-  @Bindable var model: ShareModel
+  // Perception's backported Bindable: SwiftUI's @Bindable is iOS 17+, and
+  // this target links no TCA to re-export one (run 49728348575).
+  @Perception.Bindable var model: ShareModel
   let onCancel: () -> Void
   let onSend: () -> Void
   let onSendLater: () -> Void

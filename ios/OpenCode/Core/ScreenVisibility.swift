@@ -12,6 +12,12 @@ extension UITraitCollection {
   nonisolated var isScreenCovered: Bool { self[ScreenCoveredTrait.self] }
 }
 
+// The writable UIMutableTraits side of this trait is iOS 17+ (custom trait
+// overrides do not exist before it). The drawer sets the trait through
+// UITraitOverrides on iOS 17+ (SessionDrawerContainer+Cover); below 17 the
+// trait simply never flips and covered screens keep animating (the
+// pre-backport degradation). iOS 15/16 backport, run 49728348575.
+@available(iOS 17.0, *)
 extension UIMutableTraits {
   nonisolated var isScreenCovered: Bool {
     get { self[ScreenCoveredTrait.self] }

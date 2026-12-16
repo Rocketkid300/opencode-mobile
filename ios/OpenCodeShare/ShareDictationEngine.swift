@@ -95,7 +95,11 @@ private final class Run {
   private let levels: DictationLevels
   private let continuation: AsyncThrowingStream<ShareDictationEvent, Error>.Continuation
   private let audioBuffer = ShareAudioStreamBuffer()
-  private let speech = ShareSpeechSession()
+  private let speech: any ShareSpeechSessioning = if #available(iOS 26.0, *) {
+    ShareSpeechSession()
+  } else {
+    ShareUnavailableSpeechSession()
+  }
 
   private var directCapture: ShareDirectAudioCapture.Running?
   private var webCapture: ShareWebAudioCapture?
@@ -374,7 +378,7 @@ private final class Run {
     continuation.finish(throwing: error)
   }
 
-  private func abortCaptureResources() -> ShareSpeechSession {
+  private func abortCaptureResources() -> any ShareSpeechSessioning {
     finished = true
     stopping = true
     tearDownObserversAndTasks(cancelSpeechTask: true)
@@ -440,6 +444,7 @@ private final class Run {
 // MARK: - SpeechAnalyzer Connection
 
 nonisolated private extension ShareAudioStreamBuffer {
+  @available(iOS 26.0, *)
   func connect(
     targetFormat: AVAudioFormat,
     continuation: AsyncStream<AnalyzerInput>.Continuation
@@ -464,7 +469,28 @@ nonisolated private extension ShareAudioStreamBuffer {
 
 // MARK: - On-Device SpeechAnalyzer Session
 
-private actor ShareSpeechSession {
+/// The speech session `Run` drives. `ShareSpeechSession` (iOS 26
+/// SpeechAnalyzer) conforms on iOS 26+; below it dictation is unavailable
+/// and the run fails with `audioUnavailable`, mirroring the APP_STORE stub
+/// engine above. An SFSpeechRecognizer port is Stage-2 work.
+private protocol ShareSpeechSessioning: AnyObject {
+  func start(input: ShareAudioStreamBuffer) async throws -> AsyncThrowingStream<String, Error>
+  func finish() async
+  func cancel() async
+}
+
+private actor ShareUnavailableSpeechSession: ShareSpeechSessioning {
+  func start(input: ShareAudioStreamBuffer) async throws -> AsyncThrowingStream<String, Error> {
+    throw ShareDictationError.audioUnavailable
+  }
+
+  func finish() async {}
+
+  func cancel() async {}
+}
+
+@available(iOS 26.0, *)
+private actor ShareSpeechSession: ShareSpeechSessioning {
   private enum SelectedModule {
     case speech(SpeechTranscriber)
     case dictation(DictationTranscriber)

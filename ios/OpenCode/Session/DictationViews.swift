@@ -534,21 +534,17 @@ struct DictationLabTriggers: ViewModifier {
 }
 
 /// The bar and its hold layer fade in where they sit.
-struct DictationBarTransition: Transition {
-  let reducedMotion: Bool
-
-  func body(content: Content, phase: TransitionPhase) -> some View {
-    content
-      .opacity(phase.isIdentity ? 1 : 0) // tap-target: ok a transition's fade: the bar is arriving or leaving
-      .scaleEffect(phase.isIdentity || reducedMotion ? 1 : 0.98)
-  }
-
+/// The bar's arrival transition. Was a custom `Transition` reading
+/// `TransitionPhase` (iOS 17+); the built-in fade + slight scale reads the
+/// same and compiles at the iOS 15/16 floor (run 49728348575).
+enum DictationBarTransition {
   /// In with this transition; out by `DictationBarPresence` first, so the
   /// removal itself is invisible.
   /// Arrives with the composer's fold (`layout` closing).
   static func appearing(reducedMotion: Bool) -> AnyTransition {
     .asymmetric(
-      insertion: AnyTransition(Self(reducedMotion: reducedMotion))
+      insertion: AnyTransition.opacity
+        .combined(with: .scale(scale: reducedMotion ? 1 : 0.98))
         .animation(Motion.layout.animation(.exit, reduceMotion: reducedMotion)),
       removal: .identity
     )

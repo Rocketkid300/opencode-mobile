@@ -202,6 +202,10 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
   private var lastCatchUpTuning = CatchUpLayoutTuning()
   var pendingChrome: Chrome?
   var pendingDrawer: Drawer?
+  /// Pre-iOS-17 fallback for `setScreenCovered` (custom trait overrides are
+  /// iOS 17+): tracks the last applied covered value so flips still notify
+  /// exactly once. The trait itself is only set on iOS 17+.
+  var screenCoveredFallback = false
   var pendingExitSnapshot: UIView?
   var pendingTopPinnedScroll: UIScrollView?
   var modeAnimator: UIViewPropertyAnimator?

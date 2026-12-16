@@ -53,12 +53,20 @@ extension SessionDrawerViewController {
   }
 
   func setScreenCovered(_ covered: Bool) {
-    guard covered != traitOverrides.contains(ScreenCoveredTrait.self) else { return }
-    if covered {
-      notifyDrawerWillHide()
-      traitOverrides.isScreenCovered = true
+    // UITraitOverrides/custom traits are iOS 17+; below 17 only the
+    // will-hide notification fires (see ScreenVisibility.swift).
+    if #available(iOS 17.0, *) {
+      guard covered != traitOverrides.contains(ScreenCoveredTrait.self) else { return }
+      if covered {
+        notifyDrawerWillHide()
+        traitOverrides.isScreenCovered = true
+      } else {
+        traitOverrides.remove(ScreenCoveredTrait.self)
+      }
     } else {
-      traitOverrides.remove(ScreenCoveredTrait.self)
+      guard covered != screenCoveredFallback else { return }
+      screenCoveredFallback = covered
+      if covered { notifyDrawerWillHide() }
     }
     updateTraitsIfNeeded()
   }

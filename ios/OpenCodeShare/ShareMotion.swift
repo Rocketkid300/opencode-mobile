@@ -54,14 +54,17 @@ enum ShareMotion {
     .easeOut(duration: Roles.pressDuration)  // motion-allow: bare-system-curve -- the extension's copy of Motion.press
   }
 
-  /// `Motion.microIn`'s spring, which a press lets go on.
-  static var microInSpring: Spring {
-    Spring(duration: Roles.microIn.duration, bounce: Roles.microIn.bounce)  // motion-allow: raw-spring -- the extension's copy of Motion.microIn
+  /// `Motion.microIn`'s spring, which a press lets go on. `Spring` is
+  /// iOS 17+; response/dampingFraction is its pre-17 formulation
+  /// (microIn has no bounce to approximate away).
+  static var microInSpring: Animation {
+    // motion-allow: raw-spring -- the extension's copy of Motion.microIn
+    .spring(response: Roles.microIn.duration, dampingFraction: max(0.15, 1 - Roles.microIn.bounce))
   }
 
   /// A press letting go, on `microIn`.
   static var pressUp: Animation {
-    .spring(microInSpring)  // motion-allow: raw-spring -- the extension's copy of Motion.microIn
+    microInSpring  // motion-allow: raw-spring -- the extension's copy of Motion.microIn
   }
 
   /// One turn of a small spinner: half the ambient sweep.

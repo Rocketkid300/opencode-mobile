@@ -386,6 +386,10 @@ nonisolated extension DictationEngine {
       },
       releaseSession: { audio.release($0, owner: $1) },
       loadModel: {
+        // SpeechAnalyzer is iOS 26+; below it dictation is unavailable and
+        // the load fails exactly like an unavailable audio format. An
+        // SFSpeechRecognizer port is Stage-2 work (run 49728348575).
+        guard #available(iOS 26.0, *) else { throw DictationError.audioFormatUnavailable }
         let loaded = try await speech.loadedModel()
         return DictationModel(
           start: { input, inputFormat in
@@ -416,6 +420,7 @@ nonisolated extension DictationEngine {
 
 /// A transcriber and its analyzer with the model loaded, and the audio
 /// format it takes. Used by one recording's closures.
+@available(iOS 26.0, *)
 nonisolated private final class LoadedSpeech: @unchecked Sendable {
   let transcriber: SpeechTranscriber
   let analyzer: SpeechAnalyzer
@@ -431,6 +436,7 @@ nonisolated private final class LoadedSpeech: @unchecked Sendable {
 /// The speech model's locale, install and audio format, resolved once.
 private actor SpeechSetup {
   /// A new analyzer with the model loaded, ready for audio.
+  @available(iOS 26.0, *)
   func loadedModel() async throws -> LoadedSpeech {
     let (transcriber, format) = try await setup()
     let analyzer = SpeechAnalyzer(modules: [transcriber])
@@ -449,6 +455,7 @@ private actor SpeechSetup {
 
   /// A transcriber for the cached locale, its model installed, and the
   /// analyzer's input format.
+  @available(iOS 26.0, *)
   func setup() async throws -> (SpeechTranscriber, AVAudioFormat) {
     let locale: Locale
     if let cached = self.locale {
@@ -467,6 +474,7 @@ private actor SpeechSetup {
     return (transcriber, format)
   }
 
+  @available(iOS 26.0, *)
   private func installIfNeeded(for transcriber: SpeechTranscriber) async throws {
     let task = installTask ?? Task {
       try await Self.makeRoomForLocale(of: transcriber)
@@ -487,6 +495,7 @@ private actor SpeechSetup {
   /// speech locales. Installing one more fails with "Too many locales,
   /// maximum 5", so when the reservations are full, release the ones the
   /// transcriber doesn't need before asking for its assets.
+  @available(iOS 26.0, *)
   private static func makeRoomForLocale(of transcriber: SpeechTranscriber) async throws {
     let needed = Set(transcriber.selectedLocales.map { $0.identifier(.bcp47) })
     let reserved = await AssetInventory.reservedLocales
@@ -496,6 +505,7 @@ private actor SpeechSetup {
     }
   }
 
+  @available(iOS 26.0, *)
   private static func makeTranscriber(locale: Locale) -> SpeechTranscriber {
     SpeechTranscriber(
       locale: locale,
@@ -507,6 +517,7 @@ private actor SpeechSetup {
     )
   }
 
+  @available(iOS 26.0, *)
   private static func bestLocale() async throws -> Locale {
     let supported = await SpeechTranscriber.supportedLocales
     let current = Locale.current
@@ -543,6 +554,7 @@ nonisolated final class DictationInput: Sendable {
   }
 
   /// Hands over the audio heard so far, then everything that follows.
+  @available(iOS 26.0, *)
   func connect(converter: BufferConverter, builder: AsyncStream<AnalyzerInput>.Continuation) {
     stream.connect(
       converter: converter.base,

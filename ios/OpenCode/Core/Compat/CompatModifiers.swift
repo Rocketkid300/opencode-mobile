@@ -146,41 +146,41 @@ final class CompatTraitRegistration {
 }
 
 /// `registerForTraitChanges` is iOS 17+, and so is the `UITrait` metatype
-/// currency its signature uses. The parameter is therefore `[AnyObject.Type]`
-/// at this floor (concrete trait metatypes convert to it); inside the iOS 17
-/// branch they cast back to `UITrait.Type` for the native call. Below iOS 17
-/// there is no registration mechanism an extension can hook
-/// (`traitCollectionDidChange` is a per-class override), so the handler
-/// stays dormant and trait-driven refreshes wait for the next layout/reuse
-/// pass. Converting the self-registering sites to `traitCollectionDidChange`
-/// overrides is Stage-2 cleanup (runs 49782480489/49785514314; 18 sites).
-extension UIView {
+/// currency its signature uses. A protocol (not concrete-class extensions)
+/// so `Self` in the handler stays polymorphic per call site, and the
+/// parameter is `[UITraitDefinition.Type]` at this floor (the protocol
+/// itself is pre-17; concrete trait metatypes convert to its existential
+/// metatype). Inside the iOS 17 branch they cast to `UITrait.Type` for the
+/// native call. Below iOS 17 there is no registration mechanism an extension
+/// can hook (`traitCollectionDidChange` is a per-class override), so the
+/// handler stays dormant and trait-driven refreshes wait for the next
+/// layout/reuse pass. Converting the self-registering sites to
+/// `traitCollectionDidChange` overrides is Stage-2 cleanup (runs
+/// 49782480489/49785514314/49795164644; 18 sites).
+protocol CompatTraitObservable: AnyObject {}
+
+extension CompatTraitObservable {
   @discardableResult
   func registerForTraitChangesCompat(
-    _ traits: [AnyObject.Type],
+    _ traits: [UITraitDefinition.Type],
     handler: @escaping (Self, UITraitCollection) -> Void
   ) -> CompatTraitRegistration {
     if #available(iOS 17.0, *) {
       let nativeTraits = traits.compactMap { $0 as? UITrait.Type }
-      return CompatTraitRegistration(native: registerForTraitChanges(nativeTraits, handler: handler))
+      if let view = self as? UIView {
+        return CompatTraitRegistration(native: view.registerForTraitChanges(nativeTraits, handler: handler))
+      }
+      if let controller = self as? UIViewController {
+        return CompatTraitRegistration(native: controller.registerForTraitChanges(nativeTraits, handler: handler))
+      }
     }
     return CompatTraitRegistration(native: nil)
   }
 }
 
-extension UIViewController {
-  @discardableResult
-  func registerForTraitChangesCompat(
-    _ traits: [AnyObject.Type],
-    handler: @escaping (Self, UITraitCollection) -> Void
-  ) -> CompatTraitRegistration {
-    if #available(iOS 17.0, *) {
-      let nativeTraits = traits.compactMap { $0 as? UITrait.Type }
-      return CompatTraitRegistration(native: registerForTraitChanges(nativeTraits, handler: handler))
-    }
-    return CompatTraitRegistration(native: nil)
-  }
-}
+extension UIView: @retroactive CompatTraitObservable {}
+
+extension UIViewController: @retroactive CompatTraitObservable {}
 
 // MARK: - onChange(of:initial:_:) shadow (iOS 17+; ~200 call sites)
 

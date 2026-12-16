@@ -42,6 +42,53 @@ Inventory first (subagent/read-only audits running 2026-12-16; fold results in):
 - [ ] **Deployment sweep**: Project.swift platform 15.0 in ONE commit; every target + local packages (`RuneKit` 15 ✓, `ScrawlKit` 16 → exclude/fix) + extension Info.plists; verify IPA `MinimumOSVersion` = 15.0.
 - [x] Shims landed Stage-1-side: Mutex/Atomic, Perception/`@Entry` rewrite, glass, scrollBounce/contentMargins/zoom/smooth/onGeometryChange2, onChange shadow, trait-registration compat, mic-permission compat, UIGestureRecognizerRepresentable hosts.
 
+### Stage-2 inventory results (read-only subagent audits, 2026-12-16)
+
+**Clock/Duration** (full counts in audit session): `Duration` 362 occ/116 files
+(app+share+tests), `ContinuousClock` 269/72, `Task.sleep(for:)` 534/182,
+`continuousClock` dependency 484 occ (mostly tests). Shim gaps (P0, fix in
+batch 0): missing `.components` property, missing `BinaryInteger` factory
+overloads, missing `Instant +=`, `deadline(after:)` references stdlib
+`Duration` (bug), protocol needs default `sleep` impls, 1 `.formatted` site
+manual. Rewrite-script gaps: **no `Task.sleep(for:)` rule**, comma in
+`until:` regex breaks 1 site, `Swift.Duration` corruption, UITests excluded,
+`CompatClock.swift` not yet in Share `sharedSources`, `Package.resolved`
+still lists upstream swift-clocks 1.1.1/TCA 1.26.2 (stale vs fork pin).
+**Open decision before batches 4–5:** fork swift-clocks generalized over a
+shared compat-types package vs app-owned `\.compatContinuousClock` key +
+compat test clocks (~148 prod/test sites; `AnyClock` watchdog in Session).
+
+**Navigation**: shim verified depth-1-only (deeper paths silently truncated;
+pop does `removeFirst`); header counts stale; `CompatNavigationStack2`
+referenced but nonexistent; script rename doesn't inject `destination:`.
+Real inventory: 16 content-only drop-in stacks (14 files, incl. Settings
+depth ≤3, WhatsNew ≤5 via iOS 15-safe APIs), 2 typed unbounded (DraftProjects
+folder tree w/ external TCA `[Route]` + truncation sync; TranscriptImageViewer
+derived `[Int]`), 1 hand-convert (ServerDetailsTrays depth-1 → plain link).
+Share membership blocker: add `CompatNavigation.swift` to Share sources.
+Adjacent unshimmed iOS 16 modifiers in-stack: `.toolbar(.hidden,for:)`,
+`.navigationSubtitle` ×3, `.toolbarTitleMenu` (DraftProjects ancestor
+climber), `.containerBackground(_:for:.navigation)`, `.toolbarBackground`.
+
+**Layout/TextRenderer/ViewThatFits**: 24 `Layout` conformances/20 files,
+4 `TextRenderer`, 12 `ViewThatFits`/10 files, 2 `AnyLayout`, 1
+`LayoutValueKey` (ComposerFold), plus `Text.Layout` selection system
+(separate workstream). Strategy: keep native ≥16 behind availability,
+per-site <16 fallbacks. HIGH risk: `ComposerLayout`, `ComposerFoldLayout`
+(pure `frames()` reusable; folds must pass explicitly), `TrailingFraction`,
+UserBubble fold. LOW: `CenteredRow`/`TopAnchoredRow` → `frame`, Mermaid/
+bento/justified pure-arithmetic layouts → GeometryReader, TextRenderers →
+`.chunk` / plain text / per-word views / `.shimmer`. Trap: GeometryReader
+inside self-sizing transcript cells (cached heights) — spike before use.
+Note: one-param `onGeometryChange` is back-deployed to 16 only, **not 15**.
+
+**Targets/deps** (manual census; subagent hit usage limit): single `platform`
+constant drives all targets. Local floors: RuneKit iOS 15 ✓ (xcframework
+slices ios-arm64 + ios-arm64-simulator only), ScrawlKit iOS 16 (exclude at
+15.0), Keel macOS-only (build tool). Pins: TCA fork rev (Project.swift) —
+`Package.resolved` stale (upstream 1.26.2 + swift-clocks 1.1.1 listed);
+WebRTC 154.0.0, SwiftMath 1.7.3, atomics 1.2.0, Perception 2.0.12.
+
 ## Stage 3 — Device diagnostics (build early, remove before final)
 - [ ] Dev-only diagnostic path (startup/crash/network/session failures → LAN receiver), no secrets/content, build-ID tagged, off-switch; marker-grep the final IPA to prove removal. (OpenBot §C7 pattern; receiver `~/build-bridge/log-receiver.py` exists from that project.)
 

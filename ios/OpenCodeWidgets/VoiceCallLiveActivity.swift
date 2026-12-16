@@ -134,6 +134,7 @@ private struct CallControls: View {
 
   // Button(intent:) is iOS 17+; pre-17 Live Activities cannot run intents,
   // so the same glyphs render static (tap opens the app).
+  @ViewBuilder
   private var muteControl: some View {
     if #available(iOS 17.0, *) {
       Button(intent: ToggleVoiceMuteIntent()) {
@@ -154,6 +155,7 @@ private struct CallControls: View {
       .contentShape(.rect)
   }
 
+  @ViewBuilder
   private var endControl: some View {
     if #available(iOS 17.0, *) {
       Button(intent: EndVoiceCallIntent()) {

@@ -117,7 +117,7 @@ struct ResonanceView: View {
         }
       }
       .ignoresSafeArea()
-      .coordinateSpace(.named(ResonanceFieldView.coordinateSpace))
+      .coordinateSpace(name: ResonanceFieldView.coordinateSpace)
       .animation(ResonanceTunables.sheet.animation(reduceMotion: reduceMotion), value: screen.isManualOpen)
       .animation(ResonanceTunables.alert.animation(reduceMotion: reduceMotion), value: screen.deepLink != nil)
       .onAppear {

@@ -602,7 +602,14 @@ struct SessionView: View {
       .accessibilityHidden(plusMenuRests)
       }
     }
-    .coordinateSpace(.named(AttachmentMenuAnchors.space))
+    .coordinateSpace(name: AttachmentMenuAnchors.space)
+    .background {
+      GeometryReader { proxy in
+        Color.clear
+          .onAppear { attachmentMenuAnchors.viewportSize = proxy.size }
+          .onChange(of: proxy.size) { _, size in attachmentMenuAnchors.viewportSize = size }
+      }
+    }
     .drawerPanExclusionSpace(drawerPanExclusionSpace)
   }
 

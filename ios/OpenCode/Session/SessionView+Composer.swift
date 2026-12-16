@@ -559,7 +559,7 @@ extension SessionView {
     #if DEBUG
     .background { if ComposerExpandTrace.isEnabled { ComposerExpandProbeView(role: .capsule) } }
     #endif
-    .coordinateSpace(.named(dictationRowSpace))
+    .coordinateSpace(name: dictationRowSpace)
     // The inline photo picker can't stay under a call's transcript.
     .onChange(of: hasCall) { _, hasCall in
       guard hasCall, attachmentMenu != .closed else { return }

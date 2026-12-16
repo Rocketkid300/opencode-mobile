@@ -33,7 +33,7 @@ extension InboxSidebarFeature {
   nonisolated static let bulkConcurrency = 4
   /// One retry window for a whole bulk action: each request keeps its
   /// route's rules and retries within what's left of it.
-  nonisolated static let bulkRetryBudget: Duration = .seconds(30)
+  nonisolated static let bulkRetryBudget: CompatDuration = .seconds(30)
 
   nonisolated struct BulkFailure: Equatable, Sendable {
     var sessionID: String

@@ -127,7 +127,7 @@ struct AttachmentMenuRows: View {
     .frame(minWidth: AttachmentMenuMetrics.minimumWidth)
     .frame(width: menuWidth)
     .fixedSize(horizontal: menuWidth == nil, vertical: true)
-    .coordinateSpace(.named(Self.space))
+    .coordinateSpace(name: Self.space)
     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
   }
 

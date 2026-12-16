@@ -91,7 +91,7 @@ extension HomeView {
     }
     .ignoresSafeArea()
     #if DEBUG || PERF
-    .coordinateSpace(.named(DrawerControlsTrace.space))
+    .coordinateSpace(name: DrawerControlsTrace.space)
     #endif
   }
 

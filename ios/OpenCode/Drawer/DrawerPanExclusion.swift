@@ -100,7 +100,7 @@ extension View {
         .frame(width: 0, height: 0)
         .accessibilityHidden(true)
     }
-    .coordinateSpace(.named(DrawerPanExclusionSpace.coordinateSpace))
+    .coordinateSpace(name: DrawerPanExclusionSpace.coordinateSpace)
     .environment(\.drawerPanExclusionSpace, space)
   }
 }

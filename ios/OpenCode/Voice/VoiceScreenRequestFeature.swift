@@ -70,7 +70,7 @@ struct VoiceScreenRequestFeature {
         state.pending = call
         AppLog.voice.info("Screen request shown")
         return .run { send in
-          try await clock.sleep(for: Self.timeout)
+          try await compatStdlibClock(clock).sleep(for: Self.timeout)
           await send(.timedOut)
         }
         .cancellable(id: CancelID.timeout, cancelInFlight: true)
@@ -147,7 +147,7 @@ struct VoiceScreenRequestFeature {
     let clientTools = clientTools, voiceScreenshot = voiceScreenshot, clock = clock
     return .run { send in
       do {
-        try await clock.sleep(for: Self.settle)
+        try await compatStdlibClock(clock).sleep(for: Self.settle)
       } catch {
         _ = await clientTools.reply(call, .failure(Refusal.callEnded))
         return

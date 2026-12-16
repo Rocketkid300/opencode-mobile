@@ -337,3 +337,66 @@ extension CompatClock {
     now.advanced(by: duration)
   }
 }
+
+// MARK: - Transitional stdlib bridge (until B9 forks land)
+//
+// `@Dependency(\.continuousClock)` still yields stdlib `any Clock<Duration>`
+// (swift-dependencies `DependencyValues.continuousClock`), while scripted
+// code now takes `any CompatClock<CompatDuration>`. These wrappers adapt a
+// stdlib clock to the Compat protocols without changing its semantics:
+// TestClock injection keeps working because the underlying clock's
+// now/sleep are forwarded unchanged (durations convert component-wise).
+// Remove this section once the B9 forks land.
+
+@available(iOS 16.0, *)
+extension CompatDuration {
+  public init(_ duration: Duration) {
+    self.init(seconds: duration.components.seconds, attoseconds: duration.components.attoseconds)
+  }
+
+  public var stdlibDuration: Duration {
+    Duration(secondsComponent: _seconds, attosecondsComponent: _attoseconds)
+  }
+}
+
+@available(iOS 16.0, *)
+public struct CompatStdlibInstant<Base: Clock<Duration>>: CompatInstant<CompatDuration> {
+  public var base: Base.Instant
+
+  public func advanced(by duration: CompatDuration) -> Self {
+    .init(base: base.advanced(by: duration.stdlibDuration))
+  }
+
+  public func duration(to other: CompatStdlibInstant<Base>) -> CompatDuration {
+    .init(base.duration(to: other.base))
+  }
+
+  public static func < (l: Self, r: Self) -> Bool { l.base < r.base }
+  public static func == (l: Self, r: Self) -> Bool { l.base == r.base }
+  public func hash(into hasher: inout Hasher) { hasher.combine(base) }
+}
+
+@available(iOS 16.0, *)
+public struct CompatStdlibClock<Base: Clock<Duration>>: CompatClock<CompatDuration> {
+  public var base: Base
+
+  public init(_ base: Base) { self.base = base }
+
+  public var now: CompatStdlibInstant<Base> { .init(base: base.now) }
+  public var minimumResolution: CompatDuration { .init(base.minimumResolution) }
+
+  public func sleep(until deadline: CompatStdlibInstant<Base>, tolerance: CompatDuration?) async throws {
+    try await base.sleep(until: deadline.base, tolerance: tolerance?.stdlibDuration)
+  }
+}
+
+/// Bridges a stdlib clock to `CompatClock`. Prefer this over
+/// `CompatStdlibClock(base)` at call sites holding an existential
+/// `any Clock<Duration>`: an existential cannot be the generic `Base`
+/// (it does not conform to `Clock`), but here the generic parameter
+/// appears only in input position, so the existential is implicitly
+/// opened and the resulting clock hides the concrete base type.
+@available(iOS 16.0, *)
+public func compatStdlibClock<Base: Clock<Duration>>(_ base: Base) -> any CompatClock<CompatDuration> {
+  CompatStdlibClock(base)
+}

@@ -50,7 +50,7 @@ struct HomeConnectionFeature {
     /// meanwhile), without a live stream, or after a stream silent long
     /// enough (`foregroundSilence`) to have missed its heartbeats. Pulling
     /// down Control Center or a system alert leaves a healthy stream alone.
-    func resyncsWhenActive(silence: Duration?) -> Bool {
+    func resyncsWhenActive(silence: CompatDuration?) -> Bool {
       guard !credentialsRejected else { return false }
       return isInBackground || !isEventStreamLive || (silence ?? .zero) >= HomeConnectionFeature.foregroundSilence
     }
@@ -101,7 +101,7 @@ struct HomeConnectionFeature {
   @Dependency(\.homeSnapshotDate) var snapshotDate
 
   /// A stream silent this long has missed its heartbeats (every 15 s).
-  nonisolated static let foregroundSilence: Duration = .seconds(20)
+  nonisolated static let foregroundSilence: CompatDuration = .seconds(20)
 
   var body: some Reducer<State, Action> {
     Reduce { state, action in
@@ -316,8 +316,8 @@ struct HomeConnectionFeature {
     let networkPath = networkPath
     let link = serverLink
     return .run { [clock] send in
-      var schedule = RetrySchedule(.stream, clock: clock, environment: networkPath.retryEnvironment)
-      var overflowSchedule = RetrySchedule(.streamOverflow, clock: clock, environment: networkPath.retryEnvironment)
+      var schedule = RetrySchedule(.stream, clock: compatStdlibClock(clock), environment: networkPath.retryEnvironment)
+      var overflowSchedule = RetrySchedule(.streamOverflow, clock: compatStdlibClock(clock), environment: networkPath.retryEnvironment)
       // Every fresh start races the addresses: the one that answered last
       // may be on a network the phone just left. An overflow reconnects to
       // the same address.

@@ -204,7 +204,7 @@ extension SessionFeature {
       let endBackgroundTask = await backgroundTask.begin("Stop session")
       defer { endBackgroundTask() }
       await NetworkRetry.$policy.withValue(.once) {
-        var schedule = RetrySchedule(.request, clock: clock, environment: environment)
+        var schedule = RetrySchedule(.request, clock: compatStdlibClock(clock), environment: environment)
         // Waits out the pause before the next try; false to stop trying.
         func waitToRetry(_ error: OpenCodeClientError) async -> Bool {
           guard let pause = schedule.next(after: error.retryVerdict(.idempotent)) else { return false }

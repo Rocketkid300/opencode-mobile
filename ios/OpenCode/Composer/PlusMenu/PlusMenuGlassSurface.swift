@@ -261,7 +261,7 @@ struct KeyboardBandBridge: UIViewRepresentable {
               .frame(width: area.width, height: area.height, alignment: .topLeading)
               .offset(x: area.minX - named.x, y: area.minY - named.y)
           }
-          .coordinateSpace(.named(AttachmentMenuAnchors.space))
+          .coordinateSpace(name: AttachmentMenuAnchors.space)
           .offset(x: named.x, y: named.y)
           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
           .ignoresSafeArea()

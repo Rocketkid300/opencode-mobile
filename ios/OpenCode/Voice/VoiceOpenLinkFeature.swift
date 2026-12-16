@@ -89,7 +89,7 @@ struct VoiceOpenLinkFeature {
         state.pending = call
         AppLog.voice.info("Open link request shown")
         return .run { send in
-          try await clock.sleep(for: Self.timeout)
+          try await compatStdlibClock(clock).sleep(for: Self.timeout)
           await send(.timedOut)
         }
         .cancellable(id: CancelID.timeout, cancelInFlight: true)

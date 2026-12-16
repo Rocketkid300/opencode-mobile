@@ -56,7 +56,7 @@ extension SessionFeature {
     pageReader: PageReaderClient
   ) -> PromptOutbox.Job {
     let deliver: PromptOutbox.Job = { handle in
-      var schedule = RetrySchedule(sendRetryPolicy, clock: clock, environment: networkPath.retryEnvironment)
+      var schedule = RetrySchedule(sendRetryPolicy, clock: compatStdlibClock(clock), environment: networkPath.retryEnvironment)
       let log = AppLog.send
       let sendID = handle.current().messageID
       let started = ContinuousClock.now

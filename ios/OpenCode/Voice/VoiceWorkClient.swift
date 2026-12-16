@@ -42,7 +42,7 @@ nonisolated struct VoiceBackgroundWork: Equatable, Sendable {
 nonisolated extension ReplyWatch {
   /// How long a deferred result waits at most from arrival before speaking
   /// anyway, whether claimed or held behind another foreground turn.
-  static let claimedResultLimit: Duration = .seconds(20)
+  static let claimedResultLimit: CompatDuration = .seconds(20)
 }
 
 nonisolated extension ReplyWatch.Outcome {

@@ -119,6 +119,17 @@ nonisolated extension CompatDuration {
   }
 }
 
+/// Stdlib twin kept until the B9 tail batch converts the remaining
+/// `Duration` callers (HomeConnectionFeature, SessionFeature+Delivery,
+/// ClientToolsFeature, AppLogTests) — remove when they retarget.
+nonisolated extension Duration {
+  var logSummary: String {
+    let milliseconds = Double(components.seconds) * 1_000 + Double(components.attoseconds) / 1e15
+    if milliseconds < 1_000 { return "\(Int(milliseconds.rounded())) ms" }
+    return "\((milliseconds / 1_000).formatted(.number.precision(.fractionLength(0...2)).grouping(.never).locale(.posix))) s"
+  }
+}
+
 private extension Locale {
   nonisolated static let posix = Locale(identifier: "en_US_POSIX")
 }

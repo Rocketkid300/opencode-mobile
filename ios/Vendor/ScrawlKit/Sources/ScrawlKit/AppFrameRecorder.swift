@@ -97,12 +97,22 @@
         completeStartIfReady()
         return
       }
-      switch AVAudioApplication.shared.recordPermission {
-      case .granted:
+      // AVAudioApplication is iOS 17+; below it AVAudioSession answers the
+      // same permission questions (iOS 15/16 backport).
+      let granted: Bool
+      let undetermined: Bool
+      if #available(iOS 17.0, *) {
+        granted = AVAudioApplication.shared.recordPermission == .granted
+        undetermined = AVAudioApplication.shared.recordPermission == .undetermined
+      } else {
+        granted = AVAudioSession.sharedInstance().recordPermission == .granted
+        undetermined = AVAudioSession.sharedInstance().recordPermission == .undetermined
+      }
+      if granted {
         startupTrace?.mark("permissionEnd")
         startMicrophone()
-      case .undetermined:
-        AVAudioApplication.requestRecordPermission { granted in
+      } else if undetermined {
+        let onResult: (Bool) -> Void = { granted in
           Task { @MainActor in
             self.startupTrace?.mark("permissionEnd")
             if granted {
@@ -113,7 +123,12 @@
             }
           }
         }
-      default:
+        if #available(iOS 17.0, *) {
+          AVAudioApplication.requestRecordPermission(completionHandler: onResult)
+        } else {
+          AVAudioSession.sharedInstance().requestRecordPermission(completionHandler: onResult)
+        }
+      } else {
         startupTrace?.mark("permissionEnd")
         audioReady = true
         completeStartIfReady()

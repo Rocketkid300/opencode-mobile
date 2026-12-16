@@ -97,7 +97,7 @@ nonisolated struct LiveVoiceAudioSession: VoiceAudioSessionControlling {
   var routeDescription: String { VoiceAudioQuality.route() }
 
   func requestRecordPermission() async -> Bool {
-    await AVAudioApplication.requestRecordPermission()
+    await CompatAudioPermission.request()
   }
 
   func setPreferredInputNil() throws {

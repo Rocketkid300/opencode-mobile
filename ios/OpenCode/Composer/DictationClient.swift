@@ -372,8 +372,8 @@ nonisolated extension DictationEngine {
   static func live(audio: DictationAudio) -> Self {
     let speech = SpeechSetup()
     return Self(
-      isPermissionGranted: { AVAudioApplication.shared.recordPermission == .granted },
-      requestPermission: { await AVAudioApplication.requestRecordPermission() },
+      isPermissionGranted: { CompatAudioPermission.isGranted },
+      requestPermission: { await CompatAudioPermission.request() },
       claimSession: {
         DictationAudioSession.claim()
         // A held session is taken as it is.

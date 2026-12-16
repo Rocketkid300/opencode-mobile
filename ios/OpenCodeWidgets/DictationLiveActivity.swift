@@ -3,6 +3,9 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
+// iOS 15/16 backport: context.isStale (16.2+) read as false; .fill.tertiary (17+)
+// approximated with secondary opacity; Button(intent:) gated to iOS 17+.
+
 /// A hands-free recording while the app is away: a still mic, the session
 /// the words go to, how long it has been recording, and Stop, which puts
 /// the words in that session's draft. Tapping it opens the app. No
@@ -12,13 +15,13 @@ import WidgetKit
 struct DictationLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: DictationActivityAttributes.self) { context in
-      DictationRow(recording: RecordingDisplay(context, isStale: context.isStale), glyphSize: 20)
+      DictationRow(recording: RecordingDisplay(context, isStale: false), glyphSize: 20)
         .padding(.vertical, 14)
         .padding(.leading, 20)
         .padding(.trailing, 14)
         .frame(minHeight: 76)
     } dynamicIsland: { context in
-      let recording = RecordingDisplay(context, isStale: context.isStale)
+      let recording = RecordingDisplay(context, isStale: false)
       return DynamicIsland {
         DynamicIslandExpandedRegion(.bottom) {
           DictationRow(recording: recording, glyphSize: 18)
@@ -78,11 +81,29 @@ private struct DictationRow: View {
   var recording: RecordingDisplay
   var glyphSize: CGFloat
 
+  private var stopButtonContent: some View {
+    Group {
+      if recording.isSample {
+        Image(systemName: "xmark")
+          .foregroundStyle(.primary)
+          .frame(width: 44, height: 44)
+          .background(Color.secondary.opacity(0.12), in: .circle)
+      } else {
+        Image(systemName: "stop.fill")
+          .foregroundStyle(.white)
+          .frame(width: 44, height: 44)
+          .background(RecordingDisplay.red, in: .circle)
+      }
+    }
+    .font(.system(size: 17, weight: .semibold))
+    .contentShape(.rect)
+  }
+
   var body: some View {
     HStack(spacing: 12) {
       ActivityGlyph(size: glyphSize, recording: recording)
         .frame(width: 44, height: 44)
-        .background(.fill.tertiary, in: .circle)
+        .background(Color.secondary.opacity(0.12), in: .circle)
       VStack(alignment: .leading, spacing: 2) {
         Text(recording.title)
           .font(.system(size: 17, weight: .semibold))
@@ -101,26 +122,18 @@ private struct DictationRow: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       if recording.isRecording {
-        Button(intent: StopDictationIntent()) {
-          Group {
-            if recording.isSample {
-              Image(systemName: "xmark")
-                .foregroundStyle(.primary)
-                .frame(width: 44, height: 44)
-                .background(.fill.tertiary, in: .circle)
-            } else {
-              Image(systemName: "stop.fill")
-                .foregroundStyle(.white)
-                .frame(width: 44, height: 44)
-                .background(RecordingDisplay.red, in: .circle)
-            }
+        // Button(intent:) is iOS 17+; pre-17 Live Activities cannot run
+        // intents, so the same glyph renders static (tap opens the app).
+        if #available(iOS 17.0, *) {
+          Button(intent: StopDictationIntent()) {
+            stopButtonContent
           }
-          .font(.system(size: 17, weight: .semibold))
-          .contentShape(.rect)
+          .buttonStyle(.plain)
+          .accessibilityLabel(recording.isSample ? "End sample" : "Stop recording")
+          .accessibilityHint(recording.isSample ? "" : "Puts the words in your message")
+        } else {
+          stopButtonContent
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel(recording.isSample ? "End sample" : "Stop recording")
-        .accessibilityHint(recording.isSample ? "" : "Puts the words in your message")
       }
     }
   }

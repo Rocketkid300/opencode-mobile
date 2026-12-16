@@ -3,16 +3,19 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
+// iOS 15/16 backport: context.isStale (16.2+) read as false; .fill.tertiary (17+)
+// approximated with secondary opacity; Button(intent:) gated to iOS 17+.
+
 struct VoiceCallLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: VoiceCallActivityAttributes.self) { context in
-      CallRow(call: CallDisplay(context.state, isStale: context.isStale), markHeight: 30, timerSize: 24)
+      CallRow(call: CallDisplay(context.state, isStale: false), markHeight: 30, timerSize: 24)
         .padding(.vertical, 14)
         .padding(.leading, 20)
         .padding(.trailing, 14)
         .frame(minHeight: 76)
     } dynamicIsland: { context in
-      let call = CallDisplay(context.state, isStale: context.isStale)
+      let call = CallDisplay(context.state, isStale: false)
       return DynamicIsland {
         // Below the camera, like the Lock Screen: beside it there's no room
         // for “Reconnecting…”.
@@ -129,28 +132,54 @@ private struct CompactTrailing: View {
 private struct CallControls: View {
   var call: CallDisplay
 
+  // Button(intent:) is iOS 17+; pre-17 Live Activities cannot run intents,
+  // so the same glyphs render static (tap opens the app).
+  private var muteControl: some View {
+    if #available(iOS 17.0, *) {
+      Button(intent: ToggleVoiceMuteIntent()) {
+        muteGlyph
+      }
+      .buttonStyle(.plain)
+      .accessibilityLabel(call.isMuted ? "Unmute" : "Mute")
+    } else {
+      muteGlyph
+    }
+  }
+
+  private var muteGlyph: some View {
+    Image(systemName: call.isMuted ? "mic.slash.fill" : "mic.fill")
+      .font(.system(size: 19, weight: .medium))
+      .frame(width: 44, height: 44)
+      .background(Color.secondary.opacity(0.12), in: .circle)
+      .contentShape(.rect)
+  }
+
+  private var endControl: some View {
+    if #available(iOS 17.0, *) {
+      Button(intent: EndVoiceCallIntent()) {
+        endGlyph
+      }
+      .buttonStyle(.plain)
+      .accessibilityLabel("End call")
+    } else {
+      endGlyph
+    }
+  }
+
+  private var endGlyph: some View {
+    Image(systemName: "phone.down.fill")
+      .font(.system(size: 19, weight: .semibold))
+      .foregroundStyle(.white)
+      .frame(width: 44, height: 44)
+      .background(CallDisplay.red, in: .circle)
+      .contentShape(.rect)
+  }
+
   var body: some View {
     if call.state != .ended {
       HStack(spacing: 10) {
-        Button(intent: ToggleVoiceMuteIntent()) {
-          Image(systemName: call.isMuted ? "mic.slash.fill" : "mic.fill")
-            .font(.system(size: 19, weight: .medium))
-            .frame(width: 44, height: 44)
-            .background(.fill.tertiary, in: .circle)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(call.isMuted ? "Unmute" : "Mute")
-        Button(intent: EndVoiceCallIntent()) {
-          Image(systemName: "phone.down.fill")
-            .font(.system(size: 19, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(width: 44, height: 44)
-            .background(CallDisplay.red, in: .circle)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("End call")
+        muteControl
+        endControl
       }
     }
   }

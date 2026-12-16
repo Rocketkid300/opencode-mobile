@@ -308,9 +308,11 @@ private struct SessionSheetContent: View {
   // MARK: Model, context, cost
 
   private var cardFill: AnyShapeStyle {
+    // .fill.tertiary/.quaternary are iOS 17+ hierarchical styles; the
+    // secondary-opacity approximations below are the pre-17 equivalents.
     switch (colorScheme, colorSchemeContrast) {
-    case (.dark, .increased): AnyShapeStyle(.fill.tertiary)
-    case (.dark, _): AnyShapeStyle(.fill.quaternary)
+    case (.dark, .increased): AnyShapeStyle(Color.secondary.opacity(0.15))
+    case (.dark, _): AnyShapeStyle(Color.secondary.opacity(0.08))
     case (_, .increased): AnyShapeStyle(Color.primary.opacity(0.1))
     default: AnyShapeStyle(Color.primary.opacity(0.05))
     }

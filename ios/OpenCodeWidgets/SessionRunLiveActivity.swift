@@ -2,6 +2,9 @@ import ActivityKit
 import SwiftUI
 import WidgetKit
 
+// iOS 15/16 backport: context.isStale (16.2+) read as false; .fill.tertiary (17+)
+// approximated with secondary opacity; Button(intent:) gated to iOS 17+.
+
 /// A run a send from this phone started, while the app is away: the
 /// session, what the agent is on and for how long, then Done with the
 /// reply's opening line or Needs your input. Tapping it opens the session,
@@ -9,13 +12,13 @@ import WidgetKit
 struct SessionRunLiveActivity: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: SessionActivityAttributes.self) { context in
-      SessionRunRow(run: SessionRunDisplay(context.state, isStale: context.isStale), glyphSize: 20)
+      SessionRunRow(run: SessionRunDisplay(context.state, isStale: false), glyphSize: 20)
         .padding(.vertical, 14)
         .padding(.horizontal, 20)
         .frame(minHeight: 76)
         .widgetURL(context.attributes.url)
     } dynamicIsland: { context in
-      let run = SessionRunDisplay(context.state, isStale: context.isStale)
+      let run = SessionRunDisplay(context.state, isStale: false)
       return DynamicIsland {
         DynamicIslandExpandedRegion(.bottom) {
           SessionRunRow(run: run, glyphSize: 18)
@@ -119,7 +122,7 @@ private struct SessionRunRow: View {
     HStack(spacing: 12) {
       SessionRunGlyph(run: run, size: glyphSize)
         .frame(width: 44, height: 44)
-        .background(.fill.tertiary, in: .circle)
+        .background(Color.secondary.opacity(0.12), in: .circle)
       VStack(alignment: .leading, spacing: 2) {
         Text(run.title)
           .font(.system(size: 17, weight: .semibold))

@@ -110,6 +110,12 @@ struct DotScopeMetalView<Renderer: DotScopeMetalRenderer & MTKViewDelegate, Stat
 
     init(renderer: Renderer?) { self.renderer = renderer }
 
+    // Explicit empty deinit: the implicit MainActor-isolated deinit crashes
+    // the Swift 6.3 frontend's EarlyPerfInliner in Release WMO for the
+    // OpenCodeShare target (run 50050444907). Same pattern as AGENTS.md
+    // swift#88036 note.
+    nonisolated deinit {}
+
     func prepare() -> Bool {
       guard let renderer else { return false }
       renderer.isDark = isDark

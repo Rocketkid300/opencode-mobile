@@ -132,7 +132,7 @@ struct AppearanceSettingsView: View {
           .foregroundStyle(surface.secondaryText)
       }
     }
-    .listSectionSpacing(.compact)
+    .listSectionSpacingCompat(.compact)
     .scrollContentBackground(.hidden)
     .background(surface.groupedCanvas.ignoresSafeArea())
     .tint(surface.accent)
@@ -195,7 +195,7 @@ struct ThemesSettingsView: View {
         }
       }
     }
-    .listSectionSpacing(.compact)
+    .listSectionSpacingCompat(.compact)
     .contentMarginsCompat(.top, 4)
     .scrollContentBackground(.hidden)
     .scrollEdgeEffectHidden(true, for: .top)

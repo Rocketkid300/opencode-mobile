@@ -85,7 +85,19 @@ struct InboxSidebarList: View {
       .environment(\.editMode, editMode)
       .overlay {
         if rows.isEmpty, store.snapshotLoaded {
-          ContentUnavailableView("No Sessions", systemImage: "tray")
+          if #available(iOS 17.0, *) {
+            ContentUnavailableView("No Sessions", systemImage: "tray")
+          } else {
+            // ContentUnavailableView is iOS 17+; same words, plain stack.
+            VStack(spacing: 12) {
+              Image(systemName: "tray")
+                .font(.largeTitle)
+                .foregroundStyle(.secondary)
+              Text("No Sessions")
+                .font(.headline)
+            }
+            .padding()
+          }
         }
       }
     }

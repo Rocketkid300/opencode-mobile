@@ -121,7 +121,7 @@ struct DiagnosticsView: View {
 
       if let server { ServerDetailsSettingsSection(server: server) }
     }
-    .listSectionSpacing(.compact)
+    .listSectionSpacingCompat(.compact)
     .navigationTitle("Developer")
     .screenName("Settings › Developer")
     .navigationBarTitleDisplayMode(.inline)

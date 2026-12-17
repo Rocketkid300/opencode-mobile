@@ -525,7 +525,7 @@ struct ServerPage: View {
         Button("Rename Server…", action: onRename)
       }
     }
-    .listSectionSpacing(.compact)
+    .listSectionSpacingCompat(.compact)
     .navigationTitle(monitor.name)
     .screenName("Settings › Server")
     .navigationBarTitleDisplayMode(.inline)

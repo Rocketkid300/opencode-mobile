@@ -60,7 +60,7 @@ struct ControlsAndShortcutsView: View {
         Text("Opens OpenCode’s notifications in iOS Settings.")
       }
     }
-    .listSectionSpacing(.compact)
+    .listSectionSpacingCompat(.compact)
     .navigationTitle("Controls & Shortcuts")
     .screenName("Settings › Controls & Shortcuts")
     .navigationBarTitleDisplayMode(.inline)

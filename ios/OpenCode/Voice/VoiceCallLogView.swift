@@ -14,11 +14,30 @@ struct VoiceCallLogList: View {
   var body: some View {
     List {
       if loaded, logs.isEmpty {
-        ContentUnavailableView(
-          "No Voice Calls Yet",
-          systemImage: "waveform",
-          description: Text("Calls are saved here, on this iPhone, so you can replay them.")
-        )
+        Group {
+          if #available(iOS 17.0, *) {
+            ContentUnavailableView(
+              "No Voice Calls Yet",
+              systemImage: "waveform",
+              description: Text("Calls are saved here, on this iPhone, so you can replay them.")
+            )
+          } else {
+            // ContentUnavailableView is iOS 17+; same words, plain stack.
+            VStack(spacing: 12) {
+              Image(systemName: "waveform")
+                .font(.largeTitle)
+                .foregroundStyle(.secondary)
+              Text("No Voice Calls Yet")
+                .font(.headline)
+              Text("Calls are saved here, on this iPhone, so you can replay them.")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+          }
+        }
         .listRowBackground(Color.clear)
       }
       ForEach(logs) { log in
@@ -136,6 +155,17 @@ struct VoiceCallReplayView: View {
             draw(in: &canvas, size: size, now: now)
           }
           .frame(width: max(Self.x(log.duration) + 40, 1), height: Self.rowHeight * 4)
+          .overlay(alignment: .topLeading) {
+            // Pre-17 playhead sentinel (PlayheadScroll): a 1 pt clear view
+            // whose leading edge sits at the keep-in-view offset, bucketed
+            // by Int(now * 4) like the native scroll trigger.
+            HStack(spacing: 0) {
+              Color.clear.frame(width: max(0, Self.x(now) - 120), height: 1)
+              Color.clear.frame(width: 1, height: 1).id(Int(now * 4))
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+          }
           .contentShape(.rect)
           .gesture(DragGesture(minimumDistance: 0).onChanged { value in
             seek(to: Double(value.location.x / Self.pointsPerSecond))
@@ -349,7 +379,8 @@ struct VoiceCallReplayView: View {
 }
 
 /// Keeps the playhead in view while playback runs (`.scrollPosition` +
-/// `ScrollPosition` are iOS 17+). Pre-17 the timeline scrolls manually.
+/// `ScrollPosition` are iOS 17+). Pre-17 the timeline scrolls manually via
+/// `ScrollViewReader` to the sentinel overlayed on the canvas.
 private struct PlayheadScroll: ViewModifier {
   let playing: Bool
   let now: Double
@@ -359,7 +390,14 @@ private struct PlayheadScroll: ViewModifier {
     if #available(iOS 17.0, *) {
       content.modifier(NativePlayheadScroll(playing: playing, now: now, x: x))
     } else {
-      content
+      // Scrolls the sentinel (leading edge at x(now) − 120) to the leading
+      // edge, on the same Int(now * 4) bucket the native branch scrolls on.
+      ScrollViewReader { proxy in
+        content.onChange(of: Int(now * 4)) { _, _ in
+          guard playing else { return }
+          proxy.scrollTo(Int(now * 4), anchor: .leading)
+        }
+      }
     }
   }
 }

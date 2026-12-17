@@ -43,7 +43,7 @@ struct AboutView: View {
         Text("Keeps timing and network details on this \(ThisDevice.name) for troubleshooting. Nothing is sent unless you share it.")
       }
     }
-    .listSectionSpacing(.compact)
+    .listSectionSpacingCompat(.compact)
     .navigationTitle("About")
     .screenName("Settings › About")
     .navigationBarTitleDisplayMode(.inline)

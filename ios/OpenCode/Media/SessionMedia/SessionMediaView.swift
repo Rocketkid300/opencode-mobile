@@ -180,9 +180,27 @@ struct SessionMediaView: View {
     case .files: ("No Files", "doc", "Documents and pasted text shared in this session appear here.")
     case .links: ("No Links", "link", "Web links shared in this session appear here.")
     }
-    return ContentUnavailableView(title, systemImage: symbol, description: Text(detail))
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .accessibilityIdentifier("session-media-empty")
+    return Group {
+      if #available(iOS 17.0, *) {
+        ContentUnavailableView(title, systemImage: symbol, description: Text(detail))
+      } else {
+        // ContentUnavailableView is iOS 17+; same words, plain stack.
+        VStack(spacing: 12) {
+          Image(systemName: symbol)
+            .font(.largeTitle)
+            .foregroundStyle(.secondary)
+          Text(title)
+            .font(.headline)
+          Text(detail)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+        }
+        .padding()
+      }
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .accessibilityIdentifier("session-media-empty")
   }
 
   static func countText(_ count: Int) -> String {

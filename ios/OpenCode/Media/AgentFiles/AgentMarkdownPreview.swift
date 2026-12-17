@@ -192,7 +192,19 @@ struct AgentMarkdownPreview: View {
       }
       .overlay {
         if document.blocks.isEmpty {
-          ContentUnavailableView("Empty Document", systemImage: "doc")
+          if #available(iOS 17.0, *) {
+            ContentUnavailableView("Empty Document", systemImage: "doc")
+          } else {
+            // ContentUnavailableView is iOS 17+; same words, plain stack.
+            VStack(spacing: 12) {
+              Image(systemName: "doc")
+                .font(.largeTitle)
+                .foregroundStyle(.secondary)
+              Text("Empty Document")
+                .font(.headline)
+            }
+            .padding()
+          }
         }
       }
       .environment(\.openURL, OpenURLAction { url in

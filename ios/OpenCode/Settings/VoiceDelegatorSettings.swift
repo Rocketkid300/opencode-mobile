@@ -219,7 +219,7 @@ struct VoiceDelegatorSettingsPage: View {
         }
       }
     }
-    .listSectionSpacing(.compact)
+    .listSectionSpacingCompat(.compact)
     .navigationTitle("Delegator")
     .navigationBarTitleDisplayMode(.inline)
     .screenName("Settings › Voice › Delegator")

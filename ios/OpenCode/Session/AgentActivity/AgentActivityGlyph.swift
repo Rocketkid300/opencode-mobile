@@ -251,10 +251,17 @@ nonisolated enum AgentActivityOrb {
         dark: dark,
         scale: scale
       )
-      Rectangle()
-        .fill(.white)
-        .frame(width: side, height: side)
-        .colorEffect(ShaderLibrary.activityOrbField(.floatArray(packed)))
+      if #available(iOS 17.0, *) {
+        Rectangle()
+          .fill(.white)
+          .frame(width: side, height: side)
+          .colorEffect(ShaderLibrary.activityOrbField(.floatArray(packed)))
+      } else {
+        // colorEffect is iOS 17+: pre-17 the orb field is absent (blank
+        // glyph at the same size; a plain white rect would show).
+        Color.clear
+          .frame(width: side, height: side)
+      }
     } else {
       Color.clear
         .frame(width: side, height: side)

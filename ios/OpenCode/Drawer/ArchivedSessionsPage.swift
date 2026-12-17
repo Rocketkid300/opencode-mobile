@@ -187,17 +187,58 @@ private struct ArchivedSessionsEmpty: View {
     WithPerceptionTracking {
     let query = archived.trimmedQuery
     if query.isEmpty ? archived.sessions == nil && archived.page.failed : archived.search?.page.failed == true {
-      ContentUnavailableView {
-        Label("Couldn’t load archived sessions", systemImage: "exclamationmark.triangle")
-      } actions: {
-        Button("Try Again", action: retry)
+      if #available(iOS 17.0, *) {
+        ContentUnavailableView {
+          Label("Couldn’t load archived sessions", systemImage: "exclamationmark.triangle")
+        } actions: {
+          Button("Try Again", action: retry)
+        }
+      } else {
+        // ContentUnavailableView is iOS 17+; same words, plain stack.
+        VStack(spacing: 12) {
+          Image(systemName: "exclamationmark.triangle")
+            .font(.largeTitle)
+            .foregroundStyle(.secondary)
+          Text("Couldn’t load archived sessions")
+            .font(.headline)
+          Button("Try Again", action: retry)
+        }
+        .padding()
       }
     } else if query.isEmpty ? archived.sessions == nil : archived.search?.page.isLoading == true {
       ProgressView()
     } else if query.isEmpty {
-      ContentUnavailableView("No Archived Sessions", systemImage: "archivebox")
+      if #available(iOS 17.0, *) {
+        ContentUnavailableView("No Archived Sessions", systemImage: "archivebox")
+      } else {
+        // ContentUnavailableView is iOS 17+; same words, plain stack.
+        VStack(spacing: 12) {
+          Image(systemName: "archivebox")
+            .font(.largeTitle)
+            .foregroundStyle(.secondary)
+          Text("No Archived Sessions")
+            .font(.headline)
+        }
+        .padding()
+      }
     } else {
-      ContentUnavailableView.search(text: query)
+      if #available(iOS 17.0, *) {
+        ContentUnavailableView.search(text: query)
+      } else {
+        // ContentUnavailableView is iOS 17+; same words, plain stack.
+        VStack(spacing: 12) {
+          Image(systemName: "magnifyingglass")
+            .font(.largeTitle)
+            .foregroundStyle(.secondary)
+          Text("No Results")
+            .font(.headline)
+          Text("No results for “\(query)”")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+        }
+        .padding()
+      }
     }
   }
   }

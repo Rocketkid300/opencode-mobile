@@ -272,13 +272,31 @@ struct SessionView: View {
   private var sessionContent: some View {
     Group {
       if let message = store.errorMessage {
-        ContentUnavailableView {
-          Label("Couldn’t Load Session", systemImage: "exclamationmark.triangle")
-        } description: {
-          Text(message)
-        } actions: {
-          Button("Try Again") { store.send(.task) }
-            .openCodeSecondaryButton()
+        if #available(iOS 17.0, *) {
+          ContentUnavailableView {
+            Label("Couldn’t Load Session", systemImage: "exclamationmark.triangle")
+          } description: {
+            Text(message)
+          } actions: {
+            Button("Try Again") { store.send(.task) }
+              .openCodeSecondaryButton()
+          }
+        } else {
+          // ContentUnavailableView is iOS 17+; same words, plain stack.
+          VStack(spacing: 12) {
+            Image(systemName: "exclamationmark.triangle")
+              .font(.largeTitle)
+              .foregroundStyle(.secondary)
+            Text("Couldn’t Load Session")
+              .font(.headline)
+            Text(message)
+              .font(.subheadline)
+              .foregroundStyle(.secondary)
+              .multilineTextAlignment(.center)
+            Button("Try Again") { store.send(.task) }
+              .openCodeSecondaryButton()
+          }
+          .padding()
         }
       } else {
         // Separate child view so composer keystrokes (draft changes) don't

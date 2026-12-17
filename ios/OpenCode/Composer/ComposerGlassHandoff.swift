@@ -78,7 +78,7 @@ private struct ComposerUnderSheetPlacement: ViewModifier, Animatable {
     let opacity = reduceMotion ? Double(1 - clamped) : Double(1 - min(max(clamped / 0.65, 0), 1))
     content
       .opacity(opacity)
-      .visualEffect { content, _ in content.offset(y: offsetY) }
+      .visualEffectCompat { content, _ in content.offset(y: offsetY) }
       // Once faded out (`opacity == 0`), hide from accessibility without
       // turning off `isUserInteractionEnabled` so `raiseMessageKeyboard`
       // (`isReachable(ignoringFade: true)`) can reclaim first responder

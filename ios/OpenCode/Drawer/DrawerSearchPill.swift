@@ -280,7 +280,9 @@ struct DrawerSearchFocusHitTesting: ViewModifier {
 }
 
 /// `.onKeyPress(.escape)` (iOS 17+) behind an availability check; pre-17 the
-/// hardware Escape key has no effect on iOS.
+/// hardware Escape key arrives via `.onExitCommand` instead (Escape is the
+/// only key this handler needs, and the search field is focused while
+/// searching, which is what both APIs key on).
 private struct EscapeKeyHandler: ViewModifier {
   let onEscape: () -> Void
 
@@ -291,7 +293,7 @@ private struct EscapeKeyHandler: ViewModifier {
         return .handled
       }
     } else {
-      content
+      content.onExitCommand { onEscape() }
     }
   }
 }

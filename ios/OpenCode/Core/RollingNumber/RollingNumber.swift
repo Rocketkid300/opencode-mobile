@@ -276,15 +276,23 @@ struct RollingNumber: View {
           )
           let canvasWidth = max(frame.width, targetWidth, 1)
           let activeFade = frame.isSettled ? 0 : min(0.45, max(0, resolvedStyle.edgeFade))
-          Canvas { context, _ in
+          let canvas = Canvas { context, _ in
             draw(frame, font: swiftUIFont, metrics: metrics, in: &context)
           }
           .frame(width: canvasWidth, height: metrics.lineHeight)
-          .layerEffect(
-            ShaderLibrary.rollingBlur(.floatArray(frame.blurBands)),
-            maxSampleOffset: CGSize(width: 0, height: metrics.lineHeight * 0.18),
-            isEnabled: resolvedStyle.motionBlur && !frame.blurBands.isEmpty
-          )
+          Group {
+            if #available(iOS 17.0, *) {
+              canvas.layerEffect(
+                ShaderLibrary.rollingBlur(.floatArray(frame.blurBands)),
+                maxSampleOffset: CGSize(width: 0, height: metrics.lineHeight * 0.18),
+                isEnabled: resolvedStyle.motionBlur && !frame.blurBands.isEmpty
+              )
+            } else {
+              // layerEffect is iOS 17+: pre-17 the digits still roll and
+              // smear per-glyph in `draw`; only the shader band smear is absent.
+              canvas
+            }
+          }
           .mask(edgeFade(activeFade))
           .onChange(of: frame.isSettled) { _, settled in
             if settled { settles &+= 1 }

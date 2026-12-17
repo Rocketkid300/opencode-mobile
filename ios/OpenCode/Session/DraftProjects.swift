@@ -458,11 +458,27 @@ struct ProjectPickerSheet: View {
       }
     }
     .listStyle(.insetGrouped)
-    .listSectionSpacing(ProjectPickerTunables.sectionGap.value)
+    .listSectionSpacingCompat(ProjectPickerTunables.sectionGap.value)
     .contentMarginsCompat(.top, ProjectPickerTunables.searchGap.value)
     .overlay {
       if !store.projectFilter.isEmpty, store.filteredProjects.isEmpty {
-        ContentUnavailableView.search(text: store.projectFilter)
+        if #available(iOS 17.0, *) {
+          ContentUnavailableView.search(text: store.projectFilter)
+        } else {
+          // ContentUnavailableView is iOS 17+; same words, plain stack.
+          VStack(spacing: 12) {
+            Image(systemName: "magnifyingglass")
+              .font(.largeTitle)
+              .foregroundStyle(.secondary)
+            Text("No Results")
+              .font(.headline)
+            Text("No results for “\(store.projectFilter)”")
+              .font(.subheadline)
+              .foregroundStyle(.secondary)
+              .multilineTextAlignment(.center)
+          }
+          .padding()
+        }
       }
     }
     .searchable(text: $store.projectFilter, placement: .alwaysVisibleDrawer())
@@ -576,19 +592,64 @@ struct FolderBrowserView: View {
     case nil, .loading?:
       ProgressView()
     case let .failed(message)?:
-      ContentUnavailableView {
-        Label("Couldn’t Open Folder", systemImage: "exclamationmark.triangle")
-      } description: {
-        Text(message)
-      } actions: {
-        Button("Try Again") { store.send(.retryTapped(route)) }
+      if #available(iOS 17.0, *) {
+        ContentUnavailableView {
+          Label("Couldn’t Open Folder", systemImage: "exclamationmark.triangle")
+        } description: {
+          Text(message)
+        } actions: {
+          Button("Try Again") { store.send(.retryTapped(route)) }
+        }
+      } else {
+        // ContentUnavailableView is iOS 17+; same words, plain stack.
+        VStack(spacing: 12) {
+          Image(systemName: "exclamationmark.triangle")
+            .font(.largeTitle)
+            .foregroundStyle(.secondary)
+          Text("Couldn’t Open Folder")
+            .font(.headline)
+          Text(message)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+          Button("Try Again") { store.send(.retryTapped(route)) }
+        }
+        .padding()
       }
     case let .loaded(listing)?:
       if visible(listing.folders).isEmpty {
         if filter.isEmpty {
-          ContentUnavailableView("No Folders", systemImage: "folder")
+          if #available(iOS 17.0, *) {
+            ContentUnavailableView("No Folders", systemImage: "folder")
+          } else {
+            // ContentUnavailableView is iOS 17+; same words, plain stack.
+            VStack(spacing: 12) {
+              Image(systemName: "folder")
+                .font(.largeTitle)
+                .foregroundStyle(.secondary)
+              Text("No Folders")
+                .font(.headline)
+            }
+            .padding()
+          }
         } else {
-          ContentUnavailableView.search(text: filter)
+          if #available(iOS 17.0, *) {
+            ContentUnavailableView.search(text: filter)
+          } else {
+            // ContentUnavailableView is iOS 17+; same words, plain stack.
+            VStack(spacing: 12) {
+              Image(systemName: "magnifyingglass")
+                .font(.largeTitle)
+                .foregroundStyle(.secondary)
+              Text("No Results")
+                .font(.headline)
+              Text("No results for “\(filter)”")
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            }
+            .padding()
+          }
         }
       }
     }

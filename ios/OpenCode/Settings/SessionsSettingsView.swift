@@ -54,7 +54,7 @@ struct SessionsSettingsView: View {
       }
       DefaultAgentSection { send(.defaultAgentChanged($0)) }
     }
-    .listSectionSpacing(.compact)
+    .listSectionSpacingCompat(.compact)
     .navigationTitle("Sessions")
     .screenName("Settings › Sessions")
     .navigationBarTitleDisplayMode(.inline)

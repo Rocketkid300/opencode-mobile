@@ -44,11 +44,27 @@ struct ShellOutputView: View {
         jumpRequest: jumpRequest
       )
     } else if store.isUnavailable {
-      ContentUnavailableView(
-        "Output Unavailable",
-        systemImage: "terminal",
-        description: Text("The server no longer has this shell’s output.")
-      )
+      if #available(iOS 17.0, *) {
+        ContentUnavailableView(
+          "Output Unavailable",
+          systemImage: "terminal",
+          description: Text("The server no longer has this shell’s output.")
+        )
+      } else {
+        // ContentUnavailableView is iOS 17+; same words, plain stack.
+        VStack(spacing: 12) {
+          Image(systemName: "terminal")
+            .font(.largeTitle)
+            .foregroundStyle(.secondary)
+          Text("Output Unavailable")
+            .font(.headline)
+          Text("The server no longer has this shell’s output.")
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+        }
+        .padding()
+      }
     } else if !store.isLoaded {
       ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
     } else if store.isRunning {
@@ -64,7 +80,19 @@ struct ShellOutputView: View {
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .accessibilityElement(children: .combine)
     } else {
-      ContentUnavailableView("No Output", systemImage: "terminal")
+      if #available(iOS 17.0, *) {
+        ContentUnavailableView("No Output", systemImage: "terminal")
+      } else {
+        // ContentUnavailableView is iOS 17+; same words, plain stack.
+        VStack(spacing: 12) {
+          Image(systemName: "terminal")
+            .font(.largeTitle)
+            .foregroundStyle(.secondary)
+          Text("No Output")
+            .font(.headline)
+        }
+        .padding()
+      }
     }
   }
 

@@ -217,7 +217,7 @@ struct SessionSettingsView: View {
       }
 #endif
     }
-    .listSectionSpacing(.compact)
+    .listSectionSpacingCompat(.compact)
     .navigationTitle("Settings")
     .screenName("Settings")
     .navigationBarTitleDisplayMode(.inline)

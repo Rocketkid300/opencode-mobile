@@ -333,6 +333,89 @@ extension View {
   }
 }
 
+// MARK: - listSectionSpacingCompat + visualEffectCompat (iOS 17+)
+
+extension View {
+  /// Replaces `.listSectionSpacing(_:)` (iOS 17+). Below 17 there is no
+  /// section-spacing control, so this is identity and lists keep the
+  /// system-default spacing. The CGFloat form forwards as the native
+  /// `.custom(_:)` (`ListSectionSpacing` is never named outside the
+  /// gated branch).
+  @ViewBuilder
+  public func listSectionSpacingCompat(_ spacing: CGFloat) -> some View {
+    if #available(iOS 17.0, *) {
+      self.listSectionSpacing(.custom(spacing))
+    } else {
+      self
+    }
+  }
+
+  /// The `.compact` form of `listSectionSpacingCompat(_:)` (the native
+  /// values are iOS 17 `ListSectionSpacing`s, mirrored by
+  /// `CompatListSectionSpacing` so the type is nameable pre-17).
+  @ViewBuilder
+  public func listSectionSpacingCompat(_ spacing: CompatListSectionSpacing) -> some View {
+    if #available(iOS 17.0, *) {
+      if case .compact = spacing {
+        self.listSectionSpacing(.compact)
+      } else if case let .custom(value) = spacing {
+        self.listSectionSpacing(.custom(value))
+      }
+    } else {
+      self
+    }
+  }
+
+  /// Replaces `.visualEffect { content, geometry in … }` (iOS 17+). The
+  /// native content placeholder (`EmptyVisualEffect`, iOS 17+) cannot be
+  /// named in a signature at this floor, so the effect receives
+  /// `CompatVisualEffectContent` — an offset-only mirror covering the two
+  /// call sites (glass handoff, morph placement) — and the gated branch
+  /// replays that offset on the native placeholder. Below 17 this is
+  /// identity: the offset assist is dropped and layout is unchanged (the
+  /// handoff still fades; the morph loses only its drag-down render offset).
+  @ViewBuilder
+  public func visualEffectCompat(
+    _ effect: @escaping @Sendable (CompatVisualEffectContent, GeometryProxy) -> CompatVisualEffect
+  ) -> some View {
+    if #available(iOS 17.0, *) {
+      self.visualEffect { content, proxy in
+        let result = effect(CompatVisualEffectContent(), proxy)
+        return content.offset(CGSize(width: result.x, height: result.y))
+      }
+    } else {
+      self
+    }
+  }
+}
+
+/// Mirror of the native iOS 17 `ListSectionSpacing` values this app uses
+/// (`.default` has no call site, and pre-17 every value is identity anyway).
+public enum CompatListSectionSpacing {
+  case compact
+  case custom(CGFloat)
+}
+
+/// Offset-only mirror of the native `visualEffect` placeholder/result
+/// (see `visualEffectCompat`): carries an offset out of the effect closure.
+public struct CompatVisualEffectContent: Sendable {
+  public init() {}
+
+  public func offset(x: CGFloat = 0, y: CGFloat = 0) -> CompatVisualEffect {
+    CompatVisualEffect(x: x, y: y)
+  }
+
+  public func offset(_ offset: CGSize) -> CompatVisualEffect {
+    CompatVisualEffect(x: offset.width, y: offset.height)
+  }
+}
+
+/// The offset a `visualEffectCompat` effect produced.
+public struct CompatVisualEffect: Sendable {
+  var x: CGFloat
+  var y: CGFloat
+}
+
 /// Mirror of the iOS 16.4 `ScrollBounceBehavior` values the app uses, so
 /// call sites keep their `.basedOnSize` / `.always` spelling.
 public enum CompatScrollBounceBehavior {

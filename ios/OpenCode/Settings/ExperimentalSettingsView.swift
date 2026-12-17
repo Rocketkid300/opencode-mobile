@@ -46,7 +46,7 @@ struct ExperimentalSettingsView: View {
       }
       section(.transcript)
     }
-    .listSectionSpacing(.compact)
+    .listSectionSpacingCompat(.compact)
     .navigationTitle("Experimental")
     .screenName("Settings › Experimental")
     .navigationBarTitleDisplayMode(.inline)

@@ -480,7 +480,7 @@ struct AdvancedSettingsView: View {
       }
       optionsSection
     }
-    .listSectionSpacing(.compact)
+    .listSectionSpacingCompat(.compact)
     .navigationBarTitleDisplayMode(.inline)
     .task {
       store.send(.task)
@@ -798,7 +798,7 @@ struct CallVoicePicker: View {
         Text(footerText(selected: selected, engine: engine))
       }
     }
-    .listSectionSpacing(.compact)
+    .listSectionSpacingCompat(.compact)
     .navigationTitle("Voice")
     .navigationBarTitleDisplayMode(.inline)
     .onDisappear {

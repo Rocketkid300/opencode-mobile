@@ -118,14 +118,31 @@ struct ServerDetailsView: View {
       .animation(Motion.layout.animation(reduceMotion: reduceMotion), value: store.mcpServers)
       .animation(Motion.layout.animation(store.mcpError == nil ? .exit : .enter, reduceMotion: reduceMotion), value: store.mcpError)
     } else if let error = store.error {
-      ContentUnavailableView {
-        Label("Couldn’t Load Server Details", systemImage: "exclamationmark.triangle")
-      } description: {
-        Text(error)
-      } actions: {
-        Button("Try Again") { store.send(.refreshPulled) }
+      if #available(iOS 17.0, *) {
+        ContentUnavailableView {
+          Label("Couldn’t Load Server Details", systemImage: "exclamationmark.triangle")
+        } description: {
+          Text(error)
+        } actions: {
+          Button("Try Again") { store.send(.refreshPulled) }
+        }
+        .padding(.top, 80)
+      } else {
+        // ContentUnavailableView is iOS 17+; same words, plain stack.
+        VStack(spacing: 12) {
+          Image(systemName: "exclamationmark.triangle")
+            .font(.largeTitle)
+            .foregroundStyle(.secondary)
+          Text("Couldn’t Load Server Details")
+            .font(.headline)
+          Text(error)
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+          Button("Try Again") { store.send(.refreshPulled) }
+        }
+        .padding(.top, 80)
       }
-      .padding(.top, 80)
     } else {
       ProgressView()
         .frame(maxWidth: .infinity, minHeight: 240)
@@ -650,13 +667,19 @@ private struct BigCount: View {
   var total: Int?
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+  /// `.numericText` is iOS 17+; below it the digits cross-fade (the
+  /// Reduce Motion path) instead of rolling.
+  private var numericTransition: ContentTransition {
+    if #available(iOS 17.0, *) { .numericText(value: Double(value)) } else { .opacity }
+  }
+
   var body: some View {
     WithPerceptionTracking {
     HStack(alignment: .firstTextBaseline, spacing: 1) {
       Text("\(value)")
         .font(.system(size: 44, weight: .bold, design: .rounded))
         // Under Reduce Motion the digits cross-fade instead of rolling.
-        .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(value)))
+        .contentTransition(reduceMotion ? .opacity : numericTransition)
       if let total {
         Text("/\(total)")
           .font(.system(size: 24, weight: .semibold, design: .rounded))

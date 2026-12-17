@@ -141,7 +141,19 @@ struct MCPServerTray: View {
       if let mcp = store.mcpServers.first(where: { $0.name == name }) {
         detail(mcp)
       } else {
-        ContentUnavailableView("Server Removed", systemImage: "server.rack")
+        if #available(iOS 17.0, *) {
+          ContentUnavailableView("Server Removed", systemImage: "server.rack")
+        } else {
+          // ContentUnavailableView is iOS 17+; same words, plain stack.
+          VStack(spacing: 12) {
+            Image(systemName: "server.rack")
+              .font(.largeTitle)
+              .foregroundStyle(.secondary)
+            Text("Server Removed")
+              .font(.headline)
+          }
+          .padding()
+        }
       }
     }
     .navigationBarTitleDisplayMode(.inline)
@@ -283,7 +295,21 @@ struct AccountsTray: View {
       .accessibilityElement(children: .combine)
     }
     .overlay {
-      if accounts.isEmpty { ContentUnavailableView("No Accounts", systemImage: "person.crop.circle") }
+      if accounts.isEmpty {
+        if #available(iOS 17.0, *) {
+          ContentUnavailableView("No Accounts", systemImage: "person.crop.circle")
+        } else {
+          // ContentUnavailableView is iOS 17+; same words, plain stack.
+          VStack(spacing: 12) {
+            Image(systemName: "person.crop.circle")
+              .font(.largeTitle)
+              .foregroundStyle(.secondary)
+            Text("No Accounts")
+              .font(.headline)
+          }
+          .padding()
+        }
+      }
     }
     .navigationTitle("Accounts")
     .navigationSubtitleCompat("Sign-ins this server holds")
@@ -341,7 +367,19 @@ struct SkillsTray: View {
     }
     .overlay {
       if shown.isEmpty {
-        ContentUnavailableView(query.isEmpty ? "No Skills" : "No Results", systemImage: "book.closed")
+        if #available(iOS 17.0, *) {
+          ContentUnavailableView(query.isEmpty ? "No Skills" : "No Results", systemImage: "book.closed")
+        } else {
+          // ContentUnavailableView is iOS 17+; same words, plain stack.
+          VStack(spacing: 12) {
+            Image(systemName: "book.closed")
+              .font(.largeTitle)
+              .foregroundStyle(.secondary)
+            Text(query.isEmpty ? "No Skills" : "No Results")
+              .font(.headline)
+          }
+          .padding()
+        }
       }
     }
     .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search Skills")

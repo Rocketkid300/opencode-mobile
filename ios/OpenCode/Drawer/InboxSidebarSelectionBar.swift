@@ -82,6 +82,11 @@ struct InboxSelectionHeader: View {
   let store: StoreOf<HomeFeature>
   @Environment(\.accessibilityReduceMotion) private var reducedMotion
 
+  /// `.numericText` is iOS 17+; below it the count cross-fades instead.
+  private func countTransition(_ count: Int) -> ContentTransition {
+    if #available(iOS 17.0, *) { .numericText(value: Double(count)) } else { .opacity }
+  }
+
   var body: some View {
     WithPerceptionTracking {
     let count = store.state.inboxSidebarSelectionSummary?.count ?? 0
@@ -90,7 +95,7 @@ struct InboxSelectionHeader: View {
         .font(DrawerTunables.titleFont.value.font.weight(.bold))
         .lineLimit(1)
         .minimumScaleFactor(0.7)
-        .contentTransition(.numericText(value: Double(count)))
+        .contentTransition(countTransition(count))
         .animation(Motion.layout.animation(reduceMotion: reducedMotion), value: count)
         .padding(.leading, DrawerMetrics.textInset)
         .frame(maxWidth: .infinity, alignment: .leading)

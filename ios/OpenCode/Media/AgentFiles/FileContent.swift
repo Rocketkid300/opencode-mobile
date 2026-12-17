@@ -38,22 +38,50 @@ struct FileContent: View {
       }
       .padding(32)
     case let .failed(error):
-      ContentUnavailableView {
-        Label(error.title, systemImage: error == .notFound ? "questionmark.folder" : "exclamationmark.triangle")
-      } description: {
-        VStack(spacing: TranscriptMetrics.compact) {
-          Text(error.detail)
-          if reference.movieBlob == nil, error == .notFound || error == .unreadable {
-            Text(file.triedPath)
-              .font(.caption.monospaced())
-              .foregroundStyle(.secondary)
-              .lineLimit(3)
-              .truncationMode(.middle)
+      if #available(iOS 17.0, *) {
+        ContentUnavailableView {
+          Label(error.title, systemImage: error == .notFound ? "questionmark.folder" : "exclamationmark.triangle")
+        } description: {
+          VStack(spacing: TranscriptMetrics.compact) {
+            Text(error.detail)
+            if reference.movieBlob == nil, error == .notFound || error == .unreadable {
+              Text(file.triedPath)
+                .font(.caption.monospaced())
+                .foregroundStyle(.secondary)
+                .lineLimit(3)
+                .truncationMode(.middle)
+            }
           }
+        } actions: {
+          Button("Try Again") { retry() }
+            .openCodeSecondaryButton()
         }
-      } actions: {
-        Button("Try Again") { retry() }
-          .openCodeSecondaryButton()
+      } else {
+        // ContentUnavailableView is iOS 17+; same words, plain stack.
+        VStack(spacing: 12) {
+          Image(systemName: error == .notFound ? "questionmark.folder" : "exclamationmark.triangle")
+            .font(.largeTitle)
+            .foregroundStyle(.secondary)
+          Text(error.title)
+            .font(.headline)
+            .multilineTextAlignment(.center)
+          VStack(spacing: TranscriptMetrics.compact) {
+            Text(error.detail)
+            if reference.movieBlob == nil, error == .notFound || error == .unreadable {
+              Text(file.triedPath)
+                .font(.caption.monospaced())
+                .foregroundStyle(.secondary)
+                .lineLimit(3)
+                .truncationMode(.middle)
+            }
+          }
+          .font(.subheadline)
+          .foregroundStyle(.secondary)
+          .multilineTextAlignment(.center)
+          Button("Try Again") { retry() }
+            .openCodeSecondaryButton()
+        }
+        .padding()
       }
     case .ready(.image, _):
       EmptyView() // The common zoomable page renders decoded images.

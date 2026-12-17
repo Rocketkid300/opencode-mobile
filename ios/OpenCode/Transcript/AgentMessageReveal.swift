@@ -97,18 +97,24 @@ struct AgentMessageRevealLight: View {
     )
     GeometryReader { proxy in
       if light > 1e-4 {
-        Rectangle()
-          .fill(.white)
-          .colorEffect(
-            ShaderLibrary.agentMessageRevealGlow(
-              .float2(proxy.size),
-              .float4(radii.x, radii.y, radii.z, radii.w),
-              .color(colors.lift),
-              .color(colors.glow),
-              .float(AgentMessageReveal.fillLift * light),
-              .float(AgentMessageReveal.innerGlow * light)
+        if #available(iOS 17.0, *) {
+          Rectangle()
+            .fill(.white)
+            .colorEffect(
+              ShaderLibrary.agentMessageRevealGlow(
+                .float2(proxy.size),
+                .float4(radii.x, radii.y, radii.z, radii.w),
+                .color(colors.lift),
+                .color(colors.glow),
+                .float(AgentMessageReveal.fillLift * light),
+                .float(AgentMessageReveal.innerGlow * light)
+              )
             )
-          )
+        } else {
+          // colorEffect is iOS 17+: pre-17 the reveal light (fill lift +
+          // inner glow) is absent; show nothing (a plain white rect would).
+          Color.clear
+        }
       }
     }
     .clipShape(shape)

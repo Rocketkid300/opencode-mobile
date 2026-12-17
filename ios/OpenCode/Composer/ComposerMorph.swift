@@ -975,7 +975,7 @@ private struct MorphFootPlacement: ViewModifier, Animatable {
         anchor: .topLeading
       )
       .offset(x: stretchedRect.minX, y: stretchedRect.minY)
-      .visualEffect { content, _ in content.offset(y: downward) }
+      .visualEffectCompat { content, _ in content.offset(y: downward) }
   }
 }
 

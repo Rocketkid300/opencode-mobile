@@ -204,6 +204,7 @@ jobs:
         working-directory: ios
         run: |
           set -o pipefail
+          mkdir -p .build
           # Same invocation as scripts/app-store-check.sh's build step.
           dd=$PWD/.build/ios15-device
           APP_STORE=1 xcodebuild build \

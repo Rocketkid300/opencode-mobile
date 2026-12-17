@@ -215,16 +215,33 @@ struct ModelVisibilitySettingsView: View {
       if store.isLoading, store.models.isEmpty {
         ProgressView()
       } else if let error = store.loadError, store.models.isEmpty {
-        ContentUnavailableView {
-          Label("Couldn’t Load Models", systemImage: "exclamationmark.triangle")
-        } description: {
-          Text(error)
-        } actions: {
-          Button("Try Again") { store.send(.task) }
+        if #available(iOS 17.0, *) {
+          ContentUnavailableView {
+            Label("Couldn’t Load Models", systemImage: "exclamationmark.triangle")
+          } description: {
+            Text(error)
+          } actions: {
+            Button("Try Again") { store.send(.task) }
+          }
+        } else {
+          // ContentUnavailableView is iOS 17+; same words, plain stack.
+          VStack(spacing: 12) {
+            Image(systemName: "exclamationmark.triangle")
+              .font(.largeTitle)
+              .foregroundStyle(.secondary)
+            Text("Couldn’t Load Models")
+              .font(.headline)
+            Text(error)
+              .font(.subheadline)
+              .foregroundStyle(.secondary)
+              .multilineTextAlignment(.center)
+            Button("Try Again") { store.send(.task) }
+          }
+          .padding()
         }
       }
     }
-    .listSectionSpacing(.compact)
+    .listSectionSpacingCompat(.compact)
     .navigationTitle("Models")
     .screenName("Settings › Models")
     .navigationBarTitleDisplayMode(.inline)
@@ -270,7 +287,7 @@ struct ModelVisibilityProviderView: View {
       .disabled(!providerShown)
     }
     .searchable(text: $filter, prompt: "Search Models")
-    .listSectionSpacing(.compact)
+    .listSectionSpacingCompat(.compact)
     .navigationTitle(providerTitle)
     .navigationBarTitleDisplayMode(.inline)
   }

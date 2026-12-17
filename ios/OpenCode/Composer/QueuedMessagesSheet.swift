@@ -41,7 +41,7 @@ struct QueuedMessagesSheet: View {
             onCopy: { onCopy(input.text) },
             onCancel: { onCancel(input.id) }
           )
-          .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowHeights[input.id] = $0 }
+          .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height } action: { _, newValue in rowHeights[input.id] = newValue }
           .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 8))
           .listRowBackground(Color.clear)
           // Hairlines only between messages.
@@ -59,7 +59,7 @@ struct QueuedMessagesSheet: View {
           }
           .frame(maxWidth: .infinity)
           .padding(.vertical, 24)
-          .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { emptyHeight = $0 }
+          .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height } action: { _, newValue in emptyHeight = newValue }
           .listRowBackground(Color.clear)
           .listRowSeparator(.hidden)
         }
@@ -71,7 +71,7 @@ struct QueuedMessagesSheet: View {
       .contentMarginsCompat(.bottom, Self.listBottom)
       .scrollBounceBehaviorCompat(.basedOnSize)
       .animation(Motion.layout.animation(reduceMotion: reducedMotion), value: messages.map(\.id))
-      .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { chrome = $0 }
+      .onGeometryChangeCompat(for: EdgeInsets.self) { $0.safeAreaInsets } action: { _, newValue in chrome = newValue }
       .accessibilityIdentifier("queued-message-list")
       .navigationTitle("Queued Messages")
       .screenName("Queued Messages")
@@ -95,8 +95,8 @@ struct QueuedMessagesSheet: View {
         }
       }
     }
-    .presentationDetents([.height(fittedHeight)])
-    .presentationDragIndicator(.visible)
+    .presentationDetentsCompat([.height(fittedHeight)])
+    .presentationDragIndicatorCompat(.visible)
     .onChange(of: messages.map(\.id)) { _, ids in
       rowHeights = rowHeights.filter { ids.contains($0.key) }
     }
@@ -223,7 +223,7 @@ struct QueuedMessageRow: View {
             .lineLimit(expanded ? nil : 2)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shownTextHeight = $0 }
+            .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height } action: { _, newValue in shownTextHeight = newValue }
             .background(alignment: .top) {
               // The whole text, unseen, tells whether two lines hide any.
               Text(text)
@@ -232,7 +232,7 @@ struct QueuedMessageRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .hidden()
                 .accessibilityHidden(true)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fullTextHeight = $0 }
+                .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height } action: { _, newValue in fullTextHeight = newValue }
             }
         }
       }

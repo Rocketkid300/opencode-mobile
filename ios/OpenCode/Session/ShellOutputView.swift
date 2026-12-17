@@ -24,8 +24,8 @@ struct ShellOutputView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { toolbar }
     }
-    .presentationDetents([.medium, .large])
-    .presentationDragIndicator(.visible)
+    .presentationDetentsCompat([.medium, .large])
+    .presentationDragIndicatorCompat(.visible)
     // Polls only while on screen and the app is active.
     .task(id: scenePhase == .active) {
       guard scenePhase == .active else { return }

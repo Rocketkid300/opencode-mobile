@@ -91,9 +91,9 @@ struct OnePickerChip: View {
         .accessibilityHidden(true)
     }
     #endif
-    .onGeometryChange(for: CGRect.self) {
+    .onGeometryChangeCompat(for: CGRect.self) {
       $0.frame(in: .named(AttachmentMenuAnchors.space))
-    } action: { frame in
+    } action: { _, frame in
       if frame.width > 0 { controller.chipFrame = frame }
     }
     .accessibilityElement(children: .ignore)

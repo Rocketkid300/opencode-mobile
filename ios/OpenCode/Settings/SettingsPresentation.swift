@@ -42,7 +42,7 @@ struct SettingsPresentation: ViewModifier {
   func body(content: Content) -> some View {
     content
       .accessibilityHidden(isMounted)
-      .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+      .onGeometryChangeCompat(for: CGFloat.self) { $0.size.width } action: { _, newValue in width = newValue }
       .offset(x: reducedMotion ? 0 : -width * Self.parallax * progress)
       .overlay {
         // Dims what's beneath, and keeps its touches while Settings is up.

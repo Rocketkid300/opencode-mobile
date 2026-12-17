@@ -101,11 +101,11 @@ struct TuningOverlayView: View {
     switch form {
     case .panel:
       TuningPanel(store: store, width: width, maxHeight: maxHeight, dragGesture: AnyGesture(throwGesture(placement, layout: layout, size: size)))
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { panelSize = $0 }
+        .onGeometryChangeCompat(for: CGSize.self) { $0.size } action: { _, newValue in panelSize = newValue }
         .reportsFrame("panel", to: window)
     case .pill:
       TuningPill(store: store)
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { pillSize = $0 }
+        .onGeometryChangeCompat(for: CGSize.self) { $0.size } action: { _, newValue in pillSize = newValue }
         // One gesture: a still finger is a tap that unfolds it.
         .gesture(throwGesture(placement, layout: layout, size: size) { store.send(.expandTapped) })
         .reportsFrame("pill", to: window)
@@ -177,7 +177,7 @@ struct TuningOverlayView: View {
 private extension View {
   /// Tells the window this view takes touches.
   func reportsFrame(_ id: String, to window: TuningWindow) -> some View {
-    onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { window.interactiveFrames[id] = $0 }
+    onGeometryChangeCompat(for: CGRect.self) { $0.frame(in: .global) } action: { _, newValue in window.interactiveFrames[id] = newValue }
       .onDisappear { window.interactiveFrames[id] = nil }
   }
 }
@@ -284,7 +284,7 @@ struct TuningPanel: View {
     return VStack(spacing: 0) {
       header(changed: Self.changedCount(in: groups, overrides: tuning.observedOverrides))
       slowMotionControl
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { slowMotionHeight = $0 }
+        .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height } action: { _, newValue in slowMotionHeight = newValue }
       if groups.isEmpty {
         Text(store.showsAll ? "Nothing to tune yet" : "Nothing to tune here")
           .font(.caption)
@@ -306,7 +306,7 @@ struct TuningPanel: View {
             }
             .padding(.horizontal, 12)
             .padding(.bottom, 6)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
+            .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height } action: { _, newValue in listHeight = newValue }
           }
           .scrollIndicators(.hidden)
           .scrollBounceBehaviorCompat(.basedOnSize)

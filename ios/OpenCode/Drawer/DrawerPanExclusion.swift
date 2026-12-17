@@ -57,8 +57,8 @@ private struct DrawerPanExclusionFrame: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(DrawerPanExclusionSpace.coordinateSpace)) } action: {
-        frame = $0
+      .onGeometryChangeCompat(for: CGRect.self) { $0.frame(in: .named(DrawerPanExclusionSpace.coordinateSpace)) } action: { _, newValue in
+        frame = newValue
         record()
       }
       .onChange(of: isEnabled) { _, _ in record() }

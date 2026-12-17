@@ -369,7 +369,7 @@ struct ProjectPickerSheet: View {
           .id(route)
       }
     }
-    .presentationDetents([.medium, .large])
+    .presentationDetentsCompat([.medium, .large])
   }
   }
 

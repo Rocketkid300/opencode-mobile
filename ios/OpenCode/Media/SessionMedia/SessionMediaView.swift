@@ -44,8 +44,8 @@ struct SessionMediaView: View {
         }
     }
     .modifier(SheetGlassBackground())
-    .presentationDetents([.large])
-    .presentationDragIndicator(.visible)
+    .presentationDetentsCompat([.large])
+    .presentationDragIndicatorCompat(.visible)
     .accessibilityIdentifier("session-media")
     .screenName("Session Media")
     .task { store.send(.task) }
@@ -307,11 +307,11 @@ private struct SessionMediaList: UIViewRepresentable {
         }
         background.backgroundColor = .clear
         cell.backgroundConfiguration = background
-        cell.contentConfiguration = UIHostingConfiguration {
+        cell.contentConfiguration = TranscriptListViewController.hostedCompat(
+          margins: .init(top: 8, leading: SessionMediaCard.horizontalMargin, bottom: 8, trailing: SessionMediaCard.horizontalMargin)
+        ) {
           SessionMediaCard(item: item, server: server, directory: directory)
         }
-        .margins(.horizontal, SessionMediaCard.horizontalMargin)
-        .margins(.vertical, 8)
         cell.accessibilityIdentifier = "session-media-item"
       }
       let footer = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(

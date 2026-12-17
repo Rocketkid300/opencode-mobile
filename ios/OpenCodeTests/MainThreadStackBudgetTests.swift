@@ -262,7 +262,7 @@ struct MainThreadStackBudgetTests {
     let chipText = try #require(SessionChipText.text(chipPresented.text) { Text($0) })
 
     let cell = TranscriptHostingCell(frame: CGRect(x: 0, y: 0, width: 390, height: 200))
-    cell.contentConfiguration = UIHostingConfiguration {
+    cell.contentConfiguration = TranscriptListViewController.hostedCompat {
       VStack(alignment: .leading, spacing: 8) {
         InlineMath.text(mathAttributed, fontSize: 17)
         chipText

@@ -349,7 +349,7 @@ struct OnePickerSheetHost: View {
       store.send(.modelListClosed)
     }
     .modifier(SheetGlassBackground())
-    .presentationDragIndicator(.hidden)
+    .presentationDragIndicatorCompat(.hidden)
   }
   }
 }

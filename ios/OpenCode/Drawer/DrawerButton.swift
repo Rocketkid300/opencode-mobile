@@ -60,7 +60,7 @@ struct DrawerButton: View {
           .fixedSize()
           .hidden()
           .accessibilityHidden(true)
-          .onGeometryChange(for: CGFloat.self) { $0.size.width.rounded(.up) } action: { width in
+          .onGeometryChangeCompat(for: CGFloat.self) { $0.size.width.rounded(.up) } action: { _, width in
             labelWidth = width
             guard expanded, !reducedMotion else { return }
             withAnimation(grow) { reveal = labelFrame }

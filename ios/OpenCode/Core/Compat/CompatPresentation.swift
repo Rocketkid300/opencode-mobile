@@ -8,6 +8,11 @@
 //   - `.presentationDragIndicator(_:)`    iOS 16.0
 //   - `.presentationBackground(_:)`       iOS 16.4
 //   - `.presentationCornerRadius(_:)`     iOS 16.4
+//   - `.presentationContentInteraction`   iOS 16.4
+// The selection-binding detents variant and content interaction are
+// shimmed below (`presentationDetentsCompat(_:selection:)`,
+// `presentationContentInteractionCompat(_:)`); `.height` detents
+// forward natively on iOS 16+ and degrade to `.medium` in the bridge.
 // The UIKit `UISheetPresentationController.detents` API (`.medium()`,
 // `.large()`, `.custom`) is iOS 15+, which is what this shim uses below 16.
 //
@@ -53,6 +58,55 @@ private struct CompatPresentationDetentsModifier: ViewModifier {
   }
 }
 
+/// Replaces `.presentationDetents(_:selection:)` with a
+/// `CompatPresentationDetent` selection binding.
+///
+/// On iOS 16+ the caller's binding is mapped to a native
+/// `Binding<PresentationDetent>` (get: compat → native; set: the native
+/// value matched back against this detent list, falling back to
+/// `.large`/`.medium`), so programmatic resets and system settle
+/// write-backs both keep working through the one compat binding. Below
+/// 16 the UIKit bridge applies the detents and the binding is not
+/// written back by the system (no selected-detent reporting there), so
+/// `onChange` readers of the selection only fire on programmatic sets.
+///
+/// The two selection call sites (`RequestReviewView`,
+/// `SessionView+ModelPicker`) both bind a native `PresentationDetent`
+/// state today; they switch their state type to
+/// `CompatPresentationDetent` (cases `.medium`/`.large` unchanged) so
+/// this overload needs no site-specific generic or closure mapping.
+extension View {
+  public func presentationDetentsCompat(
+    _ detents: [CompatPresentationDetent],
+    selection: Binding<CompatPresentationDetent>
+  ) -> some View {
+    modifier(CompatPresentationDetentsSelectionModifier(selection: selection, detents: detents))
+  }
+}
+
+private struct CompatPresentationDetentsSelectionModifier: ViewModifier {
+  @Binding var selection: CompatPresentationDetent
+  let detents: [CompatPresentationDetent]
+
+  func body(content: Content) -> some View {
+    if #available(iOS 16.0, *) {
+      let projected = $selection
+      let nativeSelection = Binding<PresentationDetent>(
+        get: { projected.wrappedValue.nativePresentationDetent },
+        set: { native in
+          projected.wrappedValue =
+            detents.first { $0.nativePresentationDetent == native }
+            ?? (native == .large ? .large : .medium)
+        })
+      content.presentationDetents(
+        Set(detents.map(\.nativePresentationDetent)),
+        selection: nativeSelection)
+    } else {
+      content.background(CompatDetentsBridge(detents: detents))
+    }
+  }
+}
+
 /// Replaces `.presentationDragIndicator(_:).`
 extension View {
   @ViewBuilder
@@ -79,7 +133,49 @@ extension View {
   }
 }
 
+/// Contract mirror of SwiftUI's `PresentationContentInteraction`
+/// (iOS 16.4+), so call sites need no availability gate of their own
+/// and no reference to the 16.4 type below that floor.
+public enum CompatPresentationContentInteraction: Sendable, Equatable {
+  case scrolls
+  case resize
+}
+
+/// Replaces `.presentationContentInteraction(_:)` (iOS 16.4+).
+///
+/// Below 16.4 this is the identity: the sheet's content interaction is
+/// the system default, so `.scrolls` degrades to the pre-16.4 behavior
+/// (the sheet resizes under scroll instead of passing the scroll
+/// through to its content) and nothing else changes.
+extension View {
+  @ViewBuilder
+  public func presentationContentInteractionCompat(
+    _ interaction: CompatPresentationContentInteraction
+  ) -> some View {
+    if #available(iOS 16.4, *) {
+      switch interaction {
+      case .scrolls: self.presentationContentInteraction(.scrolls)
+      case .resize: self.presentationContentInteraction(.resize)
+      }
+    } else {
+      self
+    }
+  }
+}
+
 // MARK: - iOS 16+ native overloads
+
+@available(iOS 16.0, *)
+extension CompatPresentationDetent {
+  fileprivate var nativePresentationDetent: PresentationDetent {
+    switch self {
+    case .large: return .large
+    case .medium: return .medium
+    case .fraction(let f): return .fraction(f)
+    case .height(let h): return .height(h)
+    }
+  }
+}
 
 extension View {
   @available(iOS 16.0, *)

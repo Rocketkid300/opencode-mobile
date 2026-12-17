@@ -263,13 +263,13 @@ extension SessionView {
 /// still steps between the two: collapsing there isn't a request to close.
 private struct ModelPickerDetents: ViewModifier {
   let close: () -> Void
-  @State private var detent: PresentationDetent = .medium
+  @State private var detent: CompatPresentationDetent = .medium
   @State private var drag = SheetDragProbe.Tracker()
 
   func body(content: Content) -> some View {
     content
       .background(SheetDragProbe(tracker: drag))
-      .presentationDetents([.medium, .large], selection: $detent)
+      .presentationDetentsCompat([.medium, .large], selection: $detent)
       .onChange(of: detent) { old, new in
         guard old == .large, new == .medium, !UIAccessibility.isVoiceOverRunning else { return }
         if drag.downwardVelocity >= ModelPickerTunables.flickCloses.value { close() }

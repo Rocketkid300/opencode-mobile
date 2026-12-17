@@ -68,7 +68,7 @@ struct ArrivingLinkPreview: View {
     LinkPreviewButton(preview: preview) {
       LinkPreviewMaterialisation(change: change)
     }
-    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
+    .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height } action: { _, height in
       let delta = presentation.measure(height, preview: preview)
       if !reduceMotion, abs(delta) > 0.5 { growth?.add(block: block, delta: delta) }
     }

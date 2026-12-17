@@ -57,7 +57,7 @@ struct ServerFlowTitle: View {
           .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
-    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { available = $0 }
+    .onGeometryChangeCompat(for: CGFloat.self) { $0.size.width } action: { _, newValue in available = newValue }
     .onChange(of: target, initial: true) { old, new in
       motion.sync(new, animated: old != new, reduceMotion: reducedMotion)
     }
@@ -133,7 +133,7 @@ struct ServerFlowTitle: View {
           .font(.footnote.weight(.bold))
           .foregroundStyle(presentation.isDimmed && contrast != .increased ? .tertiary : .secondary)
           .fixedSize()
-          .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { chevronWidth = $0 + Self.chevronGap }
+          .onGeometryChangeCompat(for: CGFloat.self) { $0.size.width } action: { _, newValue in chevronWidth = newValue + Self.chevronGap }
           .accessibilityHidden(true)
       }
     }
@@ -171,8 +171,8 @@ struct ServerFlowTitle: View {
       // The shown name's width, truncated to the room, which the title
       // springs to, so the chevron sits right after a truncated name.
       nameText(shown.friendlyName, presentation)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { [id = shown.persistenceID] in
-          motion.measured(id, width: $0)
+        .onGeometryChangeCompat(for: CGFloat.self) { $0.size.width } action: { [id = shown.persistenceID] _, newValue in
+          motion.measured(id, width: newValue)
         }
         .frame(width: limit, alignment: .leading)
         .hidden()

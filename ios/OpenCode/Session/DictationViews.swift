@@ -233,7 +233,7 @@ struct DictationScopeBar: View {
     }
     .accessibilityElement(children: .contain)
     .onAppear { DictationLatency.mark("bar") }
-    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    .onGeometryChangeCompat(for: CGFloat.self) { $0.size.width } action: { _, newValue in width = newValue }
     // While the finger is still down, `HoldToDictateButton` underneath owns
     // the touch so a hold or slide is never interrupted when this mounts.
     // Finishing after Stop, Send still takes the words with it.

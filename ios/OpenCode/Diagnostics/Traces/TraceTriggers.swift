@@ -194,14 +194,14 @@ struct ProblemReportSheet: View {
       .padding(.horizontal, 18)
       .padding(.top, 24)
       .padding(.bottom, 24)
-      .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { contentHeight = max(260, $0) }
+      .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height.rounded() } action: { _, newValue in contentHeight = max(260, newValue) }
     }
     .scrollBounceBehaviorCompat(.basedOnSize)
     .modifier(SheetGlassBackground())
     .accessibilityIdentifier("problem-report-sheet")
     .screenName("Report a Problem")
-    .presentationDetents([.height(contentHeight), .medium, .large])
-    .presentationDragIndicator(.visible)
+    .presentationDetentsCompat([.height(contentHeight), .medium, .large])
+    .presentationDragIndicatorCompat(.visible)
   }
   }
 
@@ -443,15 +443,15 @@ struct TeamFeedbackSheet: View {
       .padding(.horizontal, 18)
       .padding(.top, 24)
       .padding(.bottom, 24)
-      .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { contentHeight = max(380, $0) }
+      .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height.rounded() } action: { _, newValue in contentHeight = max(380, newValue) }
     }
     .scrollBounceBehaviorCompat(.basedOnSize)
     .modifier(SheetGlassBackground())
     .accessibilityIdentifier("team-feedback-sheet")
     .screenName(isTutorial ? "Team Feedback Tutorial" : "Join Team Feedback")
     .screenContext("lane", isTutorial ? "test" : nil)
-    .presentationDetents([.height(contentHeight), .large])
-    .presentationDragIndicator(.visible)
+    .presentationDetentsCompat([.height(contentHeight), .large])
+    .presentationDragIndicatorCompat(.visible)
     .animation(Motion.layout.animation(reduceMotion: reduceMotion), value: store.teamSheet)
     .onChange(of: scrawl.isRecording || scrawl.isStarting) { _, isRecording in
       store.send(.teamPracticeRecordingChanged(isRecording))

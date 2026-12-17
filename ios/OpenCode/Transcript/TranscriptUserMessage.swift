@@ -741,10 +741,10 @@ extension View {
   fileprivate func foldsGeometryFlag(metrics: UserBubbleFold.Metrics, onFolds: @escaping (Bool) -> Void) -> some View {
     if #available(iOS 16.0, *) {
       self
-        .onGeometryChange(for: Bool.self) { [metrics] in
+        .onGeometryChangeCompat(for: Bool.self) { [metrics] in
           UserBubbleFold.folds(height: $0.size.height, metrics: metrics)
-        } action: {
-          onFolds($0)
+        } action: { _, newValue in
+          onFolds(newValue)
         }
     } else {
       self

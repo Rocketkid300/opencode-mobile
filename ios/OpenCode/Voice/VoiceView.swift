@@ -258,7 +258,7 @@ struct ComposerSurface<Panel: View>: ViewModifier {
         .frame(height: extent)
         .allowsHitTesting(false)
       content
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
+        .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height } action: { _, newValue in barHeight = newValue }
         // Under an expansion the bar's row fades with the glass's reach, so
         // it only shows once the glass has nearly settled back onto it.
         .modifier(ReachFade(reach: reduceMotion ? (expansionOpen ? 1_000 : 0) : expansionReach, range: ComposerExpansion.barFade, showsAbove: false))

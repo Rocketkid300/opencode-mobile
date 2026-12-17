@@ -99,7 +99,7 @@ struct VoiceAIConsentSheet: View {
       .padding(.horizontal, 24)
       .padding(.bottom, 8)
     }
-    .presentationDetents([.fraction(0.62), .large])
+    .presentationDetentsCompat([.fraction(0.62), .large])
     .screenName("Voice Consent")
   }
   }

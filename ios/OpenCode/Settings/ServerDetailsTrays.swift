@@ -18,12 +18,12 @@ struct ServerDetailsTray: View {
       case let .server(name): MCPServerTray(store: store, name: name)
       }
     }
-    .presentationDetents(detents)
-    .presentationDragIndicator(.visible)
+    .presentationDetentsCompat(detents)
+    .presentationDragIndicatorCompat(.visible)
   }
   }
 
-  private var detents: Set<PresentationDetent> {
+  private var detents: [CompatPresentationDetent] {
     switch tray {
     case .skills: [.large]
     default: [.medium, .large]

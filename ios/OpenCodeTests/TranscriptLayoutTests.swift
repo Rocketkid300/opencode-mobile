@@ -76,12 +76,12 @@ struct TranscriptLayoutTests {
     var count = 1
     let registration = UICollectionView.CellRegistration<TranscriptHostingCell, Int> { cell, _, _ in
       cell.layoutProbe.rowKind = "table"
-      cell.contentConfiguration = UIHostingConfiguration {
+      cell.contentConfiguration = TranscriptListViewController.hostedCompat {
         MarkdownTable(header: ["Agent", "Status", "Next action"], rows: (0..<count).map { i in
           [AttributedString("Agent \(i)"), AttributedString("A long wrapped status with several words that fills the capped column"), AttributedString("Continue")]
         })
         .padding(.horizontal, 20)
-      }.margins(.all, 0)
+      }
     }
     let source = UICollectionViewDiffableDataSource<Int, Int>(collectionView: list) { list, path, id in
       list.dequeueConfiguredReusableCell(using: registration, for: path, item: id)
@@ -116,7 +116,7 @@ struct TranscriptLayoutTests {
   /// row already showed, which dimmed the line above for a few frames.
   @Test func growthSoftEdgeNeverDimsWhatTheRowAlreadyShowed() throws {
     let cell = TranscriptHostingCell(frame: CGRect(x: 0, y: 0, width: 400, height: 28))
-    cell.contentConfiguration = UIHostingConfiguration { Color.white.frame(height: 45) }.margins(.all, 0)
+    cell.contentConfiguration = TranscriptListViewController.hostedCompat { Color.white.frame(height: 45) }
     var shown: CGFloat = 28
     cell.fittedHeight = { measured, _ in min(measured, shown) }
     func grow(to height: CGFloat) -> CAGradientLayer? {
@@ -149,7 +149,7 @@ struct TranscriptLayoutTests {
     let cell = TranscriptHostingCell(frame: CGRect(x: 0, y: 0, width: 400, height: 28))
     window.addSubview(cell)
     func content(_ height: CGFloat) {
-      cell.contentConfiguration = UIHostingConfiguration { Color.white.frame(height: height) }.margins(.all, 0)
+      cell.contentConfiguration = TranscriptListViewController.hostedCompat { Color.white.frame(height: height) }
     }
     content(34)
     var shown: CGFloat = 28

@@ -88,7 +88,7 @@ private struct SessionSheetContent: View {
       .padding(.horizontal, 18)
       .padding(.top, 28)
       .padding(.bottom, 24)
-      .onGeometryChange(for: CGFloat.self) { $0.size.height.rounded() } action: { contentHeight = $0 }
+      .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height.rounded() } action: { _, newValue in contentHeight = newValue }
     }
     .scrollBounceBehaviorCompat(.basedOnSize)
     .modifier(SheetGlassBackground())
@@ -97,8 +97,8 @@ private struct SessionSheetContent: View {
     // broke Fork's hand-off to the copy (OC-371).
     .screenName("Session Sheet")
     // Just tall enough for its content; drag up for the full height.
-    .presentationDetents([.height(contentHeight), .large])
-    .presentationDragIndicator(.visible)
+    .presentationDetentsCompat([.height(contentHeight), .large])
+    .presentationDragIndicatorCompat(.visible)
     .modifier(SessionActionPresentations(sheet: sheet, title: session?.title))
   }
   }

@@ -6,7 +6,7 @@ import Perception
 /// external step). Questions and permissions answer in the dock.
 struct RequestReviewView: View {
   @Perception.Bindable var store: StoreOf<SessionFeature>
-  @State private var detent: PresentationDetent = .medium
+  @State private var detent: CompatPresentationDetent = .medium
   @FocusState private var answerFocused: Bool
   /// Numeric answers exactly as typed, keyed by form and field. Showing the
   /// parsed value instead would reformat "1." to "1" mid-entry.
@@ -58,10 +58,10 @@ struct RequestReviewView: View {
       }
     }
     .font(.body)
-    .presentationDetents([.medium, .large], selection: $detent)
+    .presentationDetentsCompat([.medium, .large], selection: $detent)
     .presentationBackgroundCompat(Color(.systemBackground))
-    .modifier(RequestReviewContentInteraction())
-    .presentationDragIndicator(.visible)
+    .presentationContentInteractionCompat(.scrolls)
+    .presentationDragIndicatorCompat(.visible)
   }
   }
 
@@ -213,17 +213,3 @@ struct RequestReviewView: View {
   }
 }
 
-/// `presentationContentInteraction(.scrolls)` (iOS 16.4+) without
-/// naming it below: below 16.4 the sheet's content interaction is
-/// the system default, so the review sheet scrolls/zones as it did
-/// pre-16.4 and nothing else changes.
-private struct RequestReviewContentInteraction: ViewModifier {
-  @ViewBuilder
-  func body(content: Content) -> some View {
-    if #available(iOS 16.4, *) {
-      content.presentationContentInteraction(.scrolls)
-    } else {
-      content
-    }
-  }
-}

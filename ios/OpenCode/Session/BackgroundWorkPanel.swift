@@ -891,12 +891,12 @@ struct BackgroundWorkPanel: View {
     WithPerceptionTracking {
     if !isLive && !isScrollable {
       rows
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onContentHeight($0) }
+        .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height } action: { _, newValue in onContentHeight(newValue) }
     } else {
       ScrollView {
         rows
           .offset(y: scrollOffset < 0 ? scrollOffset : 0)
-          .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onContentHeight($0) }
+          .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height } action: { _, newValue in onContentHeight(newValue) }
       }
       .scrollDisabled(!isScrollable)
       .scrollBounceBehaviorCompat(.basedOnSize)

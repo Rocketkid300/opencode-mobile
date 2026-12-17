@@ -459,27 +459,27 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
     }
     switch item {
     case .catchUp:
-      return UIHostingConfiguration { shortcut(.catchUp) }.margins(.all, 0)
+      return TranscriptListViewController.hostedCompat { shortcut(.catchUp) }
     case .whatsNew:
-      return UIHostingConfiguration { shortcut(.whatsNew) }.margins(.all, 0)
+      return TranscriptListViewController.hostedCompat { shortcut(.whatsNew) }
     case .deletionError:
-      return UIHostingConfiguration { DrawerListDeletionErrorRow(message: model.deletionError ?? "", style: style) }.margins(.all, 0)
+      return TranscriptListViewController.hostedCompat { DrawerListDeletionErrorRow(message: model.deletionError ?? "", style: style) }
     case .empty:
-      return UIHostingConfiguration { DrawerListEmptyRow(search: model.search, style: style) }.margins(.all, 0)
+      return TranscriptListViewController.hostedCompat { DrawerListEmptyRow(search: model.search, style: style) }
     case .footer:
       let footer = model.footer ?? .loading
-      return UIHostingConfiguration {
+      return TranscriptListViewController.hostedCompat {
         DrawerListFooterRow(footer: footer, style: style) { _ = store.send(.sessionPages(.retryTapped)) }
-      }.margins(.all, 0)
+      }
     case .archived:
-      return UIHostingConfiguration {
+      return TranscriptListViewController.hostedCompat {
         DrawerListArchivedRow(style: style) { _ = store.send(.inboxSidebar(.archived(.pageShown(true)))) }
-      }.margins(.all, 0)
+      }
     case .serverNote:
       guard let note = model.serverNote else { return UIListContentConfiguration.cell() }
-      return UIHostingConfiguration {
+      return TranscriptListViewController.hostedCompat {
         DrawerServerNoteRow(note: note, style: style) { _ = store.send(.serverSwitchNoteActionTapped) }
-      }.margins(.all, 0)
+      }
     case .header, .session, .ghost:
       return UIListContentConfiguration.cell()
     }

@@ -299,7 +299,7 @@ struct AgentImageGallery: View {
       }
     }
     // Reports its own growth (from nothing too), so the text below holds still while the row eases.
-    .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
+    .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height } action: { _, height in
       if let laidOut, laidOut.place == place, abs(height - laidOut.height) > 0.5, let block {
         rowGrowth?.add(block: block, delta: height - laidOut.height)
       }

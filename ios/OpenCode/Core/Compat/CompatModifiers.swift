@@ -249,16 +249,14 @@ extension View {
 /// two-parameter form (AttachmentPicker's anchor sampler,
 /// SessionView+PhotoSheet's detent tracker); both were renamed to
 /// `onGeometryChangeCompat`. Above 16 the shim layers old-value tracking
-/// on the native one-parameter form via `@State`, exactly as before, and
-/// the first observed value sets the baseline without firing. Below 16,
+/// on the native one-parameter form via `@State`; the first observed
+/// value fires `(new, new)`, matching the native one-parameter form's
+/// initial fire (61 converted call sites assign state on first layout
+/// and would otherwise sit at defaults). Below 16,
 /// `CompatBackgroundGeometryChangeModifier` (CompatLayout.swift) measures
-/// through a background `GeometryReader` instead; that lane has no prior
-/// baseline, so it fires on the first measurement with `(new, new)` and
-/// then only on change. The lanes therefore differ only in that first
-/// fire: harmless for both current call sites (PhotoSheet guards
-/// `oldSize != newSize`; the anchor sampler's resting case requires a
-/// viewport change, and its following case writes the correct first
-/// frame).
+/// through a background `GeometryReader` instead, with the same first
+/// fire. The original two call sites guard `oldSize != newSize` /
+/// viewport-change, so the initial `(new, new)` fire is a no-op for them.
 @available(iOS 16.0, *)
 private struct OnGeometryChangeCompatModifier<Value: Equatable>: ViewModifier {
   var transform: (GeometryProxy) -> Value
@@ -268,8 +266,13 @@ private struct OnGeometryChangeCompatModifier<Value: Equatable>: ViewModifier {
 
   func body(content: Content) -> some View {
     content.onGeometryChange(for: Value.self) { transform($0) } action: { newValue in
-      if let previous, previous != newValue {
-        action(previous, newValue)
+      if let previous {
+        if previous != newValue {
+          action(previous, newValue)
+        }
+      } else {
+        // Match native 1-param initial fire (see header note).
+        action(newValue, newValue)
       }
       previous = newValue
     }

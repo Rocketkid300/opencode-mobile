@@ -840,7 +840,7 @@ private struct FadingScroll<Content: View>: View {
     ScrollView {
       content
         .frame(maxWidth: .infinity, alignment: .leading)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { measured in
+        .onGeometryChangeCompat(for: CGFloat.self) { $0.size.height } action: { _, measured in
           // The first measurement isn't a change: a new page mounts at its size.
           var transaction = Transaction()
           transaction.disablesAnimations = height == 0

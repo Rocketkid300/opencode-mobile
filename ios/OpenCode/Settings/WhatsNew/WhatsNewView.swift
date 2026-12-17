@@ -595,7 +595,7 @@ private struct WhatsNewTitleVisibility: ViewModifier {
   @ViewBuilder
   func body(content: Content) -> some View {
     if #available(iOS 17.0, *) {
-      content.onGeometryChangeCompat(for: Bool.self) { $0.frame(in: .scrollView).maxY < 0 } action: { showsTitle = $0 }
+      content.onGeometryChangeCompat(for: Bool.self) { $0.frame(in: .scrollView).maxY < 0 } action: { _, newValue in showsTitle = newValue }
     } else {
       content
     }

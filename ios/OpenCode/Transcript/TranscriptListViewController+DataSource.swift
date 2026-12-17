@@ -2,7 +2,7 @@ import Perception
 import SwiftUI
 import UIKit
 
-/// Shared visibility gate for hosted transcript cells (`UIHostingConfiguration`),
+/// Shared visibility gate for hosted transcript cells,
 /// where `@Environment(\.scenePhase)` does not track covering screens or scene state.
 /// Only active cell timelines (`InlineRowPulse`, `AgentActivityGlyph`, `WorkingLineRow`)
 /// and text with a fade under way (`ArrivingText`) read `isPaused`, so settled text and
@@ -216,8 +216,118 @@ extension TranscriptListViewController {
     landOnNewMessagesIfBack()
   }
 
+  /// SwiftUI content configuration for a hosted cell, available below iOS 16
+  /// where the system hosting configuration does not exist. One concrete type
+  /// for every row: a reused cell always accepts the new configuration, and
+  /// its hosting controller's root is replaced in place, so a reconfigure
+  /// keeps the SwiftUI state of a row that stays the same kind.
+  struct HostedContentConfiguration: UIContentConfiguration {
+    let root: AnyView
+    var margins: NSDirectionalEdgeInsets = .zero
+
+    func makeContentView() -> UIView & UIContentView {
+      TranscriptListViewController.HostedContentView(configuration: self)
+    }
+
+    func updated(for state: UIConfigurationState) -> Self { self }
+  }
+
+  /// The hosting view behind `HostedContentConfiguration`: a
+  /// `UIHostingController` pinned to the margins, measuring exactly as its
+  /// hosting view measures (the fitting size is the hosting view's, plus the
+  /// margins), so a cell's `preferredLayoutAttributesFitting` answers the
+  /// same height the system hosting configuration gave it.
+  final class HostedContentView: UIView, UIContentView {
+    private let hostingController: UIHostingController<AnyView>
+    private var currentConfiguration: TranscriptListViewController.HostedContentConfiguration
+    private var topConstraint: NSLayoutConstraint!
+    private var leadingConstraint: NSLayoutConstraint!
+    private var bottomConstraint: NSLayoutConstraint!
+    private var trailingConstraint: NSLayoutConstraint!
+
+    var configuration: UIContentConfiguration {
+      get { currentConfiguration }
+      set {
+        guard let newConfiguration = newValue as? TranscriptListViewController.HostedContentConfiguration else { return }
+        apply(newConfiguration)
+      }
+    }
+
+    init(configuration: TranscriptListViewController.HostedContentConfiguration) {
+      currentConfiguration = configuration
+      hostingController = UIHostingController(rootView: configuration.root)
+      super.init(frame: .zero)
+      backgroundColor = .clear
+      hostingController.view.backgroundColor = .clear
+      hostingController.view.translatesAutoresizingMaskIntoConstraints = false
+      addSubview(hostingController.view)
+      let margins = configuration.margins
+      topConstraint = hostingController.view.topAnchor.constraint(equalTo: topAnchor, constant: margins.top)
+      leadingConstraint = hostingController.view.leadingAnchor.constraint(equalTo: leadingAnchor, constant: margins.leading)
+      bottomConstraint = hostingController.view.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -margins.bottom)
+      trailingConstraint = hostingController.view.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -margins.trailing)
+      NSLayoutConstraint.activate([topConstraint, leadingConstraint, bottomConstraint, trailingConstraint])
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
+
+    private func apply(_ configuration: TranscriptListViewController.HostedContentConfiguration) {
+      currentConfiguration = configuration
+      hostingController.rootView = configuration.root
+      let margins = configuration.margins
+      if topConstraint.constant != margins.top { topConstraint.constant = margins.top }
+      if leadingConstraint.constant != margins.leading { leadingConstraint.constant = margins.leading }
+      if bottomConstraint.constant != -margins.bottom { bottomConstraint.constant = -margins.bottom }
+      if trailingConstraint.constant != -margins.trailing { trailingConstraint.constant = -margins.trailing }
+      invalidateIntrinsicContentSize()
+      setNeedsLayout()
+    }
+
+    private var horizontalMargins: CGFloat { currentConfiguration.margins.leading + currentConfiguration.margins.trailing }
+    private var verticalMargins: CGFloat { currentConfiguration.margins.top + currentConfiguration.margins.bottom }
+
+    override func sizeThatFits(_ size: CGSize) -> CGSize {
+      let fitting = hostingController.view.sizeThatFits(CGSize(
+        width: max(0, size.width - horizontalMargins),
+        height: max(0, size.height - verticalMargins)
+      ))
+      return CGSize(width: fitting.width + horizontalMargins, height: fitting.height + verticalMargins)
+    }
+
+    override func systemLayoutSizeFitting(
+      _ targetSize: CGSize,
+      withHorizontalFittingPriority horizontalFittingPriority: UILayoutPriority,
+      verticalFittingPriority: UILayoutPriority
+    ) -> CGSize {
+      let fitting = hostingController.view.systemLayoutSizeFitting(
+        CGSize(width: max(0, targetSize.width - horizontalMargins), height: max(0, targetSize.height - verticalMargins)),
+        withHorizontalFittingPriority: horizontalFittingPriority,
+        verticalFittingPriority: verticalFittingPriority
+      )
+      return CGSize(width: fitting.width + horizontalMargins, height: fitting.height + verticalMargins)
+    }
+
+    override var intrinsicContentSize: CGSize {
+      let intrinsic = hostingController.view.intrinsicContentSize
+      return CGSize(
+        width: intrinsic.width == UIView.noIntrinsicMetric ? UIView.noIntrinsicMetric : intrinsic.width + horizontalMargins,
+        height: intrinsic.height == UIView.noIntrinsicMetric ? UIView.noIntrinsicMetric : intrinsic.height + verticalMargins
+      )
+    }
+  }
+
+  /// A hosted cell's content configuration with no margins: the replacement
+  /// for the system hosting configuration at the drawer and media sites too.
+  static func hostedCompat(
+    margins: NSDirectionalEdgeInsets = .zero,
+    @ViewBuilder content: () -> some View
+  ) -> UIContentConfiguration {
+    HostedContentConfiguration(root: AnyView(content()), margins: margins)
+  }
+
   func hosted(tuning: TranscriptLayoutTuning, @ViewBuilder _ row: () -> some View) -> UIContentConfiguration {
-    UIHostingConfiguration { hostedRow(tuning: tuning, row) }.margins(.all, 0)
+    Self.hostedCompat { hostedRow(tuning: tuning, row) }
   }
 
   /// A row as its cell hosts it.

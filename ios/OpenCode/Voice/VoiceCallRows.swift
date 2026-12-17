@@ -292,8 +292,8 @@ private struct MeasuredRow: ViewModifier {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   func body(content: Content) -> some View {
-    content.onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
-      panel.measured(row, height: $0, reduceMotion: reduceMotion)
+    content.onGeometryChangeCompat(for: CGFloat.self) { $0.size.height } action: { _, newValue in
+      panel.measured(row, height: newValue, reduceMotion: reduceMotion)
     }
   }
 }

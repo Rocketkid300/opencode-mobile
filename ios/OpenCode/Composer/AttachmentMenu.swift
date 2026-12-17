@@ -105,7 +105,7 @@ struct AttachmentMenuRows: View {
       ForEach(Array(items.enumerated()), id: \.element) { index, item in
         if let onRowFrame {
           label(item)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { onRowFrame(item, $0) }
+            .onGeometryChangeCompat(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { _, newValue in onRowFrame(item, newValue) }
         } else if staggeredEntrance {
           row(item)
             .compositingGroup()

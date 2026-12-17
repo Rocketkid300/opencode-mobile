@@ -418,10 +418,9 @@ struct SessionMediaGrid: UIViewRepresentable {
         guard let self, let item = self.itemsByID[id], let server = self.server else { return }
         let directory = self.directory
         cell.configurationUpdateHandler = { cell, state in
-          cell.contentConfiguration = UIHostingConfiguration {
+          cell.contentConfiguration = TranscriptListViewController.hostedCompat {
             SessionMediaTile(item: item, server: server, directory: directory, isPressed: state.isHighlighted)
           }
-          .margins(.all, 0)
         }
         cell.isAccessibilityElement = false
         cell.accessibilityIdentifier = "session-media-tile"

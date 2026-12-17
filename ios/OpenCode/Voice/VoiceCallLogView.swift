@@ -70,7 +70,7 @@ struct VoiceCallLogList: View {
               Link(destination: DeveloperMode.webURL) {
                 Label("Open on the Web", systemImage: "safari")
               }
-              ShareLink(item: DeveloperMode.webURL) {
+              CompatShareLink(item: DeveloperMode.webURL) {
                 Label("Share Link", systemImage: "square.and.arrow.up")
               }
             }

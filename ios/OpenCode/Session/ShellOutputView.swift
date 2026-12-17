@@ -120,7 +120,7 @@ struct ShellOutputView: View {
         try? await CompatTask.sleep(for: .seconds(1.5))
         didCopy = false
       }
-      ShareLink(item: store.output, subject: Text(store.shell.title)) {
+      CompatShareLink(item: store.output, subject: Text(store.shell.title)) {
         Label("Share Output", systemImage: "square.and.arrow.up")
       }
       .disabled(store.output.isEmpty)

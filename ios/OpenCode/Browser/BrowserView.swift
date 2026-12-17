@@ -164,7 +164,7 @@ struct BrowserPage: View {
         }
         address(page)
         if let url = page?.url {
-          ShareLink(item: url) {
+          CompatShareLink(item: url) {
             Image(systemName: "square.and.arrow.up")
               .font(.body.weight(.medium))
               .frame(width: BrowserMetrics.controlSize, height: BrowserMetrics.controlSize)

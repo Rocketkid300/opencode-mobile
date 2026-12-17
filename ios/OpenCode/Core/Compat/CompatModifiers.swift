@@ -685,3 +685,222 @@ extension View {
     }
   }
 }
+
+// MARK: - ShareLink compat (iOS 16.0+; 7 sites)
+
+/// Replaces `ShareLink` (iOS 16.0). The sites use three item types, so
+/// the overload set is concrete per type — `Transferable` is itself
+/// 16+, so no generic-over-`Transferable` signature can be named at
+/// the iOS 15 floor: `URL` with a label builder (Browser, Voice),
+/// `String` with a builder and optional `subject` (Shell output), the
+/// no-builder forms whose native default label is preserved on 16+
+/// by forwarding without a builder (Link preview, Pasted Text), and
+/// the title + preview form for `DiagnosticsExport`
+/// (Troubleshooting). On 16+ every form forwards to the native
+/// `ShareLink` with the same item, subject, preview, and label.
+/// Below 16 the label becomes a `Button` presenting a
+/// `UIActivityViewController` with the item itself (`URL`/`String`
+/// are valid activity items as-is). Three of the seven sites live in
+/// a Menu/context menu, so presentation is direct (below), not a
+/// sheet hosted on the menu item, which the dismissal would tear
+/// down. The Shell `subject` is dropped pre-16: `Text` has no public
+/// string accessor and `UIActivityViewController` has no subject
+/// property.
+///
+/// `DiagnosticsExport` extraction pre-16 mirrors its `Transferable`
+/// conformance (DiagnosticsView.swift): the same
+/// `textData()`/`jsonData()` serializers write a temporary file under
+/// the conformance's suggested name, computed at tap time like the
+/// native lazy export; text-shaped targets receive a file URL
+/// instead of the native plain-text representation. This file also
+/// compiles into the Share target, which has no `DiagnosticsExport`,
+/// so the diagnostics form is `#if !OPENCODE_SHARE`.
+
+/// Title-only mirror of the iOS 16 `SharePreview` (the two sites pass
+/// only a title); forwarded as `SharePreview(title)` on 16+.
+public struct CompatSharePreview: Sendable {
+  public var title: String
+
+  public init(_ title: String) {
+    self.title = title
+  }
+}
+
+/// Presents a pre-16 share sheet over the key window's topmost
+/// controller, retrying while a menu/context menu is still
+/// dismissing — the `LinkShareSheet` pattern
+/// (Browser/LinkMenu.swift), generalized to arbitrary activity
+/// items. The popover is anchored at the presenter's center for
+/// iPad.
+@MainActor
+private enum CompatActivityViewPresenter {
+  static func present(_ items: [Any], attempt: Int = 0) {
+    guard !items.isEmpty else { return }
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    var window = scenes
+      .filter { $0.activationState == .foregroundActive }
+      .flatMap(\.windows)
+      .first(where: \.isKeyWindow)
+    if window == nil {
+      window = scenes.flatMap(\.windows).first(where: \.isKeyWindow)
+    }
+    guard var presenter = window?.rootViewController else { return }
+    while let presented = presenter.presentedViewController {
+      presenter = presented
+    }
+    if presenter.isBeingDismissed || presenter.isBeingPresented || presenter.transitionCoordinator != nil {
+      guard attempt < 10 else { return }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { present(items, attempt: attempt + 1) }
+      return
+    }
+    guard !(presenter is UIActivityViewController) else { return }
+    let activity = UIActivityViewController(activityItems: items, applicationActivities: nil)
+    activity.popoverPresentationController?.sourceView = presenter.view
+    activity.popoverPresentationController?.sourceRect = CGRect(
+      x: presenter.view.bounds.midX,
+      y: presenter.view.bounds.midY,
+      width: 1,
+      height: 1
+    )
+    presenter.present(activity, animated: true)
+  }
+}
+
+#if !OPENCODE_SHARE
+/// The pre-16 `DiagnosticsExport` item: its serialized data in a
+/// temporary file named as the `Transferable` conformance suggests,
+/// or the raw data if the write fails.
+private enum CompatDiagnosticsExportFile {
+  static func activityItems(for export: DiagnosticsExport) -> [Any] {
+    let data: Data
+    let filename: String
+    switch export.format {
+    case .text:
+      data = export.textData()
+      filename = "opencode-diagnostics.txt"
+    case .json:
+      data = export.jsonData()
+      filename = "opencode-diagnostics.json"
+    }
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent(filename)
+    do {
+      try data.write(to: url, options: .atomic)
+      return [url]
+    } catch {
+      return [data]
+    }
+  }
+}
+#endif
+
+public struct CompatShareLink<Label: View>: View {
+  private enum Kind {
+    case url(URL)
+    case string(String, subject: Text?)
+#if !OPENCODE_SHARE
+    case diagnostics(title: String, export: DiagnosticsExport, preview: CompatSharePreview?)
+#endif
+  }
+
+  private var kind: Kind
+  private var usesNativeDefaultLabel: Bool
+  private var label: () -> Label
+
+  private init(kind: Kind, usesNativeDefaultLabel: Bool, @ViewBuilder label: @escaping () -> Label) {
+    self.kind = kind
+    self.usesNativeDefaultLabel = usesNativeDefaultLabel
+    self.label = label
+  }
+
+  public init(item: URL, @ViewBuilder label: @escaping () -> Label) {
+    self.init(kind: .url(item), usesNativeDefaultLabel: false, label: label)
+  }
+
+  public init(item: String, subject: Text? = nil, @ViewBuilder label: @escaping () -> Label) {
+    self.init(kind: .string(item, subject: subject), usesNativeDefaultLabel: false, label: label)
+  }
+
+  @ViewBuilder
+  public var body: some View {
+    if #available(iOS 16.0, *) {
+      switch kind {
+      case .url(let url):
+        if usesNativeDefaultLabel {
+          ShareLink(item: url)
+        } else {
+          ShareLink(item: url) { label() }
+        }
+      case .string(let value, let subject):
+        if usesNativeDefaultLabel {
+          ShareLink(item: value)
+        } else if let subject {
+          ShareLink(item: value, subject: subject) { label() }
+        } else {
+          ShareLink(item: value) { label() }
+        }
+#if !OPENCODE_SHARE
+      case .diagnostics(let title, let export, let preview):
+        if let preview {
+          ShareLink(title, item: export, preview: SharePreview(preview.title))
+        } else {
+          ShareLink(title, item: export)
+        }
+#endif
+      }
+    } else {
+      Button {
+        CompatActivityViewPresenter.present(activityItems)
+      } label: {
+        label()
+      }
+    }
+  }
+
+  private var activityItems: [Any] {
+    switch kind {
+    case .url(let url):
+      return [url]
+    case .string(let value, _):
+      return [value]
+#if !OPENCODE_SHARE
+    case .diagnostics(_, let export, _):
+      return CompatDiagnosticsExportFile.activityItems(for: export)
+#endif
+    }
+  }
+}
+
+public extension CompatShareLink where Label == SwiftUI.Label<Text, Image> {
+  /// The no-builder form; pre-16 the fallback label is native
+  /// ShareLink's default (Share, square.and.arrow.up).
+  init(item: URL) {
+    self.init(kind: .url(item), usesNativeDefaultLabel: true) {
+      SwiftUI.Label {
+        Text("Share")
+      } icon: {
+        Image(systemName: "square.and.arrow.up")
+      }
+    }
+  }
+
+  init(item: String) {
+    self.init(kind: .string(item, subject: nil), usesNativeDefaultLabel: true) {
+      SwiftUI.Label {
+        Text("Share")
+      } icon: {
+        Image(systemName: "square.and.arrow.up")
+      }
+    }
+  }
+}
+
+#if !OPENCODE_SHARE
+public extension CompatShareLink where Label == Text {
+  /// The title + preview form; the title is the label.
+  init(_ title: String, item: DiagnosticsExport, preview: CompatSharePreview? = nil) {
+    self.init(kind: .diagnostics(title: title, export: item, preview: preview), usesNativeDefaultLabel: false) {
+      Text(title)
+    }
+  }
+}
+#endif

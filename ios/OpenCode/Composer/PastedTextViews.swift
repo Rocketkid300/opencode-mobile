@@ -131,7 +131,7 @@ struct PastedTextViewer: View {
             }
             .contentTransitionCompat(.opacity)
             .accessibilityIdentifier("pasted-text-copy")
-            ShareLink(item: text)
+            CompatShareLink(item: text)
           }
         }
         .task(id: copied) {

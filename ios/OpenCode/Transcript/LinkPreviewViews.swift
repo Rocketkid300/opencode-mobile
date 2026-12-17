@@ -184,7 +184,7 @@ struct LinkPreviewButton<Label: View>: View {
         let url = preview.url
         Task { await pasteboard.setURL(url) }
       }
-      ShareLink(item: preview.url)
+      CompatShareLink(item: preview.url)
     }
   }
 }

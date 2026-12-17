@@ -571,7 +571,7 @@ private actor LinkProbeGate {
     return await withCheckedContinuation { continuation in
       waiters[event, default: [:]][token] = continuation
       Task {
-        try? await Task.sleep(for: .seconds(5))
+        try? await CompatTask.sleep(for: .seconds(5))
         await self.timeOut(event, token)
       }
     }

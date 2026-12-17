@@ -28,7 +28,7 @@ final class LivingOrbLabTests: SessionLabUITestCase {
       attachment.lifetime = .keepAlways
       add(attachment)
       shot += 1
-      try await Task.sleep(for: .seconds(0.15))
+      try await CompatTask.sleep(for: .seconds(0.15))
     }
     XCTAssertNotEqual(orb.value as? String, "Connecting…", "It connected")
   }
@@ -48,15 +48,15 @@ final class LivingOrbLabTests: SessionLabUITestCase {
       // A predicate expectation polls about once a second, late enough to
       // capture the next 2.5 s scene.
       let deadline = Date().addingTimeInterval(optional ? 5 : 18)
-      while orb.value as? String != status, Date() < deadline { try await Task.sleep(for: .seconds(0.05)) }
+      while orb.value as? String != status, Date() < deadline { try await CompatTask.sleep(for: .seconds(0.05)) }
       let reached = orb.value as? String == status
       if optional, !reached { break }
       XCTAssertTrue(reached, status)
       if status == "Idle" { try await markSyncPoint(.now) }
-      try await Task.sleep(for: .seconds(0.9))
+      try await CompatTask.sleep(for: .seconds(0.9))
       capture("wisp-\(status)")
     }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncEnd()
   }
 
@@ -76,7 +76,7 @@ final class LivingOrbLabTests: SessionLabUITestCase {
     try await openDrawer()
     tap(button("Settings"))
     XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     XCTAssertTrue(orb.isHittable, "The orb stays above Settings")
     capture("living-float-over-settings")
     try await markSyncEnd()
@@ -91,7 +91,7 @@ final class LivingOrbLabTests: SessionLabUITestCase {
     let appearance = LabCompare.appearance ?? "dark"
     try await start(mode: "markdown", launchArguments: interfaceStyleArguments(appearance) + ["-lab-stage-trace"])
     let scale = max(0.1, LabCompare.configuredTimeScale)
-    let beat: (Double) -> Duration = { .milliseconds(Int(($0 * 1000 / scale).rounded())) }
+    let beat: (Double) -> CompatDuration = { .milliseconds(Int(($0 * 1000 / scale).rounded())) }
     tap(button("Open sessions"))
     let call = drawerCallButton
     XCTAssertTrue(call.waitForExistence(timeout: 8))
@@ -103,25 +103,25 @@ final class LivingOrbLabTests: SessionLabUITestCase {
     XCTAssertTrue(orb.waitForExistence(timeout: 8))
     closeSessionDrawer()
     // You at 1.4 s, the agent from 5.3 s: the transcript has both.
-    try await Task.sleep(for: .seconds(6))
+    try await CompatTask.sleep(for: .seconds(6))
     let orbAt = point(orb.frame)
     if scale != 1 { try await setLabTimeScale(scale, force: true) }
 
     try await markSyncPoint(.now)
     orbAt.tap()
-    try await Task.sleep(for: beat(1.6))
+    try await CompatTask.sleep(for: beat(1.6))
     XCTAssertTrue(status.waitForExistence(timeout: 10))
     let cardStatus = point(status.frame)
     cardStatus.press(forDuration: 0.1, thenDragTo: cardStatus.withOffset(CGVector(dx: 0, dy: -330)), withVelocity: .slow, thenHoldForDuration: 0.15)
-    try await Task.sleep(for: beat(2.4))
+    try await CompatTask.sleep(for: beat(2.4))
     let sheetStatus = point(status.frame)
     XCTAssertLessThan(sheetStatus.screenPoint.y, cardStatus.screenPoint.y - 200, "Dragged up, the card becomes the sheet")
     sheetStatus.press(forDuration: 0.1, thenDragTo: sheetStatus.withOffset(CGVector(dx: 0, dy: 280)), withVelocity: .slow, thenHoldForDuration: 0.15)
-    try await Task.sleep(for: beat(1.6))
+    try await CompatTask.sleep(for: beat(1.6))
     let backStatus = point(status.frame)
     XCTAssertEqual(backStatus.screenPoint.y, cardStatus.screenPoint.y, accuracy: 4, "Dragged down, the sheet steps back to the card")
     backStatus.press(forDuration: 0.05, thenDragTo: backStatus.withOffset(CGVector(dx: 0, dy: 260)), withVelocity: .fast, thenHoldForDuration: 0)
-    try await Task.sleep(for: beat(1.6))
+    try await CompatTask.sleep(for: beat(1.6))
     XCTAssertFalse(status.exists, "Dragged down again, it's the orb")
     XCTAssertEqual(orb.frame.midY, orbAt.screenPoint.y, accuracy: 2)
     // Each step of the shape's motion so far, for reading hitches and jumps.
@@ -136,13 +136,13 @@ final class LivingOrbLabTests: SessionLabUITestCase {
 
     // Hang up from the sheet: with the drawer shut it fades where it is.
     orbAt.tap()
-    try await Task.sleep(for: beat(1.4))
+    try await CompatTask.sleep(for: beat(1.4))
     let again = point(status.frame)
     again.press(forDuration: 0.05, thenDragTo: again.withOffset(CGVector(dx: 0, dy: -330)), withVelocity: .fast, thenHoldForDuration: 0)
-    try await Task.sleep(for: beat(1.8))
+    try await CompatTask.sleep(for: beat(1.8))
     point(button("End voice call").frame).tap()
     XCTAssertTrue(orb.waitForNonExistence(timeout: 5))
-    try await Task.sleep(for: beat(1.2))
+    try await CompatTask.sleep(for: beat(1.2))
 
     // Hang up from the card.
     tap(button("Open sessions"))
@@ -150,12 +150,12 @@ final class LivingOrbLabTests: SessionLabUITestCase {
     callAt.tap()
     XCTAssertTrue(orb.waitForExistence(timeout: 8))
     closeSessionDrawer()
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     point(orb.frame).tap()
-    try await Task.sleep(for: beat(1.6))
+    try await CompatTask.sleep(for: beat(1.6))
     point(button("End voice call").frame).tap()
     XCTAssertTrue(orb.waitForNonExistence(timeout: 5))
-    try await Task.sleep(for: beat(1.2))
+    try await CompatTask.sleep(for: beat(1.2))
 
     // Hang up at rest, from outside the orb (the Live Activity's End).
     tap(button("Open sessions"))
@@ -163,12 +163,12 @@ final class LivingOrbLabTests: SessionLabUITestCase {
     callAt.tap()
     XCTAssertTrue(orb.waitForExistence(timeout: 8))
     closeSessionDrawer()
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     CFNotificationCenterPostNotification(
       CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName("ai.opencode.lab.voice-end" as CFString), nil, nil, true
     )
     XCTAssertTrue(orb.waitForNonExistence(timeout: 5))
-    try await Task.sleep(for: beat(1.2))
+    try await CompatTask.sleep(for: beat(1.2))
     if scale != 1 { try await setLabTimeScale(1, force: true) }
     try await markSyncEnd()
   }
@@ -180,17 +180,17 @@ final class LivingOrbLabTests: SessionLabUITestCase {
     startCallFromDrawer()
     let orb = app.buttons["floating-call-orb"]
     XCTAssertTrue(orb.waitForExistence(timeout: 8))
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     let composer = app.textViews["Message"]
     XCTAssertTrue(composer.waitForExistence(timeout: 5))
     composer.tap()
     let keyboard = app.keyboards.firstMatch
     XCTAssertTrue(keyboard.waitForExistence(timeout: 5), "The keyboard came up")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     point(orb.frame).tap()
     XCTAssertTrue(keyboard.waitForNonExistence(timeout: 5), "Growing into the card puts the keyboard away")
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     let end = button("End voice call")
     let mute = button("Mute")
     XCTAssertTrue(end.waitForExistence(timeout: 3))
@@ -201,7 +201,7 @@ final class LivingOrbLabTests: SessionLabUITestCase {
     let status = app.descendants(matching: .any)["floating-call-status"]
     let cardStatus = point(status.frame)
     cardStatus.press(forDuration: 0.05, thenDragTo: cardStatus.withOffset(CGVector(dx: 0, dy: -330)), withVelocity: .fast, thenHoldForDuration: 0)
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
     XCTAssertLessThan(status.frame.midY, cardStatus.screenPoint.y - 200, "Dragged up, the card becomes the sheet")
     XCTAssertFalse(keyboard.exists)
     XCTAssertTrue(end.isHittable && mute.isHittable)
@@ -238,7 +238,7 @@ final class LivingOrbLabTests: SessionLabUITestCase {
     // accessibility tree on its main thread, a hitch no phone has.
     try await markMoment("lift", at: .nextTouch, pre: 0.15, post: 2.2 / scale)
     callAt.tap()
-    try await Task.sleep(for: .seconds(3 / scale))
+    try await CompatTask.sleep(for: .seconds(3 / scale))
     XCTAssertTrue(orb.exists)
     XCTAssertFalse(try liftRuns(stageTrace()).isEmpty, "The lift was traced")
 
@@ -246,25 +246,25 @@ final class LivingOrbLabTests: SessionLabUITestCase {
     CFNotificationCenterPostNotification(
       CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName("ai.opencode.lab.voice-end" as CFString), nil, nil, true
     )
-    try await Task.sleep(for: .seconds(1.5 / scale))
+    try await CompatTask.sleep(for: .seconds(1.5 / scale))
     XCTAssertTrue(orb.waitForNonExistence(timeout: 8))
     try await waitUntil(timeout: 5) { call.label == "Start Call" }
 
     callAt.tap()
-    try await Task.sleep(for: .seconds(3 / scale))
+    try await CompatTask.sleep(for: .seconds(3 / scale))
     XCTAssertTrue(orb.exists)
     point(orb.frame).tap()
     let end = self.button("End voice call")
     XCTAssertTrue(end.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1.2 / scale))
+    try await CompatTask.sleep(for: .seconds(1.2 / scale))
     try await markMoment("hang-up-from-card", at: .nextTouch, pre: 0.15, post: 1.2 / scale)
     point(end.frame).tap()
-    try await Task.sleep(for: .seconds(1.5 / scale))
+    try await CompatTask.sleep(for: .seconds(1.5 / scale))
     XCTAssertTrue(orb.waitForNonExistence(timeout: 8))
 
     // A third call's lift settling brings the trace of everything before.
     callAt.tap()
-    try await Task.sleep(for: .seconds(3 / scale))
+    try await CompatTask.sleep(for: .seconds(3 / scale))
     XCTAssertTrue(orb.exists)
     let runs = try stageTrace()
     let attachment = XCTAttachment(string: try String(data: JSONSerialization.data(withJSONObject: runs), encoding: .utf8) ?? "")
@@ -331,7 +331,7 @@ final class LivingOrbLabTests: SessionLabUITestCase {
         predicate: NSPredicate { _, _ in orb.exists && call.label == "Show Call" }, object: nil
       )
       XCTAssertEqual(XCTWaiter.wait(for: [lifted], timeout: 4), .completed, "Call \(cycle + 1) lifted out of the button")
-      try await Task.sleep(for: .seconds(hold))
+      try await CompatTask.sleep(for: .seconds(hold))
       CFNotificationCenterPostNotification(
         CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName("ai.opencode.lab.voice-end" as CFString), nil, nil, true
       )
@@ -399,6 +399,6 @@ final class LivingOrbLabTests: SessionLabUITestCase {
   private func waitForBoth(_ orb: XCUIElement) async throws {
     let both = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", "Both speaking"), object: orb)
     XCTAssertEqual(XCTWaiter.wait(for: [both], timeout: 18), .completed)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
   }
 }

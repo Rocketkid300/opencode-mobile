@@ -21,33 +21,33 @@ final class FloatingCallTests: SessionLabUITestCase {
     tap(button("Open sessions"))
     XCTAssertTrue(drawerCallButton.waitForExistence(timeout: 8))
     try await waitUntilStill([drawerCallButton])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     try await markSyncPoint()
     startCallFromDrawer()
     let voice = app.buttons["Voice call"]
     XCTAssertTrue(voice.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(4.5))
+    try await CompatTask.sleep(for: .seconds(4.5))
 
     try await markSyncPoint()
     tap(voice)
-    try await Task.sleep(for: .seconds(3.5))
+    try await CompatTask.sleep(for: .seconds(3.5))
 
     // The chevron folds it back (a tap on the session beside the card
     // reaches the session; only the sheet's dimmed session steps back).
     try await markSyncPoint()
     tap(button("Minimize"))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
 
     try await markSyncPoint()
     tap(button("Open sessions"))
-    try await Task.sleep(for: .seconds(1.8))
+    try await CompatTask.sleep(for: .seconds(1.8))
 
     let other = drawerRow("ses_lab_other_upload")
     XCTAssertTrue(other.waitForExistence(timeout: 5))
     try await markSyncPoint()
     tap(other)
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
 
     // Carried to the leading side, the orb rests there (today's bar
     // ignores a leftward drag).
@@ -55,16 +55,16 @@ final class FloatingCallTests: SessionLabUITestCase {
     let edge = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 6, dy: app.frame.height * 0.55))
     try await markSyncPoint()
     grip.press(forDuration: 0.12, thenDragTo: edge, withVelocity: .slow, thenHoldForDuration: 0.3)
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
 
     // Today the bar opens its transcript (End stays on the bar); the orb opens its panel.
     try await markSyncPoint()
     tap(voice)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     let end = button("End voice call")
     try await markSyncPoint()
     tap(end)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncEnd()
   }
 
@@ -80,7 +80,7 @@ final class FloatingCallTests: SessionLabUITestCase {
       try await waitUntilStill([drawerCallButton])
       let callFrame = drawerCallButton.frame
       startCallFromDrawer(closesDrawer: false)
-      try await Task.sleep(for: .milliseconds(180))
+      try await CompatTask.sleep(for: .milliseconds(180))
       capture("floating-call-breakout-\(appearance)")
       XCTAssertTrue(orb.waitForExistence(timeout: 5))
       try await waitUntilStill([orb])
@@ -118,21 +118,21 @@ final class FloatingCallTests: SessionLabUITestCase {
       let status = app.descendants(matching: .any)["floating-call-status"]
       let from = point(status.frame)
       from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 0, dy: -360)), withVelocity: .fast, thenHoldForDuration: 0)
-      try await Task.sleep(for: .seconds(3))
+      try await CompatTask.sleep(for: .seconds(3))
       XCTAssertLessThan(status.frame.minY, app.frame.height * 0.45, "Dragged up, the card becomes the sheet")
       capture("floating-call-sheet-\(appearance)")
       tap(button("Minimize"))
       try await waitUntilStill([orb])
 
       tap(button("Open sessions"))
-      try await Task.sleep(for: .seconds(0.8))
+      try await CompatTask.sleep(for: .seconds(0.8))
       XCTAssertTrue(orb.isHittable, "The orb stays over the open drawer")
       capture("floating-call-drawer-\(appearance)")
       tap(drawerRow("ses_lab_other_upload"))
-      try await Task.sleep(for: .seconds(0.6))
+      try await CompatTask.sleep(for: .seconds(0.6))
       capture("floating-call-switched-\(appearance)")
       XCTAssertTrue(orb.exists, "The call follows the session switch")
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
       tap(orb)
       XCTAssertTrue(end.waitForExistence(timeout: 3))
       tap(end)
@@ -164,7 +164,7 @@ final class FloatingCallTests: SessionLabUITestCase {
     )
     startCallFromDrawer(closesDrawer: false)
     XCTAssertTrue(orb.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(120))
+    try await CompatTask.sleep(for: .milliseconds(120))
     capture("floating-call-reduce-motion-dark")
   }
 
@@ -177,11 +177,11 @@ final class FloatingCallTests: SessionLabUITestCase {
     let from = orb.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
     let to = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 8, dy: orb.frame.midY - 160))
     from.press(forDuration: 0.1, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.4)
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     capture("floating-call-dragged-side")
     XCTAssertEqual(orb.frame.minX, 16, accuracy: 3, "Dragged to the leading edge, the orb rests clear of it")
     XCTAssertLessThan(orb.frame.midY, app.frame.height * 0.75, "It stays where it was dropped")
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
   }
 
   /// The floating call's motion passes in one run, for motion lint
@@ -201,90 +201,90 @@ final class FloatingCallTests: SessionLabUITestCase {
     let card = app.buttons["Close session list"]
     XCTAssertTrue(card.exists)
     let cardAt = card.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     // Break-out: the drawer's Call button lifts into the orb.
     try await markSyncPoint()
     callAt.tap()
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     // Back to the session under the orb. You at 1.4 s, the agent from 5.3 s.
     cardAt.tap()
-    try await Task.sleep(for: .seconds(4.5))
+    try await CompatTask.sleep(for: .seconds(4.5))
     XCTAssertTrue(orb.waitForExistence(timeout: 5))
     let orbFrame = orb.frame
 
     // Into the card, up to the sheet, back down to the card, then the orb.
     try await markSyncPoint()
     point(orbFrame).tap()
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     let status = app.descendants(matching: .any)["floating-call-status"]
     XCTAssertTrue(status.waitForExistence(timeout: 3))
     let statusAt = point(status.frame)
     try await markSyncPoint()
     statusAt.press(forDuration: 0.05, thenDragTo: statusAt.withOffset(CGVector(dx: 0, dy: -360)), withVelocity: .fast, thenHoldForDuration: 0)
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
     let raisedStatus = point(status.frame)
     try await markSyncPoint()
     raisedStatus.press(forDuration: 0.05, thenDragTo: raisedStatus.withOffset(CGVector(dx: 0, dy: 300)), withVelocity: .fast, thenHoldForDuration: 0)
-    try await Task.sleep(for: .seconds(1.4))
+    try await CompatTask.sleep(for: .seconds(1.4))
     let minimizeAt = point(button("Minimize").frame)
     try await markSyncPoint()
     minimizeAt.tap()
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
 
     // Over to the leading side, then picked up and set back down. Let go
     // past the keep-outs, it eases back in.
     try await markSyncPoint()
     let edge = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 8, dy: orbFrame.midY - 120))
     point(orbFrame).press(forDuration: 0.1, thenDragTo: edge, withVelocity: .slow, thenHoldForDuration: 0.3)
-    try await Task.sleep(for: .seconds(1.8))
+    try await CompatTask.sleep(for: .seconds(1.8))
     let docked = orb.frame
     XCTAssertEqual(docked.minX, 16, accuracy: 3, "Dropped at the leading edge, it rests clear of it")
     try await markSyncPoint()
     let back = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.width - 60, dy: orbFrame.midY + 30))
     app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: docked.maxX - docked.width * 0.4, dy: docked.midY))
       .press(forDuration: 0.1, thenDragTo: back, withVelocity: .slow, thenHoldForDuration: 0.3)
-    try await Task.sleep(for: .seconds(1.8))
+    try await CompatTask.sleep(for: .seconds(1.8))
     let restFrame = orb.frame
 
     // The keyboard raises the composer; the orb rides above it, then back.
     try await markSyncPoint()
     message.tap()
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
     XCTAssertTrue(app.keyboards.firstMatch.exists)
     let raised = orb.frame
     XCTAssertLessThan(raised.midY, restFrame.midY - 100, "The orb rides above the keyboard")
     try await markSyncPoint()
     let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
     top.press(forDuration: 0.1, thenDragTo: top.withOffset(CGVector(dx: 0, dy: 90)), withVelocity: .slow, thenHoldForDuration: 0.3)
-    try await Task.sleep(for: .seconds(1.8))
+    try await CompatTask.sleep(for: .seconds(1.8))
     let lowered = orb.frame
     XCTAssertEqual(lowered.midY, restFrame.midY, accuracy: 2, "With the keyboard gone it settles back")
 
     // Mute from the panel: the badge springs onto the orb.
     try await markSyncPoint()
     point(lowered).tap()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     let muteAt = point(button("Mute").frame)
     let foldAt = point(button("Minimize").frame)
     try await markSyncPoint()
     muteAt.tap()
-    try await Task.sleep(for: .seconds(0.9))
+    try await CompatTask.sleep(for: .seconds(0.9))
     try await markSyncPoint()
     foldAt.tap()
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
 
     // End from the panel: it shrinks away and the composer offers a call again.
     let orbAt = point(orb.frame)
     try await markSyncPoint()
     orbAt.tap()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     let end = button("End voice call")
     XCTAssertTrue(end.exists)
     let endAt = point(end.frame)
     try await markSyncPoint()
     endAt.tap()
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     XCTAssertFalse(orb.exists, "End takes the orb away")
     try await markSyncEnd()
   }
@@ -304,7 +304,7 @@ final class FloatingCallTests: SessionLabUITestCase {
 
     // Straight up and quick, like the drag that used to grow the card.
     point(rested).press(forDuration: 0.05, thenDragTo: point(rested).withOffset(CGVector(dx: 0, dy: -220)), withVelocity: .fast, thenHoldForDuration: 0)
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     XCTAssertFalse(status.exists, "A drag up moves the orb, it doesn't open the card")
     XCTAssertFalse(button("End voice call").exists)
     let moved = orb.frame
@@ -313,7 +313,7 @@ final class FloatingCallTests: SessionLabUITestCase {
     // Thrown hard past the top leading corner: it rests on screen, clear of
     // the edge and the header.
     point(moved).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 30, dy: 40)), withVelocity: .fast, thenHoldForDuration: 0)
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     XCTAssertFalse(status.exists, "A throw doesn't open the card")
     let thrown = orb.frame
     XCTAssertEqual(thrown.minX, 16, accuracy: 3, "It rests clear of the leading edge")
@@ -321,7 +321,7 @@ final class FloatingCallTests: SessionLabUITestCase {
 
     // Thrown down: it rests above the composer.
     point(thrown).press(forDuration: 0.05, thenDragTo: point(thrown).withOffset(CGVector(dx: 120, dy: 600)), withVelocity: .fast, thenHoldForDuration: 0)
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     let low = orb.frame
     XCTAssertLessThanOrEqual(low.maxY, composerTop - 11, "It rests clear of the composer")
     XCTAssertGreaterThanOrEqual(low.minX, 15)

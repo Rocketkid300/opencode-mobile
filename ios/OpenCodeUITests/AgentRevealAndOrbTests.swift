@@ -51,7 +51,7 @@ final class AgentRevealAndOrbTests: SessionLabUITestCase {
     let end = Date.now.addingTimeInterval(seconds)
     while Date.now < end {
       peak = max(peak, try glow(in: frame()))
-      try await Task.sleep(for: .milliseconds(120))
+      try await CompatTask.sleep(for: .milliseconds(120))
     }
     return peak
   }
@@ -79,14 +79,14 @@ final class AgentRevealAndOrbTests: SessionLabUITestCase {
       let burst = frames && appearance == "dark"
       for (from, to, settle) in [("streaming", "done", 6.0), ("tool", "failed", 7.0)] {
         if burst, to == "done" {
-          orb("idle"); try await Task.sleep(for: .seconds(1))
+          orb("idle"); try await CompatTask.sleep(for: .seconds(1))
           orb("startup"); record("orb-seq-startup", seconds: 1.5)
           orb("thinking"); record("orb-seq-thinking", seconds: 1.5)
         }
-        orb(from); try await Task.sleep(for: .seconds(1.5))
+        orb(from); try await CompatTask.sleep(for: .seconds(1.5))
         orb(to)
         if burst { record("orb-seq-\(to)", seconds: 3) }
-        try await Task.sleep(for: .seconds(settle))
+        try await CompatTask.sleep(for: .seconds(settle))
         capture("orb-\(to)-settled-\(appearance)")
       }
       orb("live")
@@ -124,7 +124,7 @@ final class AgentRevealAndOrbTests: SessionLabUITestCase {
       XCTAssertGreaterThan(agentPeak, 0.04, "Another session's prompt arrives lit (\(appearance))")
 
       // 13.9 s at this speed: both reveals end on the plain bubble.
-      try await Task.sleep(for: .seconds(11))
+      try await CompatTask.sleep(for: .seconds(11))
       XCTAssertLessThan(try glow(in: voiceMessage.frame), 0.005, "The Voice message settles to the plain bubble")
       XCTAssertLessThan(try glow(in: bubble(around: agentText)), 0.005, "The agent's message settles to the plain bubble")
       capture("agent-reveal-settled-\(appearance)")
@@ -153,13 +153,13 @@ final class AgentRevealAndOrbTests: SessionLabUITestCase {
     let arriving = try await peakGlow(in: { self.voiceMessage.frame }, for: 1.5)
     XCTAssertGreaterThan(arriving, 0.04)
     // 7 s at this speed.
-    try await Task.sleep(for: .seconds(6.5))
+    try await CompatTask.sleep(for: .seconds(6.5))
     XCTAssertLessThan(try glow(in: voiceMessage.frame), 0.005)
 
     // Long replies carry the message off screen and recycle its cell.
     for _ in 0..<3 {
       try await play("reply-long")
-      try await Task.sleep(for: .seconds(2.5))
+      try await CompatTask.sleep(for: .seconds(2.5))
     }
     try await waitUntil(timeout: 10) { !self.voiceMessage.isHittable }
 
@@ -184,7 +184,7 @@ final class AgentRevealAndOrbTests: SessionLabUITestCase {
     let early = try contrast(in: voiceMessage.frame)
     let light = try await peakGlow(in: { self.voiceMessage.frame }, for: 3)
     XCTAssertLessThan(light, 0.005, "No light under Reduce Motion")
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     let late = try contrast(in: voiceMessage.frame)
     XCTAssertLessThan(early, late * 0.9, "The message fades in (\(early) → \(late))")
   }

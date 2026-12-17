@@ -97,7 +97,7 @@ final class SessionSheetTests: SessionLabUITestCase {
   func testHeaderAppBlurOverTheTranscript() async throws {
     for appearance in ["light", "dark"] {
       try await startLab("complete", appearance: appearance, arguments: ["-lab-force-app-blur", "-lab-header-blur-probe"])
-      try await Task.sleep(for: .milliseconds(1200))
+      try await CompatTask.sleep(for: .milliseconds(1200))
       let probe = app.descendants(matching: .any)["header-blur-probe"]
       XCTAssertTrue(probe.waitForExistence(timeout: 3), "The header blur probe is mounted")
       let value = probe.value as? String ?? ""
@@ -106,9 +106,9 @@ final class SessionSheetTests: SessionLabUITestCase {
       capture("header-app-blur-\(appearance)")
       let center = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
       center.press(forDuration: 0.05, thenDragTo: center.withOffset(CGVector(dx: 0, dy: 240)), withVelocity: .slow, thenHoldForDuration: 0.25)
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       center.press(forDuration: 0.05, thenDragTo: center.withOffset(CGVector(dx: 0, dy: -240)), withVelocity: .slow, thenHoldForDuration: 0.25)
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       let afterScroll = probe.value as? String ?? ""
       XCTAssertTrue(Self.drawsBlur(afterScroll, radius: 8.0), "\(appearance) after scroll: \(afterScroll)")
       app.terminate()
@@ -116,16 +116,16 @@ final class SessionSheetTests: SessionLabUITestCase {
 
     // Also verify the OS-default header blur (system edge on iOS 27, app blur on iOS 26) while scrolling.
     try await startLab("complete", appearance: "dark", arguments: ["-lab-header-blur-probe"])
-    try await Task.sleep(for: .milliseconds(1000))
+    try await CompatTask.sleep(for: .milliseconds(1000))
     let probe = app.descendants(matching: .any)["header-blur-probe"]
     XCTAssertTrue(probe.waitForExistence(timeout: 3))
     let initial = probe.value as? String ?? ""
     XCTAssertTrue(Self.drawsBlur(initial, radius: 8.0), "default dark: \(initial)")
     let center = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
     center.press(forDuration: 0.05, thenDragTo: center.withOffset(CGVector(dx: 0, dy: 260)), withVelocity: .slow, thenHoldForDuration: 0.25)
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     center.press(forDuration: 0.05, thenDragTo: center.withOffset(CGVector(dx: 0, dy: -260)), withVelocity: .slow, thenHoldForDuration: 0.25)
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     let scrolled = probe.value as? String ?? ""
     XCTAssertTrue(Self.drawsBlur(scrolled, radius: 8.0), "default dark after scroll: \(scrolled)")
     capture("header-default-blur-dark")
@@ -159,17 +159,17 @@ final class SessionSheetTests: SessionLabUITestCase {
       patch.setValue("application/json", forHTTPHeaderField: "Content-Type")
       _ = try await URLSession.shared.data(for: patch)
     }
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
 
     // 1. Scroll the transcript under the session header.
     try await markSyncPoint()
     let center = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
     center.press(forDuration: 0.05, thenDragTo: center.withOffset(CGVector(dx: 0, dy: 260)), withVelocity: .slow, thenHoldForDuration: 0.25)
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     capture("blur-tour-1-header-scroll-up")
     try await markSyncPoint()
     center.press(forDuration: 0.05, thenDragTo: center.withOffset(CGVector(dx: 0, dy: -260)), withVelocity: .slow, thenHoldForDuration: 0.25)
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     capture("blur-tour-2-header-scroll-down")
     if let trace = transcriptList.value as? String, !trace.isEmpty {
       print("[ScrollTrace] \(trace)")
@@ -182,15 +182,15 @@ final class SessionSheetTests: SessionLabUITestCase {
     // 2. Open the drawer and scroll rows beneath its top and bottom edges.
     try await markSyncPoint()
     try await openDrawer()
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     let drawerDrag = app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.65))
     try await markSyncPoint()
     drawerDrag.press(forDuration: 0.05, thenDragTo: drawerDrag.withOffset(CGVector(dx: 0, dy: -220)), withVelocity: .slow, thenHoldForDuration: 0.25)
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     capture("blur-tour-3-drawer-edges")
     app.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
     try await waitUntil(timeout: 10) { self.title.isHittable }
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
 
     // 3. Expand the composer, open the model list, and scroll a provider header under Search Models.
     let modelChip = app.buttons["composer-model"]
@@ -201,20 +201,20 @@ final class SessionSheetTests: SessionLabUITestCase {
     tap(modelChip)
     let modelList = app.descendants(matching: .any)["model-list"]
     XCTAssertTrue(modelList.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     modelList.swipeUp(velocity: .slow)
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     capture("blur-tour-4-model-sticky-header")
     let cirrusLevel = app.buttons["model-row-level-opencode/cirrus-4"]
     if !cirrusLevel.isHittable { modelList.swipeDown(velocity: .fast) }
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
 
     // 4. Open the thinking-level stack over the local feathered blur and pick Low.
     try await markSyncPoint()
     tap(cirrusLevel)
     let lowStop = app.buttons["model-stack-level-low"]
     XCTAssertTrue(lowStop.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     capture("blur-tour-5-level-picker")
     try await markSyncPoint()
     tap(lowStop)
@@ -223,7 +223,7 @@ final class SessionSheetTests: SessionLabUITestCase {
     tap(app.buttons["model-row-opencode/cirrus-4"])
     try await waitUntil(timeout: 5) { !modelList.exists }
     XCTAssertEqual(modelChip.value as? String, "Cirrus 4, Low")
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     try await markSyncEnd()
   }
 
@@ -248,7 +248,7 @@ final class SessionSheetTests: SessionLabUITestCase {
     let probes = probe.waitForExistence(timeout: 5)
     if !LabCompare.isRecording { XCTAssertTrue(probes, "The probe is on") }
     func read() -> String { probes ? (probe.value as? String ?? "") : "" }
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     if probes {
       let shipped = read()
       XCTAssertTrue(shipped.contains("path=system") && shipped.contains("edge=shown"), shipped)
@@ -265,7 +265,7 @@ final class SessionSheetTests: SessionLabUITestCase {
     let pill = app.descendants(matching: .any)["tuning-pill"]
     if !panel.waitForExistence(timeout: 3), pill.exists { tap(pill) }
     XCTAssertTrue(panel.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
 
     /// Scrolls the panel's rows (its scroll view, not the panel, which drags to dock).
     func scrollPanel(up: Bool) {
@@ -291,14 +291,14 @@ final class SessionSheetTests: SessionLabUITestCase {
     }
     /// Waits for the probe to settle on a blur drawn at the panel's radius.
     func expectBlur(_ step: String) async throws {
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       if probes {
         var last = ""
         let deadline = Date().addingTimeInterval(4)
         repeat {
           last = read()
           if Self.drawsBlur(last, radius: radius()) { break }
-          try await Task.sleep(for: .milliseconds(150))
+          try await CompatTask.sleep(for: .milliseconds(150))
         } while Date() < deadline
         XCTAssertTrue(Self.drawsBlur(last, radius: radius()), "\(step): \(last)")
       }
@@ -333,7 +333,7 @@ final class SessionSheetTests: SessionLabUITestCase {
       tap(choice)
       try await waitUntil(timeout: 3) { modeMenu.value as? String == mode }
       if mode == "Off" {
-        try await Task.sleep(for: .milliseconds(700))
+        try await CompatTask.sleep(for: .milliseconds(700))
         if probes { XCTAssertTrue(read().contains("path=none"), "Off: \(read())") }
         capture("header-tuning-5-mode-off")
       } else {
@@ -349,7 +349,7 @@ final class SessionSheetTests: SessionLabUITestCase {
     let resetSession = app.buttons["Reset Session"]
     XCTAssertTrue(resetSession.waitForExistence(timeout: 3))
     tap(resetSession)
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     if probes {
       let reset = read()
       XCTAssertTrue(reset.contains("path=system") && reset.contains("edge=shown"), "Reset restores the system edge: \(reset)")
@@ -358,7 +358,7 @@ final class SessionSheetTests: SessionLabUITestCase {
 
     for position in [0.8, 0.3] {
       try await set("pocketExtension", position)
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       if probes {
         let value = read()
         XCTAssertTrue(value.contains("path=system") && value.contains("edge=shown"), "Pocket \(position): \(value)")
@@ -383,7 +383,7 @@ final class SessionSheetTests: SessionLabUITestCase {
   private func assertHeaderControlsTakeTaps(arguments: [String] = [], capturing name: String? = nil) async throws {
     try await startLab("complete", arguments: arguments)
     if let name {
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       capture(name)
     }
     // Taps where a finger lands, not at XCUI's hit point: with transcript
@@ -436,7 +436,7 @@ final class SessionSheetTests: SessionLabUITestCase {
       XCTAssertEqual(tile("pin").label, "Pin")
       XCTAssertEqual(tile("read").label, "Unread")
       XCTAssertEqual(tile("mute").label, "Mute")
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       capture("session-sheet-medium-\(appearance)")
 
       // A toggle keeps its name and carries its state as a value.
@@ -446,7 +446,7 @@ final class SessionSheetTests: SessionLabUITestCase {
       }
       XCTAssertEqual(tile("pin").label, "Pin")
       XCTAssertEqual(tile("mute").label, "Mute")
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture("session-sheet-medium-on-\(appearance)")
       for id in ["pin", "read", "mute"] {
         tap(tile(id))
@@ -454,7 +454,7 @@ final class SessionSheetTests: SessionLabUITestCase {
       }
 
       app.swipeUp()
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       capture("session-sheet-large-\(appearance)")
       sheet.swipeDown(velocity: .fast)
       app.swipeDown(velocity: .fast)
@@ -463,7 +463,7 @@ final class SessionSheetTests: SessionLabUITestCase {
       tap(menu)
       let info = app.buttons["Session Info"]
       XCTAssertTrue(info.waitForExistence(timeout: 5), "Session Info is in the menu")
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       capture("session-menu-\(appearance)")
       tap(info)
       XCTAssertTrue(sheet.waitForExistence(timeout: 5))
@@ -494,7 +494,7 @@ final class SessionSheetTests: SessionLabUITestCase {
           (cost.label + " " + (cost.value as? String ?? "")).contains(formattedCost)
         }
       }
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       capture("session-sheet-rolling-\(reduceMotion ? "reduce-motion" : "motion")")
       app.terminate()
     }
@@ -509,10 +509,10 @@ final class SessionSheetTests: SessionLabUITestCase {
     XCTAssertTrue(sheet.waitForExistence(timeout: 5))
     XCTAssertTrue(tile("compact").waitForExistence(timeout: 5))
     XCTAssertGreaterThan(tile("compact").frame.minY, tile("pin").frame.maxY - 1, "Compact wraps below Pin")
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     capture("session-sheet-accessibility-size-medium")
     app.swipeUp()
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     capture("session-sheet-accessibility-size-large")
   }
 
@@ -583,7 +583,7 @@ final class SessionSheetTests: SessionLabUITestCase {
       for item in ["Pin", "Rename", "Copy Session ID", "Mark as Unread", "Compact", "Fork", "Export", "Session Info", "Delete Session"] {
         XCTAssertTrue(app.buttons[item].waitForExistence(timeout: 5), "\(item) is in the menu")
       }
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture("header-menu-\(appearance)")
       tap(app.buttons["Rename"])
       let field = app.textFields["Title"]
@@ -605,13 +605,13 @@ final class SessionSheetTests: SessionLabUITestCase {
       let auto = app.buttons["Auto Rename"]
       XCTAssertTrue(auto.waitForExistence(timeout: 5))
       tap(auto)
-      try await Task.sleep(for: .milliseconds(900))
+      try await CompatTask.sleep(for: .milliseconds(900))
       XCTAssertEqual(title.label.hasPrefix("Session rendering lab"), true, "The old title stays while renaming")
       capture("auto-rename-breathing-\(appearance)")
       try await waitUntil(timeout: 6) { self.title.label.hasPrefix("Fix the flaky upload test") }
-      try await Task.sleep(for: .milliseconds(150))
+      try await CompatTask.sleep(for: .milliseconds(150))
       capture("auto-rename-swap-\(appearance)")
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       capture("auto-rename-done-\(appearance)")
       app.terminate()
     }

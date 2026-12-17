@@ -220,7 +220,7 @@ struct ShellGlyphTests {
 
   @MainActor private final class PollScript {
     var t = 0.0
-    var sleeps: [Duration] = []
+    var sleeps: [CompatDuration] = []
     var reads: [String: [Double]] = [:]
     var wakes: [Double] = []
     let stopAfter: Int
@@ -233,7 +233,7 @@ struct ShellGlyphTests {
       return 500 + Int(800 * min(max(t - 40, 0), 5))
     }
 
-    func sleep(_ duration: Duration) {
+    func sleep(_ duration: CompatDuration) {
       sleeps.append(duration)
       t += Double(duration.components.seconds)
       if sleeps.count == stopAfter { withUnsafeCurrentTask { $0?.cancel() } }

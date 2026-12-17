@@ -288,7 +288,7 @@ struct CatchUpTransitionTests {
     defer { window.isHidden = true }
     controller.updateCatchUp(.init(queue: ["ses_1", "ses_2"], undoDirection: nil, onDismiss: { _ in }, onUndo: {}, onExit: {}), animated: false)
     controller.view.layoutIfNeeded()
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     controller.view.layoutIfNeeded()
 
     let card = try #require(controller.children.last?.view.superview)
@@ -329,7 +329,7 @@ struct CatchUpTransitionTests {
     for distance in [CGFloat(-160), -40, 16, 80, 132, 200] {
       controller.stack.applyDrag(CGPoint(x: distance, y: 12))
       controller.view.layoutIfNeeded()
-      try await Task.sleep(for: .milliseconds(20))
+      try await CompatTask.sleep(for: .milliseconds(20))
       controller.view.layoutIfNeeded()
       let draggedComposerRect = cardComposer.convert(cardComposer.bounds, to: card)
       #expect(card.transform == .identity, "the live session card never rotates while dragCard carries the rotated surface")
@@ -433,7 +433,7 @@ struct CatchUpTransitionTests {
     #expect(dismissed.isEmpty, "Short slow drag snaps back instead of committing")
 
     // 2. Let the snap-back spring run ~60 ms, then catch the card mid-flight.
-    try await Task.sleep(for: .milliseconds(60))
+    try await CompatTask.sleep(for: .milliseconds(60))
     let midSettleX = controller.stack.dragOffset.x
     #expect(midSettleX > 5 && midSettleX < 68, "Card is mid-flight toward zero")
 
@@ -453,7 +453,7 @@ struct CatchUpTransitionTests {
     #expect(dismissed.isEmpty, "The store hears the dismissal the frame after the flight starts")
     let heardBy = CACurrentMediaTime() + 1
     while dismissed.isEmpty, CACurrentMediaTime() < heardBy {
-      try await Task.sleep(for: .milliseconds(8))
+      try await CompatTask.sleep(for: .milliseconds(8))
     }
     #expect(dismissed == [.markRead], "Fast flick commits via projected landing")
 
@@ -477,7 +477,7 @@ struct CatchUpTransitionTests {
     transient?.stack.handlePan(pan)
     window.rootViewController = nil
     transient = nil
-    try await Task.sleep(for: .milliseconds(40))
+    try await CompatTask.sleep(for: .milliseconds(40))
     #expect(weakTransient == nil, "Weak display-link target lets the controller deallocate mid-settle")
   }
 }
@@ -515,7 +515,7 @@ struct SessionDrawerSettleTests {
 
     /// Longer than the 0.3 s settle.
     func waitForSettle() async throws {
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
     }
 
     /// Motion still landing after the test must not reach the harness.
@@ -602,7 +602,7 @@ struct SessionDrawerSettleTests {
     try await harness.waitForSettle()
     harness.controller.setPresented(true, animated: true)
     #expect(harness.commits == 1)
-    try await Task.sleep(for: .milliseconds(80))
+    try await CompatTask.sleep(for: .milliseconds(80))
     harness.controller.beginDrag()
     harness.controller.endDrag(velocity: -900)
     #expect(harness.commits == 2, "Catching and reversing a committed opening is a new decision")
@@ -694,7 +694,7 @@ struct SessionDrawerSettleTests {
 
     // Caught mid-settle, it picks up from where the card is, with no jump.
     harness.controller.setPresented(true, animated: true)
-    try await Task.sleep(for: .milliseconds(80))
+    try await CompatTask.sleep(for: .milliseconds(80))
     harness.controller.beginDrag()
     harness.controller.drag(translation: 0)
     let card = try #require(harness.controller.children.last?.view.superview)
@@ -760,7 +760,7 @@ struct SessionDrawerSettleTests {
     defer { harness.close() }
     // Opened, then caught and flung shut before it arrived.
     harness.controller.setPresented(true, animated: true)
-    try await Task.sleep(for: .milliseconds(80))
+    try await CompatTask.sleep(for: .milliseconds(80))
     harness.controller.beginDrag()
     harness.controller.endDrag(velocity: -1200)
     try await harness.waitForSettle()
@@ -823,7 +823,7 @@ struct SessionDrawerSettleTests {
     content.addSubview(field)
     #expect(field.becomeFirstResponder())
     // The stage on screen, so it can leave as a picture.
-    try await Task.sleep(for: .milliseconds(100))
+    try await CompatTask.sleep(for: .milliseconds(100))
     harness.screenChanges = []
 
     controller.updateCatchUp(nil, returnsToDrawer: true, animated: true)
@@ -834,7 +834,7 @@ struct SessionDrawerSettleTests {
     #expect(scrim.isUserInteractionEnabled)
     #expect(!field.isFirstResponder)
     // …and accessibility once the motion is committed.
-    try await Task.sleep(for: .milliseconds(30))
+    try await CompatTask.sleep(for: .milliseconds(30))
     #expect(card.mask != nil, "still returning")
     #expect(!drawer.accessibilityElementsHidden)
     #expect(controller.view.accessibilityViewIsModal)
@@ -888,7 +888,7 @@ struct SessionDrawerSettleTests {
     let cardChildren = card.subviews.count
     controller.updateCatchUp(Self.stage(), animated: false)
     // Drawn once, so the drag surface has a picture to stand in with.
-    try await Task.sleep(for: .milliseconds(100))
+    try await CompatTask.sleep(for: .milliseconds(100))
     let pan = ScriptedPan(target: nil, action: nil)
     pan.state = .began
     controller.handlePan(pan)

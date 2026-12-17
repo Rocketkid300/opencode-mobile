@@ -223,7 +223,7 @@ struct RequestPanelFitTests {
     var last = frames.values
     var still = 0
     for _ in 0..<100 where still < 5 {
-      try await Task.sleep(for: .milliseconds(50))
+      try await CompatTask.sleep(for: .milliseconds(50))
       host.view.layoutIfNeeded()
       let moved = frames.values["footerBottom"] != docked
       still = moved && frames.values == last ? still + 1 : 0
@@ -353,7 +353,7 @@ struct RequestPanelFitTests {
     window.makeKeyAndVisible()
     defer { window.isHidden = true }
     host.view.layoutIfNeeded()
-    try await Task.sleep(for: .milliseconds(100))
+    try await CompatTask.sleep(for: .milliseconds(100))
     host.view.layoutIfNeeded()
 
     let rising = stride(from: CGFloat(700), through: 330, by: -37).map { $0 }
@@ -369,7 +369,7 @@ struct RequestPanelFitTests {
       #expect(pillsTop >= header - 0.5, "room \(room): the pills' top \(pillsTop) stay under the header's bottom \(header)")
       // And on the frames that follow, while anything eases.
       for _ in 0..<3 {
-        try await Task.sleep(for: .milliseconds(16))
+        try await CompatTask.sleep(for: .milliseconds(16))
         host.view.layoutIfNeeded()
         let later = try #require(frames.values["pills"])
         #expect(later >= header - 0.5, "room \(room), a frame later: the pills' top \(later) stays under the header")

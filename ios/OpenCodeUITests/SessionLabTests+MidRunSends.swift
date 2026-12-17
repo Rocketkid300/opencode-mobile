@@ -22,7 +22,7 @@ extension SessionLabTests {
       for _ in 0..<60 {
         let now = try await flights()
         if now.started > before.started, now.finished > before.finished { return }
-        try await Task.sleep(for: .milliseconds(100))
+        try await CompatTask.sleep(for: .milliseconds(100))
       }
       let now = try await flights()
       XCTFail("\(path): no flight from the composer (\(now) after \(before))")
@@ -46,7 +46,7 @@ extension SessionLabTests {
     let steerItem = app.buttons["Steer"]
     if !steerItem.waitForExistence(timeout: 2) { steer.press(forDuration: 1.0) }
     XCTAssertTrue(steerItem.waitForExistence(timeout: 3))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     // A tap while the menu is still settling can miss it: tap until it closes.
     for _ in 0..<3 where steerItem.exists {
       steerItem.tapDrawn()
@@ -62,11 +62,11 @@ extension SessionLabTests {
     before = try await flights()
     let mic = app.buttons["Dictate message"]
     XCTAssertTrue(mic.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     mic.tapDrawn()
     let sendDictation = button("Send dictation")
     XCTAssertTrue(sendDictation.waitForExistence(timeout: 3))
-    try await Task.sleep(for: .milliseconds(1_100))
+    try await CompatTask.sleep(for: .milliseconds(1_100))
     sendDictation.tapDrawn()
     try await expectFlight("dictation's ↑", after: before)
     XCTAssertTrue(text(containing: "Dictated sentence number 1").waitForExistence(timeout: 8))
@@ -98,7 +98,7 @@ extension SessionLabTests {
     try await waitForLab("the steering message waiting in the inbox", timeout: 5) {
       ($0["queuedInputs"] as? [String])?.count == 1
     }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     capture("steer-then-stop-steering")
 
     let stop = app.buttons["Stop"]
@@ -173,7 +173,7 @@ extension SessionLabTests {
           trace = mark["frames"] as? [[Double]] ?? []
           break
         }
-        try await Task.sleep(for: .milliseconds(100))
+        try await CompatTask.sleep(for: .milliseconds(100))
       }
       let attachment = XCTAttachment(string: trace.map { $0.map { String(format: "%.1f", $0) }.joined(separator: ",") }.joined(separator: "\n"))
       attachment.name = "promotion-trace-\(appearance)"
@@ -239,7 +239,7 @@ extension SessionLabTests {
     for _ in 0..<40 {
       flights = try await labMarks().filter { $0.name.hasPrefix("send_flight") }
       if flights.count { $0.name == "send_flight_finished" } >= 2 { break }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     let starts = flights.filter { $0.name == "send_flight_started" }
     let finishes = flights.filter { $0.name == "send_flight_finished" }
@@ -273,7 +273,7 @@ extension SessionLabTests {
     for _ in 0..<60 {
       marks = try await labMarks()
       if marks.contains(where: { $0.name == "promotion_trace" }) { break }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     let started = try XCTUnwrap(marks.first { $0.name == "send_flight_started" }, "The send flew")
     let finished = try XCTUnwrap(marks.first { $0.name == "send_flight_finished" }, "The flight landed")

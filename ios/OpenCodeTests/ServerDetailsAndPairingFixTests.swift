@@ -16,6 +16,7 @@ struct ServerDetailsAndPairingFixTests {
   // MARK: - Bug A: Server Details Layout
 
   @Test func adaptiveTilePairUsesTwoEqualColumnsWhenWideAndStacksWhenNarrowOrLargeType() {
+    guard #available(iOS 16.0, *) else { return }
     let normal = AdaptiveTilePair(spacing: 12, minColumnWidth: 156, stacksVertically: false)
     #expect(!normal.usesTwoColumns(for: 288), "Narrow 320 pt Slide Over window stacks into one column")
     #expect(normal.usesTwoColumns(for: 343), "375 pt iPhone portrait fits two equal columns")
@@ -28,6 +29,7 @@ struct ServerDetailsAndPairingFixTests {
   }
 
   @Test func serverDetailsTilesAndProblemBannerNeverOverflowOrStarveAccountsCard() throws {
+    guard #available(iOS 16.0, *) else { return }
     let accountsWidth = LockIsolated<CGFloat>(0)
     let skillsWidth = LockIsolated<CGFloat>(0)
     let bannerWidth = LockIsolated<CGFloat>(0)

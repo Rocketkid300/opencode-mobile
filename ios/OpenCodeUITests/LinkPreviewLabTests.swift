@@ -47,7 +47,7 @@ final class LinkPreviewLabTests: SessionLabUITestCase {
       XCTFail("No link cards: \(app.debugDescription)")
     }
     if waitForPreviews {
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
     }
   }
 
@@ -65,7 +65,7 @@ final class LinkPreviewLabTests: SessionLabUITestCase {
       still = same ? still + 1 : 0
       if still >= 2 { return }
       previous = frames
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     XCTFail("Still moving after \(timeout) s: \(previous)")
   }
@@ -130,7 +130,7 @@ final class LinkPreviewLabTests: SessionLabUITestCase {
       // The lone link is a row like the entries: same column, same height.
       let entryFrame = mixed[0].frame
       app.swipeDown(); app.swipeDown()
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       let lone = card("acme/widget #1240, Open")
       XCTAssertTrue(lone.waitForExistence(timeout: 5))
       XCTAssertEqual(lone.frame.minX, entryFrame.minX, accuracy: 1)
@@ -141,10 +141,10 @@ final class LinkPreviewLabTests: SessionLabUITestCase {
 
       // Holding an entry previews its card and offers the link menu.
       app.swipeUp()
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       // Folded again, the second line is still shown.
       let post = card("Example Dev,")
-      if !post.isHittable { app.swipeUp(); try await Task.sleep(for: .milliseconds(700)) }
+      if !post.isHittable { app.swipeUp(); try await CompatTask.sleep(for: .milliseconds(700)) }
       XCTAssertTrue(post.isHittable)
       holdForMenu(post, duration: 0.7)
       XCTAssertTrue(app.buttons["Copy Link"].waitForExistence(timeout: 5))
@@ -176,7 +176,7 @@ final class LinkPreviewLabTests: SessionLabUITestCase {
         }
         if seen.count == rows.count { break }
         drag(by: 280)
-        try await Task.sleep(for: .milliseconds(500))
+        try await CompatTask.sleep(for: .milliseconds(500))
       }
       XCTAssertEqual(seen.count, rows.count, "Every lone link shows: \(seen.keys.sorted())")
       let frames = Array(seen.values)
@@ -206,7 +206,7 @@ final class LinkPreviewLabTests: SessionLabUITestCase {
       let more = app.buttons["link-preview-more"]
       if more.exists, more.isHittable, more.label == "Show All Links" {
         more.tap()
-        try await Task.sleep(for: .milliseconds(600))
+        try await CompatTask.sleep(for: .milliseconds(600))
         for element in cards.allElementsBoundByIndex where element.isHittable && app.frame.contains(element.frame) {
           XCTAssertGreaterThan(try app.inkFraction(in: element.frame), 0.02, "\(element.label) paints")
           seen.insert(element.label)
@@ -215,7 +215,7 @@ final class LinkPreviewLabTests: SessionLabUITestCase {
       if seen.count == 9 { break }
       // Small steps: rows are tall at this size, and a swipe can skip one.
       drag(by: 320)
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       if seen.count == 4 { capture("rich-links-accessibility-middle") }
     }
     XCTAssertEqual(seen.count, 9, "Every link is reachable and painted at accessibility sizes: \(seen)")
@@ -242,11 +242,11 @@ final class LinkPreviewLabTests: SessionLabUITestCase {
     let before = question.frame
     XCTAssertLessThan(pending.frame.minY, before.minY, "The pending card sits above what's read")
     try await waitUntil(timeout: 30) { self.card("acme/widget #1240, Open").exists && self.card("acme/widget #1234, Open").exists }
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     XCTAssertEqual(question.frame.minY, before.minY, accuracy: 1, "Arrivals above the reader never move what they read")
     capture("rich-links-arrived")
     app.swipeDown(); app.swipeDown()
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     capture("rich-links-arrived-lone")
     app.terminate()
   }
@@ -258,12 +258,12 @@ final class LinkPreviewLabTests: SessionLabUITestCase {
     guard LabCompare.isRecording else { throw XCTSkip("Recorded by scripts/lab-compare.sh") }
     try await open()
     for _ in 0..<4 { app.swipeDown() }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncPoint()
     app.swipeUp(velocity: .slow)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     // Each build's own control for the six-link reply: this branch's
     // chevron on the Copy row, main's chevron beside its page dots. Every
     // mark is placed whether or not a control was found, so both sides
@@ -276,17 +276,17 @@ final class LinkPreviewLabTests: SessionLabUITestCase {
     let open = control()
     try await markSyncPoint(open == nil ? .now : .nextTouch)
     open?.tap()
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     try await markSyncPoint()
     app.swipeUp(velocity: .slow)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncPoint()
     app.swipeDown(velocity: .slow)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     let close = control()
     try await markSyncPoint(close == nil ? .now : .nextTouch)
     close?.tap()
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     try await markSyncEnd()
     app.terminate()
   }
@@ -315,7 +315,7 @@ final class LinkPreviewLabTests: SessionLabUITestCase {
     )
     // Accessibility snapshots can stall the app's main thread. Keep queries
     // outside the measured fade/growth window so the recorder observes motion.
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     try await waitUntil(timeout: 8) { self.card("acme/widget #1240, Open").exists && self.card("Example Dev,").exists }
     capture("link-arrival-loaded")
     if LabCompare.side != "before" {
@@ -353,7 +353,7 @@ final class LinkPreviewLabTests: SessionLabUITestCase {
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
     _ = try await fixture(path: "/lab/other-session", body: ["action": "input"])
     _ = try await fixture(path: "/lab/other-session", body: ["action": "done", "ms": 150])
-    try await Task.sleep(for: .seconds(1.0))
+    try await CompatTask.sleep(for: .seconds(1.0))
 
     // Start from a New Session draft so finishing Catch Up returns to a draft.
     try await openDrawer()

@@ -72,7 +72,7 @@ extension LiveDelegationFeatureTests {
     // Switch sessions in the drawer while `item_del_abandoned` is still running.
     await store.send(.sessionTapped(other.id))
     await store.receive(\.sessionDetail.presented.voice.presented.targetChanged)
-    try? await Task.sleep(for: .milliseconds(40))
+    try? await CompatTask.sleep(for: .milliseconds(40))
     #expect(!first.commands.value.contains {
       if case let .appendThinking(_, _, content) = $0 { return content.contains("The call moved to another session") }
       return false

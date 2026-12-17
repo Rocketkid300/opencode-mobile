@@ -13,7 +13,7 @@ extension LabCompareTests {
     try await openLabSession("intro", launchArguments: args)
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": 8])
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     try await openDrawer()
     let recents = app.staticTexts["Recents"]
     XCTAssertTrue(recents.waitForExistence(timeout: 8))
@@ -31,7 +31,7 @@ extension LabCompareTests {
         try await waitUntil(timeout: 3) { !isPinned(element) }
       }
     }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let settle = 1.4 / max(0.1, LabCompare.configuredTimeScale)
     let origin = app.coordinate(withNormalizedOffset: .zero)
 
@@ -44,7 +44,7 @@ extension LabCompareTests {
       XCTAssertTrue(action.waitForExistence(timeout: 3))
       try await markMoment(moment, at: .nextTouch, pre: 0.15)
       try withoutSettling { tap(action) }
-      try await Task.sleep(for: .seconds(settle))
+      try await CompatTask.sleep(for: .seconds(settle))
     }
     func drag(_ prefix: String, to target: XCUICoordinate, moment: String) async throws {
       let element = row(prefix)
@@ -54,7 +54,7 @@ extension LabCompareTests {
       element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(
         forDuration: 0.45, thenDragTo: target, withVelocity: .slow, thenHoldForDuration: 0.5
       )
-      try await Task.sleep(for: .seconds(settle))
+      try await CompatTask.sleep(for: .seconds(settle))
     }
 
     try await menu("Background check 6", "Pin", moment: "menu-pin-first")
@@ -83,7 +83,7 @@ extension LabCompareTests {
       withVelocity: .slow,
       thenHoldForDuration: 0.4
     )
-    try await Task.sleep(for: .seconds(settle))
+    try await CompatTask.sleep(for: .seconds(settle))
     // Pinned: 4, 8, 6. Unpin the middle one, then the rest.
     try await menu("Background check 8", "Unpin", moment: "menu-unpin")
     try await menu("Background check 4", "Unpin", moment: "menu-unpin-second")

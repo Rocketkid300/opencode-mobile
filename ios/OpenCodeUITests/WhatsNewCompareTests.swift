@@ -37,27 +37,27 @@ final class WhatsNewCompareTests: SessionLabUITestCase {
     let row = app.buttons["drawer-whats-new"]
     XCTAssertTrue(row.waitForExistence(timeout: 5))
     try await waitUntilStill([row, firstDrawerRow])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let screen = app.frame
 
     // Open What's New from the drawer.
     try await tapMarked(row, fallback: CGPoint(x: screen.midX, y: screen.midY))
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
 
     // A feature.
     try await tapMarked(app.buttons["whats-new-entry-share-sheet-sends"], fallback: CGPoint(x: screen.midX, y: screen.height * 0.8))
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
 
     // Back: the page's back button, or above main's sheet, which closes it.
     let back = app.navigationBars.buttons.firstMatch
     try await tapMarked(back, fallback: CGPoint(x: 40, y: 82))
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
 
     // Another feature, and its Try It.
     try await tapMarked(app.buttons["whats-new-entry-model-list-and-level-meter"], fallback: CGPoint(x: screen.midX, y: screen.height * 0.45))
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     try await tapMarked(app.buttons["whats-new-try"], fallback: CGPoint(x: screen.midX, y: screen.height * 0.45))
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     try await markSyncEnd()
   }
 }

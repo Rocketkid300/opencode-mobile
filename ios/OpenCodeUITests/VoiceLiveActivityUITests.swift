@@ -21,15 +21,15 @@ final class VoiceLiveActivityUITests: SessionLabUITestCase {
     startCallFromDrawer()
     let orb = callOrb
     XCTAssertTrue(orb.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     screen("island-compact")
 
     // Touch and hold expands the island.
     let island = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 26))
     island.press(forDuration: 1.0)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     screen("island-expanded")
 
     let mute = springboard.buttons["Mute"]
@@ -41,18 +41,18 @@ final class VoiceLiveActivityUITests: SessionLabUITestCase {
 
     // Lock Screen.
     XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     try await allowLiveActivitiesIfAsked()
     screen("lock-screen")
     let lockEnd = springboard.buttons["End call"]
     if lockEnd.waitForExistence(timeout: 3) {
       lockEnd.tap()
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       screen("lock-screen-ended")
     }
-    try await Task.sleep(for: .seconds(4))
+    try await CompatTask.sleep(for: .seconds(4))
     screen("lock-screen-dismissed")
     XCTAssertFalse(springboard.buttons["End call"].exists, "Ending the call dismisses the activity")
 
@@ -71,9 +71,9 @@ final class VoiceLiveActivityUITests: SessionLabUITestCase {
     app.activate()
     startCallFromDrawer()
     XCTAssertTrue(callOrb.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let island = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 26))
     island.press(forDuration: 1.0)
     XCTAssertFalse(springboard.buttons["Mute"].waitForExistence(timeout: 2), "No activity while they're off")
@@ -82,9 +82,9 @@ final class VoiceLiveActivityUITests: SessionLabUITestCase {
     // Back on, and back in the app: the running call's activity starts.
     try setLiveActivities(true)
     app.activate()
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     island.press(forDuration: 1.0)
     XCTAssertTrue(springboard.buttons["Mute"].waitForExistence(timeout: 3), "Allowing them again starts the call's activity")
     screen("on-again-island-expanded")
@@ -119,17 +119,17 @@ final class VoiceLiveActivityUITests: SessionLabUITestCase {
     environment["OPENCODE_LAB_REALTIME_URL"] = url
     try await lab("/reset")
     try await startCall(environment: environment)
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
 
     // Two refused retries keep the call reconnecting from 1 s to about 9 s.
     try await lab("/drop?refuse=2")
     XCTAssertTrue(voiceCall(reading: "Reconnecting…").waitForExistence(timeout: 5))
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     screen("island-compact-reconnecting")
     let island = springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0)).withOffset(CGVector(dx: 0, dy: 26))
     island.press(forDuration: 1.0)
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     screen("island-expanded-reconnecting")
     app.activate()
     XCTAssertTrue(voiceCall(reading: "Listening").waitForExistence(timeout: 15), "The third attempt restores the call")
@@ -138,27 +138,27 @@ final class VoiceLiveActivityUITests: SessionLabUITestCase {
     try await lab("/drop?refuse=3")
     XCUIDevice.shared.press(.home)
     try await waitForRefusals(3)
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     screen("island-compact-ended")
-    try await Task.sleep(for: .seconds(4))
+    try await CompatTask.sleep(for: .seconds(4))
     screen("island-ended-dismissed")
 
     // Rejoin brings the call back; a drop while locked reads “Call ended” on the Lock Screen.
     app.activate()
     tap(button("Rejoin"))
     XCTAssertTrue(callOrb.waitForExistence(timeout: 8))
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     XCUIDevice.shared.perform(NSSelectorFromString("pressLockButton"))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await allowLiveActivitiesIfAsked()
     screen("lock-screen-live")
     try await lab("/drop?refuse=3")
     try await waitForRefusals(3)
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     screen("lock-screen-ended")
-    try await Task.sleep(for: .seconds(4))
+    try await CompatTask.sleep(for: .seconds(4))
     screen("lock-screen-ended-dismissed")
     XCTAssertFalse(springboard.buttons["End call"].exists, "A dropped call's activity dismisses itself")
 
@@ -202,7 +202,7 @@ final class VoiceLiveActivityUITests: SessionLabUITestCase {
         _ = springboard.buttons["Unmute"].waitForExistence(timeout: 1)
         continue
       }
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
     }
     return springboard.buttons["Unmute"].exists
   }
@@ -212,7 +212,7 @@ final class VoiceLiveActivityUITests: SessionLabUITestCase {
   private func allowLiveActivitiesIfAsked() async throws {
     for label in ["Always Allow", "Allow"] where springboard.buttons[label].exists {
       springboard.buttons[label].tap()
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       return
     }
   }
@@ -266,7 +266,7 @@ final class VoiceLiveActivityUITests: SessionLabUITestCase {
       let log = try JSONSerialization.jsonObject(with: try await lab("/log")) as? [[String: Any]] ?? []
       let lastDrop = log.lastIndex { $0["event"] as? String == "network drop" } ?? 0
       if log[lastDrop...].filter({ $0["event"] as? String == "connection refused" }).count >= count { return }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     XCTFail("The app didn't retry \(count) times")
   }

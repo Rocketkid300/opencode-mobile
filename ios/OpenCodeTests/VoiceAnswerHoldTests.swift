@@ -303,7 +303,7 @@ struct VoiceAnswerHoldTests {
   /// was ready 1.4 s after he stopped, held for the voice agent's reply; the
   /// voice agent answered from an older result ("I don't have them, what I
   /// got back was cut off"), and the rules went out 23 s later.
-  private func pressedCall(pressedHold: Duration) async throws -> VoiceClockedCall {
+  private func pressedCall(pressedHold: CompatDuration) async throws -> VoiceClockedCall {
     var timing = VoiceCallTiming(
       rotateAfter: 3_000,
       forceRotateAfter: 3_500,

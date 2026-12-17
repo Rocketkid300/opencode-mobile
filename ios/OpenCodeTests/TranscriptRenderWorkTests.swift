@@ -238,7 +238,7 @@ struct TranscriptRenderWorkTests {
     controller.view.layoutIfNeeded()
     let deadline = Date().addingTimeInterval(3)
     while controller.repaintReloadsForTesting.isEmpty, Date() < deadline {
-      try await Task.sleep(for: .milliseconds(50))
+      try await CompatTask.sleep(for: .milliseconds(50))
     }
     let reloaded = try #require(controller.repaintReloadsForTesting.last)
     let near = scroll.bounds.insetBy(dx: 0, dy: -scroll.bounds.height)

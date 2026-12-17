@@ -301,7 +301,7 @@ extension SessionFeatureTests {
         transcriptStarted.continuation.yield()
         await withTaskCancellationHandler {
           while !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(60))
+            try? await CompatTask.sleep(for: .seconds(60))
           }
         } onCancel: {
           transcriptCancelled.setValue(true)
@@ -312,7 +312,7 @@ extension SessionFeatureTests {
         familyStarted.continuation.yield()
         await withTaskCancellationHandler {
           while !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(60))
+            try? await CompatTask.sleep(for: .seconds(60))
           }
         } onCancel: {
           familyCancelled.setValue(true)
@@ -323,7 +323,7 @@ extension SessionFeatureTests {
         shellsStarted.continuation.yield()
         await withTaskCancellationHandler {
           while !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(60))
+            try? await CompatTask.sleep(for: .seconds(60))
           }
         } onCancel: {
           shellsCancelled.setValue(true)

@@ -231,11 +231,11 @@ struct ModelPickerTests {
     var runs: [String] = []
     restore.schedule(after: .milliseconds(30)) { runs.append("first") }
     restore.schedule(after: .milliseconds(30)) { runs.append("second") }
-    try await Task.sleep(for: .milliseconds(150))
+    try await CompatTask.sleep(for: .milliseconds(150))
     #expect(runs == ["second"])
     restore.schedule(after: .milliseconds(30)) { runs.append("third") }
     restore.cancel()
-    try await Task.sleep(for: .milliseconds(150))
+    try await CompatTask.sleep(for: .milliseconds(150))
     #expect(runs == ["second"])
   }
 
@@ -419,7 +419,7 @@ struct ModelPickerTests {
           firstStarted.continuation.yield()
           await withTaskCancellationHandler {
             while !Task.isCancelled {
-              try? await Task.sleep(for: .seconds(60))
+              try? await CompatTask.sleep(for: .seconds(60))
             }
           } onCancel: {
             firstCancelled.setValue(true)
@@ -470,7 +470,7 @@ struct ModelPickerTests {
         if attempt == 1 {
           firstStarted.continuation.yield()
           while !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(60))
+            try? await CompatTask.sleep(for: .seconds(60))
           }
           throw OpenCodeClientError(message: "Cancelled")
         }

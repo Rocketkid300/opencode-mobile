@@ -26,7 +26,7 @@ extension SessionLabTests {
       } catch {
         failures.append("\(name): \(error)")
       }
-      try await Task.sleep(for: .milliseconds(1_200))
+      try await CompatTask.sleep(for: .milliseconds(1_200))
       print("STEERING-CASE \(name) end \(Int(Date().timeIntervalSince1970 * 1000))")
       let (frames, raw) = try await steeringFrames(since: started)
       if let directory = ProcessInfo.processInfo.environment["STEERING_MOTION_OUT"], !directory.isEmpty {
@@ -71,7 +71,7 @@ extension SessionLabTests {
     func promote(after: Double = 2.5, spacedMs: Int = 0) async throws {
       _ = try await fixture(path: "/lab/queue-tail", body: release.merging(["promotionIntervalMs": spacedMs]) { $1 })
       try await waitUntil(timeout: 5) { !self.app.staticTexts["Steering"].exists }
-      try await Task.sleep(for: .seconds(after))
+      try await CompatTask.sleep(for: .seconds(after))
     }
     func dismissKeyboard() async throws {
       let composer = app.descendants(matching: .any)["session-composer"]
@@ -84,7 +84,7 @@ extension SessionLabTests {
       bubble.press(forDuration: 0.8)
       let choice = app.buttons[action]
       XCTAssertTrue(choice.waitForExistence(timeout: 3), "\(name): \(action) offered")
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       choice.tap()
     }
 
@@ -92,14 +92,14 @@ extension SessionLabTests {
     /// the drawer: leaving seeds what was seen, so it lands on New.
     func returnToNew() async throws {
       _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       for (session, arrives) in [("ses_lab_other_upload", true), ("ses_approval_root", false)] {
         tap(button("Open sessions"))
         let row = drawerRow(session)
         try await waitUntil(timeout: 8) { row.exists && row.isHittable }
         try await waitUntilStill([row])
         row.tapDrawn()
-        try await Task.sleep(for: .seconds(1.5))
+        try await CompatTask.sleep(for: .seconds(1.5))
         if arrives { _ = try await fixture(path: "/lab/catch-up", body: ["shape": "long"]) }
       }
       let shows = app.descendants(matching: .any)["transcript-new-messages"].waitForExistence(timeout: 8)
@@ -107,7 +107,7 @@ extension SessionLabTests {
       XCTExpectFailure("The lab's long return lands without New", strict: false) {
         XCTAssertTrue(shows, "the New divider shows")
       }
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
     }
 
     switch name {
@@ -117,13 +117,13 @@ extension SessionLabTests {
       continueAfterFailure = true
       XCTAssertTrue(text(containing: "Detail 12").waitForExistence(timeout: 10))
       if name == "divider" { try await returnToNew() }
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       let steering = Date()
       _ = try await fixture(path: "/lab/queue-tail", body: holding)
       _ = try await fixture(path: "/lab/window-stream", body: ["durationMs": 12_000, "intervalMs": name == "divider" ? 1_000 : 150])
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       try await steer("Steer this past the stream")
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       try await promote()
       return steering
     default:
@@ -131,72 +131,72 @@ extension SessionLabTests {
       continueAfterFailure = true
       _ = try await fixture(path: "/lab/queue-tail", body: holding)
       XCTAssertTrue(message.waitForExistence(timeout: 8))
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       let steering = Date()
       switch name {
       case "steer":
         try await steer("Steer with the keyboard up")
-        try await Task.sleep(for: .milliseconds(800))
+        try await CompatTask.sleep(for: .milliseconds(800))
         try await promote()
       case "keyboard-down":
         try await type("Steer with the keyboard down")
         try await dismissKeyboard()
-        try await Task.sleep(for: .milliseconds(500))
+        try await CompatTask.sleep(for: .milliseconds(500))
         tap(send)
         XCTAssertTrue(app.staticTexts["Steer with the keyboard down"].waitForExistence(timeout: 4))
-        try await Task.sleep(for: .milliseconds(1_200))
+        try await CompatTask.sleep(for: .milliseconds(1_200))
         try await promote()
       case "keyboard-moves":
         try await steer("Wait while the keyboard moves")
-        try await Task.sleep(for: .milliseconds(600))
+        try await CompatTask.sleep(for: .milliseconds(600))
         try await dismissKeyboard()
-        try await Task.sleep(for: .milliseconds(800))
+        try await CompatTask.sleep(for: .milliseconds(800))
         tap(message)
         try await waitUntil(timeout: 5) { self.app.keyboards.firstMatch.exists }
-        try await Task.sleep(for: .milliseconds(800))
+        try await CompatTask.sleep(for: .milliseconds(800))
         try await dismissKeyboard()
-        try await Task.sleep(for: .milliseconds(800))
+        try await CompatTask.sleep(for: .milliseconds(800))
         try await promote()
       case "run":
         // Return sends: each one leaves as it's typed.
         tap(message)
         for text in ["First steer of three", "Second steer", "Third steer, right behind"] {
           message.typeText(text + "\n")
-          try await Task.sleep(for: .milliseconds(350))
+          try await CompatTask.sleep(for: .milliseconds(350))
         }
         XCTAssertTrue(app.staticTexts["Third steer, right behind"].waitForExistence(timeout: 4))
-        try await Task.sleep(for: .milliseconds(1_200))
+        try await CompatTask.sleep(for: .milliseconds(1_200))
         _ = try await fixture(path: "/lab/queue-tail", body: release.merging(["promotionIntervalMs": 400]) { $1 })
         try await waitUntil(timeout: 6) { !self.app.staticTexts["Steering"].exists }
-        try await Task.sleep(for: .seconds(2.5))
+        try await CompatTask.sleep(for: .seconds(2.5))
       case "queued":
         try await type("Queue this one for later")
         send.press(forDuration: 0.8)
         if !button("Queue").waitForExistence(timeout: 2) { send.press(forDuration: 1.0) }
         XCTAssertTrue(button("Queue").waitForExistence(timeout: 3))
-        try await Task.sleep(for: .milliseconds(600))
+        try await CompatTask.sleep(for: .milliseconds(600))
         tap(button("Queue"))
         XCTAssertTrue(app.buttons["queued-messages"].waitForExistence(timeout: 4))
-        try await Task.sleep(for: .milliseconds(1_200))
+        try await CompatTask.sleep(for: .milliseconds(1_200))
         try await steer("And steer this one now")
-        try await Task.sleep(for: .milliseconds(800))
+        try await CompatTask.sleep(for: .milliseconds(800))
         // The queued message lands first; the promotion starts while its
         // rows are still growing in.
         try await promote(spacedMs: 150)
       case "delete":
         try await steer("Delete this steer")
         try await dismissKeyboard()
-        try await Task.sleep(for: .milliseconds(800))
+        try await CompatTask.sleep(for: .milliseconds(800))
         try await hold("Delete this steer", choose: "Delete")
         try await waitUntil(timeout: 4) { !self.app.staticTexts["Delete this steer"].exists }
-        try await Task.sleep(for: .seconds(1.5))
+        try await CompatTask.sleep(for: .seconds(1.5))
       case "move-to-queue":
         try await steer("Move this steer to the queue")
         try await dismissKeyboard()
-        try await Task.sleep(for: .milliseconds(800))
+        try await CompatTask.sleep(for: .milliseconds(800))
         try await hold("Move this steer to the queue", choose: "Move to Queue")
         XCTAssertTrue(app.buttons["queued-messages"].waitForExistence(timeout: 4))
-        try await Task.sleep(for: .seconds(1.5))
+        try await CompatTask.sleep(for: .seconds(1.5))
       default:
         XCTFail("No steering case \(name)")
       }
@@ -208,7 +208,7 @@ extension SessionLabTests {
 
   private func steeringFrames(since start: Date) async throws -> ([MotionFrame], [[String: Any]]) {
     // Every frame drawn has reached the lab: the trace posts in chunks.
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     let state = try JSONSerialization.jsonObject(with: await fixture(path: "/lab/state")) as? [String: Any]
     let since = Int(start.timeIntervalSince1970 * 1000)
     let raw = (state?["windowMarks"] as? [[String: Any]] ?? [])

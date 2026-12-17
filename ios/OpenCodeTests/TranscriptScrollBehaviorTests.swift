@@ -189,7 +189,7 @@ struct TranscriptJumpTests {
     )
     defer { window.isHidden = true }
     controller.update(configuration: configuration, composerHeight: 400, top: .init(), reduceMotion: false, jumpRequest: 0)
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     _ = MotionFrameSampler(controller, scroll, clock: clock).waitUntilSettledOnBottom()
     controller.view.layoutIfNeeded()
     // VoiceOver's scroll: a little way up, browsing.
@@ -338,7 +338,7 @@ final class FrameSampler: NSObject {
   func waitUntilSettledOnBottom(timeout: CFTimeInterval = 2) async throws -> CFTimeInterval {
     let deadline = CACurrentMediaTime() + timeout
     while CACurrentMediaTime() < deadline {
-      try await Task.sleep(for: .milliseconds(50))
+      try await CompatTask.sleep(for: .milliseconds(50))
       guard let last = offsets.last, abs(last.offset - last.bottom) < 1,
             CACurrentMediaTime() - (offsets.last { abs($0.offset - last.offset) > 0.01 }?.time ?? 0) > 0.25
       else { continue }
@@ -1364,7 +1364,7 @@ final class DraggingScrollView: UIScrollView {
     let finalScreenY = postApplyMinY - (-scroll.safeAreaInsets.top - baseTopInset)
     var intermediateSamples: [CGFloat] = []
     for _ in 0..<25 {
-      try await Task.sleep(for: .milliseconds(20))
+      try await CompatTask.sleep(for: .milliseconds(20))
       _ = controller.view.snapshotView(afterScreenUpdates: true)
       let presentedBoundsMinY = (scroll.layer.presentation() ?? scroll.layer).bounds.minY
       let presentedScreenY = postApplyMinY - presentedBoundsMinY

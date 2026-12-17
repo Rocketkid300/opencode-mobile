@@ -116,6 +116,7 @@ struct CaptionRevealTests {
   /// moves once it has appeared, and both speakers start at the leading edge.
   @Test(arguments: [true, false], [CGFloat(354), 300])
   func appendingWordsNeverMovesEarlierWords(isUser: Bool, width: CGFloat) throws {
+    guard #available(iOS 16.0, *) else { return }
     let words = (
       "Sure. The upload test races the progress callback, so the assertion can run before the last event lands. "
         + "I’ll add an expectation, wait for it, and run both the upload and retry tests again."
@@ -140,6 +141,7 @@ struct CaptionRevealTests {
   /// sits lower or higher than the settled word's (opacity only under Reduce Motion).
   @Test(arguments: [false, true])
   func wordsFadeInWhereTheyLie(reduceMotion: Bool) throws {
+    guard #available(iOS 16.0, *) else { return }
     let line = CaptionReveal.Line(id: "line", isUser: false, words: ["Sure."], revealedAt: [0], revealable: 1)
     let settled = try draw(line, width: 120, scale: 3, renderer: CaptionWordRenderer(now: 1, reduceMotion: reduceMotion))
     for now in [0.02, 0.06, 0.12, 0.25] {
@@ -173,6 +175,7 @@ struct CaptionRevealTests {
 
   private static let inset: CGFloat = 8
 
+  @available(iOS 16.0, *)
   private func draw(
     _ line: CaptionReveal.Line, width: CGFloat, scale: CGFloat = 1,
     renderer textRenderer: CaptionWordRenderer = CaptionWordRenderer(now: .infinity, reduceMotion: false)

@@ -44,7 +44,7 @@ final class TuningMacLabTests: GauntletUITestCase {
     let deadline = Date().addingTimeInterval(timeout)
     while Date() < deadline {
       if try await macContext() == id { return }
-      try await Task.sleep(for: .milliseconds(200))
+      try await CompatTask.sleep(for: .milliseconds(200))
     }
     XCTFail("The Mac never heard the phone was on \(id)")
   }

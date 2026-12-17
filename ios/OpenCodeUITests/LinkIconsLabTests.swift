@@ -36,7 +36,7 @@ final class LinkIconsLabTests: SessionLabUITestCase {
     try await waitUntilStill([mix, issue])
     let beforeMix = mix.frame
     let beforeIssue = issue.frame
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     XCTAssertEqual(mix.frame, beforeMix, "An arriving icon never moves the text")
     XCTAssertEqual(issue.frame, beforeIssue, "An arriving Linear icon never moves its list row")
     let defaultShot = XCTAttachment(screenshot: app.screenshot())
@@ -65,7 +65,7 @@ final class LinkIconsLabTests: SessionLabUITestCase {
     XCTAssertTrue(largeIssue.waitForExistence(timeout: 15))
     try await waitUntilStill([largeIssue])
     let beforeLargeIssue = largeIssue.frame
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     XCTAssertEqual(largeIssue.frame, beforeLargeIssue, "An arriving icon at large Dynamic Type never moves its row")
     let largeShot = XCTAttachment(screenshot: app.screenshot())
     largeShot.name = "list-large-dark"
@@ -95,10 +95,10 @@ final class LinkIconsLabTests: SessionLabUITestCase {
         try await open(style: style, appearance: appearance)
         let mix = paragraph(containing: "example.com")
         XCTAssertTrue(mix.waitForExistence(timeout: 15))
-        try await Task.sleep(for: .seconds(2))
+        try await CompatTask.sleep(for: .seconds(2))
         // The login reply and the mix's first paragraphs, under the header.
         app.swipeDown(velocity: .slow)
-        try await Task.sleep(for: .seconds(1.5))
+        try await CompatTask.sleep(for: .seconds(1.5))
         try save("\(index + 1)-\(style)-\(appearance)")
         if appearance == "dark", style != "today" {
           // Holding the login link: its full address and the link menu.
@@ -108,7 +108,7 @@ final class LinkIconsLabTests: SessionLabUITestCase {
             app.coordinate(withNormalizedOffset: .zero)
               .withOffset(CGVector(dx: frame.minX + 60, dy: frame.minY + frame.height * 0.55))
               .press(forDuration: 1.0)
-            try await Task.sleep(for: .seconds(1.2))
+            try await CompatTask.sleep(for: .seconds(1.2))
             try save("\(index + 1)-\(style)-\(appearance)-hold")
           }
         }
@@ -134,33 +134,33 @@ final class LinkIconsLabTests: SessionLabUITestCase {
     }
     XCTAssertTrue(paragraph(containing: "example.com").waitForExistence(timeout: 15))
     XCTAssertTrue(paragraph(containing: "DGN-115").waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     let defaultAttachment = XCTAttachment(screenshot: app.screenshot())
     defaultAttachment.name = "compare-default"
     defaultAttachment.lifetime = .keepAlways
     add(defaultAttachment)
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncPoint()
     app.swipeDown(velocity: .slow)
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     try await markSyncPoint()
     app.swipeUp(velocity: .slow)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncPoint(.now)
     _ = try await fixture(path: "/lab/table-stream", body: [
       "intervalMs": 250,
       "text": "Run `vercel login` again, then open https://vercel.com/oauth/device?user_code=QWRT-PLMN and confirm the code. The [CLI docs](https://vercel.com/docs/cli/login) explain the rest.",
     ])
-    try await Task.sleep(for: .seconds(4))
+    try await CompatTask.sleep(for: .seconds(4))
     try await markSyncEnd()
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await open(
       style: "address",
       arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"]
     )
     XCTAssertTrue(paragraph(containing: "DGN-115").waitForExistence(timeout: 15))
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     let largeAttachment = XCTAttachment(screenshot: app.screenshot())
     largeAttachment.name = "compare-large"
     largeAttachment.lifetime = .keepAlways

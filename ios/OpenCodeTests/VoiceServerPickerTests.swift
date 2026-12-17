@@ -147,7 +147,7 @@ struct VoiceServerPickerTests {
     resetSharedState()
     defer { resetSharedState() }
     save([server, studio, grokBox, oldBox])
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let round = LockIsolated(1)
     let asked = LockIsolated<[String]>([])
     let server = server, studio = studio, grokBox = grokBox, gptLive = gptLive, grok = grok, geminiLive = geminiLive
@@ -171,24 +171,24 @@ struct VoiceServerPickerTests {
     #expect(store.state.providerCatalog.unavailable.isEmpty, "Servers not heard from aren't listed")
 
     await store.send(.task)
-    await clock.advance(by: .seconds(1))
+    await clock.advanceStepping(by: .seconds(1))
     await store.receive(.voiceModelsLoaded(serverID: server.persistenceID, asked: 0, .listed([gptLive]))) {
       $0.$voiceModelsByServer.withLock { $0[server.persistenceID] = .listed([gptLive]) }
     }
-    await clock.advance(by: .seconds(10))
+    await clock.advanceStepping(by: .seconds(10))
     #expect(asked.value == [server.persistenceID], "Settings › Voice leaves the other saved servers alone")
     #expect(store.state.providerCatalog.unavailable.isEmpty)
 
     await store.send(.providerPageAppeared)
-    await clock.advance(by: .seconds(2))
+    await clock.advanceStepping(by: .seconds(2))
     await store.receive(.voiceModelsLoaded(serverID: studio.persistenceID, asked: 0, .listed([gptLive]))) {
       $0.$voiceModelsByServer.withLock { $0[studio.persistenceID] = .listed([gptLive]) }
     }
-    await clock.advance(by: .seconds(1))
+    await clock.advanceStepping(by: .seconds(1))
     await store.receive(.voiceModelsLoaded(serverID: grokBox.persistenceID, asked: 0, .listed([grok]))) {
       $0.$voiceModelsByServer.withLock { $0[grokBox.persistenceID] = .listed([grok]) }
     }
-    await clock.advance(by: .seconds(1))
+    await clock.advanceStepping(by: .seconds(1))
     await store.receive(.voiceModelsLoaded(serverID: oldBox.persistenceID, asked: 0, .listed([]))) {
       $0.$voiceModelsByServer.withLock { $0[oldBox.persistenceID] = .listed([]) }
     }
@@ -203,18 +203,18 @@ struct VoiceServerPickerTests {
 
     round.setValue(2)
     await store.send(.task)
-    await clock.advance(by: .seconds(1))
+    await clock.advanceStepping(by: .seconds(1))
     await store.receive(.voiceModelsLoaded(serverID: server.persistenceID, asked: 0, .listed([gptLive])))
     await store.send(.providerPageAppeared)
-    await clock.advance(by: .seconds(2))
+    await clock.advanceStepping(by: .seconds(2))
     await store.receive(.voiceModelsLoaded(serverID: studio.persistenceID, asked: 0, .noAnswer)) {
       $0.$voiceModelsByServer.withLock { $0[studio.persistenceID] = .noAnswer }
     }
-    await clock.advance(by: .seconds(1))
+    await clock.advanceStepping(by: .seconds(1))
     await store.receive(.voiceModelsLoaded(serverID: grokBox.persistenceID, asked: 0, .listed([grok, geminiLive]))) {
       $0.$voiceModelsByServer.withLock { $0[grokBox.persistenceID] = .listed([grok, geminiLive]) }
     }
-    await clock.advance(by: .seconds(1))
+    await clock.advanceStepping(by: .seconds(1))
     await store.receive(.voiceModelsLoaded(serverID: oldBox.persistenceID, asked: 0, .listed([])))
     #expect(asked.value.count == 8)
     catalog = store.state.providerCatalog

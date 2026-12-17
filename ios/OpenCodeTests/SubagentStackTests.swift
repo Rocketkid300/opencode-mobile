@@ -480,7 +480,7 @@ struct SubagentStackTests {
         if sessionID == "child" {
           transcriptStarted.continuation.yield()
           await withTaskCancellationHandler {
-            try? await Task.sleep(for: .seconds(60))
+            try? await CompatTask.sleep(for: .seconds(60))
           } onCancel: {
             transcriptCancelled.setValue(true)
           }

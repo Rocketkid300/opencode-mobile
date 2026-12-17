@@ -15,7 +15,7 @@ final class CatchUpSwipeLabTests: SessionLabUITestCase {
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
     _ = try await fixture(path: "/lab/other-session", body: ["action": "input"])
     _ = try await fixture(path: "/lab/other-session", body: ["action": "done", "ms": 200])
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await openDrawer()
     let catchUp = app.buttons["drawer-catch-up"]
     XCTAssertTrue(catchUp.waitForExistence(timeout: 5))
@@ -26,7 +26,7 @@ final class CatchUpSwipeLabTests: SessionLabUITestCase {
     let remaining = app.staticTexts["catch-up-remaining"]
     XCTAssertTrue(remaining.waitForExistence(timeout: 5))
     XCTAssertEqual(remaining.label, "2 Left")
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
 
     let trace = app.otherElements["catch-up-trace"]
 
@@ -37,7 +37,7 @@ final class CatchUpSwipeLabTests: SessionLabUITestCase {
     try await waitUntil(timeout: 3) {
       (trace.value as? String)?.contains("outcome=settleBack") == true
     }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     XCTAssertEqual(remaining.label, "2 Left", "Short slow drag snaps back without dismissing")
     XCTAssertTrue((trace.value as? String)?.contains("maxReversals=0") == true, "Trace: \(trace.value ?? "nil")")
 
@@ -46,7 +46,7 @@ final class CatchUpSwipeLabTests: SessionLabUITestCase {
     let flickRightEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.59, dy: 0.45))
     flickRightStart.press(forDuration: 0.04, thenDragTo: flickRightEnd, withVelocity: XCUIGestureVelocity(1400), thenHoldForDuration: 0)
     try await waitUntil(timeout: 3) { remaining.label == "1 Left" }
-    try await Task.sleep(for: .milliseconds(650))
+    try await CompatTask.sleep(for: .milliseconds(650))
     XCTAssertTrue((trace.value as? String)?.contains("outcome=markRead") == true, "Trace: \(trace.value ?? "nil")")
     XCTAssertTrue((trace.value as? String)?.contains("maxReversals=0") == true, "Trace: \(trace.value ?? "nil")")
 
@@ -55,14 +55,14 @@ final class CatchUpSwipeLabTests: SessionLabUITestCase {
     XCTAssertTrue(undo.isHittable)
     tap(undo)
     try await waitUntil(timeout: 3) { remaining.label == "2 Left" }
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
 
     // 4. Fast short flick left (~75 pt, 1400 pt/s) -> commits Keep Unread via projected landing.
     let flickLeftStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.58, dy: 0.45))
     let flickLeftEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.41, dy: 0.45))
     flickLeftStart.press(forDuration: 0.04, thenDragTo: flickLeftEnd, withVelocity: XCUIGestureVelocity(1400), thenHoldForDuration: 0)
     try await waitUntil(timeout: 3) { remaining.label == "1 Left" }
-    try await Task.sleep(for: .milliseconds(650))
+    try await CompatTask.sleep(for: .milliseconds(650))
     XCTAssertTrue((trace.value as? String)?.contains("outcome=keepUnread") == true, "Trace: \(trace.value ?? "nil")")
     XCTAssertTrue((trace.value as? String)?.contains("maxReversals=0") == true, "Trace: \(trace.value ?? "nil")")
 
@@ -71,7 +71,7 @@ final class CatchUpSwipeLabTests: SessionLabUITestCase {
     let longDragEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.64, dy: 0.46))
     longDragStart.press(forDuration: 0.06, thenDragTo: longDragEnd, withVelocity: XCUIGestureVelocity(220), thenHoldForDuration: 0.15)
     try await waitUntil(timeout: 5) { !remaining.exists }
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     XCTAssertTrue((trace.value as? String)?.contains("outcome=markRead") == true, "Trace: \(trace.value ?? "nil")")
     XCTAssertTrue((trace.value as? String)?.contains("maxReversals=0") == true, "Trace: \(trace.value ?? "nil")")
   }
@@ -84,7 +84,7 @@ final class CatchUpSwipeLabTests: SessionLabUITestCase {
     defer { Task { try? await self.setLabTimeScale(1.0, force: true) } }
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": 1])
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     try await openDrawer()
     let catchUp = app.buttons["drawer-catch-up"]
     let firstRow = drawerRow("ses_lab_other_upload")
@@ -107,7 +107,7 @@ final class CatchUpSwipeLabTests: SessionLabUITestCase {
         stableAtEnd += 1
         if stableAtEnd >= 3 { break }
       }
-      try await Task.sleep(for: .milliseconds(25))
+      try await CompatTask.sleep(for: .milliseconds(25))
     }
     try await setLabTimeScale(1.0, force: true)
 

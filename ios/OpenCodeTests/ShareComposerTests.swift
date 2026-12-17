@@ -185,7 +185,7 @@ struct ShareCredentialsTests {
   private static func probeKeychainWithRetry(attempts: Int = 3) async -> OSStatus {
     var status = keychainProbeStatus()
     for _ in 1..<attempts where status == errSecMissingEntitlement {
-      try? await Task.sleep(for: .milliseconds(50))
+      try? await CompatTask.sleep(for: .milliseconds(50))
       status = keychainProbeStatus()
     }
     return status
@@ -722,7 +722,7 @@ struct ShareComposerAppTests {
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(.sharesReceived([handoff]))
     await store.receive(\.sessionDetail.presented.sharedSendRequested)
-    try? await Task.sleep(for: .milliseconds(300))
+    try? await CompatTask.sleep(for: .milliseconds(300))
     #expect(created.value == ["ses_tried"])
     #expect(!haptics.value.contains { $0.contains("tap") }, "No finger asked for it: no tap")
     await store.skipInFlightEffects()

@@ -1174,7 +1174,7 @@ nonisolated final class TranscriptCPUBenchmarkTests: XCTestCase {
     }
   }
 
-  static func ms(_ duration: Duration) -> Double {
+  static func ms(_ duration: CompatDuration) -> Double {
     Double(duration.components.seconds) * 1_000 + Double(duration.components.attoseconds) / 1e15
   }
 
@@ -1255,7 +1255,7 @@ nonisolated final class TranscriptCPUBenchmarkTests: XCTestCase {
           for delta in replyDeltas {
             text += delta
             if prepared { client.prepare("\(replyMessageID)-text-0", OpenCodeMarkdownBlock.holdingPendingMarker(text), true) }
-            let start = ContinuousClock.now
+            let start = CompatContinuousClock.now
             _ = autoreleasepool {
               reducer.body.reduce(
                 into: &state,
@@ -1520,7 +1520,7 @@ nonisolated final class TranscriptCPUBenchmarkTests: XCTestCase {
     var checksum = 0
     for run in 0..<8 {
       await Task.yield()
-      let start = ContinuousClock.now
+      let start = CompatContinuousClock.now
       checksum += autoreleasepool(invoking: operation)
       let elapsed = start.duration(to: .now).components
       if run > 0 { samples.append(Double(elapsed.seconds) * 1_000 + Double(elapsed.attoseconds) / 1e15) }
@@ -1547,7 +1547,7 @@ nonisolated final class TranscriptCPUBenchmarkTests: XCTestCase {
     var samples: [Double] = []
     var checksum = 0
     for run in 0..<8 {
-      let start = ContinuousClock.now
+      let start = CompatContinuousClock.now
       checksum += autoreleasepool(invoking: operation)
       let elapsed = start.duration(to: .now).components
       if run > 0 { samples.append(Double(elapsed.seconds) * 1_000 + Double(elapsed.attoseconds) / 1e15) }

@@ -11,13 +11,13 @@ final class BackgroundWorkCompareTests: SessionLabUITestCase {
     try await waitUntil(timeout: 8) { capsule.label == "1 subagent" }
     try await waitUntilStill([capsule])
     XCTAssertGreaterThanOrEqual(capsule.frame.height, 44)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncPoint()
     capsule.press(forDuration: 1.5)
     let panel = app.descendants(matching: .any)["background-work-panel"]
     XCTAssertTrue(panel.waitForExistence(timeout: 5))
     try await waitUntilStill([panel])
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
     try await waitUntil(timeout: 5) { !panel.exists }
     try await markSyncEnd()

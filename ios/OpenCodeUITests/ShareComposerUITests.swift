@@ -25,17 +25,17 @@ final class ShareComposerUITests: SessionLabUITestCase {
   /// leaves the app, and shares the lab's article from Safari to OpenCode.
   private func shareArticleToOpenCode() async throws {
     try await start(mode: "browser")
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     // Both recordings line up on a touch the app sees: a tap on the transcript.
     try await markSyncPoint()
     transcriptList.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.85)).tap()
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     safari.open(URL(string: "\(serverURL)/lab/page/article")!)
     XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 10))
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     for label in ["Continue", "Not Now", "Close"] where safari.buttons[label].exists {
       safari.buttons[label].tap()
     }
@@ -90,7 +90,7 @@ final class ShareComposerUITests: SessionLabUITestCase {
   func testShareSendsFromTheSheet() async throws {
     try await shareArticleToOpenCode()
     try await waitUntil(timeout: 10) { self.messageField.exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     attach("01-sheet")
     let field = messageField
     if !field.hasKeyboardFocus { field.tap() }
@@ -109,7 +109,7 @@ final class ShareComposerUITests: SessionLabUITestCase {
 
     app.activate()
     XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     attach("04-app")
     try await markSyncEnd()
     if LabCompare.isRecording { return }

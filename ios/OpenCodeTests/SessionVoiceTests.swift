@@ -89,7 +89,7 @@ struct SessionVoiceTests {
   }
 
   nonisolated private static func never<T>() async throws(OpenCodeClientError) -> T {
-    try? await Task.sleep(for: .seconds(3_600))
+    try? await CompatTask.sleep(for: .seconds(3_600))
     throw OpenCodeClientError(message: "cancelled")
   }
 

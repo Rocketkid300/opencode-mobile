@@ -21,7 +21,7 @@ final class ImageDrawingLabTests: SessionLabUITestCase {
     tap(first)
     let page = app.images["Tool image 1 of 4"]
     XCTAssertTrue(page.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     page.tap()
     let draw = app.buttons["image-gallery-draw"]
     try await waitUntil(timeout: 5) { draw.isHittable && draw.isEnabled }

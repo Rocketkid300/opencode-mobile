@@ -198,7 +198,7 @@ struct VoiceReconnectReplyTests {
       $0.openCodeClient.sendDeliveredPrompt = { _, _, _, _ in "msg_steer" }
       $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [], forms: []) }
       $0.voiceWork.awaitReply = { _, _, _ in
-        try? await Task.sleep(for: .seconds(60))
+        try? await CompatTask.sleep(for: .seconds(60))
         return nil
       }
       $0.voiceCall.completeFunction = { _, output in completed.withValue { $0.append(output) } }
@@ -211,7 +211,7 @@ struct VoiceReconnectReplyTests {
     await store.send(.callEvent(.userTranscript(itemID: "u2", text: "How's it going?", final: true)))
     await store.send(.callEvent(.functionCall(callID: "d2", name: "delegate", arguments: .object([:]))))
     await store.receive(\.delegatorFinished, timeout: .seconds(5))
-    for _ in 0..<200 where completed.value.count < 2 { try? await Task.sleep(for: .milliseconds(10)) }
+    for _ in 0..<200 where completed.value.count < 2 { try? await CompatTask.sleep(for: .milliseconds(10)) }
     #expect(requests.value.map { $0.previous } == ["r0", "r1", "r0"])
     #expect(requests.value.last?.input.allSatisfy { if case .user = $0 { true } else { false } } == true)
     #expect(completed.value.last == VoiceHandoff.completion("It's still on the sound options."))
@@ -244,7 +244,7 @@ struct VoiceReconnectReplyTests {
       $0.openCodeClient.sendDeliveredPrompt = { _, _, _, _ in "msg_steer" }
       $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [], forms: []) }
       $0.voiceWork.awaitReply = { _, _, _ in
-        try? await Task.sleep(for: .seconds(60))
+        try? await CompatTask.sleep(for: .seconds(60))
         return nil
       }
       $0.voiceCall.delegatorRound = { _ in rounds.withValue { $0.removeFirst() } }
@@ -255,7 +255,7 @@ struct VoiceReconnectReplyTests {
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(.callEvent(.serverDelegation(callID: "del_1")))
     await store.receive(\.delegatorFinished, timeout: .seconds(5))
-    for _ in 0..<200 where completed.value.isEmpty { try? await Task.sleep(for: .milliseconds(10)) }
+    for _ in 0..<200 where completed.value.isEmpty { try? await CompatTask.sleep(for: .milliseconds(10)) }
     let note = VoiceDelegator.deliveredBeforeFailure([VoiceDelegator.SentPrompt(sessionID: ios, title: "OPENCODE IOS", promptID: "msg_steer")])
     #expect(completed.value == [VoiceHandoff.completion(note)])
     #expect(!completed.value.contains { $0.contains("could not take that request") })
@@ -322,7 +322,7 @@ struct VoiceReconnectReplyTests {
 
     let standbyWhileBusy = await opened.next()!
     standbyWhileBusy.server.yield(.sessionStarted(id: "live_2", expiresAt: nil))
-    try await Task.sleep(for: .milliseconds(30))
+    try await CompatTask.sleep(for: .milliseconds(30))
     #expect(!first.closed.value, "Voluntary standby rotation must not kill an open Server Voice delegation")
 
     // Finishing the delegation discards the stale standby and opens a fresh one that swaps cleanly.
@@ -330,7 +330,7 @@ struct VoiceReconnectReplyTests {
     let freshStandby = await opened.next()!
     #expect(standbyWhileBusy.closed.value)
     freshStandby.server.yield(.sessionStarted(id: "live_3", expiresAt: nil))
-    for _ in 0..<200 where !first.closed.value { try? await Task.sleep(for: .milliseconds(10)) }
+    for _ in 0..<200 where !first.closed.value { try? await CompatTask.sleep(for: .milliseconds(10)) }
     #expect(first.closed.value)
     #expect(harness.voiceEvents == ["voice_rotation_swapped"])
     await harness.coordinator.end()
@@ -375,7 +375,7 @@ struct VoiceReconnectReplyTests {
     for _ in 0..<200 {
       let sent = second.commands.value.compactMap { if case let .appendInstructions(_, _, content) = $0 { content } else { nil } }
       if sent.count >= 2 { break }
-      try? await Task.sleep(for: .milliseconds(10))
+      try? await CompatTask.sleep(for: .milliseconds(10))
     }
     let spoken = second.commands.value.compactMap { if case let .appendInstructions(_, _, content) = $0 { content } else { nil } }
     #expect(spoken.count == 2)

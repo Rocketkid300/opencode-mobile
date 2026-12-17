@@ -29,7 +29,7 @@ final class SettingsCompareTests: SessionLabUITestCase {
     try await openDrawer()
     tap(button("Settings"))
     XCTAssertTrue(settingsBar.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
 
     let advancedOrExperimental = app.buttons["settings-advanced"].exists
       ? app.buttons["settings-advanced"]
@@ -39,7 +39,7 @@ final class SettingsCompareTests: SessionLabUITestCase {
     try await waitUntil {
       self.app.navigationBars["Advanced"].exists || self.app.navigationBars["Experimental"].exists
     }
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
 
     if app.navigationBars["Experimental"].exists {
       tap(app.navigationBars["Experimental"].buttons.firstMatch)
@@ -57,7 +57,7 @@ final class SettingsCompareTests: SessionLabUITestCase {
     try await waitUntil {
       self.app.navigationBars["Developer"].exists || self.app.navigationBars["Diagnostics"].exists
     }
-    try await Task.sleep(for: .seconds(3.0))
+    try await CompatTask.sleep(for: .seconds(3.0))
     try await markSyncEnd()
   }
 
@@ -68,30 +68,30 @@ final class SettingsCompareTests: SessionLabUITestCase {
     // Not `openDrawer()`: an earlier run may have left Inbox Sidebar's rows.
     tap(button("Open sessions"))
     XCTAssertTrue(button("Settings").waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     tap(button("Settings"))
     XCTAssertTrue(settingsBar.waitForExistence(timeout: 5))
     // Both sides share a simulator: start with All Experiments off, whatever an earlier run left.
     try await turnAllExperimentsOff()
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncPoint()
     tap(experimentsRow)
     XCTAssertTrue(experimentsBar.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
 
     // All Experiments (p217); main has none, so it stays as it was.
     try await markSyncPoint()
     let all = app.switches["experimental-all"]
     // tap-target: ok a List toggle row takes its tap on the switch at its trailing edge
     if all.exists { all.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap() }
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
 
     try await markSyncPoint()
     app.swipeUp(velocity: .slow)
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     try await markSyncPoint()
     app.swipeUp(velocity: .slow)
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     try await markSyncEnd()
   }
 
@@ -131,7 +131,7 @@ final class SettingsCompareTests: SessionLabUITestCase {
     for _ in 0..<4 where !developer.isHittable { app.swipeUp() }
     try await waitUntilStill([developer])
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .seconds(4))
+    try await CompatTask.sleep(for: .seconds(4))
     try await markSyncEnd()
   }
 
@@ -152,11 +152,11 @@ final class SettingsCompareTests: SessionLabUITestCase {
   func testSettingsFromTheDrawer() async throws {
     try await openLab()
     let cog = button("Settings").frame
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncPoint()
     point(CGPoint(x: cog.midX, y: cog.midY)).tap()
     XCTAssertTrue(settingsBar.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     let bar = settingsBar.frame
     let screen = app.frame
     try await markSyncPoint()
@@ -170,7 +170,7 @@ final class SettingsCompareTests: SessionLabUITestCase {
                withVelocity: XCUIGestureVelocity(700), thenHoldForDuration: 0)
     }
     try await waitUntil(timeout: 5) { !self.settingsBar.exists }
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncEnd()
   }
 
@@ -181,9 +181,9 @@ final class SettingsCompareTests: SessionLabUITestCase {
     try await openLab()
     tap(button("Settings"))
     XCTAssertTrue(settingsBar.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(4))
+    try await CompatTask.sleep(for: .seconds(4))
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     let title = settingsBar.frame
     try await markSyncPoint()
     if card.exists {
@@ -191,16 +191,16 @@ final class SettingsCompareTests: SessionLabUITestCase {
     } else {
       point(CGPoint(x: title.midX, y: title.midY)).tap()
     }
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'localhost'")).firstMatch
     let target = row.exists ? row.frame : title
     _ = try await fixture(path: "/lab/latency", body: ["ms": 700])
     try await markSyncPoint()
     point(CGPoint(x: target.midX, y: target.midY)).tap()
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     _ = try await fixture(path: "/lab/latency", body: ["ms": 0])
     // Long enough for the slow link's beats to age out: Connected, green.
-    try await Task.sleep(for: .seconds(9))
+    try await CompatTask.sleep(for: .seconds(9))
     try await markSyncEnd()
   }
 
@@ -212,7 +212,7 @@ final class SettingsCompareTests: SessionLabUITestCase {
     try await openDrawer()
     tap(button("Settings"))
     XCTAssertTrue(settingsBar.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
 
     // Sessions on this build, Composer on main.
     let pageRow = app.buttons["settings-sessions"].exists ? app.buttons["settings-sessions"] : app.buttons["settings-composer"]
@@ -226,12 +226,12 @@ final class SettingsCompareTests: SessionLabUITestCase {
       try await markSyncPoint()
       point(CGPoint(x: toggle.frame.minX + 24, y: toggle.frame.midY)).tap()
     }
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
 
     let toggle = app.switches["settings-return-key-sends"]
     try await markSyncPoint()
     toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
 
     if pageBar.exists {
       tap(pageBar.buttons.firstMatch)
@@ -246,22 +246,22 @@ final class SettingsCompareTests: SessionLabUITestCase {
     XCTAssertTrue(composer.waitForExistence(timeout: 5))
     try await markSyncPoint()
     composer.tap()
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
 
     composer.typeText("First line\nSecond line")
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
     let send = app.buttons["Send"]
     if send.exists && send.isHittable {
       send.tap()
     }
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     try await markSyncEnd()
   }
 
   private func markSustainedSyncPoint() async throws {
     try await markSyncPoint(.now)
     for _ in 0..<2 {
-      try await Task.sleep(for: .milliseconds(30))
+      try await CompatTask.sleep(for: .milliseconds(30))
       CFNotificationCenterPostNotification(
         CFNotificationCenterGetDarwinNotifyCenter(),
         CFNotificationName("ai.opencode.lab-sync.now" as CFString),
@@ -277,10 +277,10 @@ final class SettingsCompareTests: SessionLabUITestCase {
         CFNotificationName("ai.opencode.lab-sync.end" as CFString),
         nil, nil, true
       )
-      try await Task.sleep(for: .milliseconds(30))
+      try await CompatTask.sleep(for: .milliseconds(30))
     }
     try await markSyncEnd()
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
   }
   /// Settings › Voice redesign: Model + provider key row (OpenAI Verified ->
   /// Grok Missing -> OpenAI Verified), then Voice picker with TTS preview playback.
@@ -308,10 +308,10 @@ final class SettingsCompareTests: SessionLabUITestCase {
     XCTAssertTrue(settingsVoice.waitForExistence(timeout: 5))
     tap(settingsVoice)
     XCTAssertTrue(app.navigationBars["Voice"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1.8))
+    try await CompatTask.sleep(for: .seconds(1.8))
 
     try await markSustainedSyncPoint()
-    try await Task.sleep(for: .seconds(2.0))
+    try await CompatTask.sleep(for: .seconds(2.0))
 
     let enginePicker = app.descendants(matching: .any).matching(
       NSPredicate(format: "identifier == 'voice-model-picker' OR label BEGINSWITH 'Voice Model' OR label BEGINSWITH 'Model'")
@@ -321,16 +321,16 @@ final class SettingsCompareTests: SessionLabUITestCase {
     point(CGPoint(x: enginePickerFrame.midX, y: enginePickerFrame.midY)).tap()
     let grokOption = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Grok Voice")).firstMatch
     XCTAssertTrue(grokOption.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     point(CGPoint(x: grokOption.frame.midX, y: grokOption.frame.midY)).tap()
-    try await Task.sleep(for: .seconds(2.0))
+    try await CompatTask.sleep(for: .seconds(2.0))
 
     point(CGPoint(x: enginePickerFrame.midX, y: enginePickerFrame.midY)).tap()
     let gptLiveOption = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "GPT-Live")).firstMatch
     XCTAssertTrue(gptLiveOption.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     point(CGPoint(x: gptLiveOption.frame.midX, y: gptLiveOption.frame.midY)).tap()
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
 
     let voiceRow = app.buttons["voice-picker-row"]
     XCTAssertTrue(voiceRow.waitForExistence(timeout: 5))
@@ -339,13 +339,13 @@ final class SettingsCompareTests: SessionLabUITestCase {
     point(CGPoint(x: voiceRowFrame.midX, y: voiceRowFrame.midY)).tap()
     let cedarRow = app.buttons["call-voice-cedar"]
     XCTAssertTrue(cedarRow.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
 
     if app.buttons["voice-preview-cedar"].exists {
       let previewFrame = app.buttons["voice-preview-cedar"].frame
       point(CGPoint(x: previewFrame.midX, y: previewFrame.midY)).tap()
     }
-    try await Task.sleep(for: .seconds(2.2))
+    try await CompatTask.sleep(for: .seconds(2.2))
     try await markSustainedSyncEnd()
   }
 
@@ -361,7 +361,7 @@ final class SettingsCompareTests: SessionLabUITestCase {
     tap(button("Settings"))
     XCTAssertTrue(settingsBar.waitForExistence(timeout: 5))
     XCTAssertTrue(card.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     capture("audit-connection-card-dark")
 
     // Mark 1: tap ConnectionCard -> ServerPage ("My Mac" title + aligned "Add Server").
@@ -369,31 +369,31 @@ final class SettingsCompareTests: SessionLabUITestCase {
     point(CGPoint(x: card.frame.midX, y: card.frame.midY)).tap()
     let addServer = app.buttons["settings-add-server"]
     XCTAssertTrue(addServer.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(2.0))
+    try await CompatTask.sleep(for: .seconds(2.0))
     capture("audit-server-page-dark")
 
     point(CGPoint(x: addServer.frame.minX + 60, y: addServer.frame.midY)).tap()
     let scanItem = app.buttons["Scan Pairing Code"]
     XCTAssertTrue(scanItem.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     let scanFrame = scanItem.frame
     // Mark 2: tap Scan Pairing Code -> Scanner fallback ("No Camera Available").
     try await markSyncPoint()
     point(CGPoint(x: scanFrame.midX, y: scanFrame.midY)).tap()
     let scannerBar = app.navigationBars["Scan Pairing Code"]
     XCTAssertTrue(scannerBar.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(2.0))
+    try await CompatTask.sleep(for: .seconds(2.0))
     capture("audit-scanner-fallback-dark")
 
     let cancelBtn = scannerBar.buttons["Cancel"]
     point(CGPoint(x: cancelBtn.frame.midX, y: cancelBtn.frame.midY)).tap()
     XCTAssertTrue(addServer.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
 
     point(CGPoint(x: addServer.frame.minX + 60, y: addServer.frame.midY)).tap()
     let enterAddress = app.buttons["Enter Address"]
     XCTAssertTrue(enterAddress.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     let enterFrame = enterAddress.frame
     // Mark 3: tap Enter Address -> manual form ("My Mac" Name prompt).
     try await markSyncPoint()
@@ -402,13 +402,13 @@ final class SettingsCompareTests: SessionLabUITestCase {
     XCTAssertTrue(addrField.waitForExistence(timeout: 5))
     point(CGPoint(x: addrField.frame.midX, y: addrField.frame.midY)).tap()
     addrField.typeText("http://127.0.0.1:1")
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     capture("audit-manual-form-dark")
 
     // Scroll up above the keyboard so Connect is directly tappable while focused.
     point(CGPoint(x: app.frame.midX, y: 440))
       .press(forDuration: 0.05, thenDragTo: point(CGPoint(x: app.frame.midX, y: 220)))
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
 
     let connectBtn = app.buttons["Connect"]
     XCTAssertTrue(connectBtn.waitForExistence(timeout: 5))
@@ -417,20 +417,20 @@ final class SettingsCompareTests: SessionLabUITestCase {
     try await markSyncPoint()
     point(CGPoint(x: connectFrame.midX, y: connectFrame.midY)).tap()
     XCTAssertTrue(text(containing: "Phase:").waitForExistence(timeout: 8))
-    try await Task.sleep(for: .seconds(2.0))
+    try await CompatTask.sleep(for: .seconds(2.0))
     capture("audit-connect-keyboard-dismissed-dark")
 
     if let invalidURL = URL(string: "opencode://pair?invalid=1") {
       app.open(invalidURL)
       let alert = app.alerts.firstMatch
       XCTAssertTrue(alert.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .seconds(2.2))
+      try await CompatTask.sleep(for: .seconds(2.2))
       capture("audit-pair-alert-dark")
       let okFrame = alert.buttons["OK"].frame
       // Mark 5: dismiss pairing alert (shown for 2.2s prior to this tap).
       try await markSyncPoint()
       point(CGPoint(x: okFrame.midX, y: okFrame.midY)).tap()
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
     }
     try await markSyncEnd()
   }

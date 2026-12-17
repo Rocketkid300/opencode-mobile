@@ -72,7 +72,7 @@ struct LiveDictationAudioSessionTests {
     reader.cancel()
     _ = await reader.result
     for _ in 0..<200 where DictationAudioSession.isRecording {
-      try await Task.sleep(for: .milliseconds(10))
+      try await CompatTask.sleep(for: .milliseconds(10))
     }
     #expect(!DictationAudioSession.isRecording, "the mic outlived its cancelled dictation")
   }
@@ -85,7 +85,7 @@ struct LiveDictationAudioSessionTests {
     let second = try await dictation.start(secondPress)
     reader.cancel()
     _ = await reader.result
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     #expect(DictationAudioSession.isRecording, "an earlier stream's cancellation stopped the newer dictation")
     await dictation.stop(secondPress)
     #expect(!DictationAudioSession.isRecording)
@@ -107,7 +107,7 @@ struct LiveDictationAudioSessionTests {
     }
     await stopping.value
     let heard = DictationLatency.marks["first_audio"]
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     #expect(DictationAudioSession.isRecording)
     #expect(!ended.value, "the older stop ended the newer recording")
     #expect(heard != nil || DictationLatency.marks["first_audio"] != nil, "the newer recording hears audio")
@@ -120,7 +120,7 @@ struct LiveDictationAudioSessionTests {
   @Test func cancellingReleasesTheMicAtOnce() async throws {
     let press = dictation.begin(DictationInput())
     _ = try await dictation.start(press)
-    let clock = ContinuousClock()
+    let clock = CompatContinuousClock()
     let elapsed = await clock.measure { await dictation.cancel(press) }
     #expect(!DictationAudioSession.isRecording)
     #expect(elapsed < .milliseconds(500), "cancel took \(elapsed)")
@@ -135,7 +135,7 @@ struct LiveDictationAudioSessionTests {
       let press = dictation.begin(DictationInput())
       let transcripts = try await dictation.start(press)
       for _ in 0..<300 where DictationLatency.marks["first_audio"] == nil {
-        try await Task.sleep(for: .milliseconds(5))
+        try await CompatTask.sleep(for: .milliseconds(5))
       }
       let marks = DictationLatency.marks
       print("dictation latency \(attempt): \(marks.sorted { $0.value < $1.value }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))")

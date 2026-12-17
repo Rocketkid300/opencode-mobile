@@ -28,7 +28,7 @@ final class SystemIntegrationTests: SessionLabUITestCase {
     XCTAssertFalse(header.exists, "The launch opens a draft")
     // Home publishes quick actions and Spotlight items half a second after
     // the list loads.
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
   }
 
   private func assertShowsTheSession(titled title: String? = nil, file: StaticString = #filePath, line: UInt = #line) async throws {
@@ -76,7 +76,7 @@ final class SystemIntegrationTests: SessionLabUITestCase {
     XCTAssertTrue(icon.waitForExistence(timeout: 10))
     for _ in 0..<6 where !icon.isHittable {
       springboard.swipeLeft()
-      try await Task.sleep(for: .seconds(0.6))
+      try await CompatTask.sleep(for: .seconds(0.6))
     }
     XCTAssertTrue(icon.isHittable, "The OpenCode icon is on a Home Screen page")
     icon.press(forDuration: 1.2)
@@ -120,7 +120,7 @@ final class SystemIntegrationTests: SessionLabUITestCase {
     let width = springboard.frame.width
     screen.withOffset(CGVector(dx: width - 20, dy: 2))
       .press(forDuration: 0.05, thenDragTo: screen.withOffset(CGVector(dx: width - 20, dy: 500)))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     captureScreen("control-center")
 
     let edit = springboard.buttons.matching(NSPredicate(format: "label IN %@ OR identifier IN %@", ["Edit", "Add", "Edit Control Center", "Add Controls"], ["Edit", "Add"])).firstMatch
@@ -129,13 +129,13 @@ final class SystemIntegrationTests: SessionLabUITestCase {
     } else {
       springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).press(forDuration: 1.5)
     }
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     captureScreen("control-center-editing")
 
     let add = springboard.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Add a Control'")).firstMatch
     guard add.waitForExistence(timeout: 5) else { throw XCTSkip("Couldn’t find Add a Control on this simulator") }
     add.tap()
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     captureScreen("control-gallery")
 
     let search = springboard.descendants(matching: .any)
@@ -143,13 +143,13 @@ final class SystemIntegrationTests: SessionLabUITestCase {
     if search.waitForExistence(timeout: 5) {
       search.tap()
       search.typeText("OpenCode")
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       captureScreen("control-gallery-search")
     }
     let control = springboard.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Open Session'")).firstMatch
     guard control.waitForExistence(timeout: 8) else { throw XCTSkip("Couldn’t find the Open Session control") }
     control.tap()
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     captureScreen("open-session-configuration")
 
     let session = springboard.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", sessionTitle)).firstMatch
@@ -157,7 +157,7 @@ final class SystemIntegrationTests: SessionLabUITestCase {
       // The configuration may show the parameter first; open its picker.
       let parameter = springboard.buttons["Last Viewed Session"]
       if parameter.waitForExistence(timeout: 5) { parameter.tap() }
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
       captureScreen("open-session-picker")
     }
     XCTAssertTrue(session.waitForExistence(timeout: 8), "The configuration lists the server's sessions")
@@ -165,13 +165,13 @@ final class SystemIntegrationTests: SessionLabUITestCase {
     // Last Viewed Session's subtitle names the same session; its own row comes last.
     let titles = springboard.staticTexts.matching(NSPredicate(format: "label == %@", sessionTitle))
     titles.element(boundBy: titles.count - 1).tap()
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     captureScreen("open-session-configured")
     XCTAssertTrue(springboard.buttons[sessionTitle].waitForExistence(timeout: 5), "The configuration shows the chosen session")
 
     // Done: the control lands in Control Center, named for its session.
     springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     captureScreen("open-session-in-control-center")
   }
 
@@ -189,13 +189,13 @@ final class SystemIntegrationTests: SessionLabUITestCase {
     let notFound = springboard.descendants(matching: .any)
       .matching(NSPredicate(format: "label CONTAINS[c] %@", "find shortcut")).firstMatch
     // The banner leaves after a few seconds: watch for it while the app opens.
-    let deadline = ContinuousClock.now + .seconds(10)
-    while ContinuousClock.now < deadline, !header.exists, !notFound.exists {
-      try await Task.sleep(for: .milliseconds(250))
+    let deadline = CompatContinuousClock.now + .seconds(10)
+    while CompatContinuousClock.now < deadline, !header.exists, !notFound.exists {
+      try await CompatTask.sleep(for: .milliseconds(250))
     }
     if notFound.exists {
       captureScreen("spotlight-intent-not-registered")
-      try await Task.sleep(for: .seconds(3))
+      try await CompatTask.sleep(for: .seconds(3))
       try await tapSpotlightResult(searching: token, title: title)
     }
     try await assertShowsTheSession(titled: title)

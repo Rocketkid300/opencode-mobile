@@ -72,7 +72,7 @@ struct PromotionMorphTests {
   }
 
   private func wait(_ milliseconds: Int) async {
-    try? await Task.sleep(for: .milliseconds(milliseconds))
+    try? await CompatTask.sleep(for: .milliseconds(milliseconds))
   }
 
   /// A cell drawn at rest: no morph pieces, no offset or fade on its content,

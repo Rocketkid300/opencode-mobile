@@ -166,7 +166,7 @@ struct MultipleWindowsTests {
     }
     async let first = reads.run("server", read)
     async let second = reads.run("server", read)
-    try? await Task.sleep(for: .milliseconds(50))
+    try? await CompatTask.sleep(for: .milliseconds(50))
     gate.continuation.yield()
     #expect(try await first == 7)
     #expect(try await second == 7)
@@ -396,11 +396,11 @@ struct AppWideWorkTests {
 
   /// Posts an intent once the app-wide work has moved, and waits until a store handles it.
   func intent() async throws {
-    try await Task.sleep(for: .milliseconds(100))
+    try await CompatTask.sleep(for: .milliseconds(100))
     let before = handled.value.count
     inbox.post(SystemAction(serverKey: nil, destination: .lastViewed))
     for _ in 0..<100 where handled.value.count == before {
-      try await Task.sleep(for: .milliseconds(10))
+      try await CompatTask.sleep(for: .milliseconds(10))
     }
   }
 

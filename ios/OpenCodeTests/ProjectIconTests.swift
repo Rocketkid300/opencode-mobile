@@ -481,7 +481,7 @@ struct ProjectIconTests {
         capturedAuth.setValue(urlRequest.value(forHTTPHeaderField: "Authorization"))
         capturedHeader.setValue(urlRequest.value(forHTTPHeaderField: "CF-Access-Client-Id"))
         #expect(isServerRoute)
-        try await Task.sleep(for: .milliseconds(20))
+        try await CompatTask.sleep(for: .milliseconds(20))
         let response = HTTPURLResponse(
           url: urlRequest.url!,
           statusCode: 200,

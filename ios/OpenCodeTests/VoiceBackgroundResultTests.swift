@@ -519,16 +519,16 @@ struct VoiceWaitYieldTests {
       await harness.coordinator.nextUserWords()
       heard.setValue(true)
     }
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     socket.server.yield(.inputTranscriptDelta(delta: "[gasp", startMilliseconds: 1_000, endMilliseconds: 1_100))
-    try await Task.sleep(for: .milliseconds(100))
+    try await CompatTask.sleep(for: .milliseconds(100))
     #expect(!heard.value, "A tag isn't the user talking")
     socket.server.yield(.inputTranscriptDelta(delta: "Hello?", startMilliseconds: 1_200, endMilliseconds: 1_500))
     await wait.value
     #expect(heard.value)
 
     let cancelled = Task { await harness.coordinator.nextUserWords() }
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     cancelled.cancel()
     await cancelled.value
     #expect(await harness.coordinator.userWordWaiters.isEmpty)

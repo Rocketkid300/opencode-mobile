@@ -49,7 +49,7 @@ final class DrawerTypographyTests: SessionLabUITestCase {
     try await waitUntil(timeout: 8) { ["3 sessions", "4 sessions"].contains(catchUp.value as? String) }
     try await waitUntil(timeout: 8) { self.row(titled: "Background check 4").exists }
     try await waitUntilStill([catchUp, row(titled: "Background check 4")])
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
   }
 
   private func row(titled title: String) -> XCUIElement {

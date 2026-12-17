@@ -151,9 +151,9 @@ struct DrawerKeyboardHoldTests {
     #expect(keys.transform.tx == 440, "The keys leave past the screen's edge, never into the incoming card")
     #expect(DrawerKeyboardHold.excludesKeyboard, "The incoming card lays out without the keyboard")
     #expect((harness.contentHost as? UIHostingController<FieldProbe>)?.safeAreaRegions == .container)
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(!harness.field.isFirstResponder)
-    try await Task.sleep(for: .seconds(1.7))
+    try await CompatTask.sleep(for: .seconds(1.7))
     #expect(keys.transform == .identity, "The keyboard's window returns to its place")
     #expect(!DrawerKeyboardHold.excludesKeyboard)
     #expect((harness.contentHost as? UIHostingController<FieldProbe>)?.safeAreaRegions == .all)
@@ -192,7 +192,7 @@ struct DrawerKeyboardHoldTests {
     defer { search.removeFromSuperview() }
     #expect(search.becomeFirstResponder())
     // Decided just after, once the field taking the keys is known.
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(keys.transform == .identity)
     search.resignFirstResponder()
   }
@@ -245,7 +245,7 @@ struct DrawerKeyboardHoldTests {
     harness.controller.contentSessionID = "ses_b"
     #expect(!harness.keysAway, "The composer's next focus shows the keys")
     // The focus goes just after, outside the SwiftUI update that chose it.
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(!harness.field.isFirstResponder, "Another session opens with the keyboard down")
     #expect(harness.contentHost?.view.isUserInteractionEnabled == false, "The card under the open drawer takes no touches")
 

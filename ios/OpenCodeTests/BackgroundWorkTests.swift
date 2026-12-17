@@ -345,8 +345,8 @@ struct BackgroundWorkTests {
     #expect(store.state.autoBackgroundClaims == [steer?.id ?? "": "msg_a-tool-call_1"])
     gate.continuation.finish()
     // The first send's admission and the steer's move race to the store.
-    for _ in 0..<200 where calls.value.count < 3 { try? await Task.sleep(for: .milliseconds(10)) }
-    try? await Task.sleep(for: .milliseconds(50))
+    for _ in 0..<200 where calls.value.count < 3 { try? await CompatTask.sleep(for: .milliseconds(10)) }
+    try? await CompatTask.sleep(for: .milliseconds(50))
     await store.skipReceivedActions(strict: false)
     #expect(calls.value == ["prompt:queue:First", "background:ses_bg", "prompt:steer:Second"])
     #expect(store.state.autoBackgroundClaims.isEmpty)

@@ -68,14 +68,14 @@ final class ModelPickAppliesLabTests: SessionLabUITestCase {
     tap(chip)
     let list = app.descendants(matching: .any)["model-list"]
     try await waitUntil(timeout: 5) { list.exists }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     let row = app.buttons["model-row-\(rowID)"]
     let target = row.exists ? row : app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", name)).firstMatch
     if !target.isHittable { app.swipeUp() }
     XCTAssertTrue(target.waitForExistence(timeout: 5), "row \(rowID)")
     tap(target)
     try await waitUntil(timeout: 5) { !list.exists }
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     let posts = (try await labState()["promptPosts"] as? [[String: Any]] ?? []).compactMap { $0["text"] as? String }
     note("picked \(rowID); chip now \(chipValue()); field “\((message.value as? String) ?? "")”; lab posts \(posts)")
   }
@@ -91,7 +91,7 @@ final class ModelPickAppliesLabTests: SessionLabUITestCase {
       send.press(forDuration: 0.8)
       if !button("Queue").waitForExistence(timeout: 2) { send.press(forDuration: 1.0) }
       XCTAssertTrue(button("Queue").waitForExistence(timeout: 3))
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       tap(button("Queue"))
     } else {
       // A pick in the model list once left Send's accessibility frame over
@@ -105,11 +105,11 @@ final class ModelPickAppliesLabTests: SessionLabUITestCase {
   private func type(_ text: String) async throws {
     try await expand()
     if !app.keyboards.firstMatch.exists { tap(message) }
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     message.typeText(text)
     if (message.value as? String)?.contains(text) != true {
       tap(message)
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       message.typeText(text)
     }
     note("typed “\(text)”: field \((message.value as? String) ?? "?")")
@@ -133,7 +133,7 @@ final class ModelPickAppliesLabTests: SessionLabUITestCase {
     try await openDrawer()
     tap(drawerRow("ses_lab_other_upload"))
     try await waitUntil(timeout: 10) { self.title.label.hasPrefix("Upload tests") }
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     try await between()
     try await openDrawer()
     tap(drawerRow(root))
@@ -142,7 +142,7 @@ final class ModelPickAppliesLabTests: SessionLabUITestCase {
 
   private func waitForIdle() async throws {
     try await waitForLab("idle", timeout: 40) { $0["running"] as? Bool == false && $0["promptRunning"] as? Bool != true }
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
   }
 
   func testComposerModelMatchesTheModelEachPromptRunsOn() async throws {
@@ -191,7 +191,7 @@ final class ModelPickAppliesLabTests: SessionLabUITestCase {
     note("4: chip on return \(chipValue())")
     shown = try await send("p4 outside switch while away")
     try await check("p4 outside switch while away", shown: shown, runsOn: "opencode/basalt-pro")
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     note("4: chip 2 s later \(chipValue())")
     try await waitForIdle()
 
@@ -199,7 +199,7 @@ final class ModelPickAppliesLabTests: SessionLabUITestCase {
     _ = try await fixture(path: "/lab/reply-delay", body: ["ms": 6000])
     shown = try await send("p5a start a run")
     try await check("p5a start a run", shown: shown, runsOn: "opencode/basalt-pro")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     if app.keyboards.firstMatch.exists { transcriptList.swipeDown(velocity: .slow) }
     try await pick("halcyon/lumen-r1", named: "Lumen R1")
     shown = try await send("p5b steer after pick")
@@ -211,18 +211,18 @@ final class ModelPickAppliesLabTests: SessionLabUITestCase {
     _ = try await fixture(path: "/lab/reply-delay", body: ["ms": 30000])
     shown = try await send("p6a start a run")
     try await check("p6a start a run", shown: shown, runsOn: "halcyon/lumen-r1")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await type("p6b queued after pick")
     try await pick("opencode/ember-3", named: "Ember 3")
     let kept = (message.value as? String)?.contains("p6b") == true
     shown = try await send("p6b queued after pick", queue: true, typed: kept)
-    try await Task.sleep(for: .seconds(1))
-    try await leaveAndReturn { try await Task.sleep(for: .seconds(7)) }
+    try await CompatTask.sleep(for: .seconds(1))
+    try await leaveAndReturn { try await CompatTask.sleep(for: .seconds(7)) }
     // By design (docs/composer.md, Applying picks), a queued send never switches the
     // run it waits behind; its turn starts on the session's model, and its pick
     // applies once the phone sees the message start (here, on return).
     try await check("p6b queued after pick", shown: shown, runsOn: "halcyon/lumen-r1", delivered: true)
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     let state = try await labState()
     note("6: chip on return \(chipValue()); lab now \(modelID(state["sessionModel"]))")
     let switches = (state["modelSwitches"] as? [[String: Any]] ?? []).map { modelID($0["model"]) }

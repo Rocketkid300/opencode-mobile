@@ -39,7 +39,7 @@ final class GlassAuditLabTests: SessionLabUITestCase {
     try await markSyncPoint()
     mic.press(forDuration: 0.8)
     // This uses the scripted dictation client; no microphone or speaker.
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     let field = answerField(named: "Message")
     tap(field)

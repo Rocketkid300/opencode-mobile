@@ -51,7 +51,7 @@ final class ComposerBottomSpacingStillsTests: SessionLabUITestCase {
       try await waitUntil(timeout: 8) { capsule.label.contains("2 shells") }
       let composer = app.descendants(matching: .any)["session-composer"]
       try await waitUntilStill([capsule, composer])
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       save("\(option.name)-rest")
       rows.append(row(option.name, "rest", composer: composer.frame, capsule: capsule.frame, keyboardTop: nil, corner: corner))
 
@@ -61,7 +61,7 @@ final class ComposerBottomSpacingStillsTests: SessionLabUITestCase {
         let keyboard = app.keyboards.firstMatch
         if keyboard.waitForExistence(timeout: 5) {
           try await waitUntilStill([composer, keyboard])
-          try await Task.sleep(for: .seconds(1))
+          try await CompatTask.sleep(for: .seconds(1))
           save("\(option.name)-keyboard")
           rows.append(row(option.name, "keyboard", composer: composer.frame, capsule: capsule.frame, keyboardTop: keyboard.frame.minY, corner: corner))
         }

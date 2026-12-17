@@ -14,19 +14,19 @@ nonisolated final class ScriptedClock: CompatClock, @unchecked Sendable {
     static func < (lhs: Self, rhs: Self) -> Bool { lhs.offset < rhs.offset }
   }
 
-  private struct Waiter {
+  struct Waiter {
     let id: UUID
     let deadline: CompatDuration
     let continuation: CheckedContinuation<Void, any Error>
   }
 
-  private struct State {
+  struct State {
     var now: CompatDuration = .zero
     var sleeps: [CompatDuration] = []
     var waiters: [Waiter] = []
   }
 
-  private let state = Mutex<State>(State())
+  let state = Mutex<State>(State())
   /// Sleeps longer than this never end on their own (only by cancellation),
   /// so a race against them goes to the other side.
   private let holdsSleepsLongerThan: CompatDuration?
@@ -79,7 +79,7 @@ nonisolated final class ScriptedClock: CompatClock, @unchecked Sendable {
       return
     }
     if let limit = holdsSleepsLongerThan, deadline.offset - state.withLock({ $0.now }) > limit {
-      while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) }
+      while !Task.isCancelled { try? await CompatTask.sleep(for: .seconds(3600)) }
       throw CancellationError()
     }
     state.withLock { state in
@@ -612,7 +612,7 @@ enum RetryScopeProbe: Equatable {
   }
 
   private static func never() async {
-    while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) }
+    while !Task.isCancelled { try? await CompatTask.sleep(for: .seconds(3600)) }
   }
 }
 
@@ -885,7 +885,7 @@ enum RetryScopeProbe: Equatable {
     let answering = Task {
       while !Task.isCancelled {
         ServerContact.shared.heard(from: key)
-        try? await Task.sleep(for: .milliseconds(20))
+        try? await CompatTask.sleep(for: .milliseconds(20))
       }
     }
     defer { answering.cancel() }

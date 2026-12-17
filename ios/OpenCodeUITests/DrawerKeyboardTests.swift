@@ -31,7 +31,7 @@ final class DrawerKeyboardTests: GauntletUITestCase {
     XCTAssertTrue(message.waitForExistence(timeout: 10))
     tap(message)
     XCTAssertTrue(keyboard.waitForExistence(timeout: 5), "The composer takes the keyboard")
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
   }
 
   /// The real keys slide with the card (OC-244): mid-drag they're shifted
@@ -41,7 +41,7 @@ final class DrawerKeyboardTests: GauntletUITestCase {
     try await connect(mode: "scenario", waitFor: "Investigate slow startup")
     tap(drawerRow(id(1)))
     XCTAssertTrue(button("Open sessions").waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     try await focusComposer()
     let keys = keyboard.frame
     let before = try XCTUnwrap(XCUIScreen.main.screenshot().image.cgImage)
@@ -59,7 +59,7 @@ final class DrawerKeyboardTests: GauntletUITestCase {
 
     // Released past halfway it rests open, and the keys rest beside it.
     try await waitUntil(timeout: 5) { self.drawerRow(self.id(2)).isHittable }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     XCTAssertTrue(keyboard.exists, "The keys stay up beside the open drawer")
     let card = app.buttons["Close session list"].frame.minX
     let open = try XCTUnwrap(XCUIScreen.main.screenshot().image.cgImage)
@@ -80,7 +80,7 @@ final class DrawerKeyboardTests: GauntletUITestCase {
     }
     expectOneEdge(closing, "Closing")
     XCTAssertTrue(keyboard.waitForExistence(timeout: 3))
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
 
     let back = try keysShift(from: before, to: XCTUnwrap(XCUIScreen.main.screenshot().image.cgImage), keys: keys)
     XCTAssertEqual(back.shift, 0, accuracy: 2, "Closed, the keys are back in place")
@@ -94,18 +94,18 @@ final class DrawerKeyboardTests: GauntletUITestCase {
     try await waitUntil(timeout: 5) { self.drawerRow(self.id(2)).isHittable }
     app.buttons["Close session list"].tap()
     XCTAssertTrue(keyboard.waitForExistence(timeout: 3))
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
 
     // The keys beside the open drawer leave its controls to it. (Accessibility
     // still reports the keyboard where it was, so tap where New Session is.)
     button("Open sessions").tap()
     try await waitUntil(timeout: 5) { self.drawerRow(self.id(2)).isHittable }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     let newSession = app.buttons["New Session"]
     XCTAssertTrue(newSession.exists)
     newSession.tapDrawn()
     try await waitUntil(timeout: 5) { !self.app.buttons["Close session list"].exists }
-    try await Task.sleep(for: .milliseconds(1_000))
+    try await CompatTask.sleep(for: .milliseconds(1_000))
     XCTAssertFalse(keyboard.exists, "A new session opens with the keyboard down")
   }
 
@@ -194,13 +194,13 @@ final class DrawerKeyboardTests: GauntletUITestCase {
     components.path = "/lab/screenshot"
     components.queryItems = [URLQueryItem(name: "name", value: name)]
     let url = try XCTUnwrap(components.url)
-    let deadline = ContinuousClock.now + .seconds(10)
-    while ContinuousClock.now < deadline {
+    let deadline = CompatContinuousClock.now + .seconds(10)
+    while CompatContinuousClock.now < deadline {
       let object = try JSONSerialization.jsonObject(with: try await URLSession.shared.data(from: url).0) as? [String: Any]
       if object?["ready"] as? Bool == true {
         return (object?["png"] as? String).flatMap { Data(base64Encoded: $0) }.flatMap { UIImage(data: $0)?.cgImage }
       }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     return nil
   }
@@ -266,7 +266,7 @@ final class DrawerKeyboardTests: GauntletUITestCase {
 
   /// A host-side screenshot `delay` into `gesture` (XCUITest blocks until
   /// the finger lifts).
-  private func screenshot(after delay: Duration, during gesture: () -> Void) async throws -> CGImage {
+  private func screenshot(after delay: CompatDuration, during gesture: () -> Void) async throws -> CGImage {
     let udid = try XCTUnwrap(ProcessInfo.processInfo.environment["SIMULATOR_UDID"], "Mid-gesture captures need the simulator")
     let name = "keys-\(UUID().uuidString)"
     _ = try await fixture(path: "/lab/screenshot", body: ["udid": udid, "name": name, "delayMs": Int(delay / .milliseconds(1))])
@@ -275,14 +275,14 @@ final class DrawerKeyboardTests: GauntletUITestCase {
     components.path = "/lab/screenshot"
     components.queryItems = [URLQueryItem(name: "name", value: name)]
     let url = try XCTUnwrap(components.url)
-    let deadline = ContinuousClock.now + .seconds(10)
-    while ContinuousClock.now < deadline {
+    let deadline = CompatContinuousClock.now + .seconds(10)
+    while CompatContinuousClock.now < deadline {
       let object = try JSONSerialization.jsonObject(with: try await URLSession.shared.data(from: url).0) as? [String: Any]
       if object?["ready"] as? Bool == true {
         let png = try XCTUnwrap((object?["png"] as? String).flatMap { Data(base64Encoded: $0) }, "\(object?["error"] ?? "No screenshot")")
         return try XCTUnwrap(UIImage(data: png)?.cgImage)
       }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     throw XCTSkip("The fixture never took the screenshot")
   }
@@ -294,7 +294,7 @@ final class DrawerKeyboardTests: GauntletUITestCase {
     try await connect(mode: "scenario", waitFor: "Investigate slow startup")
     tap(drawerRow(id(1)))
     XCTAssertTrue(button("Open sessions").waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
 
     for flick in [false, true] {
       let what = flick ? "Flicked open" : "Dragged open"
@@ -303,7 +303,7 @@ final class DrawerKeyboardTests: GauntletUITestCase {
       let start = point(0.06, 0.4), end = point(flick ? 0.5 : 0.85, 0.42)
       start.press(forDuration: 0.05, thenDragTo: end, withVelocity: flick ? .fast : 220, thenHoldForDuration: 0)
       try await waitUntil(timeout: 5) { self.drawerRow(self.id(2)).isHittable }
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
 
       try await markSyncPoint()
       // Accessibility still reports the keys where the system put them, over
@@ -312,7 +312,7 @@ final class DrawerKeyboardTests: GauntletUITestCase {
       XCTAssertTrue(settings.exists)
       settings.tapDrawn()
       XCTAssertTrue(app.buttons["Back"].waitForExistence(timeout: 5), "Settings opens")
-      try await Task.sleep(for: .milliseconds(1_200))
+      try await CompatTask.sleep(for: .milliseconds(1_200))
       capture("settings-keyboard-\(flick ? "flick" : "drag")")
       if !LabCompare.isRecording {
         XCTAssertEqual(app.keyboards.count, 0, "\(what), Settings shows no keyboard")
@@ -321,12 +321,12 @@ final class DrawerKeyboardTests: GauntletUITestCase {
       try await markSyncPoint()
       tap(app.buttons["Back"])
       try await waitUntil(timeout: 5) { self.drawerRow(self.id(2)).isHittable }
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       if !LabCompare.isRecording {
         XCTAssertEqual(app.keyboards.count, 0, "\(what), back on the drawer the keyboard stays down")
       }
       tap(app.buttons["Close session list"])
-      try await Task.sleep(for: .milliseconds(1_000))
+      try await CompatTask.sleep(for: .milliseconds(1_000))
       if !LabCompare.isRecording {
         XCTAssertEqual(app.keyboards.count, 0, "\(what), after Settings the keyboard waits for the composer")
       }
@@ -349,25 +349,25 @@ final class DrawerKeyboardTests: GauntletUITestCase {
     try await connect(mode: "scenario", waitFor: "Investigate slow startup")
     tap(drawerRow(id(1)))
     XCTAssertTrue(button("Open sessions").waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
 
     // Back to the same session: the keyboard comes back, as it always has.
     try await focusComposer()
     let keys = keyboard.frame
     let before = try XCTUnwrap(XCUIScreen.main.screenshot().image.cgImage)
     try await swipeDrawerOpen()
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     XCTAssertTrue(keyboard.exists, "The keys stay up beside the open drawer")
     tap(app.buttons["Close session list"])
     XCTAssertTrue(keyboard.waitForExistence(timeout: 3), "Closing onto the same session gives it back")
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
 
     // To another session: it stays down until the composer is tapped.
     try await swipeDrawerOpen()
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     tap(drawerRow(id(2)))
     try await waitUntil(timeout: 5) { self.title.label.contains(Self.gauntletTitles[1]) }
-    try await Task.sleep(for: .milliseconds(1_500))
+    try await CompatTask.sleep(for: .milliseconds(1_500))
     XCTAssertFalse(keyboard.exists, "Another session opens with the keyboard down")
     capture("switch-keyboard-down\(reducesMotion ? "-reduced-motion" : "")")
     try await focusComposer()

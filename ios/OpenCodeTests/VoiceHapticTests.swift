@@ -382,12 +382,12 @@ struct VoiceCallStartupTests {
     sounds.recordHaptic(.callStarted)
     sounds.startCallClock(id: first) { _ in }
     _ = sounds.endCallClock(id: first, playEndCue: false)
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
 
     // The second call is hung up during preflight.
     sounds.recordHaptic(.callStarted)
     #expect(sounds.stageElapsed(for: .ending) == nil, "The last call's ending no longer shows")
-    try await Task.sleep(for: .milliseconds(60))
+    try await CompatTask.sleep(for: .milliseconds(60))
     sounds.recordHaptic(.ended)
     let ending = try #require(sounds.stageElapsed(for: .ending))
     #expect(ending < 0.05, "The sweep runs from this hang-up, not the last call's: \(ending)")
@@ -403,7 +403,7 @@ struct VoiceCallStartupTests {
     let haptics = LiveHaptics(isActive: { false }, sounds: sounds, voiceEngine: VoiceHangUpEngineTests.Engine())
     haptics.voice(.callStarted)
     #expect(sounds.stageElapsed(for: .connecting) != nil)
-    try await Task.sleep(for: .milliseconds(200))
+    try await CompatTask.sleep(for: .milliseconds(200))
 
     // Preflight failed.
     sounds.cancelPendingStart()
@@ -439,7 +439,7 @@ struct VoiceCallStartupTests {
     sounds.recordHaptic(.callStarted)
     await #expect(throws: CancellationError.self) {
       try await sounds.pendingStart { () async throws -> Void in
-        try await Task.sleep(for: .milliseconds(10))
+        try await CompatTask.sleep(for: .milliseconds(10))
         // A newer call was tapped while this start was still in flight.
         sounds.recordHaptic(.callStarted)
         throw CancellationError()

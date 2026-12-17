@@ -41,7 +41,7 @@ struct AgentImageProbeTests {
     let prober = prober, gate = gate
     previews = AgentImagePreviews(
       sizes: sizes,
-      loader: { _, _, _ in try await Task.sleep(for: .seconds(60)); throw CancellationError() },
+      loader: { _, _, _ in try await CompatTask.sleep(for: .seconds(60)); throw CancellationError() },
       decoder: { UIImage(data: $0) },
       sleep: { _ in await gate.wait() },
       prober: { try await prober.probe($0, $1) }
@@ -131,7 +131,7 @@ struct AgentImageProbeTests {
       sizes: sizes,
       loader: loader,
       sleep: { _ in
-        if let gate { await gate.wait() } else { try await Task.sleep(for: .seconds(60)) }
+        if let gate { await gate.wait() } else { try await CompatTask.sleep(for: .seconds(60)) }
       },
       prober: { try await prober.probe($0, $1) }
     )

@@ -232,7 +232,7 @@ final class TapTargetAuditTests: SessionLabUITestCase {
   }
 
   private func settle() async throws {
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
   }
 
   private var composerField: XCUIElement { app.descendants(matching: .any)["session-composer"].textViews.firstMatch }

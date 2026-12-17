@@ -911,7 +911,7 @@ struct SendOutboxTests {
     let store = store(state, posts: posts, post: { _, _ throws(OpenCodeClientError) in throw offline }, dependencies: {
       $0.continuousClock = clock
       $0.networkPath.isOffline = { true }
-      $0.networkPath.available = { while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) } }
+      $0.networkPath.available = { while !Task.isCancelled { try? await CompatTask.sleep(for: .seconds(3600)) } }
       $0.openCodeClient.message = { _, _, _ throws(OpenCodeClientError) in
         probes.withValue { $0 += 1 }
         throw OpenCodeClientError(message: "Missing", statusCode: 404)
@@ -969,7 +969,7 @@ struct SendOutboxTests {
     let store = store(running(draft: "Use the staging bucket"), posts: posts, post: { _, _ throws(OpenCodeClientError) in throw offline }, dependencies: {
       $0.continuousClock = clock
       $0.networkPath.isOffline = { true }
-      $0.networkPath.available = { while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) } }
+      $0.networkPath.available = { while !Task.isCancelled { try? await CompatTask.sleep(for: .seconds(3600)) } }
     })
 
     await store.send(.sendTapped)
@@ -991,7 +991,7 @@ struct SendOutboxTests {
     let store = store(running(draft: "Use the staging bucket"), posts: posts, post: { _, _ throws(OpenCodeClientError) in throw offline }, dependencies: {
       $0.continuousClock = clock
       $0.networkPath.isOffline = { true }
-      $0.networkPath.available = { while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) } }
+      $0.networkPath.available = { while !Task.isCancelled { try? await CompatTask.sleep(for: .seconds(3600)) } }
       $0.openCodeClient.interrupt = { _, _ in true }
     })
 
@@ -1111,7 +1111,7 @@ struct SendOutboxTests {
     let store = store(state, posts: posts, post: { _, _ throws(OpenCodeClientError) in throw offline }, dependencies: {
       $0.continuousClock = clock
       $0.networkPath.isOffline = { true }
-      $0.networkPath.available = { while !Task.isCancelled { try? await Task.sleep(for: .seconds(3600)) } }
+      $0.networkPath.available = { while !Task.isCancelled { try? await CompatTask.sleep(for: .seconds(3600)) } }
       $0.networkPath.appPhases = { phases }
     })
 
@@ -1152,7 +1152,7 @@ struct SendOutboxTests {
     let store = store(state, posts: posts, post: { _, attempt throws(OpenCodeClientError) in
       guard attempt <= 2 else { return }
       answer.yield()
-      try? await Task.sleep(for: .milliseconds(100))
+      try? await CompatTask.sleep(for: .milliseconds(100))
       throw OpenCodeClientError.unreachable(.interrupted)
     }, dependencies: {
       $0.continuousClock = clock
@@ -1161,7 +1161,7 @@ struct SendOutboxTests {
 
     await store.send(.sendTapped)
     await waitForRetry(posts, attempts: 2, in: store)
-    try? await Task.sleep(for: .milliseconds(200))
+    try? await CompatTask.sleep(for: .milliseconds(200))
     await settle()
     #expect(posts.value.count == 2, "The first reconnect retried at once; the second waits")
     await clock.advance(by: .seconds(2))

@@ -23,11 +23,11 @@ final class VoiceLinkCompareTests: SessionLabUITestCase {
     try await start(mode: "markdown")
     tap(button("Open sessions"))
     XCTAssertTrue(drawerCallButton.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncPoint()
     startCallFromDrawer()
     XCTAssertTrue(callOrb.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(21))
+    try await CompatTask.sleep(for: .seconds(21))
     try await markSyncEnd()
     // Hang up, so the call's Live Activity doesn't outlive this run into the next.
     endVoiceCall()

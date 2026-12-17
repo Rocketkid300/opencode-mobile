@@ -461,7 +461,7 @@ struct OpenCodeClientDecodingTests {
         return .success(nil)
       }
     }
-    try? await Task.sleep(for: .milliseconds(20))
+    try? await CompatTask.sleep(for: .milliseconds(20))
 
     waiter1.cancel()
     let result1 = await waiter1.value
@@ -485,7 +485,7 @@ struct OpenCodeClientDecodingTests {
         soloCallCount.withValue { $0 += 1 }
         soloStarted.continuation.yield()
         await withTaskCancellationHandler {
-          try? await Task.sleep(for: .seconds(60))
+          try? await CompatTask.sleep(for: .seconds(60))
         } onCancel: {
           soloCancelled.continuation.yield()
         }

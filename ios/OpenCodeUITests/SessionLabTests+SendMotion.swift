@@ -39,19 +39,19 @@ extension SessionLabTests {
         tap(attachmentMenuButton)
         let paste = app.buttons["Paste"]
         XCTAssertTrue(paste.waitForExistence(timeout: 5))
-        try await Task.sleep(for: .milliseconds(600))
+        try await CompatTask.sleep(for: .milliseconds(600))
         tap(paste)
         XCTAssertTrue(app.descendants(matching: .any)["pending-attachment-0"].waitForExistence(timeout: 5))
         if !app.keyboards.firstMatch.exists { tap(message) }
       }
       message.typeText(text)
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       if !keyboard {
         let composer = app.descendants(matching: .any)["session-composer"].frame
         let start = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: composer.midX, dy: composer.minY + 24))
         start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 80)), withVelocity: .fast, thenHoldForDuration: 0)
         try await waitUntil(timeout: 3) { !self.app.keyboards.firstMatch.exists }
-        try await Task.sleep(for: .seconds(1.2))
+        try await CompatTask.sleep(for: .seconds(1.2))
       }
       let send = button("Send message")
       try await waitUntil(timeout: 3) { send.isEnabled }
@@ -59,13 +59,13 @@ extension SessionLabTests {
       send.tap()
       // Untouched until the row's trace (1.4 s) and the flight have landed:
       // accessibility queries stall the frames being measured.
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
       if name == runs.last?.0 { try await markSyncEnd() }
       var flight: [[Double]] = []
       for _ in 0..<30 {
         flight = try await labMarks().last { $0.name == "send_flight_trace" }?.values["frames"] as? [[Double]] ?? []
         if !flight.isEmpty { break }
-        try await Task.sleep(for: .milliseconds(100))
+        try await CompatTask.sleep(for: .milliseconds(100))
       }
       let rowTrace = app.descendants(matching: .any)["sent-row-trace"].firstMatch
       let rowJSON = rowTrace.exists ? ((rowTrace.value as? String) ?? "[]") : "[]"

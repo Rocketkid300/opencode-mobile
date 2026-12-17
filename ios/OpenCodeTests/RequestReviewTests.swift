@@ -321,7 +321,7 @@ struct RequestReviewTests {
         if count == 1 {
           firstRefreshStarted.continuation.yield()
           await withTaskCancellationHandler {
-            try? await Task.sleep(for: .seconds(60))
+            try? await CompatTask.sleep(for: .seconds(60))
           } onCancel: {
             firstRefreshCancelled.continuation.yield()
           }

@@ -7,13 +7,13 @@ import Testing
 struct ConnectionErrorReportTests {
   @Test
   func cancelledLookupReturnsImmediately() async {
-    let started = ContinuousClock.now
+    let started = CompatContinuousClock.now
     let task = Task {
       withUnsafeCurrentTask { $0?.cancel() }
       return await ConnectionFailureDetail.resolve("100.64.0.1")
     }
     #expect(await task.value.isEmpty)
-    #expect(ContinuousClock.now - started < .seconds(0.5))
+    #expect(CompatContinuousClock.now - started < .seconds(0.5))
   }
 
   @Test

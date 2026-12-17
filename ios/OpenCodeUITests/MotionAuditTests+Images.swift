@@ -11,7 +11,7 @@ extension MotionAuditTests {
     } scenario: {
       _ = try await self.fixture(path: "/lab/live-tool", body: ["durationMs": 2500, "withImage": true])
       try await self.waitForLabStreamToEnd(timeout: 20)
-      try await Task.sleep(for: .seconds(2.5))
+      try await CompatTask.sleep(for: .seconds(2.5))
     }
   }
 
@@ -28,18 +28,18 @@ extension MotionAuditTests {
     try await audit("images-on", auditsSetup: false) {
       try await self.open("images", $0, landedOn: "The palette notes")
     } scenario: {
-      try await Task.sleep(for: .seconds(11))
+      try await CompatTask.sleep(for: .seconds(11))
       let outside = self.app.buttons["agent-image-outside"]
       if outside.exists, outside.isHittable {
         outside.tapDrawn()
       } else {
         XCTFail("No Tap to load card on screen")
       }
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
       replied = Date()
       _ = try await self.fixture(path: "/lab/files", body: ["latencyMs": 50])
       _ = try await self.fixture(path: "/lab/image-reply", body: [:])
-      try await Task.sleep(for: .seconds(5))
+      try await CompatTask.sleep(for: .seconds(5))
     }
     _ = try await shapeLatency(since: replied, name: "50ms")
   }
@@ -51,7 +51,7 @@ extension MotionAuditTests {
     try await audit("images-opening") {
       try await self.open("images", $0)
     } scenario: {
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       XCTAssertFalse(self.button("Scroll to latest").exists, "Still following after the images entered")
     }
   }
@@ -63,11 +63,11 @@ extension MotionAuditTests {
     try await audit("images-soon", auditsSetup: false) {
       try await self.open("images", $0, landedOn: "The palette notes")
     } scenario: {
-      try await Task.sleep(for: .seconds(2.5))
+      try await CompatTask.sleep(for: .seconds(2.5))
       for latency in [50, 180] {
         _ = try await self.fixture(path: "/lab/files", body: ["latencyMs": latency])
         _ = try await self.fixture(path: "/lab/image-reply", body: [:])
-        try await Task.sleep(for: .seconds(5))
+        try await CompatTask.sleep(for: .seconds(5))
       }
     }
   }
@@ -82,7 +82,7 @@ extension MotionAuditTests {
       started = Date()
       _ = try await self.fixture(path: "/lab/files", body: ["latencyMs": 180])
       _ = try await self.fixture(path: "/lab/image-reply", body: [:])
-      try await Task.sleep(for: .seconds(5))
+      try await CompatTask.sleep(for: .seconds(5))
     }
     let (probes, overdue, summary) = try await shapeLatency(since: started, name: "180ms")
     // Of the three new images, only the one on the 3 s server needs a placeholder.
@@ -99,12 +99,12 @@ extension MotionAuditTests {
     try await audit("images-bento-fast", auditsSetup: false, checksImages: true) {
       try await self.open("images-bento", $0, landedOn: "Here are all 6")
       // The opening's own galleries settle first (`testOpeningASessionWithImagePreviews`).
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
     } scenario: {
       _ = try await self.fixture(path: "/lab/files", body: ["latencyMs": 20])
       for count in [4, 3] {
         _ = try await self.fixture(path: "/lab/image-reply", body: ["count": count])
-        try await Task.sleep(for: .seconds(3))
+        try await CompatTask.sleep(for: .seconds(3))
       }
     }
   }
@@ -115,11 +115,11 @@ extension MotionAuditTests {
     try await audit("images-bento-cellular", auditsSetup: false, checksImages: true) {
       try await self.open("images-bento", $0, landedOn: "Here are all 6")
       // The opening's own galleries settle first (`testOpeningASessionWithImagePreviews`).
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
     } scenario: {
       _ = try await self.fixture(path: "/lab/files", body: ["latencyMs": 350, "bytesPerSecond": 250_000])
       _ = try await self.fixture(path: "/lab/image-reply", body: ["count": 6])
-      try await Task.sleep(for: .seconds(6))
+      try await CompatTask.sleep(for: .seconds(6))
     }
   }
 

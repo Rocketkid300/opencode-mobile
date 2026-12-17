@@ -35,7 +35,7 @@ extension HomeFeatureTests {
         var samples: [Double] = []
         var checksum = 0
         for run in 0..<8 {
-          let start = ContinuousClock.now
+          let start = CompatContinuousClock.now
           checksum += autoreleasepool {
             switch operation {
             case "priority_repeated_ancestry": repeatedAncestrySort().reduce(0) { $0 + $1.id.utf8.count }
@@ -146,7 +146,7 @@ extension HomeFeatureTests {
           var checksum = 0
           for run in 0..<8 {
             var working = base
-            let start = ContinuousClock.now
+            let start = CompatContinuousClock.now
             checksum += autoreleasepool {
               switch operation {
               case "switch_cached":
@@ -317,7 +317,7 @@ extension HomeFeatureTests {
         var samples: [Double] = []
         var checksum = 0
         for run in 0..<8 {
-          let start = ContinuousClock.now
+          let start = CompatContinuousClock.now
           checksum += autoreleasepool {
             var count = 0
             for (sid, data) in pages {
@@ -354,7 +354,7 @@ extension HomeFeatureTests {
         var decodeSamples: [Double] = []
         var decodeChecksum = 0
         for run in 0..<8 {
-          let start = ContinuousClock.now
+          let start = CompatContinuousClock.now
           decodeChecksum += autoreleasepool {
             (try? JSONDecoder().decode(CachedTranscriptSnapshots.self, from: encoded).entries.count) ?? 0
           }
@@ -434,7 +434,7 @@ extension HomeFeatureTests {
             var checksum = 0
             for run in 0..<8 {
               var working = wState
-              let start = ContinuousClock.now
+              let start = CompatContinuousClock.now
               checksum += autoreleasepool {
                 switch op {
                 case "\(prefix)_switch_cached":

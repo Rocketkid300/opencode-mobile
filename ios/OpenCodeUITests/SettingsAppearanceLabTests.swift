@@ -34,7 +34,7 @@ final class SettingsAppearanceLabTests: SessionLabUITestCase {
 
     let appearanceRow = app.buttons["settings-appearance"]
     XCTAssertTrue(appearanceRow.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     writePng("settings-root-with-appearance-dark")
 
     tap(appearanceRow)
@@ -52,20 +52,20 @@ final class SettingsAppearanceLabTests: SessionLabUITestCase {
       let systemRow = app.buttons["appearance-theme-system"]
       if systemRow.waitForExistence(timeout: 3) {
         tap(systemRow)
-        try await Task.sleep(for: .milliseconds(350))
+        try await CompatTask.sleep(for: .milliseconds(350))
       }
       tap(app.navigationBars["Themes"].buttons.firstMatch)
       XCTAssertTrue(app.navigationBars["Appearance"].waitForExistence(timeout: 5))
     }
     XCTAssertTrue(themesRow.label.contains("System") || (themesRow.value as? String) == "System")
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     writePng("settings-appearance-system-dark")
 
     let lightSegment = app.segmentedControls["appearance-mode-picker"].buttons["Light"]
     let darkSegment = app.segmentedControls["appearance-mode-picker"].buttons["Dark"]
     if lightSegment.exists {
       tap(lightSegment)
-      try await Task.sleep(for: .milliseconds(450))
+      try await CompatTask.sleep(for: .milliseconds(450))
       writePng("settings-appearance-system-light")
     }
 
@@ -80,34 +80,34 @@ final class SettingsAppearanceLabTests: SessionLabUITestCase {
     XCTAssertTrue(preview.waitForExistence(timeout: 5))
     XCTAssertEqual(preview.value as? String, "System")
     let initialPreviewMinY = preview.frame.minY
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
     writePng("settings-themes-system-light")
 
     tap(app.navigationBars["Themes"].buttons.firstMatch)
     XCTAssertTrue(app.navigationBars["Appearance"].waitForExistence(timeout: 5))
     if darkSegment.exists {
       tap(darkSegment)
-      try await Task.sleep(for: .milliseconds(450))
+      try await CompatTask.sleep(for: .milliseconds(450))
     }
 
     try await setLabTimeScale(1.0)
-    try await Task.sleep(for: .milliseconds(200))
+    try await CompatTask.sleep(for: .milliseconds(200))
     try await markSyncPoint()
     tap(themesRow)
     XCTAssertTrue(app.navigationBars["Themes"].waitForExistence(timeout: 5))
     XCTAssertEqual(preview.value as? String, "System")
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
     writePng("settings-themes-system-dark")
 
     // Scrolling the theme list keeps the pinned split preview fixed at the top.
     let githubRow = app.buttons["appearance-theme-github"]
     if githubRow.waitForExistence(timeout: 5) {
       githubRow.swipeUp()
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       XCTAssertEqual(preview.frame.minY, initialPreviewMinY, accuracy: 2)
       writePng("settings-themes-scrolled-pinned-dark")
       githubRow.swipeDown()
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       XCTAssertEqual(preview.frame.minY, initialPreviewMinY, accuracy: 2)
     }
 
@@ -122,26 +122,26 @@ final class SettingsAppearanceLabTests: SessionLabUITestCase {
       tap(row)
       try await waitUntil(timeout: 5) { preview.value as? String == expectedTitle }
       XCTAssertEqual(preview.frame.minY, initialPreviewMinY, accuracy: 2)
-      try await Task.sleep(for: .milliseconds(450))
+      try await CompatTask.sleep(for: .milliseconds(450))
     }
     writePng("settings-themes-tokyonight-dark")
     try await markSyncEnd()
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
 
     tap(app.navigationBars["Themes"].buttons.firstMatch)
     XCTAssertTrue(app.navigationBars["Appearance"].waitForExistence(timeout: 5))
     XCTAssertTrue(themesRow.label.contains("Tokyo Night") || (themesRow.value as? String) == "Tokyo Night")
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     writePng("settings-appearance-tokyonight-dark")
 
     if lightSegment.exists {
       tap(lightSegment)
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       writePng("settings-appearance-tokyonight-light")
 
       tap(themesRow)
       XCTAssertTrue(app.navigationBars["Themes"].waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(450))
+      try await CompatTask.sleep(for: .milliseconds(450))
       writePng("settings-themes-tokyonight-light")
 
       tap(app.navigationBars["Themes"].buttons.firstMatch)
@@ -154,7 +154,7 @@ final class SettingsAppearanceLabTests: SessionLabUITestCase {
       XCTAssertTrue(lightSessionRow.waitForExistence(timeout: 5))
       tap(lightSessionRow)
       XCTAssertTrue(heading.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       writePng("session-after-live-theme-switch-tokyonight-light")
 
       try await openDrawer()
@@ -165,7 +165,7 @@ final class SettingsAppearanceLabTests: SessionLabUITestCase {
 
       if darkSegment.exists {
         tap(darkSegment)
-        try await Task.sleep(for: .milliseconds(450))
+        try await CompatTask.sleep(for: .milliseconds(450))
       }
     }
 
@@ -178,7 +178,7 @@ final class SettingsAppearanceLabTests: SessionLabUITestCase {
     XCTAssertTrue(row.waitForExistence(timeout: 5))
     tap(row)
     XCTAssertTrue(heading.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     writePng("session-after-live-theme-switch-tokyonight")
 
     if LabCompare.side != "before",
@@ -200,7 +200,7 @@ final class SettingsAppearanceLabTests: SessionLabUITestCase {
       let a11yThemesRow = app.buttons["appearance-themes-row"]
       XCTAssertTrue(a11yThemesRow.waitForExistence(timeout: 5))
       XCTAssertGreaterThanOrEqual(a11yThemesRow.frame.height, 44)
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       writePng("settings-appearance-a11y3-dark")
 
       tap(a11yThemesRow)
@@ -208,7 +208,7 @@ final class SettingsAppearanceLabTests: SessionLabUITestCase {
       let a11yPreview = app.descendants(matching: .any)["appearance-transcript-preview"]
       XCTAssertTrue(a11yPreview.waitForExistence(timeout: 5))
       XCTAssertLessThan(a11yPreview.frame.maxY, app.windows.firstMatch.frame.height * 0.55)
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       writePng("settings-themes-a11y3-dark")
 
       tap(app.navigationBars["Themes"].buttons.firstMatch)
@@ -217,19 +217,19 @@ final class SettingsAppearanceLabTests: SessionLabUITestCase {
       let a11yDarkSegment = app.segmentedControls["appearance-mode-picker"].buttons["Dark"]
       if a11yLightSegment.exists {
         tap(a11yLightSegment)
-        try await Task.sleep(for: .milliseconds(450))
+        try await CompatTask.sleep(for: .milliseconds(450))
         writePng("settings-appearance-a11y3-light")
 
         tap(a11yThemesRow)
         XCTAssertTrue(app.navigationBars["Themes"].waitForExistence(timeout: 5))
-        try await Task.sleep(for: .milliseconds(450))
+        try await CompatTask.sleep(for: .milliseconds(450))
         writePng("settings-themes-a11y3-light")
 
         tap(app.navigationBars["Themes"].buttons.firstMatch)
         XCTAssertTrue(app.navigationBars["Appearance"].waitForExistence(timeout: 5))
         if a11yDarkSegment.exists {
           tap(a11yDarkSegment)
-          try await Task.sleep(for: .milliseconds(350))
+          try await CompatTask.sleep(for: .milliseconds(350))
         }
       }
     }
@@ -243,7 +243,7 @@ final class SettingsAppearanceLabTests: SessionLabUITestCase {
     try await openDrawer()
     tap(app.buttons["Settings"])
     XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     saveScreenshotIfRequested("settings-root-dark.png")
 
     let composerRow = app.buttons["settings-sessions"]
@@ -256,13 +256,13 @@ final class SettingsAppearanceLabTests: SessionLabUITestCase {
     XCTAssertEqual(toggle.value as? String, "0")
     toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
     try await waitUntil(timeout: 5) { toggle.value as? String == "1" }
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     capture("settings-return-key-sends-dark")
     saveScreenshotIfRequested("settings-return-key-sends-dark.png")
 
     toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
     try await waitUntil(timeout: 5) { toggle.value as? String == "0" }
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     capture("settings-return-key-sends-off-dark")
     saveScreenshotIfRequested("settings-return-key-sends-off-dark.png")
 
@@ -278,7 +278,7 @@ final class SettingsAppearanceLabTests: SessionLabUITestCase {
     composer.tap()
     composer.typeText("First line\nSecond line")
     XCTAssertEqual(composer.value as? String, "First line\nSecond line")
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     capture("composer-return-key-newline-dark")
     saveScreenshotIfRequested("composer-return-key-newline-dark.png")
   }
@@ -307,7 +307,7 @@ final class SettingsAppearanceLabTests: SessionLabUITestCase {
         )
         let heading = text(containing: "What I would change")
         XCTAssertTrue(heading.waitForExistence(timeout: 8))
-        try await Task.sleep(for: .milliseconds(500))
+        try await CompatTask.sleep(for: .milliseconds(500))
         capture("session-theme-\(theme)-\(appearance)")
       }
     }

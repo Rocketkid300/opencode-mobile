@@ -28,7 +28,7 @@ final class AccidentalCallTests: SessionLabUITestCase {
   }
 
   private func assertNoCall(_ what: String, file: StaticString = #filePath, line: UInt = #line) async throws {
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     let starts = try await callStarts()
     XCTAssertEqual(starts, 0, "\(what) started a call", file: file, line: line)
     XCTAssertFalse(callOrb.exists, "No call after \(what)", file: file, line: line)
@@ -52,7 +52,7 @@ final class AccidentalCallTests: SessionLabUITestCase {
     var starts = 0
     for _ in 0..<50 where starts == 0 {
       starts = try await callStarts()
-      if starts == 0 { try await Task.sleep(for: .milliseconds(100)) }
+      if starts == 0 { try await CompatTask.sleep(for: .milliseconds(100)) }
     }
     XCTAssertEqual(starts, 1, "The drawer's Call button starts the call")
   }
@@ -69,7 +69,7 @@ final class AccidentalCallTests: SessionLabUITestCase {
     XCTAssertGreaterThanOrEqual(before, 0)
     for held in [0.7, 1.5] {
       stop.press(forDuration: held)
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       let afterHold = try await fetchLabState()["interrupts"] as? Int ?? -1
       XCTAssertEqual(afterHold, before, "A \(held) s press must not stop the run")
       let starts = try await callStarts()
@@ -79,7 +79,7 @@ final class AccidentalCallTests: SessionLabUITestCase {
     tap(stop)
     var afterTap = before
     for _ in 0..<50 where afterTap == before {
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
       afterTap = try await fetchLabState()["interrupts"] as? Int ?? before
     }
     XCTAssertGreaterThan(afterTap, before, "A tap still stops the run")

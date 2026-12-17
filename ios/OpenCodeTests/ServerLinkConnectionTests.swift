@@ -265,7 +265,7 @@ struct ServerLinkConnectionTests {
     let store = TestStore(initialState: state) { HomeConnectionFeature() } withDependencies: {
       $0.continuousClock = clock
       $0.homeSnapshotDate = .constant(now)
-      $0.backgroundTime.hold = { _, _ in try? await Task.sleep(for: .seconds(3600)) }
+      $0.backgroundTime.hold = { _, _ in try? await CompatTask.sleep(for: .seconds(3600)) }
       $0.openCodeClient.events = { _ in
         subscriptions.withValue { $0 += 1 }
         let pair = AsyncThrowingStream<OpenCodeServerEvent, any Error>.makeStream()
@@ -329,7 +329,7 @@ struct ServerLinkConnectionTests {
     #expect(subscriptions.value > afterTenMinutes)
     let beforeReroute = subscriptions.value
     for listener in listeners.value { listener.yield() }
-    for _ in 0..<100 where subscriptions.value == beforeReroute { try? await Task.sleep(for: .milliseconds(5)) }
+    for _ in 0..<100 where subscriptions.value == beforeReroute { try? await CompatTask.sleep(for: .milliseconds(5)) }
     #expect(subscriptions.value == beforeReroute + 1, "A reroute tries again at once")
     // And the backoff started over: the next try is within two seconds.
     await clock.advance(by: .seconds(2))
@@ -564,7 +564,7 @@ struct ServerLinkConnectionTests {
     } withDependencies: {
       $0.openCodeClient.health = { server throws(OpenCodeClientError) in
         do {
-          try await Task.sleep(
+          try await CompatTask.sleep(
             for: server.url.contains("100.84") ? .milliseconds(100) : .milliseconds(10)
           )
         } catch {
@@ -598,7 +598,7 @@ struct ServerLinkConnectionTests {
     } withDependencies: {
       $0.openCodeClient.health = { server throws(OpenCodeClientError) in
         do {
-          try await Task.sleep(
+          try await CompatTask.sleep(
             for: server.url.contains("slow") ? .milliseconds(250) : .milliseconds(10)
           )
         } catch {

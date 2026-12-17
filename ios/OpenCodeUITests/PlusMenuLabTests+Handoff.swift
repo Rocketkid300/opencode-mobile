@@ -39,15 +39,15 @@ extension PlusMenuLabTests {
     try await settle()
     XCTAssertTrue(app.buttons["plus-photo-all-photos"].exists)
     capture("stop")
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     photo(3).tapDrawn()
     try await settle()
     capture("add-existing")
     try await markSyncPoint()
     tap(app.buttons["plus-photo-add"])
-    try await Task.sleep(for: .seconds(3 / LabCompare.configuredTimeScale))
+    try await CompatTask.sleep(for: .seconds(3 / LabCompare.configuredTimeScale))
     capture("stop")
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     XCTAssertTrue(attachment(2).exists)
   }
 

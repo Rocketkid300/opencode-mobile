@@ -38,7 +38,7 @@ final class PasteCardCompareTests: SessionLabUITestCase {
       try await markSyncPoint()
       point(CGPoint(x: field.midX, y: field.midY)).tap()
       // The keyboard lifts the composer; tap where the field now rests.
-      try await Task.sleep(for: .milliseconds(900))
+      try await CompatTask.sleep(for: .milliseconds(900))
       try await waitUntilStill([message])
     }
     let field = message.frame
@@ -46,17 +46,17 @@ final class PasteCardCompareTests: SessionLabUITestCase {
     point(CGPoint(x: field.midX, y: field.midY)).tap()
     let paste = app.descendants(matching: .any).matching(identifier: "Paste").firstMatch
     XCTAssertTrue(paste.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     let target = paste.frame
     try await markSyncPoint()
     point(CGPoint(x: target.midX, y: target.midY)).tap()
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     let send = button("Send message")
     XCTAssertTrue(send.waitForExistence(timeout: 5))
     let sendFrame = send.frame
     try await markSyncPoint()
     point(CGPoint(x: sendFrame.midX, y: sendFrame.midY)).tap()
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
   }
 
   func testLongPasteAndLongMessage() async throws {
@@ -66,7 +66,7 @@ final class PasteCardCompareTests: SessionLabUITestCase {
     let message = answerField(named: "Message")
     XCTAssertTrue(message.waitForExistence(timeout: 8))
     try await waitUntilStill([message])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     try await pasteAndSend(Self.log, message: message, focused: false)
     // The field keeps its focus after a send on both builds.
@@ -80,9 +80,9 @@ final class PasteCardCompareTests: SessionLabUITestCase {
     // Flashed before the touch: opening the viewer holds the main thread long
     // enough to draw a touch's flash twice.
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     point(cardPoint).tap()
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     try await markSyncEnd()
   }
 }

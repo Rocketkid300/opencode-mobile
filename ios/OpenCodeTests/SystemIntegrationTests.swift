@@ -708,9 +708,9 @@ struct SystemPublisherTests {
   }
 
   private func settle(_ jobs: LockIsolated<[SystemIntegrationPublisher.Job]>, count: Int) async throws {
-    for _ in 0..<100 where jobs.value.count < count { try await Task.sleep(for: .milliseconds(20)) }
+    for _ in 0..<100 where jobs.value.count < count { try await CompatTask.sleep(for: .milliseconds(20)) }
     // Long enough for a stray publish to land.
-    try await Task.sleep(for: .milliseconds(150))
+    try await CompatTask.sleep(for: .milliseconds(150))
   }
 
   @Test

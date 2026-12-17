@@ -8,18 +8,18 @@ import Testing
 /// for up to `timeout`. Whether it came true; wrap in `#expect` to require it.
 @discardableResult
 func eventually(
-  timeout: Duration = .seconds(3),
-  step: Duration = .milliseconds(10),
+  timeout: CompatDuration = .seconds(3),
+  step: CompatDuration = .milliseconds(10),
   yield: Bool = false,
   wallClock: Bool = false,
   isolation: isolated (any Actor)? = #isolation,
   _ condition: () -> Bool
 ) async -> Bool {
   if wallClock {
-    let deadline = ContinuousClock.now + timeout
-    while !condition(), ContinuousClock.now < deadline {
+    let deadline = CompatContinuousClock.now + timeout
+    while !condition(), CompatContinuousClock.now < deadline {
       if yield { await Task.yield() }
-      try? await Task.sleep(for: step)
+      try? await CompatTask.sleep(for: step)
     }
     return condition()
   }
@@ -27,7 +27,7 @@ func eventually(
   for _ in 0..<attempts {
     if condition() { return true }
     if yield { await Task.yield() }
-    try? await Task.sleep(for: step)
+    try? await CompatTask.sleep(for: step)
   }
   return condition()
 }
@@ -117,7 +117,7 @@ nonisolated extension OpenCodeClient {
   static let idleNow: @Sendable (OpenCodeServer, String) async throws(OpenCodeClientError) -> Void = { _, _ in }
 
   static let neverIdle: @Sendable (OpenCodeServer, String) async throws(OpenCodeClientError) -> Void = { _, _ in
-    try? await Task.sleep(for: .seconds(3600))
+    try? await CompatTask.sleep(for: .seconds(3600))
   }
 
   static let idleNotUnderTest: @Sendable (OpenCodeServer, String) async throws(OpenCodeClientError) -> Void = { _, _ throws(OpenCodeClientError) in
@@ -125,3 +125,34 @@ nonisolated extension OpenCodeClient {
   }
 }
 
+/// Stepped advance for `ScriptedClock` (defined in NetworkRetryTests.swift):
+/// moves `now` to each due waiter's deadline in turn, yielding so woken
+/// tasks can re-sleep with deadlines still inside the advance, until none
+/// are due at or before the target. The sync `advance(by:)` jumps straight
+/// to the target; converted TestClock sites (ramp/detector polls) need this.
+extension ScriptedClock {
+  func advanceStepping(by duration: CompatDuration) async {
+    let target = state.withLock { $0.now + duration }
+    for _ in 0..<1_000_000 {
+      let due = state.withLock { state -> [Waiter] in
+        guard let next = state.waiters.map(\.deadline).min(), next <= target else { return [] }
+        state.now = max(state.now, next)
+        let due = state.waiters.filter { $0.deadline <= state.now }
+        state.waiters.removeAll { $0.deadline <= state.now }
+        return due
+      }
+      if due.isEmpty { break }
+      due.forEach { $0.continuation.resume() }
+      await Task.yield()
+    }
+    state.withLock { $0.now = max($0.now, target) }
+    let due = state.withLock { state -> [Waiter] in
+      let due = state.waiters.filter { $0.deadline <= state.now }
+      state.waiters.removeAll { $0.deadline <= state.now }
+      return due
+    }
+    due.forEach { $0.continuation.resume() }
+    if !due.isEmpty { await Task.yield() }
+  }
+
+}

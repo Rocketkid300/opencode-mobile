@@ -201,7 +201,7 @@ func settle(_ condition: () -> Bool = { false }) async {
   for _ in 0..<200 {
     if condition() { return }
     await Task.yield()
-    try? await Task.sleep(for: .milliseconds(1))
+    try? await CompatTask.sleep(for: .milliseconds(1))
   }
 }
 
@@ -811,7 +811,7 @@ struct AgentImageGrowthAndMarkerTests {
   @Test func anEarlierGrowthEndingNeverLetsGoOfANewChange() async throws {
     let growth = AgentImageRowGrowth()
     // The row is still finishing an earlier growth when an image reports 100 more.
-    try await Task.sleep(for: .milliseconds(150))
+    try await CompatTask.sleep(for: .milliseconds(150))
     growth.add(block: 2, delta: 100)
     #expect(growth.isAwaitingGrowth)
     growth.update(remaining: 3)
@@ -845,7 +845,7 @@ struct AgentImageGrowthAndMarkerTests {
     growth.update(remaining: 30)
     #expect(growth.lift(before: 2) == 30)
     // Past the join window, two other galleries change by +40 and −40.
-    try await Task.sleep(for: .milliseconds(150))
+    try await CompatTask.sleep(for: .milliseconds(150))
     growth.add(block: 3, delta: 40)
     growth.add(block: 5, delta: -40)
     // The row's target holds: they cancel and let go; the first still eases.
@@ -866,18 +866,18 @@ struct AgentImageGrowthAndMarkerTests {
       growth.add(block: 1, delta: 80)
       #expect(growth.isAwaitingGrowth, "\(end): not part of a finished growth")
       growth.measuredUnchanged()
-      try await Task.sleep(for: .seconds(AgentImageRowGrowth.unmeasuredLifetime + 0.2))
+      try await CompatTask.sleep(for: .seconds(AgentImageRowGrowth.unmeasuredLifetime + 0.2))
       #expect(growth.pending.isEmpty, "\(end): every hold clears")
     }
   }
 
   @Test func anUnmeasuredChangeExpiresOnItsOwn() async throws {
     let growth = AgentImageRowGrowth()
-    try await Task.sleep(for: .milliseconds(150))
+    try await CompatTask.sleep(for: .milliseconds(150))
     growth.add(block: 2, delta: 50)
     // Frame updates of an unrelated growth don't keep it alive.
     for _ in 0..<5 { growth.update(remaining: 10) }
-    try await Task.sleep(for: .seconds(AgentImageRowGrowth.unmeasuredLifetime + 0.2))
+    try await CompatTask.sleep(for: .seconds(AgentImageRowGrowth.unmeasuredLifetime + 0.2))
     #expect(growth.pending.isEmpty)
   }
 
@@ -1127,7 +1127,7 @@ struct AgentImageGrowthAndMarkerTests {
     visibility.update()
     for name in ["s1.png", "s2.png"] {
       loader.take(name)?.continuation.resume(returning: .notModified)
-      for _ in 0..<50 { try? await Task.sleep(for: .milliseconds(5)) }
+      for _ in 0..<50 { try? await CompatTask.sleep(for: .milliseconds(5)) }
     }
     let started = Set(loader.waiting.compactMap { $0.request.url?.lastPathComponent })
     #expect(started.contains("q1.png"), "still in view through its other marker")

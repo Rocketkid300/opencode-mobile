@@ -12,7 +12,7 @@ extension LabCompareTests {
     )
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .seconds(2.0))
+    try await CompatTask.sleep(for: .seconds(2.0))
     // The before build has no such link: it taps the same reply's text, so
     // both sides touch (and mark) at once.
     let link = app.links.matching(NSPredicate(format: "label CONTAINS 'OPENCODE'")).firstMatch
@@ -21,7 +21,7 @@ extension LabCompareTests {
     } else {
       app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'owns the client'")).firstMatch.tap()
     }
-    try await Task.sleep(for: .seconds(2.4))
+    try await CompatTask.sleep(for: .seconds(2.4))
     try await markSyncEnd()
   }
 }
@@ -46,7 +46,7 @@ final class SessionLinkChipLabTests: SessionLabUITestCase {
         XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
         let resolved = app.links.matching(NSPredicate(format: "label CONTAINS 'OPENCODE'")).firstMatch
         XCTAssertTrue(resolved.waitForExistence(timeout: 10), "The titles resolved")
-        try await Task.sleep(for: .seconds(1.5))
+        try await CompatTask.sleep(for: .seconds(1.5))
         let shot = app.screenshot()
         let attachment = XCTAttachment(screenshot: shot)
         attachment.name = "chips-\(appearance)-\(style)"

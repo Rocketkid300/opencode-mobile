@@ -1066,25 +1066,25 @@ nonisolated private func kinds(_ samples: [PhotoFlightSample]) -> [MotionFinding
     #expect(suppression.isSuppressed)
     suppression.scheduleReset(after: .milliseconds(25))
     #expect(suppression.isSuppressed)
-    try? await Task.sleep(for: .milliseconds(55))
+    try? await CompatTask.sleep(for: .milliseconds(55))
     #expect(!suppression.isSuppressed)
 
     // 2. A second drag starting within the reset window cancels the first drag's pending task
     // so tap suppression never clears mid-drag.
     suppression.beginDrag()
     suppression.scheduleReset(after: .milliseconds(60))
-    try? await Task.sleep(for: .milliseconds(25))
+    try? await CompatTask.sleep(for: .milliseconds(25))
     #expect(suppression.isSuppressed)
 
     // Second drag starts at 25 ms (before the 60 ms reset fires).
     suppression.beginDrag()
-    try? await Task.sleep(for: .milliseconds(55))
+    try? await CompatTask.sleep(for: .milliseconds(55))
     // Past the first drag's 60 ms deadline, still mid-second-drag: must still be suppressed.
     #expect(suppression.isSuppressed)
 
     // Second drag ends and resets cleanly after its window.
     suppression.scheduleReset(after: .milliseconds(25))
-    try? await Task.sleep(for: .milliseconds(55))
+    try? await CompatTask.sleep(for: .milliseconds(55))
     #expect(!suppression.isSuppressed)
   }
 

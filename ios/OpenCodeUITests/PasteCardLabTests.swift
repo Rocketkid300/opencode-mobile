@@ -50,7 +50,7 @@ final class PasteCardLabTests: SessionLabUITestCase {
       XCTAssertTrue(composerCard.exists)
       XCTAssertTrue((composerCard.value as? String ?? "").hasPrefix("40 lines"))
       message.typeText("Why does this loop?")
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       shoot("composer-card-\(appearance)")
 
       tap(button("Send message"))
@@ -72,7 +72,7 @@ final class PasteCardLabTests: SessionLabUITestCase {
       XCTAssertTrue(viewer.waitForExistence(timeout: 5))
       XCTAssertTrue(text(containing: "Fatal error: Index out of range").waitForExistence(timeout: 5))
       XCTAssertTrue(app.buttons["pasted-text-copy"].exists)
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       shoot("viewer-\(appearance)")
       tap(app.buttons["pasted-text-done"])
       try await waitUntil(timeout: 5) { !viewer.exists }
@@ -159,7 +159,7 @@ final class PasteCardLabTests: SessionLabUITestCase {
       XCTAssertTrue(viewer.waitForExistence(timeout: 5))
       let body = app.descendants(matching: .any)[kind == "big" ? "pasted-text-plain" : "agent-file-code"]
       XCTAssertTrue(body.waitForExistence(timeout: 10), "\(kind): the viewer shows the text")
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       shoot("big-viewer-\(kind)")
       tap(app.buttons["pasted-text-done"])
       try await waitUntil(timeout: 5) { !viewer.exists }
@@ -178,7 +178,7 @@ final class PasteCardLabTests: SessionLabUITestCase {
     message.typeText("Start on the upload queue")
     tap(button("Send message"))
     XCTAssertTrue(app.staticTexts["Start on the upload queue"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     // The field kept its focus: one tap at the caret shows the menu.
     message.tap()
@@ -196,7 +196,7 @@ final class PasteCardLabTests: SessionLabUITestCase {
     tap(showMore)
     XCTAssertTrue(app.buttons["user-bubble-show-less"].waitForExistence(timeout: 3), "Show More opens a waiting steering message")
     XCTAssertTrue(app.staticTexts["Steering"].exists)
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     shoot("steering-expanded")
   }
 
@@ -275,7 +275,7 @@ final class PasteCardLabTests: SessionLabUITestCase {
     tap(app.buttons["attachment-menu-button"])
     let pasteButton = app.buttons["Paste"]
     XCTAssertTrue(pasteButton.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     tap(pasteButton)
     let attachment = app.descendants(matching: .any)["pending-attachment-0"]
     XCTAssertTrue(attachment.waitForExistence(timeout: 5), "Pasted image attachment appears in composer")
@@ -285,11 +285,11 @@ final class PasteCardLabTests: SessionLabUITestCase {
     message.typeText(draftText)
     XCTAssertEqual(message.value as? String, draftText)
     // Wait for the 500 ms debounced write to flush to Application Support.
-    try await Task.sleep(for: .milliseconds(1200))
+    try await CompatTask.sleep(for: .milliseconds(1200))
     shoot("before-terminate-dark")
 
     app.terminate()
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
 
     var relaunchEnv = launchEnvironment
     relaunchEnv["OPENCODE_LAB_PERSIST_COMPOSER"] = "1"
@@ -301,7 +301,7 @@ final class PasteCardLabTests: SessionLabUITestCase {
     XCTAssertTrue(restoredAttachment.waitForExistence(timeout: 5), "Attached image is restored after relaunch")
     try await waitUntil(timeout: 5) { (restoredMessage.value as? String) == draftText }
     XCTAssertEqual(restoredMessage.value as? String, draftText)
-    try await Task.sleep(for: .milliseconds(1500))
+    try await CompatTask.sleep(for: .milliseconds(1500))
     shoot("after-relaunch-dark")
     try await markSyncEnd()
   }

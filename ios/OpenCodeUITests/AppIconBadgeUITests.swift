@@ -20,7 +20,7 @@ final class AppIconBadgeUITests: SessionLabUITestCase {
     try await otherSession("input")
     try await otherSession("done", ms: 500)
     try await waitUntil(timeout: 10) { self.button("Open sessions").value as? String == "A session needs your input" }
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
 
     // Badges show only once notifications are allowed.
     try await openDrawer()
@@ -42,7 +42,7 @@ final class AppIconBadgeUITests: SessionLabUITestCase {
     XCTAssertTrue(icon.waitForExistence(timeout: 10))
     for _ in 0..<6 where !icon.isHittable {
       springboard.swipeLeft()
-      try await Task.sleep(for: .seconds(0.6))
+      try await CompatTask.sleep(for: .seconds(0.6))
     }
     try await waitUntil(timeout: 10) { (icon.value as? String)?.isEmpty == false }
     let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())

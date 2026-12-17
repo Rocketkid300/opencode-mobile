@@ -171,7 +171,7 @@ struct LowDataModeTests {
     store.appeared(web, row: "row-web")
 
     for _ in 0..<50 where previewCalls.value < 1 || iconCalls.value < 1 {
-      try await Task.sleep(for: .milliseconds(5))
+      try await CompatTask.sleep(for: .milliseconds(5))
     }
     #expect(previewCalls.value == 1)
     #expect(iconCalls.value == 1)
@@ -182,7 +182,7 @@ struct LowDataModeTests {
     pathContinuation.yield(.init(isSatisfied: true, primaryInterface: "wifi en0", isExpensive: false, isConstrained: false))
 
     for _ in 0..<100 where store.preview(for: web).icon == nil || store.preview(for: post).display == .pending {
-      try await Task.sleep(for: .milliseconds(5))
+      try await CompatTask.sleep(for: .milliseconds(5))
     }
     #expect(previewCalls.value == 2)
     #expect(iconCalls.value == 2)
@@ -246,7 +246,7 @@ struct LowDataModeTests {
     // Probe and show both defer without hitting the network.
     previews.probe(key, request: request)
     previews.show(sighting, request: request)
-    try await Task.sleep(for: .milliseconds(20))
+    try await CompatTask.sleep(for: .milliseconds(20))
     #expect(probeRequests.value.isEmpty)
     #expect(loadRequests.value.isEmpty)
 
@@ -254,7 +254,7 @@ struct LowDataModeTests {
     constrained.setValue(false)
     pathContinuation.yield(.init(isSatisfied: true, primaryInterface: "wifi en0", isExpensive: false, isConstrained: false))
     for _ in 0..<100 where previews.entry(key).phase != .loaded {
-      try await Task.sleep(for: .milliseconds(5))
+      try await CompatTask.sleep(for: .milliseconds(5))
     }
     #expect(previews.entry(key).phase == .loaded)
     #expect(!previews.isDeferredByNetwork(key))
@@ -279,13 +279,13 @@ struct LowDataModeTests {
     let secondSighting = AgentImageSighting(key: key, occurrence: "reply-b")
     recheckPreviews.show(firstSighting, request: request)
     for _ in 0..<100 where recheckPreviews.entry(key).phase != .loaded {
-      try await Task.sleep(for: .milliseconds(5))
+      try await CompatTask.sleep(for: .milliseconds(5))
     }
     #expect(recheckPreviews.isFresh(firstSighting))
 
     recheckPreviews.show(secondSighting, request: request)
     for _ in 0..<100 where loadRequests.value.count < 2 || recheckPreviews.activeReads > 0 {
-      try await Task.sleep(for: .milliseconds(5))
+      try await CompatTask.sleep(for: .milliseconds(5))
     }
     #expect(recheckPreviews.entry(key).phase == .loaded)
     #expect(!recheckPreviews.entry(key).rechecking)

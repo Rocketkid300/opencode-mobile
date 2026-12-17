@@ -58,7 +58,7 @@ final class DrawerDragFollowLabTests: SessionLabUITestCase {
     let metrics = try readTrace("past-header")
     assertFollowed(metrics)
     XCTAssertLessThan(metrics.values["liftedMinY"] ?? .infinity, (metrics.values["fingerMinY"] ?? 0) + 1, "The row went as high as the finger did")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     _ = try readTrace("past-header-end")
     try await waitUntil(timeout: 4) { self.isPinned(row) }
   }
@@ -81,7 +81,7 @@ final class DrawerDragFollowLabTests: SessionLabUITestCase {
   func testLongAutoScrollPastTheRowStillDrops() async throws {
     try await openDrawerUnpinned()
     _ = try await fixture(path: "/lab/other-session", body: ["action": "many", "count": 40])
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     let row = row("Background check 6")
     try await waitUntilStill([row])
     let window = app.windows.firstMatch.frame
@@ -91,12 +91,12 @@ final class DrawerDragFollowLabTests: SessionLabUITestCase {
     XCTAssertGreaterThan(trace.values["scrolled"] ?? 0, window.height, "The list scrolled more than a screen past the row: \(trace.summary)")
     XCTAssertTrue(trace.summary.contains("+drop") && trace.summary.contains("+commit"), "The drag dropped: \(trace.summary)")
     XCTAssertFalse(trace.summary.contains("cancel"), "Recycling the row's cell didn't cancel the drag: \(trace.summary)")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     // Back to the top: the row is still in Recents, where it was.
     for _ in 0..<6 where !(row.exists && row.isHittable) {
       app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.3))
         .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.9)), withVelocity: .fast, thenHoldForDuration: 0)
-      try await Task.sleep(for: .seconds(0.4))
+      try await CompatTask.sleep(for: .seconds(0.4))
     }
     try await waitUntil(timeout: 4) { row.exists && !self.isPinned(row) }
   }
@@ -111,7 +111,7 @@ final class DrawerDragFollowLabTests: SessionLabUITestCase {
     _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": rowCount])
     // Enough rows that the list scrolls.
     _ = try await fixture(path: "/lab/other-session", body: ["action": "long-titles"])
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     try await openDrawer()
     XCTAssertTrue(app.staticTexts["Recents"].waitForExistence(timeout: 8))
     // Pins outlive the app: start with none.
@@ -119,7 +119,7 @@ final class DrawerDragFollowLabTests: SessionLabUITestCase {
       let element = row("Background check \(index)")
       if element.exists, isPinned(element) { try await setPinned(element, false) }
     }
-    try await Task.sleep(for: .seconds(0.6))
+    try await CompatTask.sleep(for: .seconds(0.6))
   }
 
   private func row(_ prefix: String) -> XCUIElement {
@@ -136,7 +136,7 @@ final class DrawerDragFollowLabTests: SessionLabUITestCase {
     XCTAssertTrue(action.waitForExistence(timeout: 4))
     try withoutSettling { tap(action) }
     try await waitUntil(timeout: 5) { self.isPinned(row) == pinned }
-    try await Task.sleep(for: .seconds(0.6))
+    try await CompatTask.sleep(for: .seconds(0.6))
   }
 
   private func drag(_ element: XCUIElement, to point: CGPoint, hold: TimeInterval = 0.5) {

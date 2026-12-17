@@ -222,7 +222,7 @@ extension PlusMenuLabTests {
       XCTAssertTrue(keyboard.waitForExistence(timeout: 3), "The keyboard as it was (\(label))")
       try await waitUntilStill([composer], timeout: 6)
       if !reduceMotion {
-        try await Task.sleep(for: .milliseconds(1600))
+        try await CompatTask.sleep(for: .milliseconds(1600))
         let addedClose = trace.value as? String ?? ""
         print("PHOTOSHEET add-close \(label) \(addedClose)")
         let closeFrames = try XCTUnwrap(GlassMotion.frames("close", in: addedClose), addedClose)

@@ -15,7 +15,7 @@ struct VoiceLatencyBudgetTests {
   /// Short slices so a test that hits one finishes quickly.
   private let quick = VoiceDelegatorWorkspace.Latency(total: .seconds(30), optional: .milliseconds(200), upload: .milliseconds(200))
 
-  nonisolated private static func hang() async { try? await Task.sleep(for: .seconds(60)) }
+  nonisolated private static func hang() async { try? await CompatTask.sleep(for: .seconds(60)) }
 
   private func workspace(
     _ client: OpenCodeClient,
@@ -51,8 +51,8 @@ struct VoiceLatencyBudgetTests {
     return try #require((try? JSONSerialization.jsonObject(with: Data(output.utf8))) as? [String: Any], "\(output)")
   }
 
-  private func elapsed(_ work: () async throws -> Void) async rethrows -> Duration {
-    let clock = ContinuousClock()
+  private func elapsed(_ work: () async throws -> Void) async rethrows -> CompatDuration {
+    let clock = CompatContinuousClock()
     let start = clock.now
     try await work()
     return start.duration(to: clock.now)
@@ -483,7 +483,7 @@ struct VoiceLatencyBudgetTests {
     store.exhaustivity = .off(showSkippedAssertions: false)
     let took = await elapsed {
       await store.send(.targetChanged)
-      for _ in 0..<200 where updates.value.isEmpty { try? await Task.sleep(for: .milliseconds(10)) }
+      for _ in 0..<200 where updates.value.isEmpty { try? await CompatTask.sleep(for: .milliseconds(10)) }
     }
     #expect(updates.value.count == 1)
     #expect(took < .seconds(1.5), "Took \(took): context waits at most \(VoiceFeature.contextDeadline)")
@@ -501,15 +501,15 @@ struct VoiceLatencyBudgetTests {
       $0.voiceCall.updateInstructions = { _, _ in updates.withValue { $0 += 1 } }
       $0.voiceWork.recentMessages = { _, _, _ in
         // The first read is slow; the second answers at once.
-        if reads.withValue({ $0 += 1; return $0 }) == 1 { try? await Task.sleep(for: .milliseconds(300)) }
+        if reads.withValue({ $0 += 1; return $0 }) == 1 { try? await CompatTask.sleep(for: .milliseconds(300)) }
         return []
       }
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(.targetChanged)
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     await store.send(.targetChanged)
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     #expect(updates.value == 1, "Only the current target's instructions go out")
     await store.skipInFlightEffects(strict: false)
   }

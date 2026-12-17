@@ -36,7 +36,7 @@ struct DrawerNewSessionFitTests {
     defer { window.isHidden = true }
     for _ in 0..<4 {
       host.view.layoutIfNeeded()
-      try await Task.sleep(for: .milliseconds(40))
+      try await CompatTask.sleep(for: .milliseconds(40))
     }
     if fits {
       #expect(width.value >= 130, "\(screen) pt: New Session is \(width.value) pt wide")

@@ -60,7 +60,7 @@ final class OpticalInsetLabTests: SessionLabUITestCase {
         let label = BackgroundWorkLabel(agents: counts[0], shells: counts[1]).text
         try await waitUntil(timeout: 8) { self.capsule.label == label }
         try await waitUntilStill([capsule])
-        try await Task.sleep(for: .milliseconds(700))
+        try await CompatTask.sleep(for: .milliseconds(700))
         let name = "\(tag)-capsule-\(counts[0])a\(counts[1])s"
         try await checkCapsuleGlyphs(name, "\(tag) \(label)", agents: counts[0], shells: counts[1], into: &failures)
       }
@@ -99,7 +99,7 @@ final class OpticalInsetLabTests: SessionLabUITestCase {
       let pill = app.buttons["call-status-capsule"].firstMatch
       XCTAssertTrue(pill.waitForExistence(timeout: 15), "\(tag): the lost call's pill shows")
       try await waitUntilStill([pill])
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       // Slim glass, 5 pt above and below inside the 44 pt target.
       let glass = pill.frame.insetBy(dx: 0, dy: 5)
       let pixels = try snapshot()
@@ -142,7 +142,7 @@ final class OpticalInsetLabTests: SessionLabUITestCase {
     tap(button("Add attachment"))
     let paste = app.buttons["Paste"]
     if paste.waitForExistence(timeout: 5) {
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       tap(paste)
       if app.descendants(matching: .any)["pending-attachment-0"].waitForExistence(timeout: 5) {
         try await waitUntilStill([plus, composer])
@@ -224,7 +224,7 @@ final class OpticalInsetLabTests: SessionLabUITestCase {
       print("OPTICAL \(tag)-sheet did not open")
       return app.terminate()
     }
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     pixels = try snapshot()
     // Each tile's symbol, in the tile's top half: centred, and its top inset.
     for id in ["pin", "read", "mute", "compact", "fork", "export"] {
@@ -385,7 +385,7 @@ final class OpticalInsetLabTests: SessionLabUITestCase {
   private func checkCapsuleGlyphs(_ name: String, _ what: String, agents: Int, shells: Int, into failures: inout [String]) async throws {
     var shots = [try snapshot()]
     for _ in 0..<11 {
-      try await Task.sleep(for: .milliseconds(250))
+      try await CompatTask.sleep(for: .milliseconds(250))
       shots.append(try snapshot())
     }
     let button = capsule.frame

@@ -53,7 +53,7 @@ final class SentImageFlightLabTests: SessionLabUITestCase {
       // The field retains identity after Send: dismiss while the copy is moving.
       composer.swipeDown(velocity: .fast)
     }
-    try await Task.sleep(for: .seconds((variant == "keyboard" ? 4 : 2) / LabCompare.configuredTimeScale))
+    try await CompatTask.sleep(for: .seconds((variant == "keyboard" ? 4 : 2) / LabCompare.configuredTimeScale))
     try await markSyncEnd()
     if variant == "keyboard" { XCTAssertFalse(app.keyboards.firstMatch.exists) }
     let trace = app.descendants(matching: .any)["sent-image-trace"].firstMatch
@@ -112,11 +112,11 @@ final class SentImageFlightLabTests: SessionLabUITestCase {
       try await openDrawer()
       tap(drawerRow("ses_lab_other_upload"))
       try await waitUntil(timeout: 10) { title.label.hasPrefix("Upload tests") }
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       try await openDrawer()
       tap(drawerRow("ses_approval_root"))
       try await waitUntil(timeout: 10) { title.label.hasPrefix("Session rendering lab") }
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
     }
     let composer = app.descendants(matching: .any)["session-composer"].firstMatch
     let trace = app.descendants(matching: .any)["sent-image-trace"].firstMatch
@@ -148,7 +148,7 @@ final class SentImageFlightLabTests: SessionLabUITestCase {
         let gap = try await sentRowPath(above: composer, photos: false, name: name, report: &report)
         textGaps[keyboard] = gap
         try await waitForLab("idle", timeout: 40) { $0["running"] as? Bool == false && $0["promptRunning"] as? Bool != true }
-        try await Task.sleep(for: .seconds(1))
+        try await CompatTask.sleep(for: .seconds(1))
         continue
       }
       press(app.buttons["attachment-menu-button"])
@@ -167,10 +167,10 @@ final class SentImageFlightLabTests: SessionLabUITestCase {
         app.buttons["pending-attachment-0"].coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.6)).tap()
         let close = app.buttons["Close"]
         XCTAssertTrue(close.waitForExistence(timeout: 5), name)
-        try await Task.sleep(for: .seconds(1))
+        try await CompatTask.sleep(for: .seconds(1))
         close.tap()
         XCTAssertTrue(close.waitForNonExistence(timeout: 5), name)
-        try await Task.sleep(for: .seconds(1))
+        try await CompatTask.sleep(for: .seconds(1))
       }
       if keyboard || text {
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), name)
@@ -196,7 +196,7 @@ final class SentImageFlightLabTests: SessionLabUITestCase {
         // No room left behind for the photos that just left the composer.
         XCTAssertEqual(gap, text, accuracy: 2, "\(name): the sent row settles where a text send does")
       }
-      try await Task.sleep(for: .seconds(0.5 / LabCompare.configuredTimeScale))
+      try await CompatTask.sleep(for: .seconds(0.5 / LabCompare.configuredTimeScale))
       let value = trace.exists ? trace.value as? String ?? "" : ""
       let attachment = XCTAttachment(string: value)
       attachment.name = "sent-flight-\(name)-\(LabCompare.side ?? "test")"
@@ -220,7 +220,7 @@ final class SentImageFlightLabTests: SessionLabUITestCase {
       }
       // The next send must land in the transcript, not steer a running reply.
       try await waitForLab("idle", timeout: 40) { $0["running"] as? Bool == false && $0["promptRunning"] as? Bool != true }
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
     }
     try await markSyncEnd()
     let summary = XCTAttachment(string: report.joined(separator: "\n"))
@@ -233,7 +233,7 @@ final class SentImageFlightLabTests: SessionLabUITestCase {
   /// frame from Send (`sent-row-trace`): where it comes to rest, and how far
   /// past that it went on the way. Returns the resting gap.
   private func sentRowPath(above composer: XCUIElement, photos: Bool, name: String, report: inout [String]) async throws -> CGFloat {
-    try await Task.sleep(for: .seconds(1.6 / LabCompare.configuredTimeScale))
+    try await CompatTask.sleep(for: .seconds(1.6 / LabCompare.configuredTimeScale))
     let trace = app.descendants(matching: .any)["sent-row-trace"].firstMatch
     let value = trace.exists ? trace.value as? String ?? "" : ""
     let frames = try XCTUnwrap(

@@ -16,7 +16,7 @@ struct TranscriptRowGrowthTests {
     let (controller, configuration, scroll, window) = try makeTranscriptListHarness(id: "growth", count: count, reduceMotion: false)
     defer { window.isHidden = true }
     // Past the opening settle, when arrivals start to glide.
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     let text = String(repeating: "A longer message that arrives with the others and wraps over several lines. ", count: 3)
     let items = (0..<count).map { OpenCodeTranscriptItem.userText(id: "m\($0)", text: "Message \($0)") }
       + (0..<4).map { OpenCodeTranscriptItem.userText(id: "new\($0)", text: "\($0) \(text)") }
@@ -28,7 +28,7 @@ struct TranscriptRowGrowthTests {
     controller.update(configuration: next, composerHeight: 80, top: .init(), reduceMotion: false, jumpRequest: 0)
     // The rows start at no height, so the list is on its end at once; wait
     // out the growth.
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     _ = try await frames.waitUntilSettledOnBottom(timeout: 3)
     let grown = scroll.contentSize.height - before
     let samples = frames.offsets
@@ -563,7 +563,7 @@ struct TranscriptRowGrowthTests {
       config.entries = TranscriptEntry.build(from: items)
       controller.update(configuration: config, composerHeight: 80, top: top, reduceMotion: false, jumpRequest: 0)
       list.layoutIfNeeded()
-      try await Task.sleep(for: .milliseconds(450))
+      try await CompatTask.sleep(for: .milliseconds(450))
       list.layoutIfNeeded()
 
       let driftC = try anchorScreenY(in: list, config: config, entryID: anchorEntryID) - anchorYBefore
@@ -629,7 +629,7 @@ struct TranscriptRowGrowthTests {
       controller.imageContentRevised(in: aboveCell.contentView)
       controller.update(configuration: config, composerHeight: 80, top: top, reduceMotion: false, jumpRequest: 0)
       list.layoutIfNeeded()
-      try await Task.sleep(for: .milliseconds(350))
+      try await CompatTask.sleep(for: .milliseconds(350))
       controller.view.setNeedsLayout()
       controller.view.layoutIfNeeded()
 
@@ -757,7 +757,7 @@ struct TranscriptRowGrowthTests {
       controller.update(configuration: config, composerHeight: 80, top: top, reduceMotion: false, jumpRequest: 0)
       frameOffsets.append(try anchorScreenY(in: list, config: config, entryID: anchorEntryID))
       try sampleFrames(count: 8)
-      try await Task.sleep(for: .milliseconds(450))
+      try await CompatTask.sleep(for: .milliseconds(450))
       try sampleFrames(count: 4)
 
       let capturedFrames = TranscriptMotionTrace.shared.endCapture()
@@ -834,7 +834,7 @@ struct TranscriptRowGrowthTests {
       // 2. Let the 400 ms scheduleIdleRepaint timer fire its reloadItems pass on both the above-header
       //    and below-anchor rows while sampling frames across the repaint boundary.
       for _ in 0..<10 {
-        try await Task.sleep(for: .milliseconds(50))
+        try await CompatTask.sleep(for: .milliseconds(50))
         try sampleBrowsingFrames(count: 2)
       }
 
@@ -1385,7 +1385,7 @@ struct TranscriptRowGrowthTests {
     scroll.layoutIfNeeded()
 
     // Wait past `arrivalsGlideAfter` so live arrivals use `RowGrowth`.
-    try await Task.sleep(for: .milliseconds(350))
+    try await CompatTask.sleep(for: .milliseconds(350))
 
     // Scroll far up to `m4`, then tap ↓ (`jumpRequest: 1`) to start `JumpGlide`.
     let m4Frame = try #require(scroll.layoutAttributesForItem(at: IndexPath(item: 4, section: 0))?.frame)

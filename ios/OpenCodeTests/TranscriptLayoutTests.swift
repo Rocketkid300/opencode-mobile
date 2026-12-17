@@ -100,12 +100,12 @@ struct TranscriptLayoutTests {
       source.apply(update, animatingDifferences: false, completion: nil)
       list.layoutIfNeeded()
       list.contentOffset.y = CGFloat(iteration % 200) + 0.13
-      try await Task.sleep(for: .milliseconds(5))
+      try await CompatTask.sleep(for: .milliseconds(5))
     }
     list.layoutIfNeeded()
     let height = list.contentSize.height
     let cell = try #require(list.cellForItem(at: IndexPath(item: 0, section: 0)) as? TranscriptHostingCell)
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     #expect(list.contentSize.height == height)
     #expect(height.isFinite && height > 1000)
     #expect(cell.layoutProbe.maximumDepth < 4)
@@ -588,13 +588,15 @@ struct JustifiedImageRowsTests {
       }
     }
 
-    let justifiedView = JustifiedImagesLayout(aspects: aspects) {
-      ForEach(0..<4, id: \.self) { index in
-        MediaThumbnail(image: huge, ids: ["j-\(index)"], fits: true)
+    if #available(iOS 16.0, *) {
+      let justifiedView = JustifiedImagesLayout(aspects: aspects) {
+        ForEach(0..<4, id: \.self) { index in
+          MediaThumbnail(image: huge, ids: ["j-\(index)"], fits: true)
+        }
       }
+      verifyHosted(justifiedView, width: 0, expectZero: true)
+      verifyHosted(justifiedView, width: 8, expectZero: false)
     }
-    verifyHosted(justifiedView, width: 0, expectZero: true)
-    verifyHosted(justifiedView, width: 8, expectZero: false)
 
     if #available(iOS 16.0, *) {
       let bentoView = AgentImageBentoLayout(aspects: aspects) {
@@ -606,21 +608,23 @@ struct JustifiedImageRowsTests {
       verifyHosted(bentoView, width: 8, expectZero: false)
     }
 
-    // Extra subviews beyond aspect count are placed at .zero instead of .unspecified (2000x1250).
-    let extraJustified = UIHostingController(
-      rootView: JustifiedImagesLayout(aspects: [1.6]) {
-        MediaThumbnail(image: huge, ids: ["ej-0"], fits: true)
-        MediaThumbnail(image: huge, ids: ["ej-1"], fits: true)
-      }
-    )
-    extraJustified.view.frame = CGRect(x: 0, y: 0, width: 320, height: 300)
-    window.addSubview(extraJustified.view)
-    defer { extraJustified.view.removeFromSuperview() }
-    extraJustified.view.layoutIfNeeded()
-    let extraViews = descendantImageViews(in: extraJustified.view)
-    #expect(extraViews.count == 2)
-    #expect(extraViews.contains { $0.bounds.size == .zero })
-    #expect(extraViews.allSatisfy { $0.bounds.width <= 320.5 && $0.bounds.height <= 300.5 })
+    if #available(iOS 16.0, *) {
+      // Extra subviews beyond aspect count are placed at .zero instead of .unspecified (2000x1250).
+      let extraJustified = UIHostingController(
+        rootView: JustifiedImagesLayout(aspects: [1.6]) {
+          MediaThumbnail(image: huge, ids: ["ej-0"], fits: true)
+          MediaThumbnail(image: huge, ids: ["ej-1"], fits: true)
+        }
+      )
+      extraJustified.view.frame = CGRect(x: 0, y: 0, width: 320, height: 300)
+      window.addSubview(extraJustified.view)
+      defer { extraJustified.view.removeFromSuperview() }
+      extraJustified.view.layoutIfNeeded()
+      let extraViews = descendantImageViews(in: extraJustified.view)
+      #expect(extraViews.count == 2)
+      #expect(extraViews.contains { $0.bounds.size == .zero })
+      #expect(extraViews.allSatisfy { $0.bounds.width <= 320.5 && $0.bounds.height <= 300.5 })
+    }
   }
 }
 

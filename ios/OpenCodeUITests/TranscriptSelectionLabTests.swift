@@ -23,7 +23,7 @@ final class TranscriptSelectionLabTests: SessionLabUITestCase {
     var last = selectionLength()
     let deadline = Date().addingTimeInterval(timeout)
     while Date() < deadline {
-      try await Task.sleep(for: .milliseconds(250))
+      try await CompatTask.sleep(for: .milliseconds(250))
       let now = selectionLength()
       if now == last { return now }
       last = now
@@ -148,7 +148,7 @@ final class TranscriptSelectionLabTests: SessionLabUITestCase {
     let before = trace()["selectionStartX"] ?? 0
     // On the closing brace's line, clear of the menu above the word.
     at(app.frame.width * 0.85, line + 18).press(forDuration: 0.05, thenDragTo: at(app.frame.width * 0.55, line + 18), withVelocity: 300, thenHoldForDuration: 0.4)
-    try await Task.sleep(for: .milliseconds(1_000))
+    try await CompatTask.sleep(for: .milliseconds(1_000))
     XCTAssertEqual(selectionLength(), codeWord, "Scrolling the code keeps the selection")
     let after = trace()["selectionStartX"] ?? 0
     XCTAssertLessThan(after, before - 20, "The highlight moved with the code (start \(before) → \(after))")
@@ -179,7 +179,7 @@ final class TranscriptSelectionLabTests: SessionLabUITestCase {
     let transcript = app.collectionViews.firstMatch
     for _ in 0..<4 where heading.exists && heading.frame.minY > app.buttons["session-title"].frame.maxY - 30 {
       transcript.swipeUp(velocity: .fast)
-      try await Task.sleep(for: .milliseconds(1_200))
+      try await CompatTask.sleep(for: .milliseconds(1_200))
     }
     XCTAssertFalse(heading.exists && heading.frame.minY > app.buttons["session-title"].frame.maxY - 30, "The reply's start is above the screen")
     let composer = app.descendants(matching: .any)["session-composer"]
@@ -200,7 +200,7 @@ final class TranscriptSelectionLabTests: SessionLabUITestCase {
     XCTAssertGreaterThan(grown, word + 800, "Held still at the top edge, the list scrolled and the selection grew: \(trace())")
     capture("reply-selection-autoscroll-up")
     XCTAssertTrue(heading.exists && heading.frame.minY > title.frame.maxY - 30, "The list scrolled up to the reply's start")
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     XCTAssertTrue(app.buttons["scroll-to-latest"].waitForExistence(timeout: 6), "Letting go leaves the reader browsing, not snapped back to the end")
 
     // Scrolled under the header, the selection blurs with the text it
@@ -208,7 +208,7 @@ final class TranscriptSelectionLabTests: SessionLabUITestCase {
     let headingTop = heading.frame.minY
     at(app.frame.width * 0.5, app.frame.height * 0.7)
       .press(forDuration: 0.05, thenDragTo: at(app.frame.width * 0.5, app.frame.height * 0.55), withVelocity: 300, thenHoldForDuration: 0.5)
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     XCTAssertGreaterThan(selectionLength(), word, "Scrolling keeps the selection")
     XCTAssertLessThan(heading.frame.minY, headingTop - 60, "The selected heading went up under the header")
     capture("reply-selection-under-header")
@@ -224,7 +224,7 @@ final class TranscriptSelectionLabTests: SessionLabUITestCase {
     try await startFar()
     let transcript = app.collectionViews.firstMatch
     for _ in 0..<3 { transcript.swipeDown(velocity: .fast) }
-    try await Task.sleep(for: .milliseconds(1_200))
+    try await CompatTask.sleep(for: .milliseconds(1_200))
     let composer = app.descendants(matching: .any)["session-composer"]
     let paragraph = try XCTUnwrap(proseLine(below: app.frame.height * 0.25, above: app.frame.height * 0.6), "A paragraph mid-screen")
     paragraph.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).press(forDuration: 1.0)

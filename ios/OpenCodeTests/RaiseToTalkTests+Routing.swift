@@ -9,7 +9,7 @@ import Testing
 extension RaiseToTalkTests {
   @Test func setAtEarBeforeRunningIsNotLost() async throws {
     let fake = FakeVoiceAudioSession(outputPorts: [.builtInReceiver])
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let engine = VoiceAudioEngine(atEar: false, demo: false, clock: clock, session: fake)
     // Arrives before `engine.start()` sets `running = true`.
     await engine.setAtEar(true)
@@ -59,7 +59,7 @@ extension RaiseToTalkTests {
   @Test func loweringRampsAndOverridesToSpeakerWithoutResettingCategory() async throws {
     let fake = FakeVoiceAudioSession(outputPorts: [.builtInReceiver])
     let notes = LockIsolated<[String]>([])
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let engine = VoiceAudioEngine(
       atEar: true,
       demo: false,
@@ -83,7 +83,7 @@ extension RaiseToTalkTests {
     #expect(notes.value.contains("Ramping speaker gain (280 ms)"))
     #expect(notes.value.contains(where: { $0.hasPrefix("Away from the ear: speaker · ") }))
 
-    await clock.advance(by: VoiceAudioEngine.speakerRampDuration)
+    await clock.advanceStepping(by: VoiceAudioEngine.speakerRampDuration)
     let volumes = fake.volumes
     #expect(volumes.first == VoiceAudioEngine.speakerRampStartVolume)
     #expect(volumes.last == 1.0)
@@ -95,7 +95,7 @@ extension RaiseToTalkTests {
     // Raising back to the ear mid-ramp cancels the ramp and restores 1.0 immediately.
     await audio.setAtEar(true)
     await audio.setAtEar(false)
-    await clock.advance(by: .milliseconds(80))
+    await clock.advanceStepping(by: .milliseconds(80))
     fake.clearEvents()
     notes.setValue([])
     await audio.setAtEar(true)
@@ -120,7 +120,7 @@ extension RaiseToTalkTests {
     for port in externalPorts {
       let fake = FakeVoiceAudioSession(outputPorts: [port])
       let notes = LockIsolated<[String]>([])
-      let clock = TestClock()
+      let clock = ScriptedClock(waitsUntilAdvanced: true)
       let engine = VoiceAudioEngine(
         atEar: false,
         demo: false,
@@ -143,7 +143,7 @@ extension RaiseToTalkTests {
   }
 
   @Test func oldDeviceUnavailableFallsBackToReceiverAtEarOrSpeakerWithRamp() async throws {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
 
     // 1. Unplugging headphones while at the ear falls back to the receiver without ramping.
     let earFake = FakeVoiceAudioSession(outputPorts: [.headphones])
@@ -193,7 +193,7 @@ extension RaiseToTalkTests {
     #expect(speakerNotes.value.contains("Ramping speaker gain (280 ms)"))
     #expect(speakerNotes.value.contains(where: { $0.hasPrefix("Away from the ear: speaker · ") }))
 
-    await clock.advance(by: VoiceAudioEngine.speakerRampDuration)
+    await clock.advanceStepping(by: VoiceAudioEngine.speakerRampDuration)
     #expect(speakerFake.volumes.last == 1.0)
 
     // 3. Connecting a new external device while on speaker clears the speaker override.
@@ -572,14 +572,14 @@ extension RaiseToTalkTests {
 
   @Test func cancellingRampOrStartingANewRampIgnoresStaleQueuedSteps() async throws {
     let fake = FakeVoiceAudioSession(outputPorts: [.builtInReceiver])
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let engine = VoiceAudioEngine(atEar: true, demo: false, clock: clock, session: fake)
     let audio = try await engine.start()
 
     // 1. Cancel during a ramp -> a queued step from the cancelled generation is a no-op.
     await audio.setAtEar(false)
     let cancelledGeneration = await engine.rampGeneration
-    await clock.advance(by: .milliseconds(80))
+    await clock.advanceStepping(by: .milliseconds(80))
     await audio.setAtEar(true)
     #expect(await engine.playbackVolume == 1.0)
     fake.clearEvents()
@@ -592,7 +592,7 @@ extension RaiseToTalkTests {
     // 2. Starting a new ramp while an old final step is queued -> the old step is ignored.
     await audio.setAtEar(false)
     let firstGeneration = await engine.rampGeneration
-    await clock.advance(by: .milliseconds(120))
+    await clock.advanceStepping(by: .milliseconds(120))
     await audio.setAtEar(true)
     await audio.setAtEar(false)
     let secondGeneration = await engine.rampGeneration
@@ -604,14 +604,14 @@ extension RaiseToTalkTests {
     #expect(await engine.playbackVolume == VoiceAudioEngine.speakerRampStartVolume)
 
     // The new ramp still completes to 1.0.
-    await clock.advance(by: VoiceAudioEngine.speakerRampDuration)
+    await clock.advanceStepping(by: VoiceAudioEngine.speakerRampDuration)
     #expect(await engine.playbackVolume == 1.0)
     await audio.stop()
   }
 
   @Test func manualStartSpeakerOverrideIsReappliedAcrossRecoveryPaths() async throws {
     let fake = FakeVoiceAudioSession(outputPorts: [.builtInReceiver])
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let engine = VoiceAudioEngine(atEar: false, demo: false, clock: clock, session: fake)
     let audio = try await engine.start()
     #expect(fake.outputPorts == [.builtInSpeaker])
@@ -667,7 +667,7 @@ extension RaiseToTalkTests {
     case raise
   }
 
-  func listen(heldUp: Bool) -> (RaiseToEarDetector, LockIsolated<[EarRoute]>, TestClock<Duration>) {
+  func listen(heldUp: Bool) -> (RaiseToEarDetector, LockIsolated<[EarRoute]>, ScriptedClock) {
     let (detector, events, _, clock) = listenWithNotes(isHeldUp: { heldUp })
     return (detector, events, clock)
   }
@@ -675,8 +675,8 @@ extension RaiseToTalkTests {
   func listenWithNotes(
     isHeldUp: @escaping () -> Bool,
     takesRaise: @escaping () -> Bool = { true }
-  ) -> (RaiseToEarDetector, LockIsolated<[EarRoute]>, LockIsolated<[String]>, TestClock<Duration>) {
-    let clock = TestClock()
+  ) -> (RaiseToEarDetector, LockIsolated<[EarRoute]>, LockIsolated<[String]>, ScriptedClock) {
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let events = LockIsolated<[EarRoute]>([])
     let notes = LockIsolated<[String]>([])
     let detector = RaiseToEarDetector(

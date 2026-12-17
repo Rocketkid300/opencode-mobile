@@ -29,12 +29,12 @@ extension SessionFeatureTests {
       }
       $0.openCodeClient.sendPrompt = { _, _, text, _, _, _, delivery in calls.withValue { $0.append("prompt \(text) \(delivery)") } }
       $0.openCodeClient.setPendingInputDelivery = { _, _, _, delivery in calls.withValue { $0.append("deliver \(delivery)") } }
-      $0.openCodeClient.pendingInputs = { _, _ in try? await Task.sleep(for: .seconds(3600)); return [] }
+      $0.openCodeClient.pendingInputs = { _, _ in try? await CompatTask.sleep(for: .seconds(3600)); return [] }
       $0.openCodeClient.waitForIdle = OpenCodeClient.neverIdle
-      $0.openCodeClient.message = { _, _, _ in try? await Task.sleep(for: .seconds(3600)); return [] }
-      $0.openCodeClient.getSession = { _, _ in try? await Task.sleep(for: .seconds(3600)); return testSession() }
-      $0.openCodeClient.transcript = { _, _, _ in try? await Task.sleep(for: .seconds(3600)); return [] }
-      $0.openCodeClient.familyPendingRequests = { _, _, _ in try? await Task.sleep(for: .seconds(3600)); return .init(permissions: []) }
+      $0.openCodeClient.message = { _, _, _ in try? await CompatTask.sleep(for: .seconds(3600)); return [] }
+      $0.openCodeClient.getSession = { _, _ in try? await CompatTask.sleep(for: .seconds(3600)); return testSession() }
+      $0.openCodeClient.transcript = { _, _, _ in try? await CompatTask.sleep(for: .seconds(3600)); return [] }
+      $0.openCodeClient.familyPendingRequests = { _, _, _ in try? await CompatTask.sleep(for: .seconds(3600)); return .init(permissions: []) }
     }
   }
 

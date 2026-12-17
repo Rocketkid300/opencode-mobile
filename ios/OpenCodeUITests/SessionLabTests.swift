@@ -43,7 +43,7 @@ final class TranscriptLayoutReplayTests: SessionLabUITestCase {
       }
       // Includes text.ended, REST settlement, the 400 ms idle repaint and
       // several display-link frames after that repaint.
-      try await Task.sleep(for: .seconds(Double((markdown.count + 79) / 80) * 0.1 + 3))
+      try await CompatTask.sleep(for: .seconds(Double((markdown.count + 79) / 80) * 0.1 + 3))
       XCTAssertEqual(app.state, .runningForeground)
       if button("Scroll to latest").exists { tap(button("Scroll to latest")) }
       let last = app.staticTexts["Replay complete."]
@@ -95,11 +95,11 @@ final class SessionLabTests: SessionLabUITestCase {
 
     _ = try await fixture(path: "/lab/shell-glyph", body: [:])
     // The first burst plays from 1.5 s to 4 s; the probe reads it a second later.
-    try await Task.sleep(for: .seconds(3.2))
+    try await CompatTask.sleep(for: .seconds(3.2))
     func moves(_ frame: CGRect) async throws -> Bool {
       let first = try app.rgba(in: frame)
       for _ in 0..<6 {
-        try await Task.sleep(for: .milliseconds(70))
+        try await CompatTask.sleep(for: .milliseconds(70))
         if try app.rgba(in: frame) != first { return true }
       }
       return false
@@ -124,7 +124,7 @@ final class SessionLabTests: SessionLabUITestCase {
   func testCatchUpCountsRollAcrossCarriesAndUndo() async throws {
     try await startLab("intro", launchArguments: interfaceStyleArguments("dark"))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": 2])
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     try await openDrawer()
     let catchUp = app.buttons["drawer-catch-up"]
     XCTAssertTrue(catchUp.waitForExistence(timeout: 5))
@@ -134,7 +134,7 @@ final class SessionLabTests: SessionLabUITestCase {
       _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": unread])
       try await waitUntil(timeout: 5) { (catchUp.value as? String) == "\(unread) sessions" }
     }
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     capture("catch-up-drawer-badge-10")
 
     tap(catchUp)
@@ -166,7 +166,7 @@ final class SessionLabTests: SessionLabUITestCase {
       // Let the deliberately incomplete REST read, next tool event, and final
       // durable snapshot all land. Inspect every applied snapshot, not one
       // lucky accessibility observation after the row returned.
-      try await Task.sleep(for: .seconds(8))
+      try await CompatTask.sleep(for: .seconds(8))
       let data = try await fixture(path: "/lab/state")
       let state = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
       let marks = try XCTUnwrap(state["windowMarks"] as? [[String: Any]])
@@ -212,7 +212,7 @@ final class SessionLabTests: SessionLabUITestCase {
         let label = voice ? "Check why the upload test keeps failing on CI." : "Keep this steering row"
         let row = app.staticTexts[label]
         XCTAssertTrue(row.waitForExistence(timeout: 8))
-        try await Task.sleep(for: .seconds(8))
+        try await CompatTask.sleep(for: .seconds(8))
         let data = try await fixture(path: "/lab/state")
         let state = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let marks = try XCTUnwrap(state["windowMarks"] as? [[String: Any]])
@@ -279,7 +279,7 @@ final class SessionLabTests: SessionLabUITestCase {
         tap(field)
         field.typeText(label)
         tap(button("Send message"))
-        try await Task.sleep(for: .seconds(1.2))
+        try await CompatTask.sleep(for: .seconds(1.2))
         capture("steering-once-\(name)-admitted")
         XCTAssertEqual(app.staticTexts.matching(NSPredicate(format: "label == %@", label)).count, 1, "\(name): one bubble while the inbox lists it")
       case "steer":
@@ -323,7 +323,7 @@ final class SessionLabTests: SessionLabUITestCase {
         sendNow.tap()
         XCTAssertTrue(app.staticTexts["No Queued Messages"].waitForExistence(timeout: 3))
         tap(app.buttons["queued-messages-close"])
-        try await Task.sleep(for: .milliseconds(800))
+        try await CompatTask.sleep(for: .milliseconds(800))
         capture("steering-once-\(name)-sent-now")
         _ = try await fixture(path: "/lab/queue-tail", body: ["count": 0, "promotionDelayMs": 0])
       default:
@@ -331,7 +331,7 @@ final class SessionLabTests: SessionLabUITestCase {
         _ = try await fixture(path: "/lab/delegations", body: ["count": 1, "intervalMs": 3000])
       }
       XCTAssertTrue(app.staticTexts[label].waitForExistence(timeout: 8), "\(name): the message shows")
-      try await Task.sleep(for: .seconds(7))
+      try await CompatTask.sleep(for: .seconds(7))
       XCTAssertLessThanOrEqual(app.staticTexts.matching(NSPredicate(format: "label == %@", label)).count, 1, "\(name): one bubble")
       let data = try await fixture(path: "/lab/state")
       let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
@@ -449,7 +449,7 @@ final class SessionLabTests: SessionLabUITestCase {
       tap(open)
       let cover = app.buttons["Close session list"]
       XCTAssertTrue(cover.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       XCTAssertFalse(open.exists, "The muted card is hidden from accessibility while the drawer is open")
       let opened = try medianLuminance(in: strip)
       capture("drawer-dim-open-\(appearance)")
@@ -461,7 +461,7 @@ final class SessionLabTests: SessionLabUITestCase {
 
       tap(cover)
       XCTAssertTrue(open.waitForExistence(timeout: 5), "A tap on the muted card closes the drawer")
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       XCTAssertEqual(try medianLuminance(in: strip), closed, accuracy: 6)
 
       // Held mid-drag for a recording frame, then released short of halfway.
@@ -509,35 +509,35 @@ final class SessionLabTests: SessionLabUITestCase {
 
     // The keyboard up in the session, and the drawer swiped open over it.
     focusComposer()
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.06, dy: 0.4))
     start.press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.42)), withVelocity: .default, thenHoldForDuration: 0)
     XCTAssertTrue(trace.waitForExistence(timeout: 5))
     // The keys slide aside with the card (OC-244); the controls stay put.
     XCTAssertTrue(app.buttons["Close session list"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     assertPinned("Swiped open over the keyboard")
     capture("drawer-controls-after-swipe")
 
     // Back to the session, the keyboard up again, and the drawer's button.
     tap(app.buttons["Close session list"])
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     focusComposer()
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     // Not `tap(_:)`: with the keys up its reveal may scroll the transcript.
     button("Open sessions").tap()
     XCTAssertTrue(app.buttons["Close session list"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     assertPinned("Opened by its button over the keyboard")
 
     // Search's keyboard covers them; they don't climb above it.
     _ = drawerSearchField()
     XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     assertPinned("With search's keyboard")
     tap(app.buttons["drawer-search-cancel"])
     try await waitUntil(timeout: 5) { !keyboard.exists }
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     assertPinned("After search")
   }
 
@@ -555,7 +555,7 @@ final class SessionLabTests: SessionLabUITestCase {
       let keyboard = app.keyboards.firstMatch
       XCTAssertTrue(settings.waitForExistence(timeout: 5))
       XCTAssertTrue(trace.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       let restingSettings = settings.frame
       let restingNewSession = newSession.frame
       let restingTrace = trace.value as? String
@@ -567,7 +567,7 @@ final class SessionLabTests: SessionLabUITestCase {
       XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
       try await waitUntil { !settings.isHittable }
       XCTAssertFalse(newSession.isHittable)
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       XCTAssertEqual(trace.value as? String, restingTrace, "The keyboard appearing never moves them")
       capture("drawer-controls-\(appearance)-keyboard-up")
 
@@ -575,7 +575,7 @@ final class SessionLabTests: SessionLabUITestCase {
       tap(app.buttons["drawer-search-cancel"])
       try await waitUntil(timeout: 5) { !keyboard.exists }
       try await waitUntil(timeout: 3) { settings.isHittable }
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       XCTAssertEqual(settings.frame, restingSettings, "The keyboard going never moves Settings")
       XCTAssertEqual(newSession.frame, restingNewSession, "or New Session")
       XCTAssertEqual(trace.value as? String, restingTrace, "and they were never laid out anywhere else")
@@ -590,10 +590,10 @@ final class SessionLabTests: SessionLabUITestCase {
       XCTAssertTrue(title.waitForExistence(timeout: 5))
 
       XCUIDevice.shared.press(.home)
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       app.activate()
       XCTAssertTrue(title.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(250))
+      try await CompatTask.sleep(for: .milliseconds(250))
       XCTAssertFalse((title.value as? String)?.contains("Syncing") == true)
       capture("resume-fast-no-syncing-\(appearance)")
       app.terminate()
@@ -626,7 +626,7 @@ final class SessionLabTests: SessionLabUITestCase {
     tap(button("Add attachment"))
     let paste = app.buttons["Paste"]
     XCTAssertTrue(paste.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     capture("composer-paste-menu")
     tap(paste)
     XCTAssertTrue(app.descendants(matching: .any)["pending-attachment-0"].waitForExistence(timeout: 5))
@@ -646,7 +646,7 @@ final class SessionLabTests: SessionLabUITestCase {
     tap(attachmentMenuButton)
     let paste = app.buttons["Paste"]
     XCTAssertTrue(paste.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     tap(paste)
     XCTAssertTrue(app.descendants(matching: .any)["pending-attachment-0"].waitForExistence(timeout: 5))
     let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
@@ -715,7 +715,7 @@ final class SessionLabTests: SessionLabUITestCase {
       XCTAssertTrue(workingLine.waitForExistence(timeout: 10))
       try await waitUntilAboveComposer(workingLine)
       // Past Starting Up, into Thinking's band.
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
       capture("working-orb-\(appearance)")
       if captureOnly { continue }
 
@@ -781,7 +781,7 @@ final class SessionLabTests: SessionLabUITestCase {
       XCTAssertTrue(app.staticTexts["Final streamed message"].waitForExistence(timeout: 15))
       try await waitUntil(timeout: 8) { !self.workingLine.exists }
       // The trace ends 0.3 s after the reply's end takes over.
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
 
       let data = try await fixture(path: "/lab/state")
       let attachment = XCTAttachment(data: data, uniformTypeIdentifier: "public.json")
@@ -975,13 +975,13 @@ final class SessionLabTests: SessionLabUITestCase {
       XCTAssertEqual(bubble.value as? String, "Couldn’t send")
       XCTAssertFalse((message.value as? String ?? "").contains("Check the retry path"), "The words stay in their bubble")
       XCTAssertFalse(app.staticTexts["Final streamed message"].exists)
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture("failed-send-\(appearance)")
 
       tap(bubble)
       XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 5))
       XCTAssertTrue(app.buttons["Delete"].exists)
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       capture("failed-send-menu-\(appearance)")
       app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
       try await waitUntil(timeout: 5) { !self.app.buttons["Edit"].exists }
@@ -991,7 +991,7 @@ final class SessionLabTests: SessionLabUITestCase {
       XCTAssertTrue(app.staticTexts["Final streamed message"].waitForExistence(timeout: 30))
       // The first delivered send offers notifications; it isn't this test's subject.
       if app.buttons["Not Now"].waitForExistence(timeout: 2) { tap(app.buttons["Not Now"]) }
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture("failed-send-retried-\(appearance)")
 
       let state = try JSONSerialization.jsonObject(with: try await fixture(path: "/lab/state")) as? [String: Any]
@@ -1011,7 +1011,7 @@ final class SessionLabTests: SessionLabUITestCase {
     XCTAssertGreaterThan(preview.frame.height, 180)
     XCTAssertLessThan(preview.frame.midY, composer.frame.minY - 10,
                       "The image must be visible above the composer: preview \(preview.frame), composer \(composer.frame)")
-    try await Task.sleep(for: .milliseconds(350))
+    try await CompatTask.sleep(for: .milliseconds(350))
     let center = try app.rgba(in: CGRect(x: preview.frame.midX, y: preview.frame.midY, width: 1, height: 1))
     XCTAssertGreaterThan(Int(center[2]), Int(center[0]) + 40, "The blue image must actually paint, not just expose an empty button")
     capture("tool-image-live-settlement")
@@ -1036,7 +1036,7 @@ final class SessionLabTests: SessionLabUITestCase {
     let queued = app.staticTexts["A second prompt while the first response is live"]
     XCTAssertTrue(queued.waitForExistence(timeout: 2))
     for _ in 0..<5 {
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       XCTAssertTrue(activeTool.exists, "A stale REST page must not erase the active SSE tool while the second prompt is queued")
     }
     capture("steer-keeps-live-tool")
@@ -1070,10 +1070,10 @@ final class SessionLabTests: SessionLabUITestCase {
     let latest = button("Scroll to latest")
     XCTAssertTrue(latest.waitForExistence(timeout: 5))
     // The list comes to rest first, so only the jump moves it.
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     tap(latest)
     try await waitUntil(timeout: 4) { !latest.exists && last.isHittable }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     reportFollowStats("far-jump")
     let jump = try XCTUnwrap(followStats("jump"))
     XCTAssertEqual(jump.count, 1, "The jump reached the end exactly")
@@ -1114,7 +1114,7 @@ final class SessionLabTests: SessionLabUITestCase {
     // Hidden under the flight, the row isn't in the accessibility tree yet.
     let visibleAtOnce = row.waitForExistence(timeout: 0.1)
     XCTAssertTrue(row.waitForExistence(timeout: 3), "The local steering row renders before the server admits it")
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     XCTAssertGreaterThan(try app.inkFraction(in: row.frame), 0.005, "The flight has landed on the dim bubble")
     let marks = (try JSONSerialization.jsonObject(with: await fixture(path: "/lab/state")) as? [String: Any])?["windowMarks"]
       as? [[String: Any]] ?? []
@@ -1161,7 +1161,7 @@ final class SessionLabTests: SessionLabUITestCase {
     XCTAssertTrue(app.staticTexts[first].waitForExistence(timeout: 3))
 
     message.typeText(second)
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     capture("send-while-first-in-flight")
     let inbox = try JSONDecoder().decode(Inbox.self, from: await fixture(path: "/api/session/ses_approval_root/inbox")).data
     XCTAssertTrue(inbox.isEmpty, "The first send is still being admitted")
@@ -1171,14 +1171,14 @@ final class SessionLabTests: SessionLabUITestCase {
     let row = app.staticTexts[second]
     XCTAssertTrue(row.waitForExistence(timeout: 3), "The second send shows at once")
     XCTAssertEqual((message.value as? String ?? "").contains(second), false, "The composer is clear")
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     capture("second-send-shown")
 
     var texts: [String] = []
     for _ in 0..<250 {
       texts = (try? JSONDecoder().decode(Inbox.self, from: await fixture(path: "/api/session/ses_approval_root/inbox")).data.map(\.payload.text)) ?? []
       if texts.count == 2 { break }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     XCTAssertEqual(texts, [first, second], "The server admits both, in the order they were sent")
     XCTAssertTrue(app.staticTexts[first].exists && row.exists)
@@ -1276,7 +1276,7 @@ final class SessionLabTests: SessionLabUITestCase {
       capture("voice-message-\(appearance)")
       message.press(forDuration: 1.0)
       XCTAssertTrue(app.buttons["Copy Full Message"].waitForExistence(timeout: 4))
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       capture("voice-message-menu-\(appearance)")
       app.buttons["Copy Full Message"].tap()
     }
@@ -1325,7 +1325,7 @@ final class SessionLabTests: SessionLabUITestCase {
     let capsule = app.buttons["background-activity"]
     XCTAssertTrue(capsule.waitForExistence(timeout: 10))
     XCTAssertEqual(capsule.label, "1 subagent · 1 shell")
-    try await Task.sleep(for: .seconds(3.5))
+    try await CompatTask.sleep(for: .seconds(3.5))
     XCTAssertFalse(app.descendants(matching: .any)["move-to-background"].exists)
     try await waitUntilStill([capsule])
 
@@ -1361,7 +1361,7 @@ final class SessionLabTests: SessionLabUITestCase {
           send.press(forDuration: 0.8)
           XCTAssertTrue(button("Queue").waitForExistence(timeout: 3))
           capture("send-delivery-menu-\(appearance)")
-          try await Task.sleep(for: .milliseconds(600))
+          try await CompatTask.sleep(for: .milliseconds(600))
           tap(button("Queue"))
         } else {
           tap(send)
@@ -1374,9 +1374,9 @@ final class SessionLabTests: SessionLabUITestCase {
         // The row shows from local state at once; the fixture admits a prompt
         // sent during a run two seconds later (`admissionDelayMs`).
         var inbox = Inbox(data: [])
-        let deadline = ContinuousClock.now + .seconds(6)
-        while inbox.data.isEmpty, ContinuousClock.now < deadline {
-          try await Task.sleep(for: .milliseconds(200))
+        let deadline = CompatContinuousClock.now + .seconds(6)
+        while inbox.data.isEmpty, CompatContinuousClock.now < deadline {
+          try await CompatTask.sleep(for: .milliseconds(200))
           inbox = try JSONDecoder().decode(Inbox.self, from: await fixture(path: "/api/session/ses_approval_root/inbox"))
         }
         XCTAssertEqual(inbox.data.map(\.delivery), [queued ? "queue" : "steer"])
@@ -1434,16 +1434,16 @@ final class SessionLabTests: SessionLabUITestCase {
 
     let sent = app.staticTexts[text]
     XCTAssertTrue(sent.exists || sent.waitForExistence(timeout: 1))
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     let composer = app.descendants(matching: .any)["session-composer"]
     XCTAssertLessThanOrEqual(sent.frame.maxY, composer.frame.minY + 1, "The sent bubble rests above the composer")
     capture("send-landed")
 
     // Quiet while the reply streams; see the arrivals test.
-    try await Task.sleep(for: .seconds(6))
+    try await CompatTask.sleep(for: .seconds(6))
     let final = app.staticTexts["Final streamed message"]
     try await waitUntil(timeout: 8) { final.exists }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     XCTAssertLessThanOrEqual(final.frame.maxY, composer.frame.minY + 1, "The reply is followed to its end")
     XCTAssertFalse(button("Scroll to latest").exists, "Following never leaves the reader behind")
     capture("send-reply-followed")
@@ -1465,7 +1465,7 @@ final class SessionLabTests: SessionLabUITestCase {
     for _ in 0..<80 {
       let state = try JSONDecoder().decode(State.self, from: await fixture(path: "/lab/state"))
       if state.checkpoint == checkpoint, state.viewed["ses_approval_root"] == 1789440000000 + state.generation { return }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     XCTFail("Visible checkpoint did not acknowledge its server idle watermark: \(checkpoint)")
   }
@@ -1594,7 +1594,7 @@ final class SessionLabTests: SessionLabUITestCase {
     let openSessions = button("Open sessions")
     XCTAssertTrue(openSessions.waitForExistence(timeout: 20))
     try await openDrawer()
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
 
     let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "drawer-session-row-"))
     XCTAssertGreaterThanOrEqual(rows.count, 3, "Drawer should list replayed root sessions")
@@ -1615,7 +1615,7 @@ final class SessionLabTests: SessionLabUITestCase {
       startBody["file"] = replayFile
     }
     _ = try await fixture(path: "/lab/replay", body: startBody)
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     XCTAssertEqual(app.state, .runningForeground)
     XCTAssertGreaterThan(transcriptList.cells.count, 0)
     try await saveReplayCapture("replay-busy-session")
@@ -1653,9 +1653,9 @@ final class SessionLabTests: SessionLabUITestCase {
     prose.coordinate(withNormalizedOffset: CGVector(dx: 0.18, dy: 0.3)).press(forDuration: 1.0)
     if LabCompare.side == "before" {
       XCTAssertTrue(copyItem.waitForExistence(timeout: 4))
-      try await Task.sleep(for: .milliseconds(1600))
+      try await CompatTask.sleep(for: .milliseconds(1600))
       app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.2)).tap()
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       try await markSyncEnd()
       return
     }
@@ -1663,7 +1663,7 @@ final class SessionLabTests: SessionLabUITestCase {
     XCTAssertTrue(copyItem.waitForExistence(timeout: 4), "Selecting assistant reply text shows Copy")
     XCTAssertTrue(quoteItem.waitForExistence(timeout: 4), "Selecting assistant reply text shows Quote")
     XCTAssertGreaterThan(quoteItem.frame.minX, copyItem.frame.minX, "Quote sits next to Copy in the edit menu")
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     capture("assistant-quote-edit-menu")
 
     tap(quoteItem)
@@ -1678,7 +1678,7 @@ final class SessionLabTests: SessionLabUITestCase {
 
     message.typeText("Agreed.")
     try await waitUntil(timeout: 3) { ((message.value as? String) ?? "").hasSuffix("\n\nAgreed.") }
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     capture("assistant-quote-composer-filled")
 
     let sendButton = button("Send message")
@@ -1686,7 +1686,7 @@ final class SessionLabTests: SessionLabUITestCase {
     tap(sendButton)
     let sentReply = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Agreed.")).firstMatch
     XCTAssertTrue(sentReply.waitForExistence(timeout: 5), "Sending delivers the quoted blockquote and reply into the transcript")
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     capture("assistant-quote-sent")
     try await markSyncEnd()
   }
@@ -1709,14 +1709,14 @@ final class BetaFeedbackLabTests: SessionLabUITestCase {
     tapDrawerFooter(app.buttons["Settings"])
     XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
     // Give a returning keyboard time to finish rising.
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     capture("settings-from-drawer")
     let focused = app.descendants(matching: .any).matching(NSPredicate(format: "hasKeyboardFocus == true")).allElementsBoundByIndex
     XCTAssertFalse(keyboard.exists, "No keyboard over Settings; focus: \(focused.map { "\($0.elementType.rawValue) \($0.identifier) \($0.label)" })")
     // Back returns to the open drawer, still without the keyboard.
     tap(settingsBackButton)
     try await waitUntil { !self.app.navigationBars["Settings"].exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     XCTAssertTrue(firstDrawerRow.isHittable, "Back returns to the open drawer")
     XCTAssertFalse(keyboard.exists, "No keyboard over the drawer after Back")
   }
@@ -1729,14 +1729,14 @@ final class BetaFeedbackLabTests: SessionLabUITestCase {
     let field = answerField(named: "Message")
     tap(field)
     field.typeText(Array(repeating: "Several words fill the composer past its cap so it scrolls.", count: 6).joined(separator: " "))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     field.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5)).doubleTap()
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     capture("selection-handles")
     let knob = try XCTUnwrap(try selectionEndKnob(near: field.frame), "The selection shows its end handle")
     let handle = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: knob.x, dy: knob.y))
     handle.press(forDuration: 0.05, thenDragTo: handle.withOffset(CGVector(dx: 140, dy: 0)), withVelocity: .slow, thenHoldForDuration: 0.3)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     capture("after-handle-drag")
     XCTAssertFalse(firstDrawerRow.isHittable, "The handle's drag doesn't open the drawer")
   }
@@ -1787,7 +1787,7 @@ final class SettingsPushLabTests: SessionLabUITestCase {
     // not on a sheet, and nothing of the drawer can be touched.
     tap(button("Settings"))
     XCTAssertTrue(settingsBar.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     capture("settings-push-1-settings")
     XCTAssertLessThan(settingsBar.frame.minY, 80, "Settings is pushed full screen, not presented as a sheet")
     XCTAssertTrue(covered(row), "The drawer waits beneath Settings")
@@ -1798,14 +1798,14 @@ final class SettingsPushLabTests: SessionLabUITestCase {
     // rows, where a drag can't select one).
     app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.8))
       .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.15, dy: 0.8)), withVelocity: .fast, thenHoldForDuration: 0)
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     XCTAssertTrue(settingsBar.exists, "A leftward drag over Settings doesn't move the drawer")
 
     // A page pushes further; Back twice returns to the drawer.
     tap(app.buttons["settings-experimental"])
     let advanced = app.navigationBars["Experimental"]
     XCTAssertTrue(advanced.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     capture("settings-push-2-experimental")
     tap(advanced.buttons.firstMatch)
     XCTAssertTrue(settingsBar.waitForExistence(timeout: 5))
@@ -1820,9 +1820,9 @@ final class SettingsPushLabTests: SessionLabUITestCase {
     // A short drag that rests before letting go springs back to Settings.
     tap(button("Settings"))
     XCTAssertTrue(settingsBar.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     edgeSwipe(to: 0.3, velocity: .slow, hold: 0.4)
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     XCTAssertTrue(settingsBar.exists, "A short, resting drag settles back on Settings")
     XCTAssertTrue(covered(row))
 
@@ -1845,7 +1845,7 @@ final class SettingsPushLabTests: SessionLabUITestCase {
     tap(button("Settings"))
     XCTAssertTrue(settingsBar.waitForExistence(timeout: 5))
     XCTAssertLessThan(settingsBar.frame.minY, 80)
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     capture("settings-push-reduce-motion")
     XCTAssertTrue(covered(row))
     tap(app.buttons["settings-experimental"])

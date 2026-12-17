@@ -37,7 +37,7 @@ final class NetworkResilienceTests: GauntletUITestCase {
     while !loaded.exists {
       XCTAssertFalse(failure.exists, "The read gave up during the drop instead of retrying")
       guard Date() < deadline else { return XCTFail("The session never loaded after the drop") }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
   }
 
@@ -57,11 +57,11 @@ final class NetworkResilienceTests: GauntletUITestCase {
   func testCompareSessionOpenedWhileRequestsFail() async throws {
     guard LabCompare.isRecording else { throw XCTSkip("Recorded by scripts/lab-compare.sh") }
     let row = try await openDrawerAtRest()
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await act("drop", ["ms": 2000, "streams": false])
     try await markSyncPoint()
     tap(row)
-    try await Task.sleep(for: .seconds(8))
+    try await CompatTask.sleep(for: .seconds(8))
     try await markSyncEnd()
   }
 
@@ -94,7 +94,7 @@ final class NetworkResilienceTests: GauntletUITestCase {
     while Date() < deadline {
       XCTAssertFalse(failed.exists, "The send gave up during the outage instead of riding it out")
       XCTAssertFalse(retrying.exists, "A send being retried reads as sent, with no Sending… line")
-      try await Task.sleep(for: .milliseconds(250))
+      try await CompatTask.sleep(for: .milliseconds(250))
     }
     try await lift()
     XCTAssertTrue(text(containing: "Reply to: \(sent)").waitForExistence(timeout: 25), "The send never went once the server was back")
@@ -121,12 +121,12 @@ final class NetworkResilienceTests: GauntletUITestCase {
     guard LabCompare.isRecording else { throw XCTSkip("Recorded by scripts/lab-compare.sh") }
     let send = try await openSessionWithDraft()
     try await act("outage", ["enabled": true])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncPoint()
     tap(send)
-    try await Task.sleep(for: .seconds(25))
+    try await CompatTask.sleep(for: .seconds(25))
     try await act("outage", ["enabled": false])
-    try await Task.sleep(for: .seconds(18))
+    try await CompatTask.sleep(for: .seconds(18))
     try await markSyncEnd()
   }
 }

@@ -36,7 +36,7 @@ struct PastedTextThresholdTests {
   @Test func megabytePastesStayBounded() {
     let oneLine = "Fatal error: minified bundle " + String(repeating: "0123456789abcdef", count: 5 * 1024 * 1024 / 16)
     let manyLines = (0..<25_000).map { "\($0)  UploadQueue.drain(batch:) retrying upload" }.joined(separator: "\n")
-    let clock = ContinuousClock()
+    let clock = CompatContinuousClock()
     for text in [oneLine, manyLines] {
       // Bounded: a prefix of at most 1,000 characters or 4 KB, however long.
       let decided = clock.measure { #expect(PastedText.isLong(text)) }
@@ -350,7 +350,7 @@ struct UserBubbleFoldTests {
     let coordinator = input.makeCoordinator()
     view.delegate = coordinator
 
-    let clock = ContinuousClock()
+    let clock = CompatContinuousClock()
     let elapsed = clock.measure {
       input.configure(view, coordinator: coordinator)
       let measured = input.measureSize(width: 340, uiView: view)

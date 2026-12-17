@@ -226,7 +226,7 @@ struct VoiceTurnStampTests {
       $0.openCodeClient.transcript = { _, _, _ in [] }
       $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [], forms: []) }
       $0.voiceWork.awaitReply = { _, _, promptID in
-        while !answered.value { try? await Task.sleep(for: .milliseconds(5)) }
+        while !answered.value { try? await CompatTask.sleep(for: .milliseconds(5)) }
         return replies[promptID]
       }
       $0.voiceWork.checkSessionActive = { _, _ in false }

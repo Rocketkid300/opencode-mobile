@@ -187,7 +187,7 @@ struct PlaygroundFixtureTests {
     host.engine.playDictationSequence(in: host.store, bridge: host.bridge, dependencies: host.dependencies) { step in
       visitedSteps.append(step)
     }
-    try await Task.sleep(for: .milliseconds(350))
+    try await CompatTask.sleep(for: .milliseconds(350))
     #expect(visitedSteps.count >= 2, "Dictation sequence should advance past its first step without self-cancelling")
     #expect(ambientPins == ["ambient-sentinel-pin"])
   }

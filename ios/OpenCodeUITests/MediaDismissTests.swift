@@ -38,7 +38,7 @@ final class MediaDismissTests: SessionLabUITestCase {
     XCTAssertFalse(close.exists, "Controls stay hidden from accessibility while hidden on open")
     XCTAssertFalse(save.exists, "Save to Photos stays hidden from accessibility while hidden on open")
     XCTAssertFalse(share.exists, "Share stays hidden from accessibility while hidden on open")
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     capture("media-dismiss-gallery-open")
 
     // Single tap toggles controls on and off.
@@ -51,7 +51,7 @@ final class MediaDismissTests: SessionLabUITestCase {
 
     // A short drag springs back.
     dragDown(70, fast: false)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     XCTAssertTrue(gallery.exists, "A short drag must spring back")
     XCTAssertTrue(page1.isHittable)
 
@@ -71,7 +71,7 @@ final class MediaDismissTests: SessionLabUITestCase {
     // So does a quick flick.
     tap(first)
     XCTAssertTrue(page1.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     dragDown(160, fast: true)
     try await waitUntil(timeout: 5) { !self.gallery.exists }
     try await waitUntil(timeout: 3) { first.isHittable }
@@ -84,7 +84,7 @@ final class MediaDismissTests: SessionLabUITestCase {
     tap(preview)
     let image = app.images["Tool image 1 of 1"]
     XCTAssertTrue(image.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
 
     let fit = image.frame
     image.pinch(withScale: 4, velocity: 3)
@@ -132,7 +132,7 @@ final class MediaDismissTests: SessionLabUITestCase {
     var still = 0
     let deadline = Date().addingTimeInterval(timeout)
     while Date() < deadline {
-      try await Task.sleep(for: .milliseconds(200))
+      try await CompatTask.sleep(for: .milliseconds(200))
       let frame = image.frame
       still = frame == previous ? still + 1 : 0
       previous = frame
@@ -172,7 +172,7 @@ final class MediaDismissTests: SessionLabUITestCase {
     tap(first)
     let image = app.images["Tool image 1 of 4"]
     XCTAssertTrue(image.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     let fit = try await settledFrame(of: image)
     let width = app.frame.width
 
@@ -247,7 +247,7 @@ final class MediaDismissTests: SessionLabUITestCase {
     if notNow.waitForExistence(timeout: 3) { notNow.tap() }
     // Let the reply land, then scroll back up to the sent image.
     XCTAssertTrue(text(containing: "Final streamed message").waitForExistence(timeout: 30))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let sent = app.buttons["Open attached image"]
     // Clear of the header and the composer: a SwiftUI image under the
     // header still reads as hittable. Short drags, so it can't overshoot.
@@ -256,7 +256,7 @@ final class MediaDismissTests: SessionLabUITestCase {
     for _ in 0..<12 {
       guard sent.exists else {
         transcriptList.swipeDown()
-        try await Task.sleep(for: .seconds(0.5))
+        try await CompatTask.sleep(for: .seconds(0.5))
         continue
       }
       let frame = sent.frame
@@ -270,14 +270,14 @@ final class MediaDismissTests: SessionLabUITestCase {
       }
       let start = transcriptList.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
       start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: distance)), withVelocity: .slow, thenHoldForDuration: 0.2)
-      try await Task.sleep(for: .seconds(0.6))
+      try await CompatTask.sleep(for: .seconds(0.6))
     }
     try await waitUntilAboveComposer(sent)
     tap(sent)
     XCTAssertTrue(gallery.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     dragDown(70, fast: false)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     XCTAssertTrue(gallery.exists, "A short drag must spring back")
     dragDown(420, fast: false)
     try await waitUntil(timeout: 5) { !self.gallery.exists }
@@ -293,10 +293,10 @@ final class MediaDismissTests: SessionLabUITestCase {
 
     image.tap()
     XCTAssertTrue(app.images["drawer.png"].waitForExistence(timeout: 10), "Images open zoomable, like transcript images")
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     capture("media-dismiss-agent-image")
     dragDown(70, fast: false)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     XCTAssertTrue(done.exists, "A short drag must spring back")
     try await waitUntil(timeout: 3) { done.isHittable }
     dragDown(420, fast: false)
@@ -307,7 +307,7 @@ final class MediaDismissTests: SessionLabUITestCase {
     tap(video)
     let player = app.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH %@", "agent-file-player")).firstMatch
     XCTAssertTrue(player.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     capture("media-dismiss-agent-video")
     dragDown(420, fast: false)
     try await waitUntil(timeout: 5) { !done.exists }
@@ -316,7 +316,7 @@ final class MediaDismissTests: SessionLabUITestCase {
     // Documents keep the system zoom, whose swipe down dismisses too.
     tap(app.buttons["Open drawer-spec.pdf"])
     XCTAssertTrue(app.descendants(matching: .any)["agent-file-quick-look"].waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     dragDown(500, fast: true, from: CGVector(dx: 0.5, dy: 0.25))
     try await waitUntil(timeout: 5) { !done.exists }
 
@@ -324,7 +324,7 @@ final class MediaDismissTests: SessionLabUITestCase {
     XCTAssertTrue(codeLink.waitForExistence(timeout: 5))
     codeLink.tap()
     XCTAssertTrue(app.descendants(matching: .any)["agent-file-code"].waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     dragDown(500, fast: true, from: CGVector(dx: 0.5, dy: 0.25))
     try await waitUntil(timeout: 5) { !done.exists }
   }
@@ -336,9 +336,9 @@ final class MediaDismissTests: SessionLabUITestCase {
     tap(preview)
     let image = app.images["Tool image 1 of 1"]
     XCTAssertTrue(image.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     dragDown(70, fast: false)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     XCTAssertTrue(gallery.exists, "A short drag must fade back in")
     XCTAssertEqual(image.frame.minX, app.frame.minX, accuracy: 1, "Nothing scales under Reduce Motion")
     dragDown(420, fast: false)
@@ -417,17 +417,17 @@ final class MediaDismissTests: SessionLabUITestCase {
     // whole in full-width rows, so the first is above the screen.
     let first = app.buttons["Open tool image 4 of 4"]
     XCTAssertTrue(first.waitForExistence(timeout: 8))
-    try await Task.sleep(for: .seconds(0.5))
+    try await CompatTask.sleep(for: .seconds(0.5))
     if LabCompare.isRecording {
       try await markSyncPoint()
       tap(first)
-      try await Task.sleep(for: .seconds(1.1))
+      try await CompatTask.sleep(for: .seconds(1.1))
       try await markSyncPoint()
       app.images["Tool image 4 of 4"].tap()
-      try await Task.sleep(for: .seconds(1.0))
+      try await CompatTask.sleep(for: .seconds(1.0))
       try await markSyncPoint()
       dragDown(260, fast: false)
-      try await Task.sleep(for: .seconds(1.0))
+      try await CompatTask.sleep(for: .seconds(1.0))
       try await markSyncEnd()
       return
     }
@@ -436,7 +436,7 @@ final class MediaDismissTests: SessionLabUITestCase {
     let tile = first.frame
     first.tap()
     XCTAssertTrue(gallery.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     capture("media-open-landed")
 
     let open = try tracePhase("open")
@@ -468,7 +468,7 @@ final class MediaDismissTests: SessionLabUITestCase {
     // the flight home lands exactly on the tile's frame and shape.
     dragDown(260, fast: false)
     try await waitUntil(timeout: 5) { !self.gallery.exists }
-    try await Task.sleep(for: .seconds(0.5))
+    try await CompatTask.sleep(for: .seconds(0.5))
     let drag = try tracePhase("drag")
     XCTAssertGreaterThanOrEqual(drag.samples.count, 8)
     for sample in drag.samples {
@@ -501,7 +501,7 @@ final class MediaDismissTests: SessionLabUITestCase {
     let edgeTile = nearEdge.frame
     nearEdge.tap()
     XCTAssertTrue(gallery.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     let edgeOpen = try tracePhase("open")
     let edgeImage = app.images["Tool image 3 of 4"]
     XCTAssertTrue(edgeImage.exists)
@@ -510,7 +510,7 @@ final class MediaDismissTests: SessionLabUITestCase {
     try await waitUntil(timeout: 3) { self.close.isHittable }
     close.tap()
     try await waitUntil(timeout: 5) { !self.gallery.exists }
-    try await Task.sleep(for: .seconds(0.5))
+    try await CompatTask.sleep(for: .seconds(0.5))
     let buttonClose = try tracePhase("close")
     let closeStart = try XCTUnwrap(buttonClose.samples.first)
     let closeEnd = try XCTUnwrap(buttonClose.samples.last)
@@ -526,10 +526,10 @@ final class MediaDismissTests: SessionLabUITestCase {
     XCTAssertTrue(preview.waitForExistence(timeout: 8))
     tap(preview)
     XCTAssertTrue(gallery.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     dragDown(90, fast: false)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     XCTAssertTrue(gallery.exists, "A short drag springs back")
     let drag = try tracePhase("drag")
     let held = try XCTUnwrap(drag.samples.max { $0.radius < $1.radius })

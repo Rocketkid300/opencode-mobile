@@ -122,7 +122,7 @@ struct ComposerPillRowsFitTests {
     func settle() async throws {
       for _ in 0..<12 {
         host.view.layoutIfNeeded()
-        try await Task.sleep(for: .milliseconds(60))
+        try await CompatTask.sleep(for: .milliseconds(60))
       }
     }
     try await settle()
@@ -196,7 +196,7 @@ struct ComposerCallPillRowTests {
     defer { window.isHidden = true }
     for _ in 0..<12 {
       host.view.layoutIfNeeded()
-      try await Task.sleep(for: .milliseconds(60))
+      try await CompatTask.sleep(for: .milliseconds(60))
     }
     let shown = frames.value
     let label = "\(screen) pt, \(size): \(shown)"

@@ -47,7 +47,7 @@ final class NewSessionLabTests: SessionLabUITestCase {
     try await waitUntilStill([allProjects, model])
     let settleDeadline = Date().addingTimeInterval(1.5)
     while Date() < settleDeadline, model.value as? String != shortName {
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     capture("draft-to-draft-dark")
     XCTAssertEqual(model.value as? String, shortName, "The model pill shows the catalog name, not a raw ID")
@@ -141,7 +141,7 @@ final class NewSessionLabTests: SessionLabUITestCase {
     while Date() < deadline {
       guard header.exists else {
         moves.append("no capsule")
-        try await Task.sleep(for: .milliseconds(50))
+        try await CompatTask.sleep(for: .milliseconds(50))
         continue
       }
       let frame = header.frame
@@ -149,12 +149,12 @@ final class NewSessionLabTests: SessionLabUITestCase {
         || abs(frame.width - start.width) > 0.5 || abs(frame.height - start.height) > 0.5 {
         moves.append("\(start) → \(frame) (\(header.identifier))")
       }
-      try await Task.sleep(for: .milliseconds(50))
+      try await CompatTask.sleep(for: .milliseconds(50))
     }
     XCTAssertTrue(app.descendants(matching: .any)["session-title"].exists, "The draft became its session")
     XCTAssertEqual(moves, [], "The header capsule holds its place through Send and the session's arrival")
     // The last chunk posts within half a second of the last change.
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let state = try await fetchLabState()
     let tasksAfterSend = (state["windowMarks"] as? [[String: Any]] ?? [])
       .filter { $0["name"] as? String == "session_task_started" }.count
@@ -221,7 +221,7 @@ final class NewSessionLabTests: SessionLabUITestCase {
     // The list never comes back over the new session's transcript.
     for _ in 0..<10 {
       XCTAssertFalse(allProjects.exists, "The recent projects stay gone once the first send leaves")
-      try await Task.sleep(for: .milliseconds(200))
+      try await CompatTask.sleep(for: .milliseconds(200))
     }
   }
 

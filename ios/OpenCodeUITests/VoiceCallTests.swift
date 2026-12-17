@@ -28,15 +28,15 @@ final class VoiceCallTests: SessionLabUITestCase {
     let message = answerField(named: "Message")
     try await waitUntilStill([send, message])
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     try await markSyncPoint()
     tap(message)
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncPoint(.now)
     message.typeText("Also check the retry test")
     XCTAssertTrue(button("Send message").waitForExistence(timeout: 3))
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     try await markSyncEnd()
   }
 
@@ -59,7 +59,7 @@ final class VoiceCallTests: SessionLabUITestCase {
       XCTAssertTrue(empty.waitForExistence(timeout: 8))
       let message = answerField(named: "Message")
       try await waitUntilStill([empty, message])
-      try await Task.sleep(for: .seconds(0.8))
+      try await CompatTask.sleep(for: .seconds(0.8))
       captureComposer("composer-glyphs-empty-\(run.name)", ["plus": plus, "message": message, "mic": mic, "trailing": empty])
       assertComposerTargets(plus: plus, mic: mic, trailing: empty, run.name)
       tap(message)
@@ -85,7 +85,7 @@ final class VoiceCallTests: SessionLabUITestCase {
       XCTAssertTrue(plus.waitForExistence(timeout: 8))
       tap(plus)
       XCTAssertTrue(app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Close")).firstMatch.waitForExistence(timeout: 3))
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       capture("composer-glyphs-close-\(name)")
     }
   }
@@ -105,18 +105,18 @@ final class VoiceCallTests: SessionLabUITestCase {
     if dismissReport.exists { tap(dismissReport) }
     let mic = app.buttons["Dictate message"]
     XCTAssertTrue(mic.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
 
     try await markSyncPoint()
     tap(mic)
     let stop = button("Stop dictation")
     XCTAssertTrue(stop.waitForExistence(timeout: 3))
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
     capture("raise-dictating")
 
     try await markSyncPoint(.now)
     postLabTrigger("ai.opencode.lab.voice-raise")
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     let orb = callOrb
     let callStarted = orb.exists
     let stillDictating = stop.exists
@@ -129,16 +129,16 @@ final class VoiceCallTests: SessionLabUITestCase {
     // Raised before anything is queried, so a slow simulator can't let the
     // grace run out first.
     tap(stop)
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     postLabTrigger("ai.opencode.lab.voice-raise")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     XCTAssertFalse(orb.exists, "A raise right after dictation is within the grace")
     let message = answerField(named: "Message")
     XCTAssertTrue(((message.value as? String) ?? "").contains("Dictated sentence number 1"), "The words wait in the draft")
     capture("raise-within-grace")
 
     // After the grace, Raise to Talk works again.
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     postLabTrigger("ai.opencode.lab.voice-raise")
     XCTAssertTrue(orb.waitForExistence(timeout: 5), "A raise after the grace starts the call")
     capture("raise-after-grace")
@@ -151,7 +151,7 @@ final class VoiceCallTests: SessionLabUITestCase {
   func testHapticsTour() async throws {
     try XCTSkipUnless(ProcessInfo.processInfo.environment["HAPTICS_TOUR"] == "1")
     try await start(mode: "markdown", launchArguments: interfaceStyleArguments("dark") + ["-lab-haptic-caption"])
-    func beat(_ seconds: Double = 1.6) async throws { try await Task.sleep(for: .seconds(seconds)) }
+    func beat(_ seconds: Double = 1.6) async throws { try await CompatTask.sleep(for: .seconds(seconds)) }
     // The drawer stays open under the call: its Call button starts each one.
     tap(button("Open sessions"))
     let call = drawerCallButton
@@ -226,11 +226,11 @@ final class VoiceCallTests: SessionLabUITestCase {
       try await waitUntil(timeout: 5) { self.drawerCallButton.label == "Show Call" }
       capture("voice-drawer-live-\(appearance)")
       closeSessionDrawer()
-      try await Task.sleep(for: .seconds(2.6))
+      try await CompatTask.sleep(for: .seconds(2.6))
       capture("voice-you-\(appearance)")
-      try await Task.sleep(for: .seconds(3.6))
+      try await CompatTask.sleep(for: .seconds(3.6))
       capture("voice-agent-\(appearance)")
-      try await Task.sleep(for: .seconds(2.2))
+      try await CompatTask.sleep(for: .seconds(2.2))
       capture("voice-both-\(appearance)")
 
       // The orb leaves the keyboard up; put it away so the drawer's footer takes taps.
@@ -244,7 +244,7 @@ final class VoiceCallTests: SessionLabUITestCase {
       tap(button("New Session"))
       XCTAssertTrue(app.buttons["All Projects"].waitForExistence(timeout: 5))
       XCTAssertTrue(callOrb.waitForExistence(timeout: 2), "New Session must not end the call")
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       capture("voice-draft-\(appearance)")
       endVoiceCall()
       XCTAssertTrue(callOrb.waitForNonExistence(timeout: 3))
@@ -266,7 +266,7 @@ final class VoiceCallTests: SessionLabUITestCase {
     capture("run-composer-dark")
     startCallFromDrawer()
     XCTAssertTrue(callOrb.waitForExistence(timeout: 5), "The drawer's Call button starts a call")
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     capture("run-call-dark")
     let afterCall = try await fetchLabState()["interrupts"] as? Int ?? -1
     XCTAssertEqual(afterCall, before, "The call must not stop the run")
@@ -292,7 +292,7 @@ final class VoiceCallTests: SessionLabUITestCase {
     }
     XCTAssertTrue(allProjects.waitForNonExistence(timeout: 5), "The recent projects go with the draft")
     XCTAssertTrue(callOrb.exists, "The call carries on in the session")
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     capture("voice-new-session")
 
     endVoiceCall()
@@ -378,7 +378,7 @@ final class VoiceCallTests: SessionLabUITestCase {
             if predicate(decoded) { return decoded }
           }
           guard Date() < deadline else { break }
-          try await Task.sleep(for: .milliseconds(25))
+          try await CompatTask.sleep(for: .milliseconds(25))
         }
         XCTFail("Timed out waiting for telemetry (\(description)) in \(logPath); latest: \(String(describing: latest))")
         return latest ?? Telemetry(scheduledCues: [], meterSamples: [], hapticEvents: [])
@@ -392,7 +392,7 @@ final class VoiceCallTests: SessionLabUITestCase {
       let started = Date()
       func at(_ seconds: Double) async throws {
         let wait = seconds - Date().timeIntervalSince(started)
-        if wait > 0 { try await Task.sleep(for: .seconds(wait)) }
+        if wait > 0 { try await CompatTask.sleep(for: .seconds(wait)) }
       }
 
       if !recordOnly {
@@ -428,7 +428,7 @@ final class VoiceCallTests: SessionLabUITestCase {
       let end = button("End voice call")
       end.tapDrawn()
       if !recordOnly {
-        try await Task.sleep(for: .milliseconds(180))
+        try await CompatTask.sleep(for: .milliseconds(180))
         capture("scanner-end-\(appearance)")
       }
       let telemetry = try await waitForTelemetry("ended") { snapshot in
@@ -496,7 +496,7 @@ final class VoiceCallTests: SessionLabUITestCase {
       tap(button("Open sessions"))
       let call = drawerCallButton
       XCTAssertTrue(call.waitForExistence(timeout: 10))
-      try await Task.sleep(for: .milliseconds(300))
+      try await CompatTask.sleep(for: .milliseconds(300))
 
       // 1–3: Connect during launch toward Mute (0.4 s), mid-pass going right (0.8 s), and just
       // after End's turnaround (1.2 s), each followed by a live hang-up.
@@ -504,10 +504,10 @@ final class VoiceCallTests: SessionLabUITestCase {
       // before the engine is up (0.15 s).
       for holdMilliseconds in [1_100, 1_250, 1_800, 820, 150] {
         call.tapDrawn()
-        try await Task.sleep(for: .milliseconds(holdMilliseconds))
+        try await CompatTask.sleep(for: .milliseconds(holdMilliseconds))
         postLabTrigger("ai.opencode.lab.voice-end")
         try await waitUntil(timeout: 3) { call.label == "Start Call" }
-        try await Task.sleep(for: .milliseconds(250))
+        try await CompatTask.sleep(for: .milliseconds(250))
       }
     }
   }
@@ -519,12 +519,12 @@ final class VoiceCallTests: SessionLabUITestCase {
     var environment = launchEnvironment
     environment["OPENCODE_LAB_VOICE_SCRIPT"] = script
     try await start(mode: "markdown", launchArguments: interfaceStyleArguments("dark"), environment: environment)
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     startCallFromDrawer()
     let started = Date()
     func at(_ seconds: Double) async throws {
       let wait = seconds - Date().timeIntervalSince(started)
-      if wait > 0 { try await Task.sleep(for: .seconds(wait)) }
+      if wait > 0 { try await CompatTask.sleep(for: .seconds(wait)) }
     }
     try await at(8)
     tap(button("Voice call"))
@@ -532,7 +532,7 @@ final class VoiceCallTests: SessionLabUITestCase {
     tap(button("Voice call"))
     try await at(25)
     endVoiceCall()
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
   }
 
   /// The bar must not move or resize; a glide can leave it a sub-point off, which isn't a move.
@@ -577,14 +577,14 @@ final class VoiceResumeLabTests: SessionLabUITestCase {
     environment["OPENCODE_LAB_LIVE_URL"] = url
     environment["OPENCODE_LAB_VOICE_MUTE_OUTPUT"] = "1"
     try await start(mode: "markdown", launchArguments: interfaceStyleArguments("dark"), environment: environment)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     startCallFromDrawer()
     XCTAssertTrue(callOrb.waitForExistence(timeout: 8))
     let message = app.descendants(matching: .any).matching(NSPredicate(format: "identifier == 'voice-message' AND value == 'Checking the upload test.'")).firstMatch
     XCTAssertTrue(message.waitForExistence(timeout: 15))
     capture("live-voice-message")
     endVoiceCall()
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     capture("live-voice-message-after-call")
   }
 
@@ -609,14 +609,14 @@ final class VoiceResumeLabTests: SessionLabUITestCase {
     environment["OPENCODE_LAB_VOICE_SOUND_LOG"] = logPath
     if let preroll = runner["PREROLL_MS"] { environment["OPENCODE_LAB_VOICE_PREROLL_MS"] = preroll }
     try await start(mode: "markdown", launchArguments: interfaceStyleArguments("dark"), environment: environment)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     startCallFromDrawer()
     XCTAssertTrue(callOrb.waitForExistence(timeout: 8))
     // The orb's card open over the call: the busiest the screen gets.
     tap(button("Voice call"))
-    try await Task.sleep(for: .seconds(18))
+    try await CompatTask.sleep(for: .seconds(18))
     endVoiceCall()
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
 
     let data = try Data(contentsOf: URL(fileURLWithPath: logPath))
     let playback = try XCTUnwrap(try JSONDecoder().decode(Telemetry.self, from: data).playback)

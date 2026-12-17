@@ -356,7 +356,7 @@ struct AgentFileLoadingTests {
     let boundaryPrefix = String(repeating: "a", count: 91) + #"\""# + String(repeating: "b", count: 95) + "🦊" + #"\""#
     let boundaryChunk = String(repeating: "c", count: 99) + #"\n"#
     let escapedJSON = #"{"k":""# + boundaryPrefix + String(repeating: boundaryChunk, count: 5_000) + #""}"#
-    let clock = ContinuousClock()
+    let clock = CompatContinuousClock()
     var formattedEscaped = ""
     let formatElapsed = clock.measure {
       formattedEscaped = AgentTextDocument.formatJSON(escapedJSON, maxLineBytes: limit)
@@ -374,7 +374,7 @@ struct AgentFileLoadingTests {
     let singleLine200KB = "[" + entries + "]"
     #expect(singleLine200KB.utf8.count > 200_000)
 
-    let clock = ContinuousClock()
+    let clock = CompatContinuousClock()
     var highlighted = AttributedString()
     let highlightElapsed = clock.measure {
       highlighted = SyntaxHighlighter.highlight(singleLine200KB, language: "json")
@@ -428,7 +428,7 @@ struct AgentFileLoadingTests {
     try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: tempDir) }
 
-    let clock = ContinuousClock()
+    let clock = CompatContinuousClock()
     let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
     let window = scene.map { UIWindow(windowScene: $0) }
     window?.frame = CGRect(x: 0, y: 0, width: 390, height: 844)
@@ -443,7 +443,7 @@ struct AgentFileLoadingTests {
       name: String,
       focusLine: Int? = nil,
       wrapsLines: Bool,
-      buildBudget: Duration,
+      buildBudget: CompatDuration,
       makeText: () -> String,
       check: (AgentTextDocument) -> Void = { _ in }
     ) async throws {
@@ -470,8 +470,8 @@ struct AgentFileLoadingTests {
       #expect(buildDeltaMB < 48, "\(name) build memory delta was \(buildDeltaMB) MB")
       check(document)
 
-      var paintElapsed: Duration = .zero
-      var toggleElapsed: Duration = .zero
+      var paintElapsed: CompatDuration = .zero
+      var toggleElapsed: CompatDuration = .zero
       if let window {
         let renderer = UIGraphicsImageRenderer(size: window.bounds.size)
         autoreleasepool {

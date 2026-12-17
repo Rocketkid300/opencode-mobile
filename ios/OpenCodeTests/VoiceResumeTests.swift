@@ -140,7 +140,7 @@ struct VoiceResumeTests {
     first.server.yield(.speechStopped)
     first.server.yield(.functionCall(callID: "call_a", name: "delegate", arguments: .object(["text": .string("Check the upload test")])))
     #expect(try await iterator.next() == .userSpeechStarted)
-    try await Task.sleep(for: .milliseconds(20))
+    try await CompatTask.sleep(for: .milliseconds(20))
     await harness.coordinator.retarget()
     first.server.yield(.inputTranscript(itemID: "u1", text: "can you check the upload test", final: true))
     #expect(try await iterator.next() == .userTranscript(itemID: "u1", text: "can you check the upload test", final: true))
@@ -189,7 +189,7 @@ struct VoiceResumeTests {
     await eventually(timeout: .seconds(2), step: .milliseconds(5)) { !second.systemMessages.isEmpty }
     #expect(second.systemMessages.first?.contains("User: Why is the upload test flaky?") == true)
     second.server.yield(.sessionCreated(expiresAt: nil))
-    try await Task.sleep(for: .milliseconds(30))
+    try await CompatTask.sleep(for: .milliseconds(30))
     #expect(!first.closed.value, "No swap while the model is still answering")
 
     first.server.yield(.outputTranscriptDone(itemID: "a1", text: "It races the progress callback."))
@@ -335,7 +335,7 @@ struct VoiceResumeTests {
     var ended: (any Error)?
     do { _ = try await iterator.next() } catch { ended = error }
     #expect((ended as? URLError)?.code == .networkConnectionLost)
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(harness.sockets.value.count == 1, "No reconnect for a call that never started")
     #expect(harness.voiceEvents == ["voice_connect_failed"])
   }
@@ -365,7 +365,7 @@ struct VoiceResumeTests {
     #expect(try await iterator.next() == .assistantDone(itemID: "a1", text: "It is."))
     first.server.yield(.responseDone(id: "r1"))
     await eventually(timeout: .seconds(2), step: .milliseconds(5)) { first.closed.value }
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(first.closed.value)
     #expect(second.responseCreates == 0, "The turn was already answered")
     #expect(first.responseCreates == 0)
@@ -391,13 +391,13 @@ struct VoiceResumeTests {
     let second = await opened.next()!
     harness.audio.yield(.playbackDrained)
     #expect(try await iterator.next() == .assistantPlaybackFinished)
-    try await Task.sleep(for: .milliseconds(30))
+    try await CompatTask.sleep(for: .milliseconds(30))
     #expect(second.responseCreates == 0, "Nothing goes to a session that hasn't confirmed")
 
     second.server.yield(.sessionCreated(expiresAt: nil))
     #expect(try await iterator.next() == .reconnected)
     await eventually(timeout: .seconds(2), step: .milliseconds(5)) { second.responseCreates > 0 }
-    try await Task.sleep(for: .milliseconds(30))
+    try await CompatTask.sleep(for: .milliseconds(30))
     #expect(second.responseCreates == 1, "The cut-off reply is asked for once")
 
     second.server.yield(.responseCreated(id: "r2"))
@@ -518,7 +518,7 @@ struct VoiceResumeTests {
     // Wait until audio + ring clock have started and the handshake is stalled in connect.
     await eventually(timeout: .seconds(2), step: .milliseconds(5)) { connectWaiter.value != nil }
     // Past the beam's first turnaround, where the first ring plays.
-    try await Task.sleep(for: .seconds(DotScopeSimulation.SoundScheduler.pingTime(1) + 0.08))
+    try await CompatTask.sleep(for: .seconds(DotScopeSimulation.SoundScheduler.pingTime(1) + 0.08))
     #expect(!VoiceCallSounds.shared.snapshot().scheduledCues.isEmpty, "Ring clock started while connecting")
     #expect(!audioStopped.value)
 
@@ -529,7 +529,7 @@ struct VoiceResumeTests {
     #expect(VoiceCallSounds.shared.stageElapsed(for: .connecting) == nil, "Ring clock must stop on pre-connect hang-up")
     let cuesAtHangUp = VoiceCallSounds.shared.snapshot().scheduledCues
     #expect(!cuesAtHangUp.map(\.cue).contains(.ended), "Pre-connect hang-up must not play .ended")
-    try await Task.sleep(for: .milliseconds(80))
+    try await CompatTask.sleep(for: .milliseconds(80))
     #expect(VoiceCallSounds.shared.snapshot().scheduledCues == cuesAtHangUp, "No rings fire after hang-up")
 
     // When the stalled handshake finally returns, the socket is discarded and start throws.
@@ -749,7 +749,7 @@ extension VoiceResumeTests {
     await eventually(timeout: .seconds(2), step: .milliseconds(5)) { socket.commands.value.contains(.commitAudio) }
     #expect(socket.commands.value.contains(.commitAudio), "The server hears no more audio to end the turn itself")
     // A commit creates no reply; the turn is still answered once the grace passes.
-    for _ in 0..<60 where socket.responseCreates == 0 { try? await Task.sleep(for: .milliseconds(50)) }
+    for _ in 0..<60 where socket.responseCreates == 0 { try? await CompatTask.sleep(for: .milliseconds(50)) }
     #expect(socket.responseCreates == 1)
   }
 
@@ -772,7 +772,7 @@ extension VoiceResumeTests {
 
     // A result arriving now can't be heard: it waits for the audio to come back.
     await harness.coordinator.completeFunction(callID: "c-unknown", output: "Done.")
-    try? await Task.sleep(for: .milliseconds(100))
+    try? await CompatTask.sleep(for: .milliseconds(100))
     #expect(socket.responseCreates == 0)
 
     // Back: it's spoken, and nothing waits on a drain that won't come.

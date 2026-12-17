@@ -27,28 +27,28 @@ final class OpenLinksInAppsCompareTests: SessionLabUITestCase {
     try await start(mode: "browser")
     let link = app.links["Links that keep the conversation open"]
     XCTAssertTrue(link.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     // Tap: an app takes it, or the page opens here.
     try await markSyncPoint()
     link.tap()
-    try await Task.sleep(for: .seconds(2.2))
+    try await CompatTask.sleep(for: .seconds(2.2))
     try await markSyncPoint()
     if app.buttons["browser-pop"].exists { app.buttons["browser-pop"].tap() }
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
 
     // Hold: the menu, then the in-app browser where it's offered.
     XCTAssertTrue(link.waitForExistence(timeout: 5))
     try await markSyncPoint()
     link.press(forDuration: 1.2)
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     try await markSyncPoint()
     if app.buttons["Open in App Browser"].exists {
       app.buttons["Open in App Browser"].tap()
     } else if app.buttons["Copy Link"].exists {
       app.buttons["Copy Link"].tap()
     }
-    try await Task.sleep(for: .seconds(2.4))
+    try await CompatTask.sleep(for: .seconds(2.4))
     try await markSyncEnd()
   }
 }

@@ -599,7 +599,7 @@ struct WhatsNewDotSymbolTests {
     defer { window.isHidden = true; window.rootViewController = nil }
     #expect(await eventually { WhatsNewDotSymbol.labDraws.unlit > 0 && WhatsNewDotSymbol.labDraws.lit > 0 })
     let start = WhatsNewDotSymbol.labDraws
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let end = WhatsNewDotSymbol.labDraws
     print("PERF_WHATS_NEW_DOTS lit=\(end.lit - start.lit) unlit=\(end.unlit - start.unlit)")
     #expect(end.lit - start.lit >= 10, "The sweep keeps moving")

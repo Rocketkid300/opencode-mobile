@@ -9,17 +9,17 @@ extension SessionLabTests {
   private func dictateLongDraftAndStop(into message: XCUIElement) async throws {
     let mic = app.buttons["Dictate message"]
     XCTAssertTrue(mic.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     // A plain tap: the mic also records while held.
     mic.tapDrawn()
     let stop = button("Stop dictation")
     XCTAssertTrue(stop.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     stop.tapDrawn()
     try await waitUntil(timeout: 8) { (message.value as? String)?.contains("█") == true }
     let sentences = ((message.value as? String) ?? "").components(separatedBy: "Dictated sentence").count - 1
     XCTAssertGreaterThanOrEqual(sentences, 6, "The draft should run well past the composer's cap")
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
   }
 
   func testDictationPastTheComposerCapFollowsTheNewestLine() async throws {
@@ -40,7 +40,7 @@ extension SessionLabTests {
       let lastLine = CGRect(x: frame.minX, y: frame.maxY - 18, width: frame.width * 0.35, height: 14)
       ink = try app.darkFraction(in: lastLine)
       if ink > 0.3 { break }
-      try await Task.sleep(for: .milliseconds(250))
+      try await CompatTask.sleep(for: .milliseconds(250))
     } while Date() < deadline
     XCTAssertGreaterThan(frame.height, 100, "The composer should be expanded to its cap: \(frame)")
     capture("composer-dictation-overflow")
@@ -83,7 +83,7 @@ extension SessionLabTests {
       }
       let mic = app.buttons["Dictate message"]
       XCTAssertTrue(mic.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
 
       // 1. Quick tap enters the recording bar: Cancel · scope · Stop · Send.
       mic.tapDrawn()
@@ -104,7 +104,7 @@ extension SessionLabTests {
         XCTAssertGreaterThanOrEqual(control.frame.height, 44)
       }
       XCTAssertFalse(app.descendants(matching: .any)["dictation-duration"].exists)
-      try await Task.sleep(for: .milliseconds(1_350))
+      try await CompatTask.sleep(for: .milliseconds(1_350))
       capture("dictation-recording-\(appearance)")
 
       // 2. Stop puts the transcription into the draft for review, with the
@@ -113,7 +113,7 @@ extension SessionLabTests {
       try await waitUntil(timeout: 5) {
         ((message.value as? String) ?? "").contains("Dictated sentence number 1")
       }
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       XCTAssertFalse(app.keyboards.firstMatch.exists, "Stop must not raise the keyboard")
       XCTAssertFalse(sendDictation.exists)
       capture("dictation-after-stop-\(appearance)")
@@ -127,7 +127,7 @@ extension SessionLabTests {
       // A drag, not a tap, puts the keyboard away: a tap can land on a link.
       let drag = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
       drag.press(forDuration: 0.1, thenDragTo: drag.withOffset(CGVector(dx: 0, dy: 20)), withVelocity: .slow, thenHoldForDuration: 0.5)
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
 
       // 3. Hold-to-record and release sends immediately.
       let idleMic = app.buttons["Dictate message"]
@@ -135,7 +135,7 @@ extension SessionLabTests {
       let micCoord = idleMic.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
       micCoord.press(forDuration: 1.1, thenDragTo: micCoord.withOffset(CGVector(dx: -2, dy: 0)))
       try await waitUntil(timeout: 5) { !stop.exists && ((message.value as? String) ?? "").isEmpty }
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
     }
   }
 
@@ -152,17 +152,17 @@ extension SessionLabTests {
       }
       let mic = app.buttons["Dictate message"]
       XCTAssertTrue(mic.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       mic.tapDrawn()
       let send = button("Send dictation")
       XCTAssertTrue(send.waitForExistence(timeout: 3))
-      try await Task.sleep(for: .milliseconds(1_100))
+      try await CompatTask.sleep(for: .milliseconds(1_100))
       send.tapDrawn()
       let sent = text(containing: "Dictated sentence number 1 keeps the composer growing.")
       XCTAssertTrue(sent.waitForExistence(timeout: 8), "The dictated words should arrive as a sent message")
       try await waitUntil(timeout: 5) { !send.exists && ((message.value as? String) ?? "").isEmpty }
       XCTAssertFalse(app.keyboards.firstMatch.exists)
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture("dictation-bar-sent-\(appearance)")
     }
   }
@@ -201,7 +201,7 @@ extension SessionLabTests {
       message.typeText(draft)
       let mic = app.buttons["Dictate message"]
       XCTAssertTrue(mic.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       let composer = app.descendants(matching: .any)["session-composer"]
       let plus = app.buttons["attachment-menu-button"]
       let send = button("Send dictation")
@@ -224,7 +224,7 @@ extension SessionLabTests {
       // × cancels: the draft and the attachment come back as they were.
       tap(plus)
       try await waitUntil(timeout: 3) { !send.exists }
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       XCTAssertEqual(composer.frame.height, unfolded.height, accuracy: 1, "Cancel unfolds the composer")
       XCTAssertEqual(message.value as? String, draft)
       XCTAssertTrue(attachment.exists)
@@ -233,7 +233,7 @@ extension SessionLabTests {
       // Locked again while the last bar is still leaving.
       micPoint.tap()
       XCTAssertTrue(send.waitForExistence(timeout: 3))
-      try await Task.sleep(for: .milliseconds(450))
+      try await CompatTask.sleep(for: .milliseconds(450))
       plus.tapDrawn()
       micPoint.tap()
       XCTAssertTrue(send.waitForExistence(timeout: 3))
@@ -249,7 +249,7 @@ extension SessionLabTests {
       let drag = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
       drag.press(forDuration: 0.1, thenDragTo: drag.withOffset(CGVector(dx: 0, dy: 20)), withVelocity: .slow, thenHoldForDuration: 0.8)
       try await waitUntil(timeout: 3) { !self.app.keyboards.firstMatch.exists }
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       unfolded = composer.frame
       plusFrame = plus.frame
       micFrame = mic.frame
@@ -268,7 +268,7 @@ extension SessionLabTests {
       tap(stop)
       try await waitUntil(timeout: 5) { ((message.value as? String) ?? "").contains("Dictated sentence number 1") }
       try await waitUntil(timeout: 3) { !send.exists }
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       XCTAssertTrue(((message.value as? String) ?? "").hasPrefix(draft), "Stop keeps the draft before the words")
       XCTAssertGreaterThanOrEqual(composer.frame.height, unfolded.height - 1, "Stop unfolds the composer")
       XCTAssertTrue(attachment.exists)
@@ -313,7 +313,7 @@ extension SessionLabTests {
     line: UInt = #line
   ) async throws {
     // Past every appearance animation.
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     capture("dictation-send-\(name)")
     let pixels = try app.screenPixels()
     // Pure white or black, unlike the scope's pearl dots or the glass.
@@ -348,7 +348,7 @@ extension SessionLabTests {
     let mic = app.buttons["Dictate message"]
     let send = app.buttons["Send message"]
     XCTAssertTrue(send.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     let (plusFrame, micFrame, sendFrame) = (plus.frame, mic.frame, send.frame)
     func assertSameCenter(_ frame: CGRect, _ before: CGRect, _ name: String) {
       XCTAssertEqual(frame.midX, before.midX, accuracy: 1, name)
@@ -361,7 +361,7 @@ extension SessionLabTests {
     let stop = button("Stop dictation")
     let sendDictation = button("Send dictation")
     XCTAssertTrue(sendDictation.waitForExistence(timeout: 3))
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     assertSameCenter(plus.frame, plusFrame, "+ stays as ×")
     assertSameCenter(stop.frame, micFrame, "■ takes the mic's place")
     assertSameCenter(sendDictation.frame, sendFrame, "↑ takes Send's place")
@@ -371,14 +371,14 @@ extension SessionLabTests {
     seen = try await plusRotations().count
     plus.tapDrawn()
     try await waitUntil(timeout: 3) { !sendDictation.exists }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     XCTAssertEqual(plus.label, "Add attachment")
     try await assertPlusTurned(to: 0, after: seen, "cancel")
 
     seen = try await plusRotations().count
     micPoint.press(forDuration: 1.2, thenDragTo: micPoint.withOffset(CGVector(dx: 0, dy: -100)), withVelocity: .slow, thenHoldForDuration: 0.6)
     XCTAssertTrue(sendDictation.waitForExistence(timeout: 3), "Releasing while lock is armed locks")
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     try await assertPlusTurned(to: 45, after: seen, "hold, then lock")
     plus.tapDrawn()
     try await waitUntil(timeout: 3) { !sendDictation.exists }
@@ -402,7 +402,7 @@ extension SessionLabTests {
   private func assertPlusTurned(to degrees: Int, after seen: Int, _ name: String) async throws {
     var angles = try await plusRotations()
     for _ in 0..<30 where angles.last != degrees {
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
       angles = try await plusRotations()
     }
     let turn = Array(angles.dropFirst(seen))
@@ -428,7 +428,7 @@ extension SessionLabTests {
     XCTAssertTrue(stop.waitForExistence(timeout: 3))
     XCTAssertEqual(stop.label, "Stop recording")
     XCTAssertTrue(button("Send dictation").exists)
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     capture("dictation-bar-during-run-dark")
     XCTAssertFalse(runStop.exists, "The run's Stop leaves accessibility under the bar")
     // Where the run's Stop was, the tap lands on ↑ and steers the words in.
@@ -448,7 +448,7 @@ extension SessionLabTests {
     try await startLab("intro", launchArguments: interfaceStyleArguments("dark"))
     let mic = app.buttons["Dictate message"]
     XCTAssertTrue(mic.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     let micFrame = mic.frame
     let window = app.windows.firstMatch.frame
     let circle = app.descendants(matching: .any)["dictation-hold-circle"]
@@ -497,7 +497,7 @@ extension SessionLabTests {
     try await startLab("intro")
     let mic = app.buttons["Dictate message"]
     XCTAssertTrue(mic.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     var taps: [[String: Int]] = [], holds: [[String: Int]] = []
     for _ in 0..<3 {
       var seen = try await labMarkNames().count
@@ -507,21 +507,21 @@ extension SessionLabTests {
       if taps.count == 1 {
         // Locked, the bar owns its touches: taps between ■ and ↑, and on
         // the scope, never reach the hidden mic to start another press.
-        try await Task.sleep(for: .milliseconds(500))
+        try await CompatTask.sleep(for: .milliseconds(500))
         let stop = button("Stop dictation").frame, send = button("Send dictation").frame
         seen = try await labMarkNames().count
         app.coordinate(withNormalizedOffset: .zero)
           .withOffset(CGVector(dx: (stop.maxX + send.minX) / 2, dy: send.midY)).tap()
         app.coordinate(withNormalizedOffset: .zero)
           .withOffset(CGVector(dx: stop.minX - 30, dy: stop.midY)).tap()
-        try await Task.sleep(for: .milliseconds(400))
+        try await CompatTask.sleep(for: .milliseconds(400))
         let stray = try await labMarkNames().dropFirst(seen).filter { $0.hasPrefix("dictation_press_began") }
         XCTAssertTrue(stray.isEmpty, "A tap on the locked bar began a press: \(stray)")
         XCTAssertTrue(button("Send dictation").exists, "Still recording, locked")
       }
       tap(app.buttons["attachment-menu-button"])
       try await waitUntil(timeout: 3) { mic.isHittable }
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
 
       // Held, then slid left to cancel: nothing is sent.
       seen = try await labMarkNames().count
@@ -529,7 +529,7 @@ extension SessionLabTests {
       point.press(forDuration: 0.8, thenDragTo: point.withOffset(CGVector(dx: -150, dy: 0)), withVelocity: .fast, thenHoldForDuration: 0.1)
       holds.append(try await dictationSteps(after: seen, until: "client_start"))
       try await waitUntil(timeout: 3) { mic.isHittable }
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
     }
     func median(_ runs: [[String: Int]], _ step: String) -> Int {
       let values = runs.compactMap { $0[step] }.sorted()
@@ -555,7 +555,7 @@ extension SessionLabTests {
         steps[String(parts[0].dropLast(3))] = ms
       }
       if steps[step] != nil { break }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     return steps
   }
@@ -583,7 +583,7 @@ extension SessionLabTests {
         steps[String(parts[0].dropLast(3))] = ms
       }
       if steps["hold_circle"] != nil, steps["bar"] != nil, steps["lock_target"] != nil { break }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     return steps
   }
@@ -604,7 +604,7 @@ extension SessionLabTests {
       }
       let mic = app.buttons["Dictate message"]
       XCTAssertTrue(mic.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       let micCenter = mic.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
 
       // Hold, then slide up past the lock target and let go: locked.
@@ -619,11 +619,11 @@ extension SessionLabTests {
       XCTAssertTrue(button("Send dictation").exists)
       XCTAssertTrue(button("Cancel dictation").exists)
       XCTAssertEqual((message.value as? String) ?? "", "", "Nothing is sent or inserted by locking")
-      try await Task.sleep(for: .milliseconds(1_200))
+      try await CompatTask.sleep(for: .milliseconds(1_200))
       capture("dictation-locked-\(appearance)")
       button("Cancel dictation").tapDrawn()
       try await waitUntil(timeout: 3) { !stop.exists }
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
 
       // Hold, slide left past the cancel threshold and let go: discarded.
       let idleMic = app.buttons["Dictate message"].coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
@@ -633,7 +633,7 @@ extension SessionLabTests {
         withVelocity: .slow,
         thenHoldForDuration: 2.5
       )
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       XCTAssertFalse(stop.exists)
       XCTAssertFalse(button("Send dictation").exists)
       XCTAssertEqual((message.value as? String) ?? "", "")

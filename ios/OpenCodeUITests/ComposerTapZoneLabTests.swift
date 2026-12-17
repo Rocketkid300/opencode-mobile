@@ -38,7 +38,7 @@ final class ComposerTapZoneLabTests: SessionLabUITestCase {
       }
       try await waitUntil(timeout: 4) { !self.keyboard.exists }
     }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     XCTAssertTrue(modelChip.waitForExistence(timeout: 3), "The expanded composer shows the model chip")
     try await waitUntilStill([field, modelChip])
   }
@@ -47,7 +47,7 @@ final class ComposerTapZoneLabTests: SessionLabUITestCase {
     guard pickerShown else { return }
     if modelSheet.exists { app.swipeDown(velocity: .fast) } else { tap(at: CGPoint(x: app.frame.midX, y: 120)) }
     try await waitUntil(timeout: 4) { !self.pickerShown }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
   }
 
   /// Between the text and `control` (the model chip unless given), at its
@@ -98,7 +98,7 @@ final class ComposerTapZoneLabTests: SessionLabUITestCase {
       XCTAssertTrue(menu.waitForExistence(timeout: 3), "\(state): + opens its menu from its \(corner) corner (\(plus.frame))")
       tap(at: CGPoint(x: app.frame.midX, y: 120))
       try await waitUntil(timeout: 4) { !menu.exists }
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
     }
   }
 
@@ -153,7 +153,7 @@ final class ComposerTapZoneLabTests: SessionLabUITestCase {
       close: {
         self.tap(at: CGPoint(x: self.app.frame.midX, y: 120))
         try await self.waitUntil(timeout: 4) { !menu.exists && !loading.exists }
-        try await Task.sleep(for: .milliseconds(600))
+        try await CompatTask.sleep(for: .milliseconds(600))
       }
     )
   }

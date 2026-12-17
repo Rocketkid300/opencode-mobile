@@ -52,14 +52,14 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
       let message = self.answerField(named: "Message")
       message.tap()
       self.app.buttons["attachment-menu-button"].tap()
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       self.app.buttons["Photos"].tap()
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       for index in [0, 2, 4] { self.app.buttons["plus-photo-lab-photo-\(index)"].tap() }
     } action: {
       try await self.perfStep("add-return")
       self.app.buttons["plus-photo-add"].tap()
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
     }
   }
 
@@ -92,7 +92,7 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
         try await self.perfStep("streaming")
         try await self.streamReply()
         try await self.perfStep("settling")
-        try await Task.sleep(for: .seconds(2))
+        try await CompatTask.sleep(for: .seconds(2))
       }
     }
   }
@@ -127,11 +127,11 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
       for round in 1...2 {
         try await self.perfStep("drawer open \(round)")
         try await self.openDrawer()
-        try await Task.sleep(for: .milliseconds(700))
+        try await CompatTask.sleep(for: .milliseconds(700))
         try await self.perfStep("drawer close \(round)")
         self.app.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
         try await self.waitUntil(timeout: 5) { self.button("Open sessions").isHittable }
-        try await Task.sleep(for: .milliseconds(700))
+        try await CompatTask.sleep(for: .milliseconds(700))
       }
       try await self.perfStep("composer expand")
       let message = self.answerField(named: "Message")
@@ -143,15 +143,15 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
       try await self.waitUntil(timeout: 5) {
         self.app.navigationBars["Model"].exists || self.app.descendants(matching: .any)["model-list"].exists
       }
-      try await Task.sleep(for: .milliseconds(900))
+      try await CompatTask.sleep(for: .milliseconds(900))
       try await self.perfStep("model picker close")
       let cancel = self.app.buttons["Cancel"]
       if cancel.exists { cancel.tap() } else { self.app.swipeDown(velocity: .fast) }
-      try await Task.sleep(for: .milliseconds(900))
+      try await CompatTask.sleep(for: .milliseconds(900))
       try await self.perfStep("streaming")
       let ended = try await self.waitForPerfMark("fixture_stream_end", after: before, timeout: .seconds(60))
       XCTAssertTrue(ended, "The reply didn't finish streaming")
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
     }
   }
 
@@ -165,23 +165,23 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
     try await everyPass(scenario: "reconnect", condition: "outage") {
       try await self.openLongSession()
       try await self.scrollBack(untilUnderHeader: "Used 25 tools")
-      try await Task.sleep(for: .seconds(3))
+      try await CompatTask.sleep(for: .seconds(3))
     } action: {
       let before = try self.app.screenPixels()
       let fresh = try await self.perfMarks("perf_reconnect_fresh").count
       let applied = try await self.perfMarks("snapshot_apply", sessionID: self.longSessionID).count
       try await self.perfStep("outage")
       try await self.apply(.outage)
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       try await self.perfStep("history rewritten")
       try await self.act("rewrite", ["sessionID": self.longSessionID, "fromEnd": Self.rewrittenFromEnd, "append": 2])
-      try await Task.sleep(for: .seconds(5))
+      try await CompatTask.sleep(for: .seconds(5))
       try await self.perfStep("reconnecting")
       try await self.clear(.outage)
       let reconnected = try await self.waitForPerfMark("perf_reconnect_fresh", after: fresh, timeout: .seconds(60))
       XCTAssertTrue(reconnected, "No fresh snapshot after the outage")
       try await self.perfStep("fresh rows landed")
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
       let after = try self.app.screenPixels()
       let applies = try await self.perfMarks("snapshot_apply", sessionID: self.longSessionID).dropFirst(applied)
       let changed = applies.reduce(0) { $0 + ($1["changed"] as? Int ?? 0) }
@@ -207,7 +207,7 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
       try await self.relaunch(reset: false)
       try await self.openDrawer()
       try await self.waitUntil(timeout: 15) { self.drawerRow("ses_gauntlet_crowd_01").exists }
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
     } action: {
       try await self.perfStep("streams start")
       for id in streaming { try await self.act("stream", ["sessionID": id, "paceMs": 30]) }
@@ -215,12 +215,12 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
       for index in 1...6 {
         try await self.perfStep("fling down the list \(index)")
         list.press(forDuration: 0.01, thenDragTo: list.withOffset(CGVector(dx: 0, dy: -400)), withVelocity: .fast, thenHoldForDuration: 0)
-        try await Task.sleep(for: .milliseconds(500))
+        try await CompatTask.sleep(for: .milliseconds(500))
       }
       for index in 1...6 {
         try await self.perfStep("fling back up \(index)")
         list.press(forDuration: 0.01, thenDragTo: list.withOffset(CGVector(dx: 0, dy: 400)), withVelocity: .fast, thenHoldForDuration: 0)
-        try await Task.sleep(for: .milliseconds(500))
+        try await CompatTask.sleep(for: .milliseconds(500))
       }
     }
   }
@@ -242,32 +242,32 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
       try await relaunch(reset: false)
       try await openDrawer()
       try await waitUntil(timeout: 15) { self.drawerRow("ses_gauntlet_crowd_01").exists }
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       // The second launch's mark is the last; the first launch may not have posted one.
       let marks = try await perfMarks("drawer_list_first_frame")
       let first = marks.count > probed ? marks.last : nil
       XCTAssertNotNil(first, "The list marked no first frame")
 
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       try await perfPhase("smooth.drawer-fling:loopback")
       if let first {
         try await perfValue("first_frame_ms", first["ms"] as? Int ?? 0)
         try await perfValue("mount_kb", first["deltaKB"] as? Int ?? 0)
       }
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       for id in streaming { try await act("stream", ["sessionID": id, "paceMs": 30]) }
       try await flingDrawer(times: 4)
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       try await perfPhase("idle")
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
 
       try await perfPhase("smooth.drawer-status:loopback")
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       let churn = flipStatuses(flipping, perSecond: 20)
       try await flingDrawer(times: 4)
       churn.cancel()
       _ = await churn.result
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       if let footprint = try await perfMarks("drawer_list_footprint").last?["footprintKB"] as? Int {
         try await perfValue("footprint_kb", footprint)
       }
@@ -283,7 +283,7 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
       for index in 1...times {
         try await perfStep("fling \(direction) \(index)")
         list.press(forDuration: 0.01, thenDragTo: list.withOffset(CGVector(dx: 0, dy: dy)), withVelocity: .fast, thenHoldForDuration: 0)
-        try await Task.sleep(for: .milliseconds(500))
+        try await CompatTask.sleep(for: .milliseconds(500))
       }
     }
   }
@@ -293,7 +293,7 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
   private func flipStatuses(_ sessions: [String], perSecond: Int) -> Task<Void, Never> {
     let url = URL(string: serverURL + "/lab/act")!
     return Task.detached {
-      let start = ContinuousClock.now
+      let start = CompatContinuousClock.now
       var index = 0
       var running = Set<String>()
       while !Task.isCancelled {
@@ -307,7 +307,7 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
         request.httpBody = try? JSONSerialization.data(withJSONObject: ["action": action, "sessionID": id])
         _ = try? await URLSession.shared.data(for: request)
         index += 1
-        try? await Task.sleep(until: start.advanced(by: .milliseconds(index * 1_000 / perSecond)), clock: .continuous)
+        try? await CompatTask.sleep(until: start.advanced(by: .milliseconds(index * 1_000 / perSecond)), clock: CompatContinuousClock())
       }
     }
   }
@@ -320,14 +320,14 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
       try await self.openLongSession()
       self.answerField(named: "Message").tap()
       XCTAssertTrue(self.app.keyboards.firstMatch.waitForExistence(timeout: 5), "The keyboard came up")
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
     } action: {
       for (index, chunk) in Self.typedChunks.enumerated() {
         try await self.perfStep("typing \(index + 1)")
         self.app.typeText(chunk)
       }
       try await self.perfStep("settling")
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
     }
   }
 
@@ -347,7 +347,7 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
       let middle = self.transcriptList.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
       for _ in 0..<3 {
         middle.press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: 300)), withVelocity: .slow, thenHoldForDuration: 0.3)
-        try await Task.sleep(for: .milliseconds(300))
+        try await CompatTask.sleep(for: .milliseconds(300))
       }
       let message = self.answerField(named: "Message")
       message.tap()
@@ -356,11 +356,11 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
     } action: {
       try await self.perfStep("stream starts")
       try await self.act("stream", ["sessionID": self.longSessionID, "paceMs": 30])
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
       try await self.perfStep("send")
       self.app.buttons["Send message"].tap()
       // The fixture answers the steer 1.5 s later, which ends the stream.
-      try await Task.sleep(for: .seconds(4))
+      try await CompatTask.sleep(for: .seconds(4))
     }
   }
 
@@ -379,14 +379,14 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
       XCTAssertTrue(self.app.buttons["Send message"].waitForExistence(timeout: 5), "Send is ready")
       self.app.buttons["Send message"].tap()
       // The fixture's reply finishes in about 2 s.
-      try await Task.sleep(for: .seconds(4))
+      try await CompatTask.sleep(for: .seconds(4))
       message.typeText("Before you ship it, check the retry delay on the upload path, the cache key for the thumbnails, and the copy on the empty state")
       XCTAssertTrue(self.app.buttons["Send message"].waitForExistence(timeout: 5), "Send is ready")
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
     } action: {
       try await self.perfStep("send")
       self.app.buttons["Send message"].tap()
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
     }
   }
 
@@ -425,11 +425,11 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
       for _ in 0..<iterations {
         try await relaunch()
         try await setup()
-        try await Task.sleep(for: .milliseconds(600))
+        try await CompatTask.sleep(for: .milliseconds(600))
         try await perfPhase("\(pass.rawValue).\(scenario):\(condition)")
-        try await Task.sleep(for: .milliseconds(600))
+        try await CompatTask.sleep(for: .milliseconds(600))
         try await action()
-        try await Task.sleep(for: .milliseconds(600))
+        try await CompatTask.sleep(for: .milliseconds(600))
         try await perfPhase("idle")
         for fault in PerfFault.allCases { try await clear(fault) }
       }
@@ -450,7 +450,7 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
   private func openLongSession() async throws {
     let opened = try await perfOpen(longSessionID, timeout: .seconds(60))
     XCTAssertTrue(opened, "The long session didn't open")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
   }
 
   /// Streams the fixture's long reply into the long session and waits for its end.
@@ -474,7 +474,7 @@ final class PerformanceSmoothnessTests: GauntletUITestCase {
       // Down drags reveal older rows and move this one down the screen.
       let distance = top.map { max(-300, min(300, header + 40 - $0)) } ?? 250
       middle.press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: distance)), withVelocity: .slow, thenHoldForDuration: 0.3)
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
     }
     XCTFail("Couldn't bring “\(text)” under the header")
   }

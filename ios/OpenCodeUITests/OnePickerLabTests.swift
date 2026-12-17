@@ -41,7 +41,7 @@ final class OnePickerLabTests: SessionLabUITestCase {
   /// pick → reopen → change level inline → dismiss by drag.
   func testOnePickerDarkShowcaseFlow() async throws {
     try await startSession(appearance: "dark")
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     save("01-composer-chip-dark")
 
     // 1. Open from the composer chip (keyboard was up: morphs smoothly into compact sheet without a drop).
@@ -64,7 +64,7 @@ final class OnePickerLabTests: SessionLabUITestCase {
       tap(app.buttons["Favorite"])
     }
     XCTAssertTrue(favBasalt.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(550))
+    try await CompatTask.sleep(for: .milliseconds(550))
     save("02-favorites-and-recents-dark")
 
     // 3. Tap bottom search -> keyboard rises smoothly with the search bar riding its top edge.
@@ -73,12 +73,12 @@ final class OnePickerLabTests: SessionLabUITestCase {
     tap(searchField)
     let keyboard = app.keyboards.firstMatch
     XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
     if keyboard.frame.minY < screen.maxY - 120 {
       XCTAssertLessThan(searchField.frame.minY, searchBeforeFocusY - 100, "Bottom search rode the keyboard up")
     }
     searchField.typeText("ember")
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     save("03-bottom-search-dark")
 
     // 4. Pick Ember 3 -> folds back into the composer chip and restores keyboard cleanly.
@@ -87,7 +87,7 @@ final class OnePickerLabTests: SessionLabUITestCase {
     tap(emberResult)
     try await waitUntil(timeout: 5) { !self.pickerList.exists }
     try await waitUntil(timeout: 5) { (self.modelChip.value as? String)?.hasPrefix("Ember 3") == true }
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
 
     // 5. Reopen -> Favorites (Basalt Pro) and Recent (Ember 3, Cirrus 4) sit right at the top.
     tap(modelChip)
@@ -106,14 +106,14 @@ final class OnePickerLabTests: SessionLabUITestCase {
     tap(recentEmberLevel)
     let targetStop = app.buttons["model-stack-level-\(targetLevelID)"]
     XCTAssertTrue(targetStop.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
     save("04-inline-level-popover-dark")
 
     tap(targetStop)
     try await waitUntil(timeout: 5) { !targetStop.exists }
     try await waitUntil(timeout: 5) { (recentEmberLevel.value as? String) == targetLevelLabel }
     XCTAssertTrue(pickerList.exists, "Changing a level in place keeps the picker open")
-    try await Task.sleep(for: .milliseconds(350))
+    try await CompatTask.sleep(for: .milliseconds(350))
 
     // 7. Dismiss by dragging the top grabber downward -> folds into the chip (`Ember 3, <Level>`).
     let origin = app.coordinate(withNormalizedOffset: .zero)
@@ -126,7 +126,7 @@ final class OnePickerLabTests: SessionLabUITestCase {
     )
     try await waitUntil(timeout: 5) { !self.pickerList.exists }
     try await waitUntil(timeout: 5) { (self.modelChip.value as? String) == "Ember 3, \(targetLevelLabel)" }
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     save("05-picked-chip-resolved-dark")
   }
 
@@ -155,7 +155,7 @@ final class OnePickerLabTests: SessionLabUITestCase {
     XCTAssertTrue(sessionSheetModel.waitForExistence(timeout: 5))
     tap(sessionSheetModel)
     XCTAssertTrue(pickerList.waitForExistence(timeout: 5), "Session sheet Model row opens One Picker")
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     let screen = app.windows.firstMatch.frame
     let origin = app.coordinate(withNormalizedOffset: .zero)
     origin.withOffset(CGVector(dx: screen.midX, dy: grabber.frame.midY)).press(
@@ -190,7 +190,7 @@ final class OnePickerLabTests: SessionLabUITestCase {
     let keyboard = app.keyboards.firstMatch
     let hadSoftwareKeyboard = keyboard.exists && keyboard.frame.height > 120 && keyboard.frame.minY < screen.maxY - 120
 
-    try await Task.sleep(for: .milliseconds(550))
+    try await CompatTask.sleep(for: .milliseconds(550))
     save("polish3-01-long-transcript-keyboard-up")
 
     // 1. Open from composer chip: keyboard slides away as One Picker grows into its place; transcript stays still!
@@ -205,20 +205,20 @@ final class OnePickerLabTests: SessionLabUITestCase {
       }
     }
     XCTAssertGreaterThan(searchField.frame.maxY, screen.maxY - 120, "Search field rests near the bottom while keyboard is down")
-    try await Task.sleep(for: .milliseconds(350))
+    try await CompatTask.sleep(for: .milliseconds(350))
     save("polish3-02-open-transcript-held")
 
     // 2. Tap level word -> native UIMenu morphs open out of the word; pick Medium -> morphs back into row.
     tap(cirrusLevel)
     let mediumStop = app.buttons["model-stack-level-medium"]
     XCTAssertTrue(mediumStop.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
     save("polish3-03-level-popover")
 
     tap(mediumStop)
     try await waitUntil(timeout: 5) { !mediumStop.exists }
     try await waitUntil(timeout: 5) { (cirrusLevel.value as? String) == "Medium" }
-    try await Task.sleep(for: .milliseconds(350))
+    try await CompatTask.sleep(for: .milliseconds(350))
 
     // 3. Tap Search inside the picker -> keyboard rises, search rides it up smoothly, transcript still doesn't move!
     let searchAtRestY = searchField.frame.minY
@@ -231,7 +231,7 @@ final class OnePickerLabTests: SessionLabUITestCase {
       XCTAssertLessThan(searchField.frame.minY, searchAtRestY - 120, "Search field rode the rising keyboard up")
     }
     searchField.typeText("ember")
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
     save("polish3-04-search-transcript-still")
 
     // 4. Pick Ember 3 -> closes smoothly while handing keyboard straight back to the message box; transcript stays still!
@@ -243,7 +243,7 @@ final class OnePickerLabTests: SessionLabUITestCase {
     if hadSoftwareKeyboard {
       XCTAssertTrue(keyboard.exists && keyboard.frame.minY < screen.maxY - 120, "Keyboard handed straight back to message box without dropping")
     }
-    try await Task.sleep(for: .milliseconds(550))
+    try await CompatTask.sleep(for: .milliseconds(550))
     save("polish3-05-closed-keyboard-back")
     let integrityValue = (app.descendants(matching: .any)["one-picker-integrity-probe"].value as? String) ?? ""
     XCTAssertTrue(
@@ -301,26 +301,26 @@ final class OnePickerLabTests: SessionLabUITestCase {
     let screen = app.windows.firstMatch.frame
     let keyboard = app.keyboards.firstMatch
     let hadSoftwareKeyboard = keyboard.exists && keyboard.frame.height > 120 && keyboard.frame.minY < screen.maxY - 120
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
 
     tap(modelChip)
     XCTAssertTrue(pickerList.waitForExistence(timeout: 5))
     let cirrusLevel = app.buttons["model-recent-level-opencode/cirrus-4"]
     XCTAssertTrue(cirrusLevel.waitForExistence(timeout: 5))
     try await waitUntilStill([pickerList, cirrusLevel])
-    try await Task.sleep(for: .milliseconds(350))
+    try await CompatTask.sleep(for: .milliseconds(350))
 
     // 1. Open native UIMenu on Cirrus 4 (High) -> capture dark still -> pick Medium.
     tap(cirrusLevel)
     let mediumStop = app.buttons["model-stack-level-medium"]
     XCTAssertTrue(mediumStop.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
     save("\(stillPrefix)-dark")
 
     tap(mediumStop)
     try await waitUntil(timeout: 5) { !mediumStop.exists }
     try await waitUntil(timeout: 5) { (cirrusLevel.value as? String) == "Medium" }
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
 
     // 2. Open native UIMenu on Ember 3 (High) -> pick Extra High -> pick Ember 3 to close back into composer.
     let emberLevel = app.buttons["model-row-level-opencode/ember-3"]
@@ -328,12 +328,12 @@ final class OnePickerLabTests: SessionLabUITestCase {
     tap(emberLevel)
     let xhighStop = app.buttons["model-stack-level-xhigh"]
     XCTAssertTrue(xhighStop.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
 
     tap(xhighStop)
     try await waitUntil(timeout: 5) { !xhighStop.exists }
     try await waitUntil(timeout: 5) { (emberLevel.value as? String) == "Extra High" }
-    try await Task.sleep(for: .milliseconds(350))
+    try await CompatTask.sleep(for: .milliseconds(350))
 
     tap(app.buttons["model-row-opencode/ember-3"])
     try await waitUntil(timeout: 5) { !self.pickerList.exists }
@@ -343,7 +343,7 @@ final class OnePickerLabTests: SessionLabUITestCase {
         keyboard.exists && keyboard.frame.minY < screen.maxY - 120
       }
     }
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
 
     // 3. Assert live frame-by-frame integrity monitor (`one-picker-integrity-probe`):
     //    zero empty-glass frames, zero unbacked/protruding content frames, and zero overlapping label crossfades!
@@ -396,7 +396,7 @@ final class OnePickerLabTests: SessionLabUITestCase {
     tap(cirrusLevel)
     let mediumStop = app.buttons["model-stack-level-medium"]
     XCTAssertTrue(mediumStop.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
     save("glass-level-2-light")
 
     tap(mediumStop)

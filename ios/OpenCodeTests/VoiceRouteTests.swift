@@ -213,7 +213,7 @@ struct VoiceRouteTests {
     let preferences = VoiceRoutePreferences()
     preferences.$openAIKey.withLock { $0 = "test-phone" }
     if !probing { preferences.$voiceServer.withLock { $0 = .phone } }
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let entered = AsyncStream.makeStream(of: Void.self)
     defer { entered.continuation.finish() }
     let state = VoiceFeature.State(server: server, session: session)

@@ -332,7 +332,7 @@ struct VoiceSuppressionTests {
         default:
           // The watched reads land while the delegator writes its answer.
           released.setValue(true)
-          try? await Task.sleep(for: .milliseconds(300))
+          try? await CompatTask.sleep(for: .milliseconds(300))
           if finalRoundFails { throw OpenCodeClientError(message: "The delegator's reply wasn't readable.") }
           return .init(id: "r3", calls: [], text: "Karma Cafe closed at 4 today.")
         }
@@ -343,7 +343,7 @@ struct VoiceSuppressionTests {
       $0.openCodeClient.waitForIdle = OpenCodeClient.idleNow
       $0.openCodeClient.transcript = { _, _, _ in transcript }
       $0.voiceWork.awaitReply = { _, _, promptID throws(OpenCodeClientError) in
-        while !released.value { try? await Task.sleep(for: .milliseconds(10)) }
+        while !released.value { try? await CompatTask.sleep(for: .milliseconds(10)) }
         return try OpenCodeClient.assistantReply(messagesJSON: json, afterMessageID: promptID)
       }
       $0.voiceWork.fetchRunReply = { _, _, promptID throws(OpenCodeClientError) in
@@ -358,7 +358,7 @@ struct VoiceSuppressionTests {
     await store.send(.callEvent(.functionCall(callID: "d1", name: "delegate", arguments: .object([:]))))
     await store.receive(\.delegatorFinished, timeout: .seconds(10))
     await eventually(timeout: .seconds(5)) { !announced.value.isEmpty }
-    try? await Task.sleep(for: .milliseconds(100))
+    try? await CompatTask.sleep(for: .milliseconds(100))
     check(announced.value)
     await store.skipInFlightEffects(strict: false)
   }
@@ -488,7 +488,7 @@ struct VoiceSuppressionTests {
       $0.continuousClock = ImmediateClock()
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.awaitReply = { _, _, promptID in
-        while !released.value.contains(promptID) { try? await Task.sleep(for: .milliseconds(10)) }
+        while !released.value.contains(promptID) { try? await CompatTask.sleep(for: .milliseconds(10)) }
         return replies[promptID] ?? nil
       }
       $0.voiceCall.announce = { _, _, text in announced.withValue { $0.append(text) } }
@@ -497,7 +497,7 @@ struct VoiceSuppressionTests {
     await store.send(.replyWatch(.sent(steered)))
     released.withValue { _ = $0.insert("msg_narrow") }
     await store.receive(\.replyWatch, timeout: .seconds(5))
-    try? await Task.sleep(for: .milliseconds(100))
+    try? await CompatTask.sleep(for: .milliseconds(100))
     #expect(announced.value.isEmpty, "The others' reads haven't landed")
     #expect(store.state.replyWatch.watched.count == 3)
     released.withValue { $0.formUnion(["msg_inbox", "msg_dms"]) }
@@ -524,14 +524,14 @@ struct VoiceSuppressionTests {
         if round.withValue({ $0 += 1; return $0 }) == 1 {
           return .init(id: "r1", calls: [.init(callID: "t1", name: "send_message", arguments: #"{"text":"Rename the drawer button"}"#)], text: "")
         }
-        while !failNow.value { try? await Task.sleep(for: .milliseconds(10)) }
+        while !failNow.value { try? await CompatTask.sleep(for: .milliseconds(10)) }
         throw OpenCodeClientError(message: "The delegator's reply wasn't readable.")
       }
       $0.openCodeClient.sendDeliveredPrompt = { _, _, _, _ in "msg_rename" }
       $0.openCodeClient.familyPendingRequests = { _, _, _ in OpenCodePendingRequests(permissions: [], forms: []) }
       $0.voiceWork.awaitReply = { _, _, _ in
-        while !failNow.value { try? await Task.sleep(for: .milliseconds(10)) }
-        try? await Task.sleep(for: .milliseconds(100))
+        while !failNow.value { try? await CompatTask.sleep(for: .milliseconds(10)) }
+        try? await CompatTask.sleep(for: .milliseconds(100))
         return "Renamed the drawer button."
       }
       $0.voiceCall.completeFunction = { _, _ in }
@@ -779,9 +779,9 @@ struct VoiceSuppressionTests {
   func waitForSessionEndsWhenTheUserSpeaks() async throws {
     var client = OpenCodeClient.testValue
     client.getSession = { [gameEngine] _, _ in gameEngine }
-    client.waitForIdle = { _, _ in try? await Task.sleep(for: .seconds(600)) }
+    client.waitForIdle = { _, _ in try? await CompatTask.sleep(for: .seconds(600)) }
     // A read after the yield would hang: the answer can't wait on it.
-    client.transcript = { _, _, _ in try? await Task.sleep(for: .seconds(600)); return [] }
+    client.transcript = { _, _, _ in try? await CompatTask.sleep(for: .seconds(600)); return [] }
     let notes = LockIsolated<[String]>([])
     let waits = LockIsolated<[Bool]>([])
     let workspace = VoiceDelegatorWorkspace(
@@ -791,7 +791,7 @@ struct VoiceSuppressionTests {
         open: { _ in },
         explained: { _ in },
         waiting: { _, isWaiting in waits.withValue { $0.append(isWaiting) } },
-        userSpoke: { try? await Task.sleep(for: .milliseconds(50)) },
+        userSpoke: { try? await CompatTask.sleep(for: .milliseconds(50)) },
         note: { note in notes.withValue { $0.append(note) } }
       )
     )
@@ -1105,13 +1105,13 @@ struct VoiceSuppressionTests {
       $0.continuousClock = clock
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, _, _ in
-        while !answerNow.value { try? await Task.sleep(for: .milliseconds(10)) }
+        while !answerNow.value { try? await CompatTask.sleep(for: .milliseconds(10)) }
         return .init(id: "r1", calls: [], text: "Opened HOME.")
       }
       $0.voiceWork.awaitReply = { _, _, _ in "All tests pass." }
       $0.voiceCall.completeFunction = { _, _ in
         completing.setValue(true)
-        while !releaseComplete.value { try? await Task.sleep(for: .milliseconds(10)) }
+        while !releaseComplete.value { try? await CompatTask.sleep(for: .milliseconds(10)) }
       }
       $0.voiceCall.announce = { _, _, text in announced.withValue { $0.append(text) } }
       $0.voiceCall.cancelPendingAnnouncements = { _ in }
@@ -1148,13 +1148,13 @@ struct VoiceSuppressionTests {
       $0.continuousClock = clock
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, _, _ in
-        while !answerNow.value { try? await Task.sleep(for: .milliseconds(10)) }
+        while !answerNow.value { try? await CompatTask.sleep(for: .milliseconds(10)) }
         return .init(id: "r1", calls: [], text: "Opened HOME.")
       }
       $0.voiceWork.awaitReply = { _, _, _ in "All tests pass." }
       $0.voiceCall.completeFunction = { callID, _ in
         completing.setValue(true)
-        while !releaseComplete.value { try? await Task.sleep(for: .milliseconds(10)) }
+        while !releaseComplete.value { try? await CompatTask.sleep(for: .milliseconds(10)) }
         completed.withValue { $0.append(callID) }
       }
       $0.voiceCall.announce = { _, _, text in announced.withValue { $0.append(text) } }
@@ -1175,13 +1175,13 @@ struct VoiceSuppressionTests {
     await store.send(.rejoinTapped)
     continuation.yield(.connected)
     releaseComplete.setValue(true)
-    try? await Task.sleep(for: .milliseconds(200))
+    try? await CompatTask.sleep(for: .milliseconds(200))
     await clock.advance(by: .seconds(30))
-    try? await Task.sleep(for: .milliseconds(100))
+    try? await CompatTask.sleep(for: .milliseconds(100))
     #expect(announced.value.isEmpty, "The old call's result never reaches the new one")
     // A late finish from the old call is ignored.
     await store.send(.delegatorFinished(callID: "d_old", .success(.init(reply: "Stale.", responseID: nil, unanswered: []))))
-    try? await Task.sleep(for: .milliseconds(100))
+    try? await CompatTask.sleep(for: .milliseconds(100))
     #expect(!completed.value.contains("d_old"))
     await store.skipInFlightEffects(strict: false)
   }

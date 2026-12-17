@@ -452,7 +452,7 @@ struct MediaReferenceTests {
   private func eventually(timeoutSeconds: Double = 2, _ condition: () -> Bool) async {
     let steps = max(1, Int((timeoutSeconds * 100).rounded()))
     for _ in 0..<steps where !condition() {
-      try? await Task.sleep(for: .milliseconds(10))
+      try? await CompatTask.sleep(for: .milliseconds(10))
     }
   }
 
@@ -527,7 +527,7 @@ struct MediaReferenceTests {
       let shown = mosaicHost(Self.hashB, server: server, in: viewport.imageViewportView)
       defer { shown.view.removeFromSuperview() }
       #expect(abs(mosaicHeight(shown) - 225) < 0.5)
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
       #expect(loads.value == 1)
 
       // A memory warning empties the caches; the cell's next configuration

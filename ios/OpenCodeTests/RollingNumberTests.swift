@@ -283,7 +283,7 @@ struct RollingNumberTests {
         window.layoutIfNeeded()
         idealHost.view.layoutIfNeeded()
         for _ in 0..<60 where ideal.size.width == 0 {
-          try await Task.sleep(for: .milliseconds(15))
+          try await CompatTask.sleep(for: .milliseconds(15))
           window.layoutIfNeeded()
           idealHost.view.layoutIfNeeded()
         }
@@ -300,7 +300,7 @@ struct RollingNumberTests {
         window.layoutIfNeeded()
         boxHost.view.layoutIfNeeded()
         for _ in 0..<60 where box.size.width == 0 {
-          try await Task.sleep(for: .milliseconds(15))
+          try await CompatTask.sleep(for: .milliseconds(15))
           window.layoutIfNeeded()
           boxHost.view.layoutIfNeeded()
         }

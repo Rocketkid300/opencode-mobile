@@ -638,7 +638,7 @@ extension VoiceFeatureTests {
     #expect(store.state.sessionDetail?.voice?.sessionTitle == "iOS UI")
     await store.receive(\.sessionDetail.presented.voice.presented.targetChanged)
     // The voice model learns which session it now works on.
-    try? await Task.sleep(for: .milliseconds(50))
+    try? await CompatTask.sleep(for: .milliseconds(50))
     #expect(instructions.value.last?.contains("\"iOS UI\"") == true)
     await store.skipInFlightEffects()
   }
@@ -670,7 +670,7 @@ extension VoiceFeatureTests {
     #expect(store.state.sessionDetail?.voice?.target.sessionID == nil)
     #expect(store.state.sessionDetail?.voice?.target.directory == project.directory)
     await store.receive(\.sessionDetail.presented.voice.presented.targetChanged)
-    try? await Task.sleep(for: .milliseconds(50))
+    try? await CompatTask.sleep(for: .milliseconds(50))
     #expect(instructions.value.last?.contains("has not started yet") == true)
     await store.skipInFlightEffects()
   }

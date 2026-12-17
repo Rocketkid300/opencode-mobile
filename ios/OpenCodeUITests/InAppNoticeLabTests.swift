@@ -37,7 +37,7 @@ final class InAppNoticeLabTests: SessionLabUITestCase {
     XCTAssertTrue(drawerRow("ses_lab_other_upload").exists)
     tap(drawerRow("ses_approval_root"))
     try await waitUntil(timeout: 5) { !self.drawerRow("ses_approval_root").isHittable }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
   }
 
   func testAllUpdatesNamesARequestThenAFinishedRun() async throws {
@@ -79,7 +79,7 @@ final class InAppNoticeLabTests: SessionLabUITestCase {
     // Sampled while it grows, then once it has settled.
     for _ in 0..<6 {
       assertNoticeOnScreen(buttonAt: resting)
-      try await Task.sleep(for: .milliseconds(80))
+      try await CompatTask.sleep(for: .milliseconds(80))
     }
     try await waitUntilStill([notice])
     assertNoticeOnScreen(buttonAt: resting)
@@ -106,7 +106,7 @@ final class InAppNoticeLabTests: SessionLabUITestCase {
   func testNeedsYourInputOnlyStaysQuietWhenARunFinishes() async throws {
     try await startLab(mode: "needs-input")
     try await otherSession("done", ms: 500)
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     XCTAssertFalse(notice.exists, "Done is quiet in this mode")
     XCTAssertEqual(button("Open sessions").value as? String, "Unread sessions")
 
@@ -131,13 +131,13 @@ extension LabCompareTests {
     try await start(mode: "intro")
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     try await markSyncPoint(.now)
     _ = try await fixture(path: "/lab/other-session", body: ["action": "input"])
-    try await Task.sleep(for: .seconds(8))
+    try await CompatTask.sleep(for: .seconds(8))
     try await markSyncPoint(.now)
     _ = try await fixture(path: "/lab/other-session", body: ["action": "done", "ms": 1000])
-    try await Task.sleep(for: .seconds(7))
+    try await CompatTask.sleep(for: .seconds(7))
     try await markSyncEnd()
   }
 }

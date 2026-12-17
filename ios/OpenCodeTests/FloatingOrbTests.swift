@@ -306,14 +306,14 @@ struct FloatingOrbSurfaceTests {
       window.isHidden = false
       for _ in 0..<10 {
         host.view.layoutIfNeeded()
-        try await Task.sleep(for: .milliseconds(20))
+        try await CompatTask.sleep(for: .milliseconds(20))
       }
       #expect(center.screenWidth == 430, "It appeared")
       host.view.removeFromSuperview()
       window.isHidden = true
     }
     for _ in 0..<100 where released != nil {
-      try await Task.sleep(for: .milliseconds(20))
+      try await CompatTask.sleep(for: .milliseconds(20))
     }
     #expect(released == nil, "The surface's motion kept the call")
   }

@@ -94,10 +94,10 @@ struct DrawerPerfGateTests {
     drawer.addSubview(controller.view)
     controller.view.layoutIfNeeded()
     #expect(controller.builds == 0, "Not during the frame that made it")
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(controller.builds == 1, "Built once, still hidden")
     controller.view.layoutIfNeeded()
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(controller.builds == 1)
     #expect(controller.collectionView.numberOfItems(inSection: 2) >= 8)
   }
@@ -118,7 +118,7 @@ struct DrawerPerfGateTests {
     controller.view.frame = drawer.bounds
     drawer.addSubview(controller.view)
     controller.view.layoutIfNeeded()
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     if when != "visible" {
       if when == "whileHidden" {
         state.$mutedSessionKeys.withLock { $0 = [] }
@@ -129,7 +129,7 @@ struct DrawerPerfGateTests {
       controller.view.layoutIfNeeded()
     }
     for _ in 0..<20 {
-      try await Task.sleep(for: .milliseconds(50))
+      try await CompatTask.sleep(for: .milliseconds(50))
       controller.view.layoutIfNeeded()
     }
     #expect(controller.items.contains(.catchUp), "Catch Up above the sections (\(when))")
@@ -226,16 +226,16 @@ struct DrawerPerfGateTests {
     coordinator.touchBegan(in: row)
     #expect(presses.withLock { $0 } == 0, "Not on finger-down")
     coordinator.touchEnded(cancelled: true)
-    try await Task.sleep(for: .milliseconds(150))
+    try await CompatTask.sleep(for: .milliseconds(150))
     #expect(presses.withLock { $0 } == 0, "A touch the scroll took reads nothing")
 
     coordinator.touchBegan(in: row)
     coordinator.touchEnded(cancelled: false)
-    try await Task.sleep(for: .milliseconds(150))
+    try await CompatTask.sleep(for: .milliseconds(150))
     #expect(presses.withLock { $0 } == 0, "A quick tap lets select own the read without a duplicate")
 
     coordinator.touchBegan(in: row)
-    try await Task.sleep(for: .milliseconds(150))
+    try await CompatTask.sleep(for: .milliseconds(150))
     #expect(presses.withLock { $0 } == 1, "A resting finger reads after the delay")
     coordinator.touchEnded(cancelled: false)
     #expect(presses.withLock { $0 } == 1, "Once")
@@ -407,7 +407,7 @@ struct DrawerPerfGateTests {
     controller.setScreenCovered(true)
     #expect(await eventually { scope.isPaused })
     let covered = scope.labDraws
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     #expect(scope.labDraws == covered, "Nothing drawn beneath Settings")
 
     controller.setScreenCovered(false)

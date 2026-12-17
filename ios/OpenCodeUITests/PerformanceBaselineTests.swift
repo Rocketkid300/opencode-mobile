@@ -102,7 +102,7 @@ final class PerformanceBaselineTests: GauntletUITestCase {
       try await act("drop", ["ms": 2_000])
       let fresh = try await waitForPerfMark("perf_reconnect_fresh", after: before, timeout: .seconds(40))
       XCTAssertTrue(fresh, "No reconnect after a drop on cellular")
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
     }
     try await clear(.cellular)
     try await perfPhase("idle")
@@ -110,16 +110,16 @@ final class PerformanceBaselineTests: GauntletUITestCase {
     // Flapping: keep switching while the link drops 3 s in every 10.
     try await perfPhase("fault:flapping")
     try await apply(.flapping)
-    let flapping = ContinuousClock.now
+    let flapping = CompatContinuousClock.now
     var index = 0
-    while ContinuousClock.now - flapping < .seconds(45) {
+    while CompatContinuousClock.now - flapping < .seconds(45) {
       try await perfOpen(cycle[index % cycle.count], timeout: .seconds(30))
       index += 1
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
     }
     try await clear(.flapping)
     try await perfOpen(longSessionID, timeout: .seconds(40))
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     try await perfPhase("idle")
 
     // Outage, then recovery, with the long session open.
@@ -127,11 +127,11 @@ final class PerformanceBaselineTests: GauntletUITestCase {
     for _ in 0..<3 {
       let before = try await perfMarks("perf_reconnect_fresh").count
       try await apply(.outage)
-      try await Task.sleep(for: .seconds(6))
+      try await CompatTask.sleep(for: .seconds(6))
       try await clear(.outage)
       let fresh = try await waitForPerfMark("perf_reconnect_fresh", after: before, timeout: .seconds(60))
       XCTAssertTrue(fresh, "No reconnect after an outage")
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
     }
     try await perfPhase("idle")
   }

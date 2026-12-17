@@ -32,7 +32,7 @@ final class DrawerHoldCompareTests: GauntletUITestCase {
       tap(app.buttons["Pin"])
       try await waitUntil(timeout: 2) { self.status(self.id(6)).contains("Pinned") }
     }
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
 
     for session in [id(3), id(6)] {
       let row = drawerRow(session)
@@ -40,11 +40,11 @@ final class DrawerHoldCompareTests: GauntletUITestCase {
       try await markSyncPoint()
       screen(CGPoint(x: row.frame.midX, y: row.frame.midY)).press(forDuration: 1.0)
       XCTAssertTrue(app.buttons["Delete"].waitForExistence(timeout: 3))
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
       try await markSyncPoint()
       away.tap()
       try await waitUntil(timeout: 3) { !self.app.buttons["Delete"].exists }
-      try await Task.sleep(for: .seconds(1.2))
+      try await CompatTask.sleep(for: .seconds(1.2))
     }
     try await markSyncEnd()
   }

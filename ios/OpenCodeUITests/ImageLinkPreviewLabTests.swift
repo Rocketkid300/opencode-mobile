@@ -39,12 +39,12 @@ final class ImageLinkPreviewLabTests: SessionLabUITestCase {
     tap(text(containing: "That’s the full set"))
     _ = try await fixture(path: "/lab/files", body: ["holdImageLinks": false])
     XCTAssertTrue(preview.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     capture("image-links-dark")
     try await markSyncPoint()
     tap(preview)
     XCTAssertTrue(app.descendants(matching: .any)["image-gallery"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     try await markSyncEnd()
   }
 }

@@ -28,7 +28,7 @@ final class ConnectionCardTests: SessionLabUITestCase {
     let deadline = Date().addingTimeInterval(timeout)
     while Date() < deadline {
       if status.hasPrefix(word) { return }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     XCTFail("The card never read \(word); it reads “\(status)”", file: file, line: line)
   }
@@ -52,7 +52,7 @@ final class ConnectionCardTests: SessionLabUITestCase {
       for (state, word, settle) in states {
         try await openSettings(state: state, appearance: appearance)
         try await waitForStatus(word)
-        try await Task.sleep(for: .seconds(settle))
+        try await CompatTask.sleep(for: .seconds(settle))
         capture("connection-card-\(state)-\(appearance)")
         if state == "offline" {
           XCTAssertTrue(retry.exists && retry.isHittable, "Retry is inline while Offline")
@@ -73,11 +73,11 @@ final class ConnectionCardTests: SessionLabUITestCase {
     for appearance in ["dark", "light"] {
       try await openSettings(state: "switching", appearance: appearance)
       try await waitForStatus("Switching")
-      try await Task.sleep(for: .seconds(0.3))
+      try await CompatTask.sleep(for: .seconds(0.3))
       capture("connection-card-switching-\(appearance)")
       try await waitForStatus("Connected", timeout: 8)
       XCTAssertEqual(card.label, "Studio")
-      try await Task.sleep(for: .seconds(2.5))
+      try await CompatTask.sleep(for: .seconds(2.5))
       capture("connection-card-switched-\(appearance)")
     }
   }
@@ -87,7 +87,7 @@ final class ConnectionCardTests: SessionLabUITestCase {
     for state in ["connected", "unstable"] {
       try await openSettings(state: state, appearance: "dark", arguments: ["-lab-connection-status-style", "full"])
       try await waitForStatus(state == "connected" ? "Connected" : "Unstable")
-      try await Task.sleep(for: .seconds(state == "connected" ? 5 : 2.5))
+      try await CompatTask.sleep(for: .seconds(state == "connected" ? 5 : 2.5))
       capture("connection-card-\(state)-dark-words")
       try assertStatusOnTheTrailingEdge()
     }
@@ -97,7 +97,7 @@ final class ConnectionCardTests: SessionLabUITestCase {
     try await openSettings(state: "connected", appearance: "dark",
                            arguments: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"])
     try await waitForStatus("Connected")
-    try await Task.sleep(for: .seconds(4))
+    try await CompatTask.sleep(for: .seconds(4))
     capture("connection-card-connected-dark-accessibility-size")
   }
 
@@ -109,7 +109,7 @@ final class ConnectionCardTests: SessionLabUITestCase {
     tap(card)
     XCTAssertTrue(app.navigationBars["My Mac"].waitForExistence(timeout: 5))
     XCTAssertTrue(app.staticTexts["Servers"].exists || app.staticTexts["SERVERS"].exists)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     capture("connection-card-server-page-light")
 
     let addServer = app.buttons["settings-add-server"]
@@ -143,7 +143,7 @@ final class ConnectionCardTests: SessionLabUITestCase {
         forDuration: 0.05,
         thenDragTo: app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: app.frame.midX, dy: 220))
       )
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
 
     let connectBtn = app.buttons["Connect"]
     XCTAssertTrue(connectBtn.waitForExistence(timeout: 5))
@@ -151,7 +151,7 @@ final class ConnectionCardTests: SessionLabUITestCase {
       .withOffset(CGVector(dx: connectBtn.frame.midX, dy: connectBtn.frame.midY))
       .tap()
     XCTAssertTrue(app.buttons["Connecting"].waitForExistence(timeout: 3))
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     capture("manual-server-connecting-light")
     _ = try await fixture(path: "/lab/latency", body: ["ms": 0])
   }
@@ -164,11 +164,11 @@ final class ConnectionCardTests: SessionLabUITestCase {
     try await waitForStatus("Unstable", timeout: 12)
     try await waitForStatus("Reconnecting", timeout: 12)
     try await waitForStatus("Offline", timeout: 12)
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     tap(retry)
     try await waitForStatus("Reconnecting", timeout: 3)
     try await waitForStatus("Connected", timeout: 10)
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     capture("connection-card-drop-recovered-dark")
   }
 }

@@ -21,7 +21,7 @@ extension SessionLabTests {
       tap(capsule)
       // Accessibility queries stall the app's main thread, and with it the
       // trace's display link: keep out of the way while the glass grows.
-      try await Task.sleep(for: .seconds(1.2))
+      try await CompatTask.sleep(for: .seconds(1.2))
       let panel = app.descendants(matching: .any)["background-work-panel"]
       XCTAssertTrue(panel.waitForExistence(timeout: 5))
       try await waitUntil(timeout: 3) { self.morph("open", in: trace)?.count ?? 0 > 0 }
@@ -38,7 +38,7 @@ extension SessionLabTests {
       capture("background-work-panel-\(appearance)")
 
       app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
-      try await Task.sleep(for: .seconds(1.2))
+      try await CompatTask.sleep(for: .seconds(1.2))
       try await waitUntil(timeout: 3) { !panel.exists }
       try await waitUntil(timeout: 3) { self.morph("close", in: trace)?.count ?? 0 > 0 }
       let closed = try XCTUnwrap(morph("close", in: trace), "No close trace")
@@ -160,7 +160,7 @@ extension SessionLabTests {
     XCTAssertTrue(panel.waitForExistence(timeout: 5))
     XCTAssertTrue(app.buttons["background-shell-sh_lab_child"].waitForExistence(timeout: 3))
     XCTAssertFalse(app.buttons["background-shell-sh_lab_dev"].exists)
-    try await Task.sleep(for: .seconds(0.6))
+    try await CompatTask.sleep(for: .seconds(0.6))
     // The panel still stands on the capsule's bottom.
     XCTAssertEqual(panel.frame.maxY, childPill.maxY - Self.capsuleInset, accuracy: 1)
     XCTAssertLessThan(panel.frame.height, rootPanel.height - 40, "Measured for its own rows, not the last session's")
@@ -182,7 +182,7 @@ extension SessionLabTests {
     XCTAssertTrue(capsule.waitForExistence(timeout: 8))
     try await waitUntil(timeout: 8) { capsule.label == "5 subagents" }
     try await waitUntilStill([capsule])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     // Lab marks answer 204, which `fixture` rejects.
     let mark: (String) async throws -> Void = { name in
       var request = URLRequest(url: try XCTUnwrap(URL(string: self.serverURL + "/lab/mark")))
@@ -196,10 +196,10 @@ extension SessionLabTests {
     for _ in 0..<2 {
       tap(capsule)
       XCTAssertTrue(panel.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .seconds(1.4 * factor))
+      try await CompatTask.sleep(for: .seconds(1.4 * factor))
       app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
       try await waitUntil(timeout: 5) { !panel.exists }
-      try await Task.sleep(for: .seconds(1.4 * factor))
+      try await CompatTask.sleep(for: .seconds(1.4 * factor))
     }
     try await mark("bgwork_record_end")
   }
@@ -230,7 +230,7 @@ extension SessionLabTests {
       tap(capsule)
       // Accessibility queries stall the app's main thread, and with it the
       // trace's display link: keep out of the way while the glass grows.
-      try await Task.sleep(for: .seconds(2.2))
+      try await CompatTask.sleep(for: .seconds(2.2))
       XCTAssertTrue(panel.waitForExistence(timeout: 5))
       let target = panel.frame
       let value = { trace.value as? String ?? "" }
@@ -239,7 +239,7 @@ extension SessionLabTests {
       let openGlyphs = GlassMotion.glyphs("open", in: value())
       try await markSyncPoint()
       app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
-      try await Task.sleep(for: .seconds(2.2))
+      try await CompatTask.sleep(for: .seconds(2.2))
       try await waitUntil(timeout: 3) { !panel.exists }
       let closed = try XCTUnwrap(GlassMotion.frames("close", in: value()), "No close trace")
       let closeCoverage = GlassMotion.coverage("close", in: value())
@@ -344,14 +344,14 @@ extension SessionLabTests {
     XCTAssertTrue(panel.waitForExistence(timeout: 5))
     try await waitUntilStill([panel])
     let target = panel.frame
-    try await Task.sleep(for: .seconds(0.8 / scale))
+    try await CompatTask.sleep(for: .seconds(0.8 / scale))
 
     // 1. Slow downward drag below the threshold, then release: springs back open.
     let dragStart = origin.withOffset(CGVector(dx: target.midX, dy: target.minY + 44))
     let returnEnd = origin.withOffset(CGVector(dx: target.midX, dy: target.minY + 44 + 42))
     try await markMoment("return", at: .nextTouch, pre: 0.15, post: 1.5)
     dragStart.press(forDuration: 0.06, thenDragTo: returnEnd, withVelocity: .slow, thenHoldForDuration: 0.18)
-    try await Task.sleep(for: .seconds(1.5 / scale))
+    try await CompatTask.sleep(for: .seconds(1.5 / scale))
     if !isBefore && !isRecording {
       XCTAssertTrue(panel.exists, "Releasing above the threshold keeps the panel open")
       try await waitUntilStill([panel])
@@ -390,7 +390,7 @@ extension SessionLabTests {
     let dismissEnd = origin.withOffset(CGVector(dx: target.midX, dy: target.minY + 44 + 104))
     try await markMoment("dismiss", at: .nextTouch, pre: 0.15, post: 1.6)
     dragStart.press(forDuration: 0.06, thenDragTo: dismissEnd, withVelocity: .default, thenHoldForDuration: 0.12)
-    try await Task.sleep(for: .seconds(1.6 / scale))
+    try await CompatTask.sleep(for: .seconds(1.6 / scale))
     if !isRecording {
       try await waitUntil(timeout: 5) { !panel.exists }
       try await waitUntil(timeout: 3) { capsule.isHittable }
@@ -430,11 +430,11 @@ extension SessionLabTests {
       XCTAssertTrue(panel.waitForExistence(timeout: 5))
       try await waitUntilStill([panel])
     }
-    try await Task.sleep(for: .seconds(1.2 / scale))
+    try await CompatTask.sleep(for: .seconds(1.2 / scale))
     let flickEnd = origin.withOffset(CGVector(dx: target.midX, dy: target.minY + 44 + 78))
     try await markMoment("flick", at: .nextTouch, pre: 0.15, post: 1.5)
     dragStart.press(forDuration: 0.04, thenDragTo: flickEnd, withVelocity: .fast, thenHoldForDuration: 0)
-    try await Task.sleep(for: .seconds(1.6 / scale))
+    try await CompatTask.sleep(for: .seconds(1.6 / scale))
     if !isRecording {
       try await waitUntil(timeout: 5) { !panel.exists }
       try await waitUntil(timeout: 3) { capsule.isHittable }
@@ -448,7 +448,7 @@ extension SessionLabTests {
       XCTAssertTrue(panel.waitForExistence(timeout: 5))
       try await waitUntilStill([panel])
       app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap()
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
       capsulePoint.tap()
       XCTAssertTrue(panel.waitForExistence(timeout: 5), "Tapping the capsule while closing re-opens the panel")
       try await waitUntilStill([panel])
@@ -458,9 +458,9 @@ extension SessionLabTests {
       try await waitUntil(timeout: 5) { !panel.exists }
       try await waitUntil(timeout: 3) { capsule.isHittable }
       capsulePoint.tap()
-      try await Task.sleep(for: .milliseconds(80))
+      try await CompatTask.sleep(for: .milliseconds(80))
       dragStart.press(forDuration: 0.04, thenDragTo: returnEnd, withVelocity: .slow, thenHoldForDuration: 0.12)
-      try await Task.sleep(for: .seconds(1.2))
+      try await CompatTask.sleep(for: .seconds(1.2))
       XCTAssertTrue(panel.waitForExistence(timeout: 5))
       try await waitUntilStill([panel])
       XCTAssertEqual(panel.frame.minY, target.minY, accuracy: 1.5, "Drag during open morph settled back without sticking")
@@ -517,7 +517,7 @@ extension SessionLabTests {
       // last, once they've finished (the trace follows each for 2 s).
       var seen = 0
       func phases() async throws -> (frames: [GlassMotion.Frame], ink: Double?, coverage: CGFloat?, names: [String]) {
-        try await Task.sleep(for: .seconds(2.2))
+        try await CompatTask.sleep(for: .seconds(2.2))
         let value = trace.value as? String ?? ""
         let indices = value.split(separator: "|").compactMap { entry -> Int? in
           guard entry.hasPrefix("count-"), let colon = entry.firstIndex(of: ":") else { return nil }
@@ -605,7 +605,7 @@ extension SessionLabTests {
       let rapid = [[1, 1], [1, 2], [2, 2], [3, 4]]
       for counts in rapid {
         _ = try await fixture(path: "/lab/background-work", body: ["counts": counts])
-        try await Task.sleep(for: .milliseconds(120))
+        try await CompatTask.sleep(for: .milliseconds(120))
       }
       let traced = try await phases()
       try await waitUntil(timeout: 5) { capsule.label == summary([3, 4]) }
@@ -673,7 +673,7 @@ extension SessionLabTests {
     let capsule = app.buttons["background-activity"]
     XCTAssertTrue(capsule.waitForExistence(timeout: 8))
     try await waitUntil(timeout: 8) { capsule.label == "1 subagent · 2 shells" }
-    try await Task.sleep(for: .seconds(0.5))
+    try await CompatTask.sleep(for: .seconds(0.5))
     return capsule
   }
 

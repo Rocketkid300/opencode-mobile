@@ -465,7 +465,7 @@ nonisolated final class HeavySessionBenchmarkTests: XCTestCase {
     let appended = session60 + [.userText(id: "msg_E621E1F8C36C495A93FC0C247A3E6E5F", text: "Run the targeted suite")]
 
     let batchCount = 20
-    let clock = ContinuousClock()
+    let clock = CompatContinuousClock()
     var samples: [Double] = []
     var checksum = 0
     for run in 0..<(warmupRuns + measuredRuns) {
@@ -539,7 +539,7 @@ nonisolated final class HeavySessionBenchmarkTests: XCTestCase {
   // MARK: - Timing
 
   private static func measure(_ name: String, body: () -> Int) {
-    let clock = ContinuousClock()
+    let clock = CompatContinuousClock()
     var checksum = 0
     for _ in 0..<warmupRuns {
       checksum &+= autoreleasepool { body() }

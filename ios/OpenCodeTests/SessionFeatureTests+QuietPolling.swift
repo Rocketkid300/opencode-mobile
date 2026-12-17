@@ -11,7 +11,7 @@ import Testing
 extension SessionFeatureTests {
   /// Every read the session makes is logged and then held open until it's
   /// cancelled, so a test sees which reads started and which were stopped.
-  nonisolated private func holdReads(_ values: inout DependencyValues, gate: TestClock<Duration>, log: LockIsolated<[String]>) {
+  nonisolated private func holdReads(_ values: inout DependencyValues, gate: ScriptedClock, log: LockIsolated<[String]>) {
     @Sendable func hold(_ name: String) async throws(OpenCodeClientError) -> Never {
       log.withValue { $0.append(name) }
       do { try await gate.sleep(for: .seconds(1)) } catch { log.withValue { $0.append("\(name) cancelled") } }
@@ -29,7 +29,7 @@ extension SessionFeatureTests {
 
   /// As `holdReads`, but the request and inbox reads answer at once (with
   /// nothing pending), so their loops tick on the clock.
-  nonisolated private func answerPendingWork(_ values: inout DependencyValues, gate: TestClock<Duration>, log: LockIsolated<[String]>) {
+  nonisolated private func answerPendingWork(_ values: inout DependencyValues, gate: ScriptedClock, log: LockIsolated<[String]>) {
     holdReads(&values, gate: gate, log: log)
     values.openCodeClient.familyPendingRequests = { _, _, _ in
       log.withValue { $0.append("requests") }
@@ -49,7 +49,7 @@ extension SessionFeatureTests {
   @Test func aSettledSessionOnAHealthyStreamPollsOnlyAsASafetyNet() async {
     let session = testSession(id: "ses_settled", title: "Settled")
     let clock = TestClock()
-    let gate = TestClock()
+    let gate = ScriptedClock(waitsUntilAdvanced: true)
     let log = LockIsolated<[String]>([])
     var state = makeState(session: session, hasRenderedFirstContentFrame: true)
     state.requestsConnectionIsAvailable = false
@@ -120,7 +120,7 @@ extension SessionFeatureTests {
   @Test func aCoveredScreenStopsItsTimersAndUncoveringReadsAtOnce() async {
     let session = testSession(id: "ses_cover", title: "Cover")
     let clock = TestClock()
-    let gate = TestClock()
+    let gate = ScriptedClock(waitsUntilAdvanced: true)
     let log = LockIsolated<[String]>([])
     var state = makeState(session: session, isRunning: true, hasRenderedFirstContentFrame: true)
     state.requestsConnectionIsAvailable = false
@@ -162,7 +162,7 @@ extension SessionFeatureTests {
   @Test func aBriefCoverReadsNoTranscriptOnTheWayBack() async {
     let session = testSession(id: "ses_brief", title: "Brief")
     let clock = TestClock()
-    let gate = TestClock()
+    let gate = ScriptedClock(waitsUntilAdvanced: true)
     let log = LockIsolated<[String]>([])
     var state = makeState(session: session, hasRenderedFirstContentFrame: true)
     state.requestsConnectionIsAvailable = false
@@ -252,7 +252,7 @@ extension SessionFeatureTests {
     var detail = home.makeDetail(for: session, cachedItems: [], reason: "test")
     detail.hasRenderedFirstContentFrame = true
     home.sessionDetail = detail
-    let gate = TestClock()
+    let gate = ScriptedClock(waitsUntilAdvanced: true)
     let log = LockIsolated<[String]>([])
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
       $0.continuousClock = TestClock()
@@ -298,7 +298,7 @@ extension SessionFeatureTests {
     detail.pendingWorkPollSeconds = 60
     home.sessionDetail = detail
     #expect(detail.pendingWorkPollCadence == 60)
-    let gate = TestClock()
+    let gate = ScriptedClock(waitsUntilAdvanced: true)
     let log = LockIsolated<[String]>([])
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
       $0.continuousClock = TestClock()
@@ -374,7 +374,7 @@ extension SessionFeatureTests {
   @Test func theInboxPollNeverCancelsItsOwnSlowRead() async {
     let session = testSession(id: "ses_slow", title: "Slow")
     let clock = TestClock()
-    let gate = TestClock()
+    let gate = ScriptedClock(waitsUntilAdvanced: true)
     let log = LockIsolated<[String]>([])
     var state = makeState(session: session, hasRenderedFirstContentFrame: true)
     state.requestsConnectionIsAvailable = false
@@ -392,7 +392,7 @@ extension SessionFeatureTests {
     #expect(count("inbox", in: log) == 1)
     #expect(count("inbox cancelled", in: log) == 0)
     // It answers (here, with a failure); the next tick reads again.
-    await gate.advance(by: .seconds(1))
+    await gate.advanceStepping(by: .seconds(1))
     await clock.advance(by: .seconds(2))
     #expect(await eventually { self.count("inbox", in: log) == 2 })
     await store.skipInFlightEffects(strict: false)
@@ -404,7 +404,7 @@ extension SessionFeatureTests {
   /// background leaves, and coming back reads once.
   @Test func aGlanceAtControlCenterReloadsNothing() async {
     let session = testSession(id: "ses_glance", title: "Glance")
-    let gate = TestClock()
+    let gate = ScriptedClock(waitsUntilAdvanced: true)
     let log = LockIsolated<[String]>([])
     var state = makeState(session: session, cachedItems: [.userText(id: "m1", text: "Hi")], hasRenderedFirstContentFrame: true)
     state.isVisible = true
@@ -473,7 +473,7 @@ extension SessionFeatureTests {
   @Test func aServerThatStopsAnsweringGetsNoTimedReadsUntilItAnswersAgain() async {
     let session = testSession(id: "ses_quiet", title: "Quiet")
     let clock = TestClock()
-    let gate = TestClock()
+    let gate = ScriptedClock(waitsUntilAdvanced: true)
     let log = LockIsolated<[String]>([])
     let state = makeState(session: session, cachedItems: [.userText(id: "m1", text: "Hi")], isRunning: true, hasRenderedFirstContentFrame: true)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
@@ -481,7 +481,7 @@ extension SessionFeatureTests {
       $0.sessionTimers.watchdog = true
       holdReads(&$0, gate: gate, log: log)
     }
-    let start = AnyClock(clock).now
+    let start = CompatAnyClock(CompatStdlibClock(clock)).now
 
     await store.send(.requestsConnectionChanged(false)) {
       $0.requestsConnectionIsAvailable = false
@@ -519,7 +519,7 @@ extension SessionFeatureTests {
   @Test func theBackgroundStopsTimedReadsAndTheReturnStartsThemAgain() async {
     let session = testSession(id: "ses_away", title: "Away")
     let clock = TestClock()
-    let gate = TestClock()
+    let gate = ScriptedClock(waitsUntilAdvanced: true)
     let log = LockIsolated<[String]>([])
     var state = makeState(session: session, isRunning: true, hasRenderedFirstContentFrame: true)
     state.requestsConnectionIsAvailable = false
@@ -530,8 +530,8 @@ extension SessionFeatureTests {
       $0.sessionTimers.watchdog = true
       holdReads(&$0, gate: gate, log: log)
     }
-    let start = AnyClock(clock).now
-    let interval = Duration.seconds(20 + abs(session.id.hashValue % 5))
+    let start = CompatAnyClock(CompatStdlibClock(clock)).now
+    let interval = CompatDuration.seconds(20 + abs(session.id.hashValue % 5))
 
     await store.send(.requestsConnectionChanged(true)) {
       $0.requestsConnectionIsAvailable = true
@@ -578,7 +578,7 @@ extension SessionFeatureTests {
   @Test func aReconnectInTheBackgroundReadsOnceAndTheReturnStartsTheTimers() async {
     let session = testSession(id: "ses_call", title: "Call")
     let clock = TestClock()
-    let gate = TestClock()
+    let gate = ScriptedClock(waitsUntilAdvanced: true)
     let reads = LockIsolated<[String]>([])
     var state = makeState(session: session, isRunning: true, hasRenderedFirstContentFrame: true)
     state.requestsConnectionIsAvailable = false
@@ -598,14 +598,14 @@ extension SessionFeatureTests {
         return []
       }
     }
-    let start = AnyClock(clock).now
+    let start = CompatAnyClock(CompatStdlibClock(clock)).now
 
     await store.send(.requestsConnectionChanged(true)) {
       $0.requestsConnectionIsAvailable = true
       $0.requestLoadAttempt = .initial
     }
     await store.receive(.pendingInputsResponse(sessionID: session.id, []))
-    await gate.advance(by: .seconds(1))
+    await gate.advanceStepping(by: .seconds(1))
     await store.receive(.pendingRequestsResponse(sessionID: session.id, .success(.init(permissions: [], forms: [])))) {
       $0.requestLoadAttempt = nil
       $0.requestArrivalsAreLive = true
@@ -645,7 +645,7 @@ extension SessionFeatureTests {
     for sceneWasActive in [false, true] {
       swapped.isSceneActive = sceneWasActive
       swapped.hasRenderedFirstContentFrame = true
-      let gate = TestClock()
+      let gate = ScriptedClock(waitsUntilAdvanced: true)
       let log = LockIsolated<[String]>([])
       let store = TestStore(initialState: swapped) { SessionFeature() } withDependencies: {
         $0.continuousClock = TestClock()
@@ -670,7 +670,7 @@ extension SessionFeatureTests {
     state.connectionStatus = .disconnected
     state.sessionDetail = state.makeDraft()
     #expect(state.sessionDetail?.requestsConnectionIsAvailable == false)
-    let gate = TestClock()
+    let gate = ScriptedClock(waitsUntilAdvanced: true)
     let log = LockIsolated<[String]>([])
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
       $0.continuousClock = TestClock()
@@ -695,7 +695,7 @@ extension SessionFeatureTests {
   /// An open shell sheet asks a failing server less and less often (3, 6,
   /// 12, 24, then every 30 s) and goes back to every second once it answers.
   @Test func aShellSheetBacksOffAServerThatKeepsFailing() async {
-    #expect((1...6).map { ShellOutputFeature.retryDelay(afterFailures: $0) } == [3, 6, 12, 24, 30, 30].map { Duration.seconds($0) })
+    #expect((1...6).map { ShellOutputFeature.retryDelay(afterFailures: $0) } == [3, 6, 12, 24, 30, 30].map { CompatDuration.seconds($0) })
     let clock = TestClock()
     let failure = OpenCodeClientError(message: "Offline", statusCode: 503)
     let reads = LockIsolated(0)

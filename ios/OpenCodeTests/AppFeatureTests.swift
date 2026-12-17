@@ -1105,7 +1105,7 @@ struct AppFeatureTests {
   func lateFieldFlushAfterConnectRetriesWithTheCompletedEntry() async {
     let store = TestStore(initialState: AppFeature.State()) { AppFeature() } withDependencies: {
       $0.openCodeClient.health = { _ throws(OpenCodeClientError) in
-        try? await Task.sleep(for: .seconds(60))
+        try? await CompatTask.sleep(for: .seconds(60))
         throw OpenCodeClientError(message: "Cancelled")
       }
     }

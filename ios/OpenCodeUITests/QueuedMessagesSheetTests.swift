@@ -51,12 +51,12 @@ final class QueuedMessagesSheetTests: SessionLabUITestCase {
       forDuration: 0.05, thenDragTo: first.coordinate(withNormalizedOffset: CGVector(dx: 1.6, dy: 0.5)),
       withVelocity: .fast, thenHoldForDuration: 0.1
     )
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     let stillQueued = try await queuedCount()
     XCTAssertEqual(stillQueued, 4, "A full swipe right never sends")
     capture("queued-sheet-swipe-send-dark")
     tap(sheetBar)
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
 
     // Swiped fully left, the last message is cancelled and the sheet shrinks.
     let barTop = sheetBar.frame.minY
@@ -76,10 +76,10 @@ final class QueuedMessagesSheetTests: SessionLabUITestCase {
     XCTAssertTrue(app.buttons["Copy"].waitForExistence(timeout: 4))
     XCTAssertTrue(app.buttons["Send Now"].exists)
     XCTAssertTrue(app.buttons["Cancel Message"].exists)
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     capture("queued-sheet-menu-dark")
     tap(app.buttons["Copy"])
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
 
     // The row's ↑ sends the first message now; the row's trash cancels another.
     tap(app.buttons.matching(NSPredicate(format: "label == 'Send Now'")).firstMatch)
@@ -132,7 +132,7 @@ final class QueuedMessagesSheetTests: SessionLabUITestCase {
   private func waitForQueued(_ count: Int) async throws {
     for _ in 0..<50 {
       if (try? await queuedCount()) == count { return }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     XCTFail("The inbox never held \(count) queued messages")
   }

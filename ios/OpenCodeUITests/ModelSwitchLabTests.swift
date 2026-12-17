@@ -26,7 +26,7 @@ final class ModelSwitchLabTests: SessionLabUITestCase {
     // The model button belongs to the expanded composer.
     let collapsed = !app.buttons["Choose model"].exists
     try await markSyncPoint(collapsed ? .nextTouch : .now)
-    if collapsed { tap(message) } else { try await Task.sleep(for: .milliseconds(600)) }
+    if collapsed { tap(message) } else { try await CompatTask.sleep(for: .milliseconds(600)) }
     let choose = app.buttons["Choose model"]
     XCTAssertTrue(choose.waitForExistence(timeout: 5))
     try await waitUntilStill([choose])
@@ -35,7 +35,7 @@ final class ModelSwitchLabTests: SessionLabUITestCase {
     try await waitUntil(timeout: 5) {
       self.app.navigationBars["Model"].exists || self.app.descendants(matching: .any)["model-list"].exists
     }
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
   }
 
   private func send(_ text: String, _ message: XCUIElement) async throws {
@@ -43,21 +43,21 @@ final class ModelSwitchLabTests: SessionLabUITestCase {
     try await waitUntilStill([message])
     let keyboardDown = !app.keyboards.firstMatch.exists
     try await markSyncPoint(keyboardDown ? .nextTouch : .now)
-    if keyboardDown { tap(message) } else { try await Task.sleep(for: .milliseconds(600)) }
+    if keyboardDown { tap(message) } else { try await CompatTask.sleep(for: .milliseconds(600)) }
     message.typeText(text)
     let send = button("Send message")
     try await waitUntilStill([send])
     // Flashed just before the touch: a send keeps the main thread busy long
     // enough that a touch's flash can be drawn twice.
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     tap(send)
   }
 
   private func waitForReply(_ final: String) async throws {
     XCTAssertTrue(text(containing: final).waitForExistence(timeout: 30), "The reply finished")
     // The run's settlement read lands before the next send goes out idle.
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
   }
 
   private func assertRow(_ label: String, above bubble: String) async throws {
@@ -83,7 +83,7 @@ final class ModelSwitchLabTests: SessionLabUITestCase {
       _ = try await fixture(path: "/lab/reply-delay", body: ["ms": 4000])
       let message = answerField(named: "Message")
       XCTAssertTrue(message.waitForExistence(timeout: 10))
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
 
       // Another model.
       try await openModelPicker(message)
@@ -92,17 +92,17 @@ final class ModelSwitchLabTests: SessionLabUITestCase {
       XCTAssertTrue(pro.waitForExistence(timeout: 5))
       try await markSyncPoint()
       tap(pro)
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       try await send("Use the bigger model", message)
       if !LabCompare.isRecording { try await assertRow("Switched to Fixture Pro", above: "Use the bigger model") }
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       try await waitForReply("Final streamed message")
 
       // The same model, thinking harder: the level on Fixture Pro's row in
       // One Picker, then the row itself closes the list.
       let collapsed = !app.buttons["Choose model"].exists
       try await markSyncPoint(collapsed ? .nextTouch : .now)
-      if collapsed { tap(message) } else { try await Task.sleep(for: .milliseconds(600)) }
+      if collapsed { tap(message) } else { try await CompatTask.sleep(for: .milliseconds(600)) }
       let choose = app.buttons["Choose model"]
       XCTAssertTrue(choose.waitForExistence(timeout: 5))
       try await waitUntilStill([choose])
@@ -117,17 +117,17 @@ final class ModelSwitchLabTests: SessionLabUITestCase {
       try await markSyncPoint()
       tap(high)
       try await waitUntil(timeout: 5) { (level.value as? String) == "High" }
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       try await markSyncPoint()
       tap(app.buttons["model-row-fixture/fixture-pro"])
       try await waitUntil(timeout: 5) { !self.app.descendants(matching: .any)["model-list"].exists }
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       try await send("Now think harder", message)
       if !LabCompare.isRecording {
         try await assertRow("Switched to Fixture Pro, High thinking", above: "Now think harder")
         capture("model-switch-\(appearance ?? "dark")")
       }
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       try await waitForReply("Final streamed message 2")
 
       let data = try await fixture(path: "/lab/state")

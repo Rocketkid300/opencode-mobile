@@ -140,7 +140,7 @@ struct LaunchBloomTests {
     let oldScene = shared.sceneActivationStateProvider
     let oldCompleted = shared.hasCompletedColdLaunch
     let oldClock = shared.clock
-    shared.clock = TestClock()
+    shared.clock = ScriptedClock(waitsUntilAdvanced: true)
     shared.applicationStateProvider = { .active }
     shared.sceneActivationStateProvider = { _ in .foregroundActive }
     defer {

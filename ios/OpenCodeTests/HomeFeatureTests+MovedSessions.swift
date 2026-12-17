@@ -17,9 +17,9 @@ extension HomeFeatureTests {
 
   private func quietDependencies(_ dependencies: inout DependencyValues) {
     dependencies.continuousClock = ImmediateClock()
-    dependencies.openCodeClient.transcript = { _, _, _ in try? await Task.sleep(for: .seconds(3600)); return [] }
+    dependencies.openCodeClient.transcript = { _, _, _ in try? await CompatTask.sleep(for: .seconds(3600)); return [] }
     dependencies.openCodeClient.getSession = { _, _ throws(OpenCodeClientError) in
-      try? await Task.sleep(for: .seconds(3600))
+      try? await CompatTask.sleep(for: .seconds(3600))
       throw OpenCodeClientError(message: "Offline")
     }
     dependencies.openCodeClient.familyPendingRequests = { _, _, _ in OpenCodePendingRequests(permissions: []) }

@@ -134,7 +134,7 @@ final class ComposerTouchTargetTests: TouchTargetUITestCase {
   }
 
   private func assertComposerTargets(_ state: String, _ config: Config, file: StaticString = #filePath, line: UInt = #line) async throws {
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     let buttons = try composerButtons()
     XCTAssertFalse(buttons.isEmpty, "\(state): the composer has controls", file: file, line: line)
     for (name, frame) in buttons {
@@ -173,7 +173,7 @@ final class ComposerTouchTargetTests: TouchTargetUITestCase {
     let sendFrame = send.frame
     mic.tapDrawn()
     XCTAssertTrue(button("Send dictation").waitForExistence(timeout: 4))
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     for hidden in ["Dictate message", "Send message", "composer-model"] {
       XCTAssertFalse(app.buttons[hidden].exists, "\(hidden) is hidden while dictating: \(app.buttons[hidden].exists ? app.buttons[hidden].debugDescription : "")")
     }
@@ -192,7 +192,7 @@ final class ComposerTouchTargetTests: TouchTargetUITestCase {
     XCTAssertTrue(app.buttons["composer-model"].waitForExistence(timeout: 3))
     mic.tapDrawn()
     XCTAssertTrue(button("Send dictation").waitForExistence(timeout: 4))
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     for hidden in ["Dictate message", "Send message", "composer-model"] {
       XCTAssertFalse(app.buttons[hidden].exists, "\(hidden) is hidden while dictating a draft")
     }
@@ -206,7 +206,7 @@ final class ComposerTouchTargetTests: TouchTargetUITestCase {
     XCTAssertTrue(runMic.waitForExistence(timeout: 5))
     runMic.tapDrawn()
     XCTAssertTrue(button("Send dictation").waitForExistence(timeout: 4))
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     XCTAssertFalse(app.buttons["Stop"].exists, "The run's Stop is hidden while dictating")
     XCTAssertFalse(app.buttons["Dictate message"].exists)
 
@@ -214,7 +214,7 @@ final class ComposerTouchTargetTests: TouchTargetUITestCase {
     for checkpoint in ["permission", "question"] {
       try await open(checkpoint, arguments: interfaceStyleArguments("dark"))
       try await waitForRequestDock()
-      try await Task.sleep(for: .milliseconds(1200))
+      try await CompatTask.sleep(for: .milliseconds(1200))
       XCTAssertFalse(app.buttons["attachment-menu-button"].exists, "\(checkpoint): the hidden + is out of accessibility")
       XCTAssertFalse(app.buttons["Add attachment"].exists, "\(checkpoint): no Add Attachment")
       record("composer-request-\(checkpoint)-dark", try composerButtons())
@@ -267,7 +267,7 @@ final class ComposerTouchTargetTests: TouchTargetUITestCase {
     try await waitUntil(timeout: 8) { self.app.buttons["session-title"].label.hasPrefix("Session rendering lab") }
 
     // Wait past the normal 700 ms request-panel fold window while the call is active.
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     var replyRequest = URLRequest(url: try XCTUnwrap(URL(string: serverURL + "/api/session/ses_approval_child/permission/per_approval_shell/reply")))
     replyRequest.httpMethod = "POST"
     replyRequest.httpBody = try JSONSerialization.data(withJSONObject: ["decision": "once"])
@@ -280,7 +280,7 @@ final class ComposerTouchTargetTests: TouchTargetUITestCase {
     endVoiceCall()
     XCTAssertTrue(callOrb.waitForNonExistence(timeout: 5))
     // Wait past the normal 700 ms cleanup window after the call ends.
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     XCTAssertFalse(requestDock.exists)
     XCTAssertGreaterThan(
       continued.frame.maxY, panelFrame.midY,
@@ -322,7 +322,7 @@ final class TranscriptTouchTargetTests: TouchTargetUITestCase {
     try await open("complete", arguments: config.arguments)
     tap(app.buttons["session-title"])
     XCTAssertTrue(app.buttons["session-sheet-title"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     try await waitUntilStill([app.buttons["session-sheet-title"]])
   }
 
@@ -346,7 +346,7 @@ final class TranscriptTouchTargetTests: TouchTargetUITestCase {
     let title = app.buttons["session-sheet-title"]
     for edge in 0..<2 {
       // The alert's keyboard moves the sheet: measure it at rest each time.
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       try await waitUntilStill([title])
       // The sheet's grabber takes touches down to the title's first line;
       // the target grows downward, 44 pt or more below that.
@@ -369,7 +369,7 @@ final class TranscriptTouchTargetTests: TouchTargetUITestCase {
     launch(arguments: Config.all[3].arguments, environment: ["OPENCODE_PASSWORD": "", "OPENCODE_LAB_FRESH_INSTALL": "1"])
     let heading = app.staticTexts["Pair with your computer"]
     XCTAssertTrue(heading.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     saveScreenshot("after-onboarding-ax5-dark")
     try runAccessibilityAudit()
 
@@ -393,7 +393,7 @@ final class TranscriptTouchTargetTests: TouchTargetUITestCase {
     // 2. Session Header & Transcript at ax5 (dark + light)
     for config in [Config.all[3], Config.all[2]] {
       try await open("complete", arguments: config.arguments)
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       let sessionTitle = assertTarget(app.buttons["session-title"], "session-title")
       XCTAssertGreaterThanOrEqual(
         sessionTitle.height, 68,
@@ -423,7 +423,7 @@ final class TranscriptTouchTargetTests: TouchTargetUITestCase {
     }
     let newSession = app.buttons["New Session"]
     XCTAssertTrue(newSession.waitForExistence(timeout: 8))
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     let newSessionFrame = assertTarget(newSession, "New Session")
     XCTAssertLessThanOrEqual(
       newSessionFrame.height, 76,
@@ -457,7 +457,7 @@ final class TranscriptTouchTargetTests: TouchTargetUITestCase {
 
     tap(app.buttons["Settings"])
     XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     saveScreenshot("after-settings-ax5-dark")
     try runAccessibilityAudit()
   }

@@ -1,7 +1,7 @@
 import XCTest
 
 /// Opt-in simulator baselines. Run against the gauntlet on a private port.
-/// Clock includes XCTest readiness polling; fixture marks isolate first paint.
+/// CompatClock includes XCTest readiness polling; fixture marks isolate first paint.
 @MainActor
 final class PerformanceLabTests: GauntletUITestCase {
   override var cachedHomeSnapshot: String {
@@ -32,7 +32,7 @@ final class PerformanceLabTests: GauntletUITestCase {
     try await act("reset")
     launch()
     XCTAssertTrue(text(containing: "Done. The composer stays reachable").waitForExistence(timeout: 15))
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     app.terminate()
     let options = XCTMeasureOptions()
     options.iterationCount = 7
@@ -95,11 +95,11 @@ final class PerformanceLabTests: GauntletUITestCase {
     return marks.filter { sessionID == nil || ($0["sessionID"] as? String) == sessionID }.count
   }
 
-  private func waitForMark(_ name: String, sessionID: String? = nil, after count: Int, timeout: Duration = .seconds(15)) async throws {
-    let deadline = ContinuousClock.now + timeout
-    while ContinuousClock.now < deadline {
+  private func waitForMark(_ name: String, sessionID: String? = nil, after count: Int, timeout: CompatDuration = .seconds(15)) async throws {
+    let deadline = CompatContinuousClock.now + timeout
+    while CompatContinuousClock.now < deadline {
       if try await markCount(name, sessionID: sessionID) > count { return }
-      try await Task.sleep(for: .milliseconds(80))
+      try await CompatTask.sleep(for: .milliseconds(80))
     }
     XCTFail("Timed out waiting for \(name) (\(sessionID ?? "*"))")
   }
@@ -310,7 +310,7 @@ final class PerformanceLabTests: GauntletUITestCase {
     seedEnv["OPENCODE_LAB_RESET_TRANSCRIPT_CACHE"] = "1"
     launch(environment: seedEnv)
     XCTAssertTrue(text(containing: "Done. The composer stays reachable").waitForExistence(timeout: 15))
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     app.terminate()
 
     for rtt in rtts {
@@ -332,13 +332,13 @@ final class PerformanceLabTests: GauntletUITestCase {
       for _ in 0..<5 {
         let currentID = gauntletSessionID(1)
         XCUIDevice.shared.press(.home)
-        try await Task.sleep(for: .milliseconds(400))
+        try await CompatTask.sleep(for: .milliseconds(400))
         let dataBefore = try await markCount("session_data", sessionID: currentID)
         try await act("start", ["sessionID": currentID])
         app.activate()
         try await waitForMark("session_data", sessionID: currentID, after: dataBefore, timeout: .seconds(15))
         try await act("end", ["sessionID": currentID])
-        try await Task.sleep(for: .milliseconds(250))
+        try await CompatTask.sleep(for: .milliseconds(250))
       }
     }
 
@@ -390,7 +390,7 @@ final class PerformanceVoiceLabTests: SessionLabUITestCase {
   func testQuietVoiceCall() async throws {
     try await startCall()
     try await mute()
-    try await Task.sleep(for: .seconds(12))
+    try await CompatTask.sleep(for: .seconds(12))
     // Prove the empty recording loaded instead of the fallback speech loop.
     XCTAssertFalse(text(containing: "Can you check why the upload test").exists)
     try await mark("voice_perf_quiet")
@@ -402,7 +402,7 @@ final class PerformanceVoiceLabTests: SessionLabUITestCase {
   func testBackgroundVoiceCall() async throws {
     try await startCall()
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     measureSteadyState()
     app.activate()
     XCTAssertTrue(callOrb.waitForExistence(timeout: 5))
@@ -426,7 +426,7 @@ final class PerformanceVoiceLabTests: SessionLabUITestCase {
     try await start(mode: "long")
     startCallFromDrawer()
     XCTAssertTrue(callOrb.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
   }
 
   /// Mutes from the orb's panel, then minimizes it.

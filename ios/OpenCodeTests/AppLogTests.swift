@@ -12,8 +12,8 @@ import Testing
     #expect(lost.logSummary == "transport interrupted, after 3 attempts")
     #expect(OpenCodeClientError(message: OpenCodeClientError.unreachableMessage).logSummary == "unclassified connection error")
     #expect(OpenCodeClientError(message: "The transcript was unreadable").logSummary == "client error")
-    #expect(Duration.milliseconds(320).logSummary == "320 ms")
-    #expect(Duration.milliseconds(1250).logSummary == "1.25 s")
+    #expect(CompatDuration.milliseconds(320).logSummary == "320 ms")
+    #expect(CompatDuration.milliseconds(1250).logSummary == "1.25 s")
   }
 
   @Test func aPairingCodeNeverReachesTheLog() {

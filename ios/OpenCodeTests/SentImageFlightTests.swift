@@ -240,7 +240,7 @@ struct SentImageFlightTests {
     marker.frame.origin.x += 0.33
     marker.frame.origin.y -= 0.33
     CATransaction.flush()
-    try await Task.sleep(for: .milliseconds(30))
+    try await CompatTask.sleep(for: .milliseconds(30))
 
     let t0: CFTimeInterval = 100
     #expect(!rig.transition.images.handOff("message", at: t0))
@@ -264,7 +264,7 @@ struct SentImageFlightTests {
     #expect(rig.transition.beginLanding(in: rig.cell, itemID: "message"))
     rig.transition.images.step("message", in: rig.cell, progress: 1)
     CATransaction.flush()
-    try await Task.sleep(for: .milliseconds(30))
+    try await CompatTask.sleep(for: .milliseconds(30))
 
     let t0: CFTimeInterval = 200
     #expect(!rig.transition.images.handOff("message", at: t0))

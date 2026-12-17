@@ -47,7 +47,7 @@ final class BrowserLabTests: SessionLabUITestCase {
     for appearance in ["light", "dark"] {
       try await startBrowserLab(appearance)
       XCTAssertTrue(link.waitForExistence(timeout: 10))
-      try await Task.sleep(for: .seconds(0.5))
+      try await CompatTask.sleep(for: .seconds(0.5))
       capture("browser-before-\(appearance)")
 
       try await openArticle()
@@ -59,7 +59,7 @@ final class BrowserLabTests: SessionLabUITestCase {
         XCTAssertTrue(app.buttons[control].isHittable, "\(control) is one tap away")
       }
       XCTAssertGreaterThan(app.buttons["browser-ask"].frame.minY, app.frame.height * 0.8, "The bar sits at the bottom")
-      try await Task.sleep(for: .seconds(0.6))
+      try await CompatTask.sleep(for: .seconds(0.6))
       capture("browser-open-\(appearance)")
 
       // A link in the page: the page's own history grows.
@@ -75,7 +75,7 @@ final class BrowserLabTests: SessionLabUITestCase {
       try await waitUntil(timeout: 8) { self.address.label.contains(self.articleTitle) }
       XCTAssertTrue(pop.exists, "Still on the page")
       try await waitUntil(timeout: 3) { self.app.buttons["browser-forward"].isEnabled }
-      try await Task.sleep(for: .seconds(0.8))
+      try await CompatTask.sleep(for: .seconds(0.8))
 
       // From the first page it pops back to the session, which takes taps again.
       edgeSwipe()
@@ -183,7 +183,7 @@ final class OpenLinksInAppsLabTests: SessionLabUITestCase {
     universalLinks = claims
     try await start(mode: "browser", launchArguments: interfaceStyleArguments(appearance))
     XCTAssertTrue(link.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(0.5))
+    try await CompatTask.sleep(for: .seconds(0.5))
   }
 
   func testWithNoAppATapFallsBackToTheInAppBrowser() async throws {
@@ -191,7 +191,7 @@ final class OpenLinksInAppsLabTests: SessionLabUITestCase {
     try await markSyncPoint()
     link.tap()
     XCTAssertTrue(heading.waitForExistence(timeout: 10), "No app claimed it, so the page opens in the app")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     capture("open-links-fallback")
   }
 
@@ -199,7 +199,7 @@ final class OpenLinksInAppsLabTests: SessionLabUITestCase {
     try await startLab("all")
     // An app claims the link: the tap hands it over and the session stays.
     link.tap()
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     XCTAssertFalse(pop.exists, "The app took it, so nothing opens here")
     XCTAssertTrue(link.isHittable)
 
@@ -211,11 +211,11 @@ final class OpenLinksInAppsLabTests: SessionLabUITestCase {
       XCTAssertTrue(app.buttons[title].exists, "\(title) is still offered")
     }
     XCTAssertLessThan(appBrowser.frame.minY, app.buttons["Open in Safari"].frame.minY, "It leads the menu")
-    try await Task.sleep(for: .seconds(0.6))
+    try await CompatTask.sleep(for: .seconds(0.6))
     capture("open-links-menu")
     tap(appBrowser)
     XCTAssertTrue(heading.waitForExistence(timeout: 10), "It opens in the app even though an app claims it")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     capture("open-links-app-browser")
   }
 }

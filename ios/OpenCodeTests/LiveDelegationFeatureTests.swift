@@ -236,7 +236,7 @@ struct LiveDelegationFeatureTests {
     await store.receive(\.callEvent)
     #expect(store.state.captions.map(\.id) == ["user-live-u-1"])
     #expect(store.state.captions.first?.text == "Check why the upload test is failing on staging.")
-    try? await Task.sleep(for: .milliseconds(30))
+    try? await CompatTask.sleep(for: .milliseconds(30))
     #expect(submitted.value.count == 1, "Late words never send a second steer prompt")
     #expect(store.state.pendingWork.first?.promptID == "msg_1")
 
@@ -560,7 +560,7 @@ struct LiveDelegationFeatureTests {
     await store.send(.sessionDetail(.presented(.voice(.presented(.callEvent(.functionCall(callID: "del_draft", name: "delegate", arguments: .object([:]))))))))
     await store.receive(\.sessionDetail.presented.voice.presented.sessionStarted)
     await store.receive(\.sessionDetail.presented.voice.presented.workAdmitted)
-    try? await Task.sleep(for: .milliseconds(40))
+    try? await CompatTask.sleep(for: .milliseconds(40))
     #expect(store.state.sessionDetail?.voice?.target.sessionID == "ses_created")
     #expect(store.state.sessionDetail?.voice?.sessionTitle == "New session")
     #expect(updatedInstructions.value.count == 1)
@@ -571,7 +571,7 @@ struct LiveDelegationFeatureTests {
     // 2. When the server's generated title arrives, the call and the voice agent pick it up.
     await store.send(.serverEvent(.sessionRenamed(sessionID: "ses_created", title: "Build pipeline")))
     await store.receive(\.sessionDetail.presented.familySessionRenamed)
-    try? await Task.sleep(for: .milliseconds(40))
+    try? await CompatTask.sleep(for: .milliseconds(40))
     #expect(store.state.sessionDetail?.voice?.sessionTitle == "Build pipeline")
     #expect(updatedInstructions.value.count == 2)
     #expect(updatedInstructions.value.last?.full.contains("You are attached to the coding session \"Build pipeline\" in the project folder \"project\".") == true)
@@ -580,7 +580,7 @@ struct LiveDelegationFeatureTests {
     // 3. Switching to another session in the drawer IS a real retarget: keeps the full prompt for future `session.start`s and sends a short delta via `session.instructions.append`. The delegation on its way keeps going.
     await store.send(.sessionTapped(other.id))
     await store.receive(\.sessionDetail.presented.voice.presented.targetChanged)
-    try? await Task.sleep(for: .milliseconds(40))
+    try? await CompatTask.sleep(for: .milliseconds(40))
     #expect(updatedInstructions.value.count == 3)
     #expect(updatedInstructions.value.last?.full.contains("Delegation policy:") == true, "Full prompt is preserved for future session.start")
     #expect(updatedInstructions.value.last?.full.contains("\"Other session\"") == true)

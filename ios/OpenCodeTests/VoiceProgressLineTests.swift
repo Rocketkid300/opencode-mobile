@@ -236,7 +236,7 @@ struct VoiceProgressLineTests {
   }
 
   @Test func dueWaitsForTheThresholdAndForQuiet() {
-    let start = ContinuousClock.now
+    let start = CompatContinuousClock.now
     var tracker = VoiceProgressLine.Tracker(delegatedAt: start)
     #expect(VoiceProgressLine.due(tracker, lastSpeechAt: nil, timing: Self.timing) == start + .seconds(5))
     #expect(VoiceProgressLine.due(tracker, lastSpeechAt: start + .seconds(4), timing: Self.timing) == start + .seconds(7))

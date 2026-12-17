@@ -122,14 +122,14 @@ final class ComposerPhotoViewerLabTests: SessionLabUITestCase {
     XCTAssertTrue(app.buttons["Remove"].waitForExistence(timeout: 3))
     XCTAssertTrue(app.buttons["Close"].exists)
     try await waitUntil(timeout: 3) { !self.keyboard.exists }
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     capture("composer-photo-viewer-open")
 
     // Swipes to the composer's next photo.
     try await markSyncPoint()
     app.swipeLeft()
     try await waitUntil(timeout: 5) { page2.isHittable }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     // Dragged down, it flies home into its tile and the keyboard comes back.
     try await markSyncPoint()
@@ -138,19 +138,19 @@ final class ComposerPhotoViewerLabTests: SessionLabUITestCase {
     try await waitUntil(timeout: 5) { self.keyboard.exists }
     XCTAssertTrue(attachment(0).exists && attachment(1).exists)
     try await waitUntilStill([attachment(1)])
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
 
     // Remove takes the photo out of the composer and pages on.
     try await markSyncPoint()
     open(1)
     XCTAssertTrue(page2.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     try await markSyncPoint()
     tap(app.buttons["Remove"])
     try await waitUntil(timeout: 5) { page1.isHittable }
     XCTAssertTrue(gallery.exists, "Removing one of two photos keeps the viewer up")
     try await waitUntil(timeout: 5) { !self.attachment(1).exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     capture("composer-photo-viewer-removed")
 
     // Removing the last photo puts the viewer away and empties the row.
@@ -159,7 +159,7 @@ final class ComposerPhotoViewerLabTests: SessionLabUITestCase {
     try await waitUntil(timeout: 5) { !self.gallery.exists }
     try await waitUntil(timeout: 5) { !self.attachment(0).exists }
     try await waitUntil(timeout: 5) { self.keyboard.exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncEnd()
   }
 
@@ -245,7 +245,7 @@ final class ComposerPhotoViewerLabTests: SessionLabUITestCase {
     try await markSyncPoint()
     open(0)
     XCTAssertTrue(gallery.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1.2 / LabCompare.configuredTimeScale))
+    try await CompatTask.sleep(for: .seconds(1.2 / LabCompare.configuredTimeScale))
     let opened = try phase("open")
     let source = try XCTUnwrap(opened.source)
     XCTAssertLessThanOrEqual(step(source, tile), 2, "The flight starts on the tile: \(source) vs \(tile)")
@@ -256,7 +256,7 @@ final class ComposerPhotoViewerLabTests: SessionLabUITestCase {
     try await markSyncPoint()
     tap(app.buttons["Close"])
     try await waitUntil(timeout: 5) { !self.gallery.exists }
-    try await Task.sleep(for: .seconds(1.0 / LabCompare.configuredTimeScale))
+    try await CompatTask.sleep(for: .seconds(1.0 / LabCompare.configuredTimeScale))
     let closed = try phase("close")
     XCTAssertLessThanOrEqual(step(try XCTUnwrap(closed.source), tile), 2, "It aims at the same slot")
     if LabCompare.configuredTimeScale == 1 {
@@ -275,7 +275,7 @@ final class ComposerPhotoViewerLabTests: SessionLabUITestCase {
     try await markSyncPoint()
     open(1)
     XCTAssertTrue(gallery.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1.2 / LabCompare.configuredTimeScale))
+    try await CompatTask.sleep(for: .seconds(1.2 / LabCompare.configuredTimeScale))
     let lifted = try phase("open")
     let liftedSource = try XCTUnwrap(lifted.source)
     // The composer may have dropped a frame or two by the time the flight leaves.
@@ -285,7 +285,7 @@ final class ComposerPhotoViewerLabTests: SessionLabUITestCase {
     tap(app.buttons["Close"])
     try await waitUntil(timeout: 5) { !self.gallery.exists }
     try await waitUntil(timeout: 5) { self.keyboard.exists }
-    try await Task.sleep(for: .seconds(1.0 / LabCompare.configuredTimeScale))
+    try await CompatTask.sleep(for: .seconds(1.0 / LabCompare.configuredTimeScale))
     try await markSyncEnd()
   }
 }

@@ -8,12 +8,12 @@ extension LabCompareTests {
     try await openLabSession("long")
     XCTAssertTrue(text(containing: "Review detail 12:").waitForExistence(timeout: 10))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await returnThroughTheDrawer(to: "ses_lab_other_upload")
     _ = try await fixture(path: "/lab/catch-up", body: ["shape": "working-tool"])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await returnThroughTheDrawer(to: "ses_approval_root", marked: true)
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     try await markSyncEnd()
   }
 
@@ -25,21 +25,21 @@ extension LabCompareTests {
     XCTAssertTrue(text(containing: "Review detail 12:").waitForExistence(timeout: 10))
     let divider = app.descendants(matching: .any)["transcript-new-messages"]
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     try await returnThroughTheDrawer(to: "ses_lab_other_upload", marked: true)
     _ = try await fixture(path: "/lab/catch-up", body: ["shape": "long"])
     try await returnThroughTheDrawer(to: "ses_approval_root", marked: true)
     XCTAssertTrue(divider.waitForExistence(timeout: 5), "A long reply gets the divider")
     XCTAssertTrue(app.windows.firstMatch.frame.contains(divider.frame), "Landed on it")
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     tap(button("Scroll to latest"))
     try await waitUntil(timeout: 5) { !divider.exists }
 
     try await returnThroughTheDrawer(to: "ses_lab_other_upload", marked: true)
     _ = try await fixture(path: "/lab/catch-up", body: ["shape": "reply"])
     try await returnThroughTheDrawer(to: "ses_approval_root", marked: true)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     XCTAssertFalse(divider.exists, "A reply that fits gets none")
 
     _ = try await fixture(path: "/lab/reply-delay", body: ["ms": 300])
@@ -50,7 +50,7 @@ extension LabCompareTests {
     try await markSyncPoint()
     tap(button("Send message"))
     for _ in 0..<6 {
-      try await Task.sleep(for: .seconds(0.5))
+      try await CompatTask.sleep(for: .seconds(0.5))
       XCTAssertFalse(divider.exists, "Streaming at the bottom gets none")
     }
     try await markSyncEnd()
@@ -66,13 +66,13 @@ extension LabCompareTests {
     let divider = app.descendants(matching: .any)["transcript-new-messages"]
     tap(answerField(named: "Message"))
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     _ = try await fixture(path: "/lab/catch-up", body: ["shape": "medium"])
     app.activate()
     XCTAssertTrue(divider.waitForExistence(timeout: 5), "With the keyboard up the reply doesn't fit")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncPoint()
     // Slowed, so the fade and the row closing are sampled as they happen.
     try await setLabTimeScale(0.1)
@@ -97,7 +97,7 @@ extension LabCompareTests {
     XCTAssertFalse(after.isEmpty, "Its row closed")
     for y in after { XCTAssertEqual(y, held, accuracy: 1, "What's under the divider moved as its row closed") }
     try await setLabTimeScale(1)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncEnd()
   }
 
@@ -107,13 +107,13 @@ extension LabCompareTests {
     XCTAssertTrue(text(containing: "Review detail 12:").waitForExistence(timeout: 10))
     // Left with the keyboard up, as after a send.
     tap(answerField(named: "Message"))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncPoint(.now)
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     _ = try await fixture(path: "/lab/catch-up", body: ["shape": "working-tool"])
     app.activate()
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     try await markSyncEnd()
   }
 }

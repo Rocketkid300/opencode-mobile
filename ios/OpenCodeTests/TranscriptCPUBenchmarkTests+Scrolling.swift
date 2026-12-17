@@ -363,11 +363,11 @@ extension TranscriptCPUBenchmarkTests {
         perFrameMs.reserveCapacity(streamSteps)
 
         for step in 0..<streamSteps {
-          let frameStart = ContinuousClock.now
+          let frameStart = CompatContinuousClock.now
           autoreleasepool {
             // 1. SSE frame decode + EventBatcher for open session + bg sessions
             var producedEvents: [(isOpen: Bool, event: OpenCodeServerEvent)] = []
-            let tDecode0 = ContinuousClock.now
+            let tDecode0 = CompatContinuousClock.now
             let openFrame = Data(#"{"type":"session.text.delta","data":{"sessionID":"ses_0","assistantMessageID":"\#(streamMessageID)","ordinal":0,"delta":\#(String(decoding: (try? JSONEncoder().encode(streamDeltas[step])) ?? Data("\"\"".utf8), as: UTF8.self))}}"#.utf8)
             if let decoded = try? OpenCodeClient.decodeStreamFrame(openFrame, decoder: jsonDecoder) {
               for out in batcher.append(decoded) {
@@ -378,7 +378,7 @@ extension TranscriptCPUBenchmarkTests {
             sseDecodeOpenMs += ms(tDecode0.duration(to: .now))
 
             if bgCount > 0 {
-              let tDecodeBg = ContinuousClock.now
+              let tDecodeBg = CompatContinuousClock.now
               for bgIdx in 1...bgCount {
                 let bgSID = "ses_\(bgIdx)"
                 let bgMsgID = "msg_bg_\(bgIdx)"
@@ -419,7 +419,7 @@ extension TranscriptCPUBenchmarkTests {
               sseDecodeBgMs += ms(tDecodeBg.duration(to: .now))
             }
 
-            let tFlush = ContinuousClock.now
+            let tFlush = CompatContinuousClock.now
             for out in batcher.flush() {
               let isOpen: Bool = if case let .contentBatch(sid, _) = out { sid == "ses_0" } else { false }
               producedEvents.append((isOpen, out))
@@ -439,7 +439,7 @@ extension TranscriptCPUBenchmarkTests {
             } operation: {
               for (isOpen, ev) in producedEvents {
                 if isOpen {
-                  let t0 = ContinuousClock.now
+                  let t0 = CompatContinuousClock.now
                   if case let .contentBatch(sid, events) = ev {
                     _ = appFeature._reduce(into: &appState, action: .home(.serverEvent(ev)))
                     _ = appFeature._reduce(into: &appState, action: .home(.sessionDetail(.presented(.contentBatch(sessionID: sid, events: events)))))
@@ -448,7 +448,7 @@ extension TranscriptCPUBenchmarkTests {
                   }
                   reducerOpenMs += ms(t0.duration(to: .now))
                 } else {
-                  let t0 = ContinuousClock.now
+                  let t0 = CompatContinuousClock.now
                   let wasRefreshing = Set(appState.home!.backgroundTranscriptReads.keys)
                   let evEffect = appFeature._reduce(into: &appState, action: .home(.serverEvent(ev)))
                   reducerBgMs += ms(t0.duration(to: .now))
@@ -463,13 +463,13 @@ extension TranscriptCPUBenchmarkTests {
                     }
                   case let .executionStarted(sid):
                     if effectContainsJust(evEffect) {
-                      let t1 = ContinuousClock.now
+                      let t1 = CompatContinuousClock.now
                       _ = appFeature._reduce(into: &appState, action: .home(.sessionDetail(.presented(.familyRunStateChanged(sessionID: sid, isRunning: true)))))
                       reducerBgMs += ms(t1.duration(to: .now))
                       bgActions += 1
                     }
                   case let .executionEnded(sid):
-                    let t1 = ContinuousClock.now
+                    let t1 = CompatContinuousClock.now
                     let forwardedFamilyRun = effectContainsJust(evEffect)
                     if forwardedFamilyRun {
                       _ = appFeature._reduce(into: &appState, action: .home(.sessionDetail(.presented(.familyRunStateChanged(sessionID: sid, isRunning: false)))))
@@ -503,10 +503,10 @@ extension TranscriptCPUBenchmarkTests {
                        step - startStep >= 16 {
                       bgRefreshStartedStep[bgIdx] = nil
                       transcriptGetsBg += 1
-                      let td0 = ContinuousClock.now
+                      let td0 = CompatContinuousClock.now
                       let decodedItems = (try? OpenCodeClient.decodeTranscriptPage(wirePayloadData).items) ?? []
                       restDecodeBgMs += ms(td0.duration(to: .now))
-                      let tr0 = ContinuousClock.now
+                      let tr0 = CompatContinuousClock.now
                       _ = appFeature._reduce(into: &appState, action: .home(.cachedTranscriptRefreshed(sessionID: bgSID, items: decodedItems)))
                       reducerBgMs += ms(tr0.duration(to: .now))
                       bgActions += 1
@@ -523,7 +523,7 @@ extension TranscriptCPUBenchmarkTests {
             }
 
             // 3. Evaluate SwiftUI chrome & drawer invalidations caused by state changes
-            let tChrome = ContinuousClock.now
+            let tChrome = CompatContinuousClock.now
             if chromeNeedsRearm {
               chromeReevals += 1
               armChromeObservation()
@@ -556,7 +556,7 @@ extension TranscriptCPUBenchmarkTests {
             chromeDrawerMs += ms(tChrome.duration(to: .now))
 
             // 4. Transcript projection (SessionTranscriptView.ProjectionCache)
-            let tProj = ContinuousClock.now
+            let tProj = CompatContinuousClock.now
             let d = appState.home!.sessionDetail!
             let visible = projectionCache.resolveVisibleItems(
               items: d.items,
@@ -586,7 +586,7 @@ extension TranscriptCPUBenchmarkTests {
             projectionMs += ms(tProj.duration(to: .now))
 
             // 5. Collection view update / diff / snapshot_apply
-            let tApply = ContinuousClock.now
+            let tApply = CompatContinuousClock.now
             controller.update(
               configuration: config,
               composerHeight: 80,
@@ -599,7 +599,7 @@ extension TranscriptCPUBenchmarkTests {
             collectionApplyMs += ms(tApply.duration(to: .now))
 
             // 6. Scripted scroll step up (steps 0..<32) and down (steps 32..<64) + layoutIfNeeded
-            let tScroll = ContinuousClock.now
+            let tScroll = CompatContinuousClock.now
             let deltaY: CGFloat = step < 32 ? -45 : 45
             scrollView.contentOffset.y = max(0, scrollView.contentOffset.y + deltaY)
             controller.view.layoutIfNeeded()
@@ -962,10 +962,10 @@ extension TranscriptCPUBenchmarkTests {
         var streamMs = 0.0
 
         for step in 0..<steps {
-          let frameStart = ContinuousClock.now
+          let frameStart = CompatContinuousClock.now
           autoreleasepool {
             if mode != "scroll_only" {
-              let tStream = ContinuousClock.now
+              let tStream = CompatContinuousClock.now
               // Open session streaming delta
               store.send(.serverEvent(.contentBatch(
                 sessionID: "ses_0",
@@ -999,7 +999,7 @@ extension TranscriptCPUBenchmarkTests {
               streamMs += ms(tStream.duration(to: .now))
             }
 
-            let tScroll = ContinuousClock.now
+            let tScroll = CompatContinuousClock.now
             let topOffset = -drawerScroll.adjustedContentInset.top
             // Scroll down 0 -> 1344 pt over first 32 steps, then back up 1344 -> 0 pt over steps 32..<64
             let progressSteps = step < 32 ? (step + 1) : (63 - step)

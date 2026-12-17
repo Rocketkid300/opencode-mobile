@@ -30,7 +30,7 @@ final class AgentSelectionLabTests: SessionLabUITestCase {
   }
 
   private func pause(_ seconds: Double) async throws {
-    try await Task.sleep(for: .seconds(seconds))
+    try await CompatTask.sleep(for: .seconds(seconds))
   }
 
   func testAgentChipPicksAPrimaryAgent() async throws {

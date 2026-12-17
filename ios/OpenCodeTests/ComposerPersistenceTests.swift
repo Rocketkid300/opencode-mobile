@@ -799,7 +799,7 @@ struct ComposerPersistenceTests {
         throw OpenCodeClientError(message: "Bad gateway", statusCode: 400)
       }
       $0.openCodeClient.familyPendingRequests = { _, _, _ throws(OpenCodeClientError) in
-        try? await Task.sleep(for: .seconds(60))
+        try? await CompatTask.sleep(for: .seconds(60))
         return .init(permissions: [], forms: [])
       }
       $0.openCodeClient.pendingInputs = { _, _ throws(OpenCodeClientError) in [] }
@@ -919,11 +919,11 @@ struct ComposerPersistenceTests {
         sendPromptCalls.withValue { $0 += 1 }
       }
       $0.openCodeClient.familyPendingRequests = { _, _, _ throws(OpenCodeClientError) in
-        try? await Task.sleep(for: .seconds(60))
+        try? await CompatTask.sleep(for: .seconds(60))
         return .init(permissions: [], forms: [])
       }
       $0.openCodeClient.pendingInputs = { _, _ throws(OpenCodeClientError) in
-        try? await Task.sleep(for: .seconds(60))
+        try? await CompatTask.sleep(for: .seconds(60))
         return []
       }
     }
@@ -1002,11 +1002,11 @@ struct ComposerPersistenceTests {
         await sendGate.wait()
       }
       $0.openCodeClient.familyPendingRequests = { _, _, _ throws(OpenCodeClientError) in
-        try? await Task.sleep(for: .seconds(60))
+        try? await CompatTask.sleep(for: .seconds(60))
         return .init(permissions: [], forms: [])
       }
       $0.openCodeClient.pendingInputs = { _, _ throws(OpenCodeClientError) in
-        try? await Task.sleep(for: .seconds(60))
+        try? await CompatTask.sleep(for: .seconds(60))
         return []
       }
     }

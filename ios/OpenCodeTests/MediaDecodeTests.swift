@@ -198,7 +198,7 @@ struct MediaDecodeTests {
     #expect(await limiter.acquire())
 
     let queued = Task { await limiter.acquire() }
-    try? await Task.sleep(for: .milliseconds(20))
+    try? await CompatTask.sleep(for: .milliseconds(20))
     queued.cancel()
     #expect(await queued.value == false)
 
@@ -249,7 +249,7 @@ struct MediaDecodeTests {
     let render = { UIGraphicsImageRenderer(size: CGSize(width: 2048, height: 2048), format: format).image { _ in } }
     let a = render(), b = render()
     let page = { (image: UIImage) in TranscriptImagePreview.Page(id: "p", image: image, label: "Image") }
-    let clock = ContinuousClock()
+    let clock = CompatContinuousClock()
     let elapsed = clock.measure {
       for _ in 0..<1_000 { #expect(page(a) != page(b)) }
     }
@@ -399,7 +399,7 @@ struct MediaDecodeTests {
       window.addSubview(host.view)
       defer { host.view.removeFromSuperview() }
       host.view.layoutIfNeeded()
-      for _ in 0..<200 where probes.value == 0 { try await Task.sleep(for: .milliseconds(10)) }
+      for _ in 0..<200 where probes.value == 0 { try await CompatTask.sleep(for: .milliseconds(10)) }
       #expect(probes.value == 1)
       #expect(loads.value == 0)
     }
@@ -438,7 +438,7 @@ struct MediaDecodeTests {
     #expect(hashes.prefix(3).allSatisfy(onDisk), "at the budget, nothing goes")
     // The oldest is read again from disk, which makes it the newest.
     loader.purgeMemory()
-    try await Task.sleep(for: .milliseconds(20))
+    try await CompatTask.sleep(for: .milliseconds(20))
     _ = await loader.load(server: Self.server, hash: hashes[0])
     #expect(fetches.value == 3)
 
@@ -494,8 +494,8 @@ struct MediaDecodeTests {
       window.addSubview(host.view)
       defer { host.view.removeFromSuperview() }
       host.view.layoutIfNeeded()
-      for _ in 0..<200 where reads.value.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
-      try await Task.sleep(for: .milliseconds(100))
+      for _ in 0..<200 where reads.value.isEmpty { try await CompatTask.sleep(for: .milliseconds(10)) }
+      try await CompatTask.sleep(for: .milliseconds(100))
       #expect(reads.value == ["docs/b.png"], "only the image in the session's folder loads by itself")
     }
   }

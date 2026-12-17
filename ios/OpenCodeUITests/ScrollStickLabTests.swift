@@ -28,7 +28,7 @@ final class ScrollStickLabTests: SessionLabUITestCase {
     )
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
     XCTAssertTrue(composer.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await waitUntilStill([composer])
   }
 
@@ -57,7 +57,7 @@ final class ScrollStickLabTests: SessionLabUITestCase {
   func testSwipeJustAboveTheComposerScrollsWhileStreaming() async throws {
     try await open("playground")
     _ = try await fixture(path: "/lab/play", body: ["action": "reply-long", "delayMs": 200, "tps": 12])
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     try await sweepBand(above: [6, 20, 40, 60], fractions: [0.5, 0.85], distance: 160)
   }
 
@@ -69,12 +69,12 @@ final class ScrollStickLabTests: SessionLabUITestCase {
     let root = app.coordinate(withNormalizedOffset: .zero)
     root.withOffset(CGVector(dx: composer.frame.midX, dy: composer.frame.midY)).tap()
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     try await sweepBand(above: [6, 24, 50], fractions: [0.5, 0.85], distance: 160) {
       if !self.app.keyboards.firstMatch.exists {
         root.withOffset(CGVector(dx: self.composer.frame.midX, dy: self.composer.frame.midY)).tap()
         _ = self.app.keyboards.firstMatch.waitForExistence(timeout: 5)
-        try await Task.sleep(for: .seconds(0.8))
+        try await CompatTask.sleep(for: .seconds(0.8))
       }
     }
   }
@@ -84,7 +84,7 @@ final class ScrollStickLabTests: SessionLabUITestCase {
     experiments = Self.phoneExperiments
     try await open("playground")
     _ = try await fixture(path: "/lab/play", body: ["action": "reply-long", "delayMs": 200, "tps": 12])
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     try await sweepBand(above: [6, 20, 40, 60], fractions: [0.5, 0.85], distance: 160)
   }
 
@@ -106,7 +106,7 @@ final class ScrollStickLabTests: SessionLabUITestCase {
           withVelocity: .slow,
           thenHoldForDuration: 0.2
         )
-        try await Task.sleep(for: .seconds(0.4))
+        try await CompatTask.sleep(for: .seconds(0.4))
         let frames = try await motionFrames(since: started)
         let offsets = frames.map(\.offset)
         let moved = (offsets.max() ?? 0) - (offsets.min() ?? 0)
@@ -115,7 +115,7 @@ final class ScrollStickLabTests: SessionLabUITestCase {
         if moved < 20 || frames.filter(\.gesture).count < 3 { dead.append(label) }
         // Pulled up past the end, the list springs back to rest by itself.
         if jump.exists { tap(jump) }
-        try await Task.sleep(for: .seconds(0.6))
+        try await CompatTask.sleep(for: .seconds(0.6))
       }
     }
     XCTAssertTrue(dead.isEmpty, "Swipes just above the composer didn't scroll the transcript:\n" + dead.joined(separator: "\n"))
@@ -139,7 +139,7 @@ final class ScrollStickLabTests: SessionLabUITestCase {
   func testTurnHoldsTheBottomAndTheWorkingRow() async throws {
     try await assertPinned("turn", checkpoint: "long") {
       _ = try await self.fixture(path: "/lab/turn", body: ["intervalMs": 700])
-      try await Task.sleep(for: .seconds(14))
+      try await CompatTask.sleep(for: .seconds(14))
     }
   }
 
@@ -186,14 +186,14 @@ final class ScrollStickLabTests: SessionLabUITestCase {
       with: await fixture(path: "/lab/stream-text", body: ["cadence": cadence, "paragraphs": 2, "scale": 1.0, "content": content])
     ) as? [String: Any]
     let duration = (response?["durationMs"] as? Double ?? 0) / 1000
-    try await Task.sleep(for: .seconds(duration + 1.5))
+    try await CompatTask.sleep(for: .seconds(duration + 1.5))
   }
 
   private func assertPinned(_ name: String, checkpoint: String, scenario: () async throws -> Void) async throws {
     try await open(checkpoint)
     let started = Date()
     try await scenario()
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let frames = try await motionFrames(since: started).filter { !$0.browsing && !$0.gesture && $0.cardX < 1 }
     XCTAssertGreaterThan(frames.count, 30, "No motion trace; was the app launched with -lab-motion-trace?")
     let report = ScrollStickReport(frames: frames)

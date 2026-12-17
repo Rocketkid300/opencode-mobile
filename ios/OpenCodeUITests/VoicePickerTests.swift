@@ -29,14 +29,14 @@ final class VoicePickerTests: SessionLabUITestCase {
     tap(app.navigationBars["Voice"].buttons.firstMatch)
     XCTAssertTrue(voiceRow.waitForExistence(timeout: 5))
     try await waitUntil { "\(self.voiceRow.label) \(self.voiceRow.value ?? "")".contains("Cedar") }
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     capture("voice-row-cedar")
 
     // The next call starts with it, and its log says so.
     try await closeSettings()
     startCallFromDrawer()
     XCTAssertTrue(callOrb.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(4))
+    try await CompatTask.sleep(for: .seconds(4))
     endVoiceCall()
     XCTAssertTrue(callOrb.waitForNonExistence(timeout: 10))
     try await openDrawer()
@@ -52,7 +52,7 @@ final class VoicePickerTests: SessionLabUITestCase {
     tap(app.buttons["Play"])
     let note = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", "Voice: cedar")).firstMatch
     XCTAssertTrue(note.waitForExistence(timeout: 5), "The call log names the voice")
-    try await Task.sleep(for: .milliseconds(1200))
+    try await CompatTask.sleep(for: .milliseconds(1200))
     capture("call-log-voice-cedar")
 
     // Back to the default, so later runs start from Marin.
@@ -66,10 +66,10 @@ final class VoicePickerTests: SessionLabUITestCase {
     try await openDrawer()
     tap(app.buttons["Settings"])
     XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     tap(app.buttons["settings-voice"])
     XCTAssertTrue(voiceRow.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
   }
 
   private func choose(_ voice: String) async throws {
@@ -81,10 +81,10 @@ final class VoicePickerTests: SessionLabUITestCase {
     for _ in 0..<8 where !(option.exists && option.isHittable) {
       rows.element(boundBy: rows.count / 2).swipeUp(velocity: .slow)
     }
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     tap(option)
     try await waitUntil { option.isSelected }
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     capture("voice-list-\(voice)")
   }
 

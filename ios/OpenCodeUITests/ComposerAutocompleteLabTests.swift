@@ -46,7 +46,7 @@ final class ComposerAutocompleteLabTests: SessionLabUITestCase {
       if let posts = state[key] as? [[String: Any]], !posts.isEmpty {
         return posts
       }
-      try await Task.sleep(for: .milliseconds(50))
+      try await CompatTask.sleep(for: .milliseconds(50))
     }
     XCTFail("Timed out waiting for \(key) in /lab/state")
     return []
@@ -236,19 +236,19 @@ final class ComposerAutocompleteLabTests: SessionLabUITestCase {
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
     try await waitUntilStill([composer])
     let scale = max(0.1, LabCompare.configuredTimeScale)
-    let beat: (Double) -> Duration = { .milliseconds(Int(($0 / scale).rounded())) }
+    let beat: (Double) -> CompatDuration = { .milliseconds(Int(($0 / scale).rounded())) }
 
     try await markSyncPoint()
     tap(message)
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     message.typeText("@")
-    try await Task.sleep(for: beat(1_400))
+    try await CompatTask.sleep(for: beat(1_400))
     try await markSyncPoint(.now) // typing isn't a touch
     for text in ["d", "r", "a", "w", "e", "r", " ", "p"] {
       message.typeText(text)
-      try await Task.sleep(for: beat(160))
+      try await CompatTask.sleep(for: beat(160))
     }
-    try await Task.sleep(for: beat(1_000))
+    try await CompatTask.sleep(for: beat(1_000))
     // Return picks the top row without a touch, which would flash the marker again.
     try await markSyncPoint(.now)
     if row("session:\(drawerID)").exists {
@@ -256,12 +256,12 @@ final class ComposerAutocompleteLabTests: SessionLabUITestCase {
     } else {
       message.typeText("olish pass ")
     }
-    try await Task.sleep(for: beat(700))
+    try await CompatTask.sleep(for: beat(700))
     message.typeText("check this")
-    try await Task.sleep(for: beat(500))
+    try await CompatTask.sleep(for: beat(500))
     try await markSyncPoint()
     tap(button("Send message"))
-    try await Task.sleep(for: beat(1_600))
+    try await CompatTask.sleep(for: beat(1_600))
     try await markSyncEnd()
   }
 
@@ -282,7 +282,7 @@ final class ComposerAutocompleteLabTests: SessionLabUITestCase {
     for (dy, label) in [(CGFloat(110), "down"), (-110, "up")] {
       let start = root.withOffset(CGVector(dx: listFrame.midX, dy: listFrame.midY - dy / 3))
       start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: dy)), withVelocity: .slow, thenHoldForDuration: 0.05)
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       XCTAssertEqual(chips.count, 0, "Dragging \(label) picked a row")
       XCTAssertTrue(list.exists, "Dragging \(label) closed the list")
     }
@@ -307,24 +307,24 @@ final class ComposerAutocompleteLabTests: SessionLabUITestCase {
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
     try await waitUntilStill([composer])
     let scale = max(0.1, LabCompare.configuredTimeScale)
-    let beat: (Double) -> Duration = { .milliseconds(Int(($0 / scale).rounded())) }
+    let beat: (Double) -> CompatDuration = { .milliseconds(Int(($0 / scale).rounded())) }
     let delete = XCUIKeyboardKey.delete.rawValue
 
     try await markSyncPoint()
     tap(message)
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     message.typeText("@")
-    try await Task.sleep(for: beat(600))
+    try await CompatTask.sleep(for: beat(600))
     for text in ["p", "u", delete, delete, "h", "e", "l", "l"] {
       message.typeText(text)
-      try await Task.sleep(for: beat(text == delete ? 260 : 220))
+      try await CompatTask.sleep(for: beat(text == delete ? 260 : 220))
     }
-    try await Task.sleep(for: beat(500))
+    try await CompatTask.sleep(for: beat(500))
     for _ in 0..<4 {
       message.typeText(delete)
-      try await Task.sleep(for: beat(140))
+      try await CompatTask.sleep(for: beat(140))
     }
-    try await Task.sleep(for: beat(600))
+    try await CompatTask.sleep(for: beat(600))
 
     try await waitUntilStill([list])
     let root = app.coordinate(withNormalizedOffset: .zero)
@@ -332,7 +332,7 @@ final class ComposerAutocompleteLabTests: SessionLabUITestCase {
     try await markSyncPoint()
     let start = root.withOffset(CGVector(dx: listFrame.midX, dy: listFrame.minY + 50))
     start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 110)), withVelocity: .slow, thenHoldForDuration: 0.05)
-    try await Task.sleep(for: beat(1200))
+    try await CompatTask.sleep(for: beat(1200))
     try await markSyncEnd()
   }
 
@@ -347,24 +347,24 @@ final class ComposerAutocompleteLabTests: SessionLabUITestCase {
     // on `message` slides the keyboard up identically on both before and after.
     tap(message)
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     let warmRect = composer.frame
     let warmStart = root.withOffset(CGVector(dx: warmRect.midX, dy: warmRect.minY + 18))
     warmStart.press(forDuration: 0.05, thenDragTo: warmStart.withOffset(CGVector(dx: 0, dy: 90)), withVelocity: .fast, thenHoldForDuration: 0)
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
 
     let scale = max(0.1, LabCompare.configuredTimeScale)
-    let beat: (Double) -> Duration = { .milliseconds(Int(($0 / scale).rounded())) }
+    let beat: (Double) -> CompatDuration = { .milliseconds(Int(($0 / scale).rounded())) }
     let postWindow: Double = scale < 0.5 ? 2.55 : 3.3
 
     // Moment 1: focus composer → `@` → filter → choose → chip.
     try await markMoment("at-mention", at: .nextTouch, pre: 0.15, post: postWindow)
     tap(message)
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
     message.typeText("@")
-    try await Task.sleep(for: beat(460))
+    try await CompatTask.sleep(for: beat(460))
     message.typeText("kit")
-    try await Task.sleep(for: beat(420))
+    try await CompatTask.sleep(for: beat(420))
     let skillRow = row("skill:kit-motion")
     if skillRow.exists {
       let f = skillRow.frame
@@ -374,17 +374,17 @@ final class ComposerAutocompleteLabTests: SessionLabUITestCase {
     } else {
       message.typeText("-motion ")
     }
-    try await Task.sleep(for: beat(520))
+    try await CompatTask.sleep(for: beat(520))
     // Clear draft for the slash-command sequence (a chip deletes whole in 1 delete after trailing space).
     let deleteCount = chip("skill:kit-motion").exists ? 2 : 12
     message.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: deleteCount))
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
 
     // Sequence 2: `/` → command.
     message.typeText("/")
-    try await Task.sleep(for: beat(460))
+    try await CompatTask.sleep(for: beat(460))
     message.typeText("rev")
-    try await Task.sleep(for: beat(420))
+    try await CompatTask.sleep(for: beat(420))
     let cmdRow = row("command:review")
     if cmdRow.exists {
       let f = cmdRow.frame
@@ -394,9 +394,9 @@ final class ComposerAutocompleteLabTests: SessionLabUITestCase {
     } else {
       message.typeText("iew ")
     }
-    try await Task.sleep(for: beat(520))
+    try await CompatTask.sleep(for: beat(520))
     _ = try await fixture(path: "/lab/play", body: ["action": "reply-short", "delayMs": 50])
-    try await Task.sleep(for: .milliseconds(150))
+    try await CompatTask.sleep(for: .milliseconds(150))
     try await markSyncEnd()
   }
 
@@ -411,17 +411,17 @@ final class ComposerAutocompleteLabTests: SessionLabUITestCase {
     let scale = max(0.1, LabCompare.configuredTimeScale)
     try await setLabTimeScale(scale)
     message.typeText("a" + XCUIKeyboardKey.delete.rawValue)
-    try await Task.sleep(for: .milliseconds(350))
+    try await CompatTask.sleep(for: .milliseconds(350))
 
-    let beat: (Double) -> Duration = { .milliseconds(Int(($0 / scale).rounded())) }
+    let beat: (Double) -> CompatDuration = { .milliseconds(Int(($0 / scale).rounded())) }
     let postWindow: Double = scale < 0.5 ? 2.15 : 2.85
 
     try await markMoment("slash-command", at: .now, pre: 0.15, post: postWindow)
-    try await Task.sleep(for: .milliseconds(180))
+    try await CompatTask.sleep(for: .milliseconds(180))
     message.typeText("/")
-    try await Task.sleep(for: beat(460))
+    try await CompatTask.sleep(for: beat(460))
     message.typeText("rev")
-    try await Task.sleep(for: beat(420))
+    try await CompatTask.sleep(for: beat(420))
     let cmdRow = row("command:review")
     if cmdRow.exists {
       let f = cmdRow.frame
@@ -431,9 +431,9 @@ final class ComposerAutocompleteLabTests: SessionLabUITestCase {
     } else {
       message.typeText("iew ")
     }
-    try await Task.sleep(for: beat(520))
+    try await CompatTask.sleep(for: beat(520))
     _ = try await fixture(path: "/lab/play", body: ["action": "reply-short", "delayMs": 50])
-    try await Task.sleep(for: .milliseconds(150))
+    try await CompatTask.sleep(for: .milliseconds(150))
     try await markSyncEnd()
   }
 }

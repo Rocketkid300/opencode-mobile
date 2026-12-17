@@ -31,12 +31,12 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
         + ["-lab-scroll-trace"] + (reducedMotion ? ["-lab-reduce-motion", "YES"] : []) + extraArguments
     )
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let latest = button("Scroll to latest")
     if latest.exists { tap(latest) }
     let last = app.staticTexts["Detail 12"]
     try await waitUntil(timeout: 8) { last.exists && last.isHittable && !latest.exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
   }
 
   /// The list's frame on screen.
@@ -56,7 +56,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     try await markSyncPoint()
     tap(plus)
     XCTAssertTrue(app.buttons["Photos"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     capture("attachment-keyboard-menu")
     if !LabCompare.isRecording {
       XCTAssertTrue(app.keyboards.firstMatch.exists, "Opening + keeps the keyboard")
@@ -67,7 +67,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     try await markSyncPoint()
     tap(app.buttons["Photos"])
     XCTAssertTrue(app.buttons["Back"].waitForExistence(timeout: 8))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     capture("attachment-keyboard-photos")
     if !LabCompare.isRecording {
       XCTAssertFalse(app.keyboards.firstMatch.exists, "Choosing Photos makes room for the grid")
@@ -77,10 +77,10 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     try await markSyncPoint()
     tap(app.buttons["Back"])
     XCTAssertTrue(app.buttons["Photos"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     try await markSyncPoint()
     tap(plus)
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     if !LabCompare.isRecording {
       XCTAssertTrue(app.keyboards.firstMatch.exists)
       assertSameFrame(composer.frame, frames[0], "Closing leaves the composer in place")
@@ -106,7 +106,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     try await waitUntilStill([composer, model])
     try await markSyncPoint()
     tap(model)
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     capture("new-model-keyboard-open")
     XCTAssertTrue(app.descendants(matching: .any)["model-list"].exists)
     if !LabCompare.isRecording {
@@ -120,7 +120,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     }
     try await markSyncPoint()
     tap(app.buttons["model-row-fixture/fixture-model"])
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     capture("new-model-keyboard-closed")
     try await markSyncEnd()
   }
@@ -192,7 +192,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     try await markSyncPoint()
     tap(plus)
     XCTAssertTrue(app.buttons["Photos"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     capture("keyboard-menu-open")
     if !LabCompare.isRecording {
       XCTAssertTrue(app.keyboards.firstMatch.exists, "The floating menu keeps the keyboard")
@@ -210,17 +210,17 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     tap(model)
     let search = app.textFields["model-search"]
     XCTAssertTrue(search.waitForExistence(timeout: 2))
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     capture("keyboard-model-open")
     if !LabCompare.isRecording { XCTAssertTrue(app.keyboards.firstMatch.exists, "Search Models has the keyboard") }
     try await markSyncPoint()
     tap(search)
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
     search.typeText("Fixture")
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     try await markSyncPoint()
     tap(app.buttons["model-row-fixture/fixture-model"])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     capture("keyboard-model-closed")
     if !LabCompare.isRecording {
       XCTAssertTrue(app.keyboards.firstMatch.exists, "Closing returns to the field that had focus")
@@ -263,13 +263,13 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
       for cycle in 0..<4 {
         if recording { try await markSyncPoint() }
         field.tap()
-        try await Task.sleep(for: .seconds(1.2))
+        try await CompatTask.sleep(for: .seconds(1.2))
         XCTAssertTrue(app.keyboards.firstMatch.exists, "cycle \(cycle): keyboard up")
         XCTAssertFalse(button("Scroll to latest").exists, "cycle \(cycle): still at the end")
         if !recording { try assertTopEdgeIntact() }
         if recording { try await markSyncPoint() }
         swipeDownComposer()
-        try await Task.sleep(for: .seconds(1.2))
+        try await CompatTask.sleep(for: .seconds(1.2))
         XCTAssertFalse(app.keyboards.firstMatch.exists, "cycle \(cycle): keyboard down")
         if !recording { try assertTopEdgeIntact() }
       }
@@ -301,7 +301,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     try await markSyncPoint()
     answerField(named: "Message").tap()
     // Quiet while it moves: accessibility queries stall the main thread.
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertTrue(app.keyboards.firstMatch.exists)
     if !LabCompare.isRecording {
       assertSameFrame(listFrame, frameBefore, "The keyboard must not resize the list")
@@ -317,7 +317,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     // Swipe down on the composer itself: the keyboard falls without a list
     // drag, so `kbd` measures presentation-layer lock-step on the way down too.
     swipeDownComposer()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertFalse(app.keyboards.firstMatch.exists)
     if !LabCompare.isRecording {
       NSLog("[KeyboardStats] end-down-swipe: %@", transcriptList.value as? String ?? "")
@@ -329,11 +329,11 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     }
 
     answerField(named: "Message").tap()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertTrue(app.keyboards.firstMatch.exists)
 
     dragToDismiss()
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     XCTAssertFalse(app.keyboards.firstMatch.exists)
     if !LabCompare.isRecording {
       assertSameFrame(listFrame, frameBefore, "The keyboard must not resize the list")
@@ -356,7 +356,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     let start = transcriptList.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
     start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 140)), withVelocity: .slow, thenHoldForDuration: 0.6)
     XCTAssertTrue(button("Scroll to latest").waitForExistence(timeout: 3))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let anchor = app.staticTexts["Detail 11"]
     XCTAssertTrue(anchor.isHittable)
     let frameBefore = listFrame
@@ -365,7 +365,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     try await markSyncPoint()
     answerField(named: "Message").tap()
     // Quiet while it moves: accessibility queries stall the main thread.
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertTrue(app.keyboards.firstMatch.exists)
     if !LabCompare.isRecording {
       assertSameFrame(listFrame, frameBefore, "The keyboard must not resize the list")
@@ -378,7 +378,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
 
     try await markSyncPoint()
     dragToDismiss()
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     XCTAssertFalse(app.keyboards.firstMatch.exists)
     if !LabCompare.isRecording {
       assertSameFrame(listFrame, frameBefore, "The keyboard must not resize the list")
@@ -407,7 +407,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     try await markSyncPoint()
     let field = answerField(named: "Message")
     field.tap()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertTrue(app.keyboards.firstMatch.exists)
     if !LabCompare.isRecording {
       XCTAssertLessThanOrEqual(try XCTUnwrap(keyboardDrift()), 1.0)
@@ -420,11 +420,11 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     let send = button("Send message")
     XCTAssertTrue(send.waitForExistence(timeout: 2))
     tap(send)
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
 
     try await markSyncPoint()
     swipeDownComposer()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertFalse(app.keyboards.firstMatch.exists)
     if !LabCompare.isRecording {
       XCTAssertLessThanOrEqual(try XCTUnwrap(keyboardDrift()), 1.0)
@@ -437,11 +437,11 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 240)), withVelocity: .slow, thenHoldForDuration: 0.5)
     let latest = button("Scroll to latest")
     XCTAssertTrue(latest.waitForExistence(timeout: 3))
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
 
     try await markSyncPoint()
     field.tap()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertTrue(app.keyboards.firstMatch.exists)
     if !LabCompare.isRecording {
       XCTAssertLessThanOrEqual(try XCTUnwrap(keyboardDrift()), 1.0)
@@ -450,7 +450,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
 
     try await markSyncPoint()
     swipeDownComposer()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertFalse(app.keyboards.firstMatch.exists)
     if !LabCompare.isRecording {
       XCTAssertLessThanOrEqual(try XCTUnwrap(keyboardDrift()), 1.0)
@@ -460,7 +460,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     try await markSyncPoint()
     tap(latest)
     try await waitUntil(timeout: 5) { !latest.exists }
-    try await Task.sleep(for: .seconds(0.6))
+    try await CompatTask.sleep(for: .seconds(0.6))
     if !LabCompare.isRecording {
       try assertTopEdgeIntact()
       let finalProbe = probe.value as? String ?? ""
@@ -486,31 +486,31 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     // 1. Following at the end: focus the composer.
     try await markSyncPoint()
     answerField(named: "Message").tap()
-    try await Task.sleep(for: .seconds(1.1))
+    try await CompatTask.sleep(for: .seconds(1.1))
 
     // 2. Following at the end: drag down to dismiss the keyboard (Bug 2).
     try await markSyncPoint()
     listDrag.press(forDuration: 0.1, thenDragTo: listDrag.withOffset(CGVector(dx: 0, dy: 45)), withVelocity: .slow, thenHoldForDuration: 0.55)
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     let latest = button("Scroll to latest")
     if latest.exists {
       latest.tap()
-      try await Task.sleep(for: .seconds(0.7))
+      try await CompatTask.sleep(for: .seconds(0.7))
     }
 
     // Scroll slightly above the end into browsing mode (Detail 11 above composer).
     listDrag.press(forDuration: 0.1, thenDragTo: listDrag.withOffset(CGVector(dx: 0, dy: 140)), withVelocity: .slow, thenHoldForDuration: 0.6)
-    try await Task.sleep(for: .seconds(0.9))
+    try await CompatTask.sleep(for: .seconds(0.9))
 
     // 3. Browsing slightly above the end: focus the composer (Bug 1).
     try await markSyncPoint()
     answerField(named: "Message").tap()
-    try await Task.sleep(for: .seconds(1.1))
+    try await CompatTask.sleep(for: .seconds(1.1))
 
     // 4. Browsing near the end: drag to dismiss.
     try await markSyncPoint()
     dragToDismiss()
-    try await Task.sleep(for: .seconds(1.4))
+    try await CompatTask.sleep(for: .seconds(1.4))
     try await markSyncEnd()
   }
 
@@ -524,7 +524,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     let restingDistance = distanceToComposer(last)
 
     answerField(named: "Message").tap()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertTrue(app.keyboards.firstMatch.exists)
     assertSameFrame(listFrame, frameBefore, "The keyboard must not resize the list under Reduce Motion")
     XCTAssertFalse(button("Scroll to latest").exists)
@@ -532,7 +532,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
 
     // Swipe down on the composer itself to dismiss the keyboard without dragging the list.
     swipeDownComposer()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertFalse(app.keyboards.firstMatch.exists)
     assertSameFrame(listFrame, frameBefore, "The keyboard must not resize the list on dismiss")
     XCTAssertFalse(button("Scroll to latest").exists)
@@ -561,7 +561,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     XCTAssertTrue(capsule.waitForExistence(timeout: 8))
     _ = try await fixture(path: "/lab/background-work", body: ["counts": [1, 0]])
     try await waitUntil(timeout: 8) { capsule.label == "1 subagent" }
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await checkBottomChromeMovesAsOne(attaches: false)
   }
 
@@ -573,7 +573,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     let field = answerField(named: "Message")
     var results: [(step: String, drift: Double, series: String)] = []
     func record(_ step: String) async throws {
-      try await Task.sleep(for: .seconds(1.8))
+      try await CompatTask.sleep(for: .seconds(1.8))
       let value = transcriptList.value as? String ?? ""
       let series = value.range(of: "chromeSeries ").map { String(value[$0.upperBound...].prefix { $0 != ";" }) } ?? "none"
       let label = value.range(of: "chrome ").map { String(value[$0.upperBound...].prefix { $0 != ";" }) } ?? ""
@@ -619,16 +619,16 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     tap(field)
     XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
     try await waitUntilStill([composer])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let keyboardRest = keyboard.frame
     tap(app.descendants(matching: .any)["attachment-menu-button"])
     XCTAssertTrue(app.buttons["Photos"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     var since = try await motionFrames().count
     func step(_ name: String) async throws {
       // Quiet while it moves: accessibility queries stall the main thread.
-      try await Task.sleep(for: .seconds(1.6))
+      try await CompatTask.sleep(for: .seconds(1.6))
       let frames = try await motionFrames()
       let base = since > 0 ? frames[since - 1] : frames.first
       let moved = Array(frames.dropFirst(since))
@@ -672,9 +672,9 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     // tap-target: ok the menu's outside-dismissal scrim
     app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.3)).tap()
     try await waitUntil(timeout: 4) { !self.app.buttons["Photos"].exists }
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     swipeDownComposer()
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
     let control = try await motionFrames().count - since
     NSLog("[PhotoKeyboard] %@ control (keyboard down): %d frames", label, control)
     XCTAssertGreaterThan(control, 5, "\(label): the motion trace records a keyboard move")
@@ -699,7 +699,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     var results: [(step: String, drift: Double, user: Double, series: String)] = []
     func record(_ step: String) async throws {
       // Quiet while it moves: accessibility queries stall the main thread.
-      try await Task.sleep(for: .seconds(1.6))
+      try await CompatTask.sleep(for: .seconds(1.6))
       let value = transcriptList.value as? String ?? ""
       let series = value.range(of: "chromeSeries ").map { String(value[$0.upperBound...].prefix { $0 != ";" }) } ?? "none"
       let label = value.range(of: "chrome ").map { String(value[$0.upperBound...].prefix { $0 != ";" }) } ?? ""
@@ -715,7 +715,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
       tap(button("Add attachment"))
       let paste = app.buttons["Paste"]
       XCTAssertTrue(paste.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       tap(paste)
       XCTAssertTrue(app.descendants(matching: .any)["pending-attachment-0"].waitForExistence(timeout: 5))
       try await record("attach")
@@ -754,7 +754,7 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
     tap(mic)
     XCTAssertTrue(send.waitForExistence(timeout: 3))
     try await record("dictation-start")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     tap(button("Stop dictation"))
     try await waitUntil(timeout: 5) { ((field.value as? String) ?? "").contains("Dictated sentence number 2") && !send.exists }
     try await record("dictation-transcribe")
@@ -786,23 +786,23 @@ final class KeyboardInsetLabTests: SessionLabUITestCase {
 
     try await markSyncPoint()
     swipeUpComposer()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     if !recording {
       XCTAssertTrue(app.keyboards.firstMatch.exists, "Swiping up on the empty unfocused composer raises the keyboard")
       let longDraft = String(repeating: "Words that wrap past six composer lines when typed in the lab. ", count: 8)
       field.typeText(longDraft)
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       XCTAssertGreaterThan(field.frame.height, 130, "A long draft expands the composer to its cap")
       // Pulling down inside the focused overflowing draft scrolls it back toward
       // the first line rather than dismissing the keyboard.
       field.swipeDown()
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       XCTAssertTrue(app.keyboards.firstMatch.exists, "Scrolling back toward the top of a focused long draft keeps the keyboard up")
     }
 
     try await markSyncPoint()
     swipeDownComposer()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     if !recording {
       XCTAssertFalse(app.keyboards.firstMatch.exists, "Swiping down from the top of the composer dismisses the keyboard")
     }

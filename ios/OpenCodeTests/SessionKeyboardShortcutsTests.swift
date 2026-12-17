@@ -729,7 +729,7 @@ struct SessionKeyboardShortcutsTests {
     search.isSearching = true
     search.requestFocus()
     host.view.layoutIfNeeded()
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(!search.isFocused)
 
     // Once the host becomes visible and onArrived retries requestFocus(),
@@ -737,7 +737,7 @@ struct SessionKeyboardShortcutsTests {
     window.makeKeyAndVisible()
     host.view.layoutIfNeeded()
     search.requestFocus()
-    try await Task.sleep(for: .milliseconds(100))
+    try await CompatTask.sleep(for: .milliseconds(100))
     #expect(search.isFocused)
   }
 }

@@ -113,7 +113,7 @@ struct ImageLinkPreviewTests {
       if request.url!.lastPathComponent == "slow.png", attempt == 1 {
         return try await withTaskCancellationHandler {
           started.continuation.yield(())
-          try await Task.sleep(for: .seconds(30))
+          try await CompatTask.sleep(for: .seconds(30))
           Issue.record("Off-screen image transport was not cancelled")
           return .file(image, .init())
         } onCancel: { cancelled.withLock { $0 = true } }

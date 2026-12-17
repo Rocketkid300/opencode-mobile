@@ -51,7 +51,7 @@ final class TuningPanelLabTests: GauntletUITestCase {
       let phones = try await tune("/api/state")["phones"] as? [[String: Any]]
       let status = phones?.first?["playgroundStatus"] as? [String: Any]
       if status?["controlsOnMac"] as? Bool == true { break }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     try await tune("/api/panel", ["shown": true])
     XCTAssertTrue(panel.waitForExistence(timeout: 5))
@@ -80,7 +80,7 @@ final class TuningPanelLabTests: GauntletUITestCase {
     for _ in 0..<30 {
       heard = try await serverValues()[rowHeight] as? Double ?? 0
       if String(Int(heard)) == moved { break }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     XCTAssertEqual(String(Int(heard)), moved, "The server has the phone's value")
     try await tune("/api/reset", ["key": rowHeight])

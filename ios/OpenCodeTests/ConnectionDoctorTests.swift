@@ -359,7 +359,7 @@ struct ConnectionDoctorTests {
     let store = TestStore(initialState: state) { AppFeature() } withDependencies: {
       $0.connectionDoctor.instantDiagnose = { _ in freshDiag }
       $0.connectionDoctor.runActiveTest = { _ in
-        try? await Task.sleep(for: .seconds(60))
+        try? await CompatTask.sleep(for: .seconds(60))
         return oldDiag
       }
       $0.openCodeClient.health = { _ throws(OpenCodeClientError) in

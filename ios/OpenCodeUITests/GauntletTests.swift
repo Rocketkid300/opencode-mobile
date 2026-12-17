@@ -49,11 +49,11 @@ final class GauntletTests: GauntletUITestCase {
     return (archive + current).filter { $0["name"] as? String == name && $0["sessionID"] as? String == sessionID }.count
   }
 
-  private func waitForLabMark(_ name: String, sessionID: String, after count: Int, timeout: Duration) async throws {
-    let deadline = ContinuousClock.now + timeout
-    while ContinuousClock.now < deadline {
+  private func waitForLabMark(_ name: String, sessionID: String, after count: Int, timeout: CompatDuration) async throws {
+    let deadline = CompatContinuousClock.now + timeout
+    while CompatContinuousClock.now < deadline {
       if try await labMarkCount(name, sessionID: sessionID) > count { return }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     XCTFail("Timed out waiting for \(name) for \(sessionID)")
   }
@@ -78,7 +78,7 @@ final class GauntletTests: GauntletUITestCase {
     XCTAssertTrue(openSessions.waitForExistence(timeout: timeout))
     let deadline = Date().addingTimeInterval(min(timeout, 2.0))
     while Date() < deadline, !(openSessions.isHittable && openSessions.isEnabled) {
-      try await Task.sleep(for: .milliseconds(50))
+      try await CompatTask.sleep(for: .milliseconds(50))
     }
     if !openSessions.isHittable {
       // Workaround for XCTest on iOS 27 reporting isHittable == false on the
@@ -132,7 +132,7 @@ final class GauntletTests: GauntletUITestCase {
     if resetTranscriptDiskCache { environment["OPENCODE_LAB_RESET_TRANSCRIPT_CACHE"] = "1" }
     launch(environment: environment)
     XCTAssertTrue(app.buttons["Open sessions"].waitForExistence(timeout: 15))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
   }
 
   private func launchSavedDraft() {
@@ -230,7 +230,7 @@ final class GauntletTests: GauntletUITestCase {
     try await act("reset")
     try await launchSavedSession(transcriptDiskCacheEnabled: true, resetTranscriptDiskCache: true)
     XCTAssertTrue(text(containing: "Done. The composer stays reachable").waitForExistence(timeout: 15))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     app.terminate()
     try await act("clear-evidence")
 
@@ -256,7 +256,7 @@ final class GauntletTests: GauntletUITestCase {
         try await launchSavedSession(transcriptDiskCacheEnabled: true)
 
         XCUIDevice.shared.press(.home)
-        try await Task.sleep(for: .milliseconds(500))
+        try await CompatTask.sleep(for: .milliseconds(500))
         let workingMarks = try await labMarkCount("session_working_visible", sessionID: id(1))
         let dataMarks = try await labMarkCount("session_data", sessionID: id(1))
         try await act("start", ["sessionID": id(1)])
@@ -280,7 +280,7 @@ final class GauntletTests: GauntletUITestCase {
       )
 
       XCUIDevice.shared.press(.home)
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       try await act("start", ["sessionID": id(1)])
       app.activate()
 
@@ -322,7 +322,7 @@ final class GauntletTests: GauntletUITestCase {
     let seedLayouts = try await labMarkCount("session_layout_done", sessionID: heavyID)
     openHeavySession()
     try await waitForLabMark("session_layout_done", sessionID: heavyID, after: seedLayouts, timeout: .seconds(30))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     app.terminate()
     try await markBenchmarkPhase("cached")
 
@@ -378,12 +378,12 @@ final class GauntletTests: GauntletUITestCase {
     try await waitUntil(timeout: 5) { drawer.exists && self.app.frame.contains(drawer.frame) && !self.firstDrawerRow.isHittable }
     // Another session is unread: blue.
     try await waitUntil(timeout: 3) { (drawer.value as? String) == "Unread sessions" }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     capture("drawer-badge-unread")
     // Another needs input: orange wins.
     try await act("ask", ["sessionID": id(5)])
     try await waitUntil(timeout: 4) { (drawer.value as? String) == "A session needs your input" }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     capture("drawer-badge-attention")
     try await act("resolve", ["sessionID": id(5)])
     try await act("end", ["sessionID": id(5)])
@@ -537,7 +537,7 @@ final class GauntletTests: GauntletUITestCase {
     tap(row)
     let leave = app.buttons["Leave Catch Up"]
     XCTAssertTrue(leave.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     tap(leave)
     try await waitUntil(timeout: 3) { !leave.exists && row.isHittable }
     try await waitUntilStill(fixed)
@@ -552,7 +552,7 @@ final class GauntletTests: GauntletUITestCase {
     // All Caught Up row: the sessions are still there to catch up on.
     for _ in 0..<12 where leave.exists {
       tap(app.buttons["Keep Unread"])
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
     }
     try await waitUntil(timeout: 3) { !leave.exists && row.isHittable }
     XCTAssertEqual(row.label, "Catch Up")
@@ -564,13 +564,13 @@ final class GauntletTests: GauntletUITestCase {
     // the card again, and the drawer it leaves to is still the drawer.
     tap(row)
     XCTAssertTrue(leave.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     leave.tap()
     row.tap()
     XCTAssertTrue(leave.waitForExistence(timeout: 5), "Catch Up opened again mid-return")
     XCTAssertTrue(app.staticTexts["catch-up-remaining"].exists)
     XCTAssertFalse(button("Open sessions").isHittable, "the card is the stack's, not a session under the drawer")
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     tap(leave)
     try await waitUntil(timeout: 3) { !leave.exists && row.isHittable }
     try await waitUntilStill(fixed)
@@ -714,7 +714,7 @@ final class GauntletTests: GauntletUITestCase {
     XCTAssertLessThanOrEqual(emptyTraceMetrics["maxJump"] ?? 99, 1.5, "No row jumps > 1.5 pt when pinning into empty Pinned section: \(trace.value ?? "")")
 
     try await waitUntilStill([row6, row7])
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
 
     // 2. Existing-pins case: drag another unpinned row up to the top of Pinned (index 0).
     let topPinTarget = app.coordinate(withNormalizedOffset: .zero).withOffset(
@@ -735,7 +735,7 @@ final class GauntletTests: GauntletUITestCase {
     XCTAssertLessThanOrEqual(pinTraceMetrics["maxJump"] ?? 99, 1.5, "No row jumps > 1.5 pt when dragging an unpinned row into Pinned: \(trace.value ?? "")")
 
     try await waitUntilStill([row7, row6])
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
 
     // 3. Dragging a pinned row down into Recents unpins it.
     let unpinTarget = app.coordinate(withNormalizedOffset: .zero).withOffset(
@@ -748,7 +748,7 @@ final class GauntletTests: GauntletUITestCase {
       thenHoldForDuration: 0.55
     )
     for _ in 0..<30 where status(id(7)).contains("Pinned") {
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     XCTAssertFalse(status(id(7)).contains("Pinned"), "Expected row7 unpinned; status=\(status(id(7))) trace=\(trace.value ?? "") row7Frame=\(row7.frame) recentsFrame=\(recentsHeader.frame)")
     XCTAssertTrue(status(id(6)).contains("Pinned"), "The remaining pin stays pinned")
@@ -783,7 +783,7 @@ final class GauntletTests: GauntletUITestCase {
       if unpin.exists { unpin.tap() }
       let deadline = Date().addingTimeInterval(0.8)
       while Date() < deadline, unpin.exists {
-        try await Task.sleep(for: .milliseconds(100))
+        try await CompatTask.sleep(for: .milliseconds(100))
       }
     }
     XCTAssertFalse(unpin.exists)
@@ -805,25 +805,25 @@ final class GauntletTests: GauntletUITestCase {
     try await connectDrawer()
     try await act("start", ["sessionID": id(3)])
     try await act("start", ["sessionID": id(4)])
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncPoint()
     press(drawerRow(id(9)))
     _ = answerField(named: "Message").waitForExistence(timeout: 5)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await act("tour-child-start", ["sessionID": id(9)])
     try await act("child-lookup-failure", ["enabled": true])
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     for target in [id(2), id(5)] {
       try await markSyncPoint()
       press(openSessions)
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
       try await markSyncPoint()
       press(drawerRow(target))
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
     }
     try await markSyncPoint()
     press(openSessions)
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     try await markSyncEnd()
   }
 
@@ -838,22 +838,22 @@ final class GauntletTests: GauntletUITestCase {
     try await connect(mode: "scenario", waitFor: "Investigate slow startup", environment: environment)
     let title = app.descendants(matching: .any)["drawer-title"]
     _ = title.waitForExistence(timeout: 5)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncPoint(.now)
     try await act("outage", ["enabled": true])
     try await waitUntil(timeout: 15) { title.value as? String == "Offline" }
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     try await markSyncPoint()
     title.tap()
     _ = app.buttons["Try Again"].waitForExistence(timeout: 3)
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     try await markSyncPoint()
     app.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncPoint(.now)
     try await act("outage", ["enabled": false])
     try await waitUntil(timeout: 20) { (title.value as? String ?? "").isEmpty }
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     try await markSyncEnd()
   }
 
@@ -909,7 +909,7 @@ final class GauntletTests: GauntletUITestCase {
       tap(drawerRow(target))
       XCTAssertTrue(answerField(named: "Message").waitForExistence(timeout: 5))
       try await openDrawer()
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
       for id in working {
         XCTAssertTrue(status(id).contains("Working"), "\(id) after opening \(target): \(status(id))")
       }
@@ -1081,7 +1081,7 @@ final class GauntletTests: GauntletUITestCase {
     for index in [9, 8, 7, 1] {
       tap(drawerRow(id(index)))
       try await waitUntil(timeout: 10) { ready(index) }
-      if index == 7 { try await Task.sleep(for: .seconds(3.5)) }
+      if index == 7 { try await CompatTask.sleep(for: .seconds(3.5)) }
       try await openDrawer()
     }
     try await act("latency", ["rttMs": 1600, "jitterMs": 0])
@@ -1237,7 +1237,7 @@ final class GauntletTests: GauntletUITestCase {
     tap(newest)
     XCTAssertTrue(button("Open sessions").waitForExistence(timeout: 5))
 
-    let started = ContinuousClock.now
+    let started = CompatContinuousClock.now
     tap(button("Open sessions"))
     try await waitUntil(timeout: 2) { newest.isHittable }
     XCTAssertLessThan(started.duration(to: .now), .seconds(2), "A hundred rows must keep drawer reopening prompt")
@@ -1248,7 +1248,7 @@ final class GauntletTests: GauntletUITestCase {
     try await link("cellular")
     open(id(1))
     try await act("start", ["sessionID": id(2)])
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     try await openDrawer()
     try await waitUntil(timeout: 1) { self.status(self.id(2)).contains("Working") }
     capture("gauntlet-back-running")
@@ -1269,10 +1269,10 @@ final class GauntletTests: GauntletUITestCase {
         .first { $0.hasPrefix("ses_gauntlet_new_") },
       "The fixture reports the session it created"
     )
-    try await Task.sleep(for: .milliseconds(650))
+    try await CompatTask.sleep(for: .milliseconds(650))
     try await act("start", ["sessionID": id(4)])
     try await waitUntil(timeout: 1.5) { self.status(self.id(4)).contains("Working") }
-    try await Task.sleep(for: .milliseconds(1500))
+    try await CompatTask.sleep(for: .milliseconds(1500))
     XCTAssertTrue(status(id(4)).contains("Working"), "Snapshot applied after the run started must not erase it")
     XCTAssertTrue(drawerRow(created).waitForExistence(timeout: 5))
     try await act("end", ["sessionID": id(4)])
@@ -1425,12 +1425,12 @@ final class GauntletTests: GauntletUITestCase {
   }
 
   private func dragSidewaysFromAttachmentButton() async throws {
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     let plus = app.buttons["attachment-menu-button"]
     XCTAssertTrue(plus.waitForExistence(timeout: 5))
     let anchor = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: plus.frame.midX, dy: plus.frame.midY))
     anchor.press(forDuration: 0.05, thenDragTo: anchor.withOffset(CGVector(dx: 260, dy: 0)), withVelocity: 900, thenHoldForDuration: 0.2)
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     XCTAssertFalse(drawerRow(id(1)).isHittable, "A drag from + leaves the drawer closed")
     XCTAssertTrue(app.buttons["Photos"].isHittable, "It opened the menu instead")
     app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
@@ -1454,7 +1454,7 @@ final class GauntletTests: GauntletUITestCase {
     // below proves a touch there isn't the +'s.)
     XCTAssertTrue(app.buttons["request-deny"].waitForExistence(timeout: 3), "The waiting card shows its request dock, not a composer")
     XCTAssertTrue(requestBarField.exists)
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
 
     // The unread card behind has its composer, + at the dock's leading end.
     let start = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: banner.frame.minX + 28, dy: banner.frame.maxY - 28))

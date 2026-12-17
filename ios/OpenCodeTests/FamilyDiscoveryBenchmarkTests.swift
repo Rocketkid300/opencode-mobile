@@ -27,7 +27,7 @@ nonisolated final class FamilyDiscoveryBenchmarkTests: XCTestCase {
         let reset = try JSONDecoder().decode(FixtureMetrics.self, from:
           try await http(baseURL, path: "fixture/reset", method: "POST"))
         XCTAssertEqual(reset.config.children, expectedChildren)
-        let start = ContinuousClock.now
+        let start = CompatContinuousClock.now
         let family = try await OpenCodeClient.liveValue.sessionFamily(server, rootSession)
         let elapsed = start.duration(to: .now).components
         let seconds = Double(elapsed.seconds) + Double(elapsed.attoseconds) / 1e18

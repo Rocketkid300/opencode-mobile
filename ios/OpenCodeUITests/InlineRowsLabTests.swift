@@ -75,10 +75,10 @@ final class InlineRowsLabTests: SessionLabUITestCase {
       XCTAssertTrue(row.exists)
       row.tap()
       // Quiet while it animates: accessibility queries stall the main thread.
-      try await Task.sleep(for: .seconds(1.2))
+      try await CompatTask.sleep(for: .seconds(1.2))
       XCTAssertEqual(row.value as? String, "Expanded")
       row.tap()
-      try await Task.sleep(for: .seconds(1.2))
+      try await CompatTask.sleep(for: .seconds(1.2))
       XCTAssertEqual(row.value as? String, "Collapsed")
     }
     let value = transcriptList.value as? String ?? ""
@@ -103,11 +103,11 @@ final class InlineRowsLabTests: SessionLabUITestCase {
     // Rapid taps retarget: open, close mid-way, open again; it lands open
     // with everything below still there.
     group.tap()
-    try await Task.sleep(for: .milliseconds(90))
+    try await CompatTask.sleep(for: .milliseconds(90))
     group.tap()
-    try await Task.sleep(for: .milliseconds(90))
+    try await CompatTask.sleep(for: .milliseconds(90))
     group.tap()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertEqual(group.value as? String, "Expanded")
     XCTAssertTrue(text(containing: "slack.send").exists)
     capture("on-light-retargeted")
@@ -120,7 +120,7 @@ final class InlineRowsLabTests: SessionLabUITestCase {
     let mode = ProcessInfo.processInfo.environment["INLINE_ROWS_TOUR"]
     try XCTSkipUnless(LabCompare.isRecording || mode == "off" || mode == "on", "Set TEST_RUNNER_INLINE_ROWS_TOUR=on or run via lab-compare")
     try await startLab("dark")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let firstGroup = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Used 12 tools")).firstMatch.exists
       ? button("Used 12 tools")
       : button("Used 3 Execute")
@@ -131,11 +131,11 @@ final class InlineRowsLabTests: SessionLabUITestCase {
       XCTAssertTrue(row.exists)
       try await markSyncPoint()
       row.tap()
-      try await Task.sleep(for: .seconds(1.8))
+      try await CompatTask.sleep(for: .seconds(1.8))
       XCTAssertEqual(row.value as? String, "Expanded")
       try await markSyncPoint()
       row.tap()
-      try await Task.sleep(for: .seconds(1.4))
+      try await CompatTask.sleep(for: .seconds(1.4))
       XCTAssertEqual(row.value as? String, "Collapsed")
     }
     try await markSyncEnd()
@@ -149,7 +149,7 @@ final class InlineRowsLabTests: SessionLabUITestCase {
       XCTAssertTrue(group.waitForExistence(timeout: 5))
       XCTAssertEqual(group.label, "Used 3 tools", "No duration while a call runs")
       tap(group)
-      try await Task.sleep(for: .seconds(1.2))
+      try await CompatTask.sleep(for: .seconds(1.2))
       let running = app.buttons.matching(NSPredicate(format: "value BEGINSWITH %@", "Running")).firstMatch
       XCTAssertTrue(running.exists, "The running row says so")
       XCTAssertGreaterThan(try app.inkFraction(in: running.frame), 0.002)
@@ -164,7 +164,7 @@ final class InlineRowsLabTests: SessionLabUITestCase {
     ])
     let failed = button("Used 3 tools")
     tap(failed)
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertEqual(failed.value as? String, "Expanded")
     XCTAssertTrue(text(containing: "cargo test --locked --test approvals").exists)
     capture("on-light-accessibility-size")
@@ -188,7 +188,7 @@ final class InlineRowsLabTests: SessionLabUITestCase {
     let above = text(containing: "Found her thread")
     let aboveY = above.exists ? above.frame.minY : nil
     row.tap()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertEqual(row.value as? String, "Expanded", file: file, line: line)
     XCTAssertEqual(row.frame.minY, rowY, accuracy: 0.5, "\(appearance): opening moved the tapped row", file: file, line: line)
     if let aboveY { XCTAssertEqual(above.frame.minY, aboveY, accuracy: 0.5, "\(appearance): opening moved the row above", file: file, line: line) }
@@ -202,7 +202,7 @@ final class InlineRowsLabTests: SessionLabUITestCase {
     if !row.isHittable { transcriptList.swipeDown() }
     let rowY = row.frame.minY
     row.tap()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertEqual(row.value as? String, "Collapsed", file: file, line: line)
     XCTAssertEqual(row.frame.minY, rowY, accuracy: 0.5, "Closing moved the tapped row", file: file, line: line)
     if text(containing: fragment).exists {

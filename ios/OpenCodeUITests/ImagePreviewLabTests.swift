@@ -96,36 +96,36 @@ final class ImagePreviewLabTests: SessionLabUITestCase {
       XCTAssertTrue(dusk.waitForExistence(timeout: 5))
       XCTAssertTrue(noon.waitForExistence(timeout: 5))
       // Let the 0.9 s spinner threshold elapse so the loading spinners appear.
-      try await Task.sleep(for: .milliseconds(1200))
+      try await CompatTask.sleep(for: .milliseconds(1200))
       try await markSyncPoint(.now)
-      try await Task.sleep(for: .milliseconds(1400))
+      try await CompatTask.sleep(for: .milliseconds(1400))
       _ = try await fixture(path: "/lab/files", body: ["releaseImages": ["feedback/shots/s007-dusk.png", "feedback/shots/s008-noon.png"]])
       try await waitUntil(timeout: 20) {
         [pano, phone, dusk, noon].allSatisfy { $0.exists && ($0.value as? String ?? "") != "Loading" }
       }
-      try await Task.sleep(for: .milliseconds(1000))
+      try await CompatTask.sleep(for: .milliseconds(1000))
 
       // Switch to files checkpoint and open code + markdown viewers in Dark Mode.
       _ = try await fixture(path: "/lab/select", body: ["checkpoint": "files"])
       let codeLink = app.links["OpenCode/SessionView.swift:12"]
       XCTAssertTrue(codeLink.waitForExistence(timeout: 10))
       revealBelowHeader(codeLink)
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       codeLink.tap()
       XCTAssertTrue(app.descendants(matching: .any)["agent-file-code"].waitForExistence(timeout: 10))
-      try await Task.sleep(for: .milliseconds(1200))
+      try await CompatTask.sleep(for: .milliseconds(1200))
       let done = app.buttons["agent-file-done"]
       done.tap()
       XCTAssertTrue(done.waitForNonExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
 
       let mdLink = app.links["docs/voice-routing.md"]
       XCTAssertTrue(mdLink.waitForExistence(timeout: 5))
       revealBelowHeader(mdLink)
-      try await Task.sleep(for: .milliseconds(300))
+      try await CompatTask.sleep(for: .milliseconds(300))
       mdLink.tap()
       XCTAssertTrue(app.descendants(matching: .any)["agent-file-markdown"].waitForExistence(timeout: 10))
-      try await Task.sleep(for: .milliseconds(1200))
+      try await CompatTask.sleep(for: .milliseconds(1200))
       try await markSyncEnd()
       return
     }
@@ -227,7 +227,7 @@ final class ImagePreviewLabTests: SessionLabUITestCase {
       let fullScreen = app.images["lab-iso.png"]
       XCTAssertTrue(fullScreen.waitForExistence(timeout: 5))
       XCTAssertFalse(close.exists, "Controls stay hidden from accessibility until revealed")
-      try await Task.sleep(for: .seconds(0.8))
+      try await CompatTask.sleep(for: .seconds(0.8))
       capture("images-on-\(appearance)-full-screen")
       fullScreen.tap()
       try await waitUntil(timeout: 3) { close.isHittable }
@@ -256,7 +256,7 @@ final class ImagePreviewLabTests: SessionLabUITestCase {
     try await waitUntilStill([harbor])
     // Its pixels too (the lab's slow reads hold the other read slots a while).
     try await waitUntil(timeout: 20) { (harbor.value as? String ?? "") != "Loading" }
-    try await Task.sleep(for: .seconds(0.5))
+    try await CompatTask.sleep(for: .seconds(0.5))
     let harborFrame = harbor.frame
     _ = try await fixture(path: "/lab/files", body: ["latencyMs": 2000])
     _ = try await fixture(path: "/lab/image-reply", body: ["extend": true])
@@ -350,7 +350,7 @@ final class ImagePreviewLabTests: SessionLabUITestCase {
       launchArguments: interfaceStyleArguments("dark") + ["-lab-reduce-motion", "YES"]
     )
     XCTAssertTrue(text(containing: "Here are all 6").waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     _ = try await fixture(path: "/lab/files", body: ["latencyMs": 180])
     _ = try await fixture(path: "/lab/image-reply", body: ["count": 4])
     // The new reply's names repeat the checkpoint's bento of 4 (in a new
@@ -393,7 +393,7 @@ final class ImagePreviewLabTests: SessionLabUITestCase {
     guard LabCompare.isRecording else { throw XCTSkip("Recorded by scripts/lab-compare.sh") }
     try await start(mode: "images-bento")
     XCTAssertTrue(text(containing: "Here are all 6").waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     for (latency, rate, count) in [(20, 0, 4), (350, 250_000, 3)] {
       let jump = button("Scroll to latest")
       if jump.exists, jump.isHittable {
@@ -401,10 +401,10 @@ final class ImagePreviewLabTests: SessionLabUITestCase {
         try await waitUntil(timeout: 5) { !jump.exists }
       }
       _ = try await fixture(path: "/lab/files", body: ["latencyMs": latency, "bytesPerSecond": rate])
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       try await markSyncPoint(.now)
       _ = try await fixture(path: "/lab/image-reply", body: ["count": count])
-      try await Task.sleep(for: .seconds(latency > 100 ? 6 : 4))
+      try await CompatTask.sleep(for: .seconds(latency > 100 ? 6 : 4))
     }
     try await markSyncEnd()
   }
@@ -419,7 +419,7 @@ final class ImagePreviewLabTests: SessionLabUITestCase {
     guard LabCompare.isRecording else { throw XCTSkip("Recorded by scripts/lab-compare.sh") }
     try await startLab(nil, launchArguments: ["-lab-motion-trace"])
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .seconds(11))
+    try await CompatTask.sleep(for: .seconds(11))
     for latency in [50, 180] {
       // Opening galleries can leave the reader browsing. Bring the new
       // reply's landing place on screen before recording its arrival;
@@ -432,12 +432,12 @@ final class ImagePreviewLabTests: SessionLabUITestCase {
       // Put the reader at the end with their own gesture, also when an
       // opening has left the list short of it without a jump button.
       transcriptList.swipeUp(velocity: .fast)
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       _ = try await fixture(path: "/lab/files", body: ["latencyMs": latency])
       // A fixture arrival has no touch to trigger an armed marker.
       try await markSyncPoint(.now)
       _ = try await fixture(path: "/lab/image-reply", body: [:])
-      try await Task.sleep(for: .seconds(5))
+      try await CompatTask.sleep(for: .seconds(5))
       let endings = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "everything from this pass"))
       XCTAssertTrue(endings.allElementsBoundByIndex.last?.isHittable == true,
                     "The comparison shows the arriving reply, not an older gallery")

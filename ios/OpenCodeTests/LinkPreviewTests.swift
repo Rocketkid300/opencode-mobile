@@ -222,10 +222,10 @@ struct LinkPreviewLoaderTests {
   private nonisolated final class Server: Sendable {
     let requests = Mutex<[URL]>([])
     let status: Int
-    let delay: Duration
+    let delay: CompatDuration
     let fails: Bool
 
-    init(status: Int = 200, delay: Duration = .zero, fails: Bool = false) {
+    init(status: Int = 200, delay: CompatDuration = .zero, fails: Bool = false) {
       self.status = status
       self.delay = delay
       self.fails = fails
@@ -236,7 +236,7 @@ struct LinkPreviewLoaderTests {
     var fetch: LinkPreviewLoader.Fetch {
       { [self] request in
         requests.withLock { $0.append(request.url!) }
-        try await Task.sleep(for: delay)
+        try await CompatTask.sleep(for: delay)
         if fails { throw URLError(.notConnectedToInternet) }
         let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
         return (LinkPreviewTests.oEmbedFixture, response)
@@ -358,7 +358,7 @@ struct LinkPreviewStoreTests {
     #expect(store.revision(of: "reply-end-c") == 0)
     #expect(store.preview(for: post).display == .post(author: "Example Dev", handle: "example_dev", text: "Springs."))
     store.appeared(post, row: "reply-end-c")
-    try await Task.sleep(for: .milliseconds(20))
+    try await CompatTask.sleep(for: .milliseconds(20))
     #expect(loads.withLock { $0 } == 1, "Known metadata isn't fetched again")
   }
 
@@ -402,7 +402,7 @@ struct LinkPreviewStoreTests {
     store.onArrival = { _ in arrivals += 1 }
     #expect(store.preview(for: post).display == .post(author: "Example Dev", handle: "example_dev", text: "Springs."))
     store.appeared(post, row: "reply-end-a")
-    try await Task.sleep(for: .milliseconds(30))
+    try await CompatTask.sleep(for: .milliseconds(30))
     #expect(loads.withLock { $0 } == 1, "Expired metadata is fetched again")
     #expect(arrivals == 0, "A failed refresh changes nothing on screen")
     #expect(store.preview(for: post).display == .post(author: "Example Dev", handle: "example_dev", text: "Springs."))
@@ -418,12 +418,12 @@ struct LinkPreviewStoreTests {
     var arrivals = 0
     store.onArrival = { _ in arrivals += 1 }
     store.appeared(post, row: "reply-end-a")
-    try await Task.sleep(for: .milliseconds(30))
+    try await CompatTask.sleep(for: .milliseconds(30))
     #expect(store.preview(for: post).display == .plain)
     clock.withLock { $0 += 31 }
     #expect(store.preview(for: post).display == .plain, "Never back to pending")
     store.appeared(post, row: "reply-end-a")
-    try await Task.sleep(for: .milliseconds(30))
+    try await CompatTask.sleep(for: .milliseconds(30))
     #expect(loads.withLock { $0 } == 2, "Retried after the backoff")
     #expect(arrivals == 1, "Only the first answer changed the row")
   }
@@ -491,7 +491,7 @@ struct LinkPreviewStoreTests {
     // While the background refresh is in flight, the last good rich metadata stays visible.
     #expect(store.preview(for: pr).display == .github(title: "Add jittered backoff", details: initial.github!, text: nil))
     refreshGate.continuation.yield()
-    try await Task.sleep(for: .milliseconds(30))
+    try await CompatTask.sleep(for: .milliseconds(30))
     #expect(calls.withLock { $0 } == 2)
     // After the refresh fails with .deferred, the rich card is still preserved.
     #expect(store.preview(for: pr).display == .github(title: "Add jittered backoff", details: initial.github!, text: nil))
@@ -627,7 +627,7 @@ struct LinkPreviewCellReuseTests {
     #expect(!statusCells.isEmpty)
     #expect(messageCells.isDisjoint(with: statusCells), "Message cells must never be reused as status rows")
     #expect(Set(reuseIdentifiersByFamily.values).count == 5, "Each row family has its own CellRegistration")
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(weakController == nil, "CellRegistrations must not retain TranscriptListViewController")
   }
 }

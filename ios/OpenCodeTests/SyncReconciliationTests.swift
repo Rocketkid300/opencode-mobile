@@ -229,7 +229,7 @@ struct SyncReconciliationBenchmarkTests {
     var samples: [Double] = []
     var checksum = 0
     for _ in 0..<7 {
-      let start = ContinuousClock.now
+      let start = CompatContinuousClock.now
       checksum += operation()
       let elapsed = start.duration(to: .now).components
       samples.append(Double(elapsed.seconds) * 1_000 + Double(elapsed.attoseconds) / 1e15)

@@ -53,7 +53,7 @@ final class DrawerEdgesTests: GauntletUITestCase {
   private func scrollUp(_ distance: CGFloat) async throws {
     let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.7))
     start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -distance)), withVelocity: .slow, thenHoldForDuration: 0.3)
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
   }
 
   func testRowsScrollBeneathTheHeaderAndFooter() async throws {
@@ -70,7 +70,7 @@ final class DrawerEdgesTests: GauntletUITestCase {
     }
     let newest = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Earlier session 14")).firstMatch
     try await waitUntil(timeout: 10) { newest.exists }
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     let search = app.buttons["drawer-search"]
     let newSession = app.buttons["New Session"]
     XCTAssertTrue(search.waitForExistence(timeout: 5))
@@ -113,13 +113,13 @@ final class DrawerEdgesTests: GauntletUITestCase {
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5), "Search opens focused")
     field.typeText("Earlier")
     try await waitUntil(timeout: 5) { !self.drawerRow(self.id(2)).exists }
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     capture("drawer-edges-search-\(appearance)")
     try await markSyncPoint()
     let cancel = app.buttons["drawer-search-cancel"].exists ? app.buttons["drawer-search-cancel"] : app.buttons["Cancel"]
     tap(cancel)
     try await waitUntil(timeout: 5) { !self.app.keyboards.firstMatch.exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncEnd()
   }
 
@@ -135,7 +135,7 @@ final class DrawerEdgesTests: GauntletUITestCase {
     }
     let newest = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Earlier session 14")).firstMatch
     try await waitUntil(timeout: 10) { newest.exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let pinned = app.staticTexts["Pinned"]
     let search = app.buttons["drawer-search"]
     XCTAssertTrue(pinned.waitForExistence(timeout: 5))
@@ -156,7 +156,7 @@ final class DrawerEdgesTests: GauntletUITestCase {
     XCTAssertLessThan(point.y, headerBottom, "The pinned row has gone up under the title band (\(beneath), band ends at \(headerBottom))")
     let underTitle = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y))
     underTitle.tap()
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     XCTAssertTrue(drawerRow(id(6)).isHittable, "The drawer stays open: the title band kept the tap")
 
     // Rows lie beneath New Session: a tap in the leading margin beside it is
@@ -169,7 +169,7 @@ final class DrawerEdgesTests: GauntletUITestCase {
     )
     let marginPoint = CGPoint(x: max(newSession.frame.minX / 2, 4), y: newSession.frame.midY)
     app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: marginPoint.x, dy: marginPoint.y)).tap()
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     XCTAssertTrue(newSession.isHittable, "The drawer stays open: a tap beside New Session never opens the row beneath it")
 
     newSession.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
@@ -191,7 +191,7 @@ final class DrawerEdgesTests: GauntletUITestCase {
     }
     let newest = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Earlier session 14")).firstMatch
     try await waitUntil(timeout: 10) { newest.exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let settings = app.buttons["Settings"]
     XCTAssertTrue(settings.waitForExistence(timeout: 5))
     XCTAssertTrue(
@@ -227,7 +227,7 @@ final class DrawerEdgesTests: GauntletUITestCase {
       XCTAssertTrue(openSessions.waitForExistence(timeout: 20))
       tap(openSessions)
       XCTAssertTrue(newSession.waitForExistence(timeout: 10))
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       try await scrollUp(200)
       capture("drawer-edges-\(tag)")
       if checkCustomBottom {
@@ -363,7 +363,7 @@ final class DrawerEdgesTests: GauntletUITestCase {
     }
     let newest = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Earlier session 14")).firstMatch
     try await waitUntil(timeout: 10) { newest.exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     let newSession = app.buttons["New Session"]
     let settings = app.buttons["Settings"]
@@ -387,7 +387,7 @@ final class DrawerEdgesTests: GauntletUITestCase {
       }
       XCTAssertTrue(newSession.waitForExistence(timeout: 10))
       XCTAssertTrue(bottomTrace.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       try await scrollUp(200)
 
       let isLight = config.style == "light"
@@ -402,15 +402,15 @@ final class DrawerEdgesTests: GauntletUITestCase {
       app.buttons["Close session list"].tap()
       let message = answerField(named: "Message")
       XCTAssertTrue(message.waitForExistence(timeout: 10))
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       tap(message)
       XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
 
       // Open the drawer by button with the session's keyboard up.
       button("Open sessions").tapDrawn()
       XCTAssertTrue(newSession.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       capture("drawer-edges-\(config.tag)-button")
 
       let kbTrace = (bottomTrace.value as? String) ?? ""
@@ -430,7 +430,7 @@ final class DrawerEdgesTests: GauntletUITestCase {
         let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.86, dy: 0.42))
         start.press(forDuration: 0.05, thenDragTo: end, withVelocity: 300, thenHoldForDuration: 0.3)
         XCTAssertTrue(newSession.waitForExistence(timeout: 5))
-        try await Task.sleep(for: .milliseconds(600))
+        try await CompatTask.sleep(for: .milliseconds(600))
         capture("drawer-edges-\(config.tag)-drag")
         try assertBottomEdgeCoversToScreenBottom(
           newSession: newSession, settings: settings,
@@ -442,10 +442,10 @@ final class DrawerEdgesTests: GauntletUITestCase {
         // the drawer restores the default system bottom pocket (`kbOn=false`, `bHid=false`).
         drawerRow(id(6)).tap()
         try await waitUntil(timeout: 5) { !self.app.keyboards.firstMatch.exists }
-        try await Task.sleep(for: .milliseconds(500))
+        try await CompatTask.sleep(for: .milliseconds(500))
         button("Open sessions").tap()
         XCTAssertTrue(newSession.waitForExistence(timeout: 5))
-        try await Task.sleep(for: .milliseconds(500))
+        try await CompatTask.sleep(for: .milliseconds(500))
         let restoredTrace = try XCTUnwrap(bottomTrace.value as? String)
         XCTAssertTrue(restoredTrace.contains("kbOn=false"), "\(config.tag) after keyboard dismisses: \(restoredTrace)")
         XCTAssertTrue(restoredTrace.contains("bHid=false"), "\(config.tag) restores system bottom pocket after keyboard dismisses: \(restoredTrace)")

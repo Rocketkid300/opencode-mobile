@@ -24,7 +24,7 @@ extension SessionFeatureTests {
       $0.openCodeClient.sendPrompt = { _, _, _, _, _, messageID, delivery in
         #expect(messageID == localID)
         #expect(delivery == .steer)
-        try? await Task.sleep(for: .milliseconds(400))
+        try? await CompatTask.sleep(for: .milliseconds(400))
       }
       $0.openCodeClient.waitForIdle = OpenCodeClient.idleNow
       $0.openCodeClient.getSession = { _, _ in session }
@@ -73,7 +73,7 @@ extension SessionFeatureTests {
     let messageID = "msg_00000000000100000000000000"
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing
-      $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in try? await Task.sleep(for: .seconds(10)) }
+      $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in try? await CompatTask.sleep(for: .seconds(10)) }
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
 
@@ -182,7 +182,7 @@ extension SessionFeatureTests {
       $0.openCodeClient.transcript = { _, _, _ in [] }
       $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: []) }
       $0.openCodeClient.pendingInputs = { _, _ in [] }
-      $0.openCodeClient.waitForIdle = { _, _ in try? await Task.sleep(for: .seconds(60)) }
+      $0.openCodeClient.waitForIdle = { _, _ in try? await CompatTask.sleep(for: .seconds(60)) }
       $0.openCodeClient.message = { _, _, _ throws(OpenCodeClientError) in
         throw OpenCodeClientError(message: "Missing", statusCode: 404)
       }
@@ -341,7 +341,7 @@ extension SessionFeatureTests {
     let store = workingRunStore(makeState(session: session, cachedItems: [answered[0]]), transcript: answered)
     store.dependencies.openCodeClient.interrupt = { _, _ in true }
     // The stream reports the end before any read of Stop's own.
-    store.dependencies.openCodeClient.isSessionActive = { _, _ in try? await Task.sleep(for: .seconds(60)); return true }
+    store.dependencies.openCodeClient.isSessionActive = { _, _ in try? await CompatTask.sleep(for: .seconds(60)); return true }
     await store.send(.externalRunStateChanged(isRunning: true))
     await store.send(.transcriptResponse(sessionID: session.id, .success(answered)))
     await store.send(.interruptTapped)

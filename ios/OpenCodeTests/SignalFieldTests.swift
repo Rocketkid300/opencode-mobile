@@ -39,14 +39,14 @@ struct SignalFieldTests {
     let scope = try #require(findScope(host.view))
     #expect(await eventually { scope.isPaused })
     let rested = counter.draws
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     #expect(counter.draws == rested, "A settled field draws nothing")
 
     // The camera's scan rings travel for as long as they show.
     host.rootView = content(scene(.camera))
     #expect(await eventually { !scope.isPaused })
     let scanning = counter.draws
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     #expect(counter.draws > scanning + 10, "\(counter.draws - scanning) frames while scanning")
     #expect(!scope.isPaused, "Scan rings never settle")
 
@@ -55,7 +55,7 @@ struct SignalFieldTests {
     #expect(await eventually(timeout: .seconds(5)) { scope.isPaused })
     #expect(counter.field.isSettled)
     let settled = counter.draws
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     #expect(counter.draws == settled, "\(counter.draws - settled) frames after the field settled")
 
     // A change that moves no spring (the aperture) draws once and stays paused.
@@ -63,7 +63,7 @@ struct SignalFieldTests {
     moved.aperture.origin.x += 20
     host.rootView = content(moved)
     #expect(await eventually { counter.draws > settled })
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     #expect(scope.isPaused)
     #expect(counter.draws <= settled + 2, "\(counter.draws - settled) frames for a still change")
   }
@@ -94,9 +94,9 @@ struct SignalFieldTests {
     let counter = DelegateDrawCounter(try #require(scope.delegate))
     scope.delegate = counter
     #expect(await eventually { counter.draws > 0 && scope.isPaused }, "Story at rest stops the 60 fps display link")
-    try await Task.sleep(for: .milliseconds(100))
+    try await CompatTask.sleep(for: .milliseconds(100))
     var drawn = counter.draws
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     #expect(counter.draws == drawn, "\(counter.draws - drawn) frames at rest")
 
     tuning.set(OnboardingTunables.restingLight.key, to: .number(0.12))

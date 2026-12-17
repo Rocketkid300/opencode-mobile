@@ -52,7 +52,7 @@ final class DrawerListLabTests: GauntletUITestCase {
     tap(row)
     let leave = app.buttons["Leave Catch Up"]
     XCTAssertTrue(leave.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     tap(leave)
     try await waitUntil(timeout: 5) { !leave.exists && row.isHittable }
     let trace = app.descendants(matching: .any)["drawer-a11y-focus-trace"]
@@ -90,13 +90,13 @@ final class DrawerListLabTests: GauntletUITestCase {
         XCTAssertTrue(app.buttons["Pin"].waitForExistence(timeout: 5))
         try withoutSettling { tap(app.buttons["Pin"]) }
       }
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       save("drawer-\(size)-rest")
       holdForMenu(drawerRow(id(2)))
-      try await Task.sleep(for: .seconds(1.2))
+      try await CompatTask.sleep(for: .seconds(1.2))
       save("drawer-\(size)-menu")
       dismissMenu()
-      try await Task.sleep(for: .seconds(0.8))
+      try await CompatTask.sleep(for: .seconds(0.8))
     }
   }
 
@@ -132,14 +132,14 @@ final class DrawerListLabTests: GauntletUITestCase {
       ],
       [(second, 0.45), (second, 0.6)],
     ])
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     capture("reveal-after-second-finger")
     // Stills first, verdicts after, so a failure still shows what stuck.
     let stayedOpen = firstDrawerRow.exists && firstDrawerRow.isHittable
     if !stayedOpen { try await openDrawer() }
     let revealed = (trace.value as? String)?.hasPrefix("peak=0 ") == false
     for _ in 0..<30 where (trace.value as? String)?.hasSuffix("offset=0") != true {
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     let released = trace.value as? String ?? ""
     try await waitUntilStill([row])
@@ -164,7 +164,7 @@ final class DrawerListLabTests: GauntletUITestCase {
     let screen = app.frame
     at(screen.width * 0.95, screen.height * 0.5).tap()
     try await waitUntil(timeout: 5) { !self.firstDrawerRow.exists || !self.firstDrawerRow.isHittable }
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     try await openDrawer()
   }
 
@@ -246,31 +246,31 @@ final class DrawerListCompareTests: SessionLabUITestCase {
     holdForMenu(row)
     let pin = app.buttons["Pin"]
     XCTAssertTrue(pin.waitForExistence(timeout: 4))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try withoutSettling { tap(pin) }
     XCTAssertTrue(app.staticTexts["Pinned"].waitForExistence(timeout: 4))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
 
     // Drag toward the card: the times slide in, then spring back.
     try await markSyncPoint()
     let start = row.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.5))
     start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 70, dy: 0)), withVelocity: .slow, thenHoldForDuration: 1.0)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
 
     // A scroll down the list and back.
     try await markSyncPoint()
     let list = app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.55))
     list.press(forDuration: 0.05, thenDragTo: list.withOffset(CGVector(dx: 0, dy: -260)), withVelocity: .slow, thenHoldForDuration: 0.4)
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     list.press(forDuration: 0.05, thenDragTo: list.withOffset(CGVector(dx: 0, dy: 260)), withVelocity: .slow, thenHoldForDuration: 0.4)
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
 
     // Statuses change while the drawer is open: one session needs input,
     // another works for two seconds and finishes.
     try await markSyncPoint(.now)
     _ = try await fixture(path: "/lab/other-session", body: ["action": "input"])
     _ = try await fixture(path: "/lab/other-session", body: ["action": "done", "ms": 2000])
-    try await Task.sleep(for: .seconds(3.5))
+    try await CompatTask.sleep(for: .seconds(3.5))
     try await markSyncEnd()
   }
 
@@ -280,11 +280,11 @@ final class DrawerListCompareTests: SessionLabUITestCase {
     try await markSyncPoint()
     holdForMenu(row, duration: 1.6)
     XCTAssertTrue(app.buttons["Pin"].waitForExistence(timeout: 4))
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     // The tap that closes the menu lands outside the app's own touches.
     try await markSyncPoint(.now)
     dismissMenu()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     try await markSyncEnd()
   }
 
@@ -296,7 +296,7 @@ final class DrawerListCompareTests: SessionLabUITestCase {
     XCTAssertTrue(row.waitForExistence(timeout: 8))
     // Pins outlive the app, so the other build's run may have left it pinned.
     try await setPinned(row, false)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     return row
   }
 

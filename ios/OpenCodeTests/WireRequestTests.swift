@@ -473,7 +473,7 @@ struct WireRequestTests {
     defer { fixture.close() }
     let held = Task { try await OpenCodeClient.liveValue.modelCatalog(fixture.server, "/work/held") }
     defer { held.cancel() }
-    for _ in 0..<500 where fixture.requests.count < 4 { try await Task.sleep(for: .milliseconds(10)) }
+    for _ in 0..<500 where fixture.requests.count < 4 { try await CompatTask.sleep(for: .milliseconds(10)) }
     #expect(Set(fixture.requests.map(\.route)) == ["GET /api/config", "GET /api/model", "GET /api/model/default", "GET /api/provider"])
 
     let failing = WireFixture { request in

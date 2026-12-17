@@ -317,7 +317,7 @@ struct ServerDetailsTests {
       ServerDetailsFeature()
     } withDependencies: {
       $0.openCodeClient.serverCapabilities = { _ in
-        try? await Task.sleep(for: .seconds(60))
+        try? await CompatTask.sleep(for: .seconds(60))
         return Self.capabilities
       }
     }

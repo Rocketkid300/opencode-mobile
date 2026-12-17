@@ -152,10 +152,10 @@ struct SiteIconLoaderTests {
     let requests = Mutex<[URL]>([])
     let status: Int
     let body: Data
-    let delay: Duration
+    let delay: CompatDuration
     let fails: Bool
 
-    init(status: Int = 200, body: Data = IconFixture.png(side: 64), delay: Duration = .zero, fails: Bool = false) {
+    init(status: Int = 200, body: Data = IconFixture.png(side: 64), delay: CompatDuration = .zero, fails: Bool = false) {
       self.status = status
       self.body = body
       self.delay = delay
@@ -167,7 +167,7 @@ struct SiteIconLoaderTests {
     var fetch: SiteIconLoader.Fetch {
       { [self] request in
         requests.withLock { $0.append(request.url!) }
-        try await Task.sleep(for: delay)
+        try await CompatTask.sleep(for: delay)
         if fails { throw URLError(.notConnectedToInternet) }
         return (body, HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!)
       }
@@ -261,7 +261,7 @@ struct SiteIconStoreTests {
       cachedIcon: { _ in nil },
       loadIcon: { domain in
         loads.withLock { $0.append(domain) }
-        try? await Task.sleep(for: .milliseconds(20))
+        try? await CompatTask.sleep(for: .milliseconds(20))
         return result
       }
     ))
@@ -288,7 +288,7 @@ struct SiteIconStoreTests {
     #expect(store.preview(for: docs).icon == icon)
     #expect(store.preview(for: blog).display == .plain)
     store.appeared(blog, row: "reply-end-c")
-    try await Task.sleep(for: .milliseconds(40))
+    try await CompatTask.sleep(for: .milliseconds(40))
     #expect(loads.withLock { $0 }.count == 1)
   }
 
@@ -299,7 +299,7 @@ struct SiteIconStoreTests {
     store.onArrival = { _ in arrivals += 1 }
     store.appeared(blog, row: "reply-end-a")
     #expect(await eventually { loads.withLock(\.count) == 1 })
-    try await Task.sleep(for: .milliseconds(60))
+    try await CompatTask.sleep(for: .milliseconds(60))
     store.appeared(blog, row: "reply-end-b")
     #expect(arrivals == 0)
     #expect(store.preview(for: blog).icon == nil)
@@ -312,7 +312,7 @@ struct SiteIconStoreTests {
     store.appeared(.xPost(handle: "example_dev", id: "1844"), row: "reply-end-a")
     store.appeared(.web(URL(string: "http://localhost:5173/secret")!), row: "reply-end-a")
     store.appeared(.web(URL(string: "https://example.com/?token=abc")!), row: "reply-end-a")
-    try await Task.sleep(for: .milliseconds(60))
+    try await CompatTask.sleep(for: .milliseconds(60))
     #expect(loads.withLock { $0 }.isEmpty)
   }
 
@@ -326,7 +326,7 @@ struct SiteIconStoreTests {
       for: url
     )
     store.appeared(blog, row: "reply-end-a")
-    try await Task.sleep(for: .milliseconds(60))
+    try await CompatTask.sleep(for: .milliseconds(60))
     #expect(loads.withLock { $0 }.isEmpty, "The icon service isn't asked")
     #expect(store.preview(for: blog).icon == supplied)
   }

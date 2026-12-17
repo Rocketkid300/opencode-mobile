@@ -69,11 +69,11 @@ extension GauntletUITestCase {
 
   /// Waits for a mark beyond the `count` already seen; false on timeout.
   @discardableResult
-  func waitForPerfMark(_ name: String, sessionID: String? = nil, after count: Int, timeout: Duration = .seconds(20)) async throws -> Bool {
-    let deadline = ContinuousClock.now + timeout
-    while ContinuousClock.now < deadline {
+  func waitForPerfMark(_ name: String, sessionID: String? = nil, after count: Int, timeout: CompatDuration = .seconds(20)) async throws -> Bool {
+    let deadline = CompatContinuousClock.now + timeout
+    while CompatContinuousClock.now < deadline {
       if try await perfMarks(name, sessionID: sessionID).count > count { return true }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     return false
   }
@@ -81,7 +81,7 @@ extension GauntletUITestCase {
   /// Opens a session from the drawer (unless it was the last one opened), scrolling to its row if needed, and
   /// waits until its switch completes (fresh rows on screen, card at rest).
   @discardableResult
-  func perfOpen(_ sessionID: String, timeout: Duration = .seconds(30)) async throws -> Bool {
+  func perfOpen(_ sessionID: String, timeout: CompatDuration = .seconds(30)) async throws -> Bool {
     // A tap on the session already open doesn't switch.
     if try await currentSessionID() == sessionID { return true }
     let before = try await perfMarks("perf_switch_complete", sessionID: sessionID).count
@@ -94,10 +94,10 @@ extension GauntletUITestCase {
 
   /// Scrolls the open transcript back until every older page has loaded.
   @discardableResult
-  func perfPageToOldest(_ sessionID: String, timeout: Duration = .seconds(120)) async throws -> Bool {
+  func perfPageToOldest(_ sessionID: String, timeout: CompatDuration = .seconds(120)) async throws -> Bool {
     let before = try await perfMarks("perf_history_complete", sessionID: sessionID).count
-    let deadline = ContinuousClock.now + timeout
-    while ContinuousClock.now < deadline {
+    let deadline = CompatContinuousClock.now + timeout
+    while CompatContinuousClock.now < deadline {
       if try await perfMarks("perf_history_complete", sessionID: sessionID).count > before { return true }
       transcriptList.swipeDown(velocity: .fast)
     }

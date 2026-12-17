@@ -138,12 +138,12 @@ struct VoiceLiveActivityTests {
     await store.skipReceivedActions(strict: false)
     // Hung up: dismissed at once, though the call stays while its bar sweeps out.
     #expect(store.state.sessionDetail?.voice?.phase == .ended)
-    try? await Task.sleep(for: .milliseconds(50))
+    try? await CompatTask.sleep(for: .milliseconds(50))
     #expect(pushes.value.last == .some(nil))
     await clock.advance(by: .seconds(DotScopeSimulation.exitDuration))
     await store.skipReceivedActions(strict: false)
     #expect(store.state.sessionDetail?.voice == nil)
-    try? await Task.sleep(for: .milliseconds(50))
+    try? await CompatTask.sleep(for: .milliseconds(50))
 
     // Speech, captions, and a reconnect too short to show push nothing.
     #expect(pushes.value == [
@@ -254,7 +254,7 @@ struct VoiceLiveActivityTests {
     await clock.advance(by: .seconds(DotScopeSimulation.exitDuration))
     await store.skipReceivedActions(strict: false)
     #expect(store.state.sessionDetail?.voice == nil)
-    try? await Task.sleep(for: .milliseconds(50))
+    try? await CompatTask.sleep(for: .milliseconds(50))
     #expect(ends.value == 1)
     await store.skipInFlightEffects()
   }
@@ -639,7 +639,7 @@ struct VoiceLiveActivityTests {
     await store.send(.sessionDetail(.presented(.familySessionRenamed(sessionID: "ses_other", title: "Other"))))
     #expect(store.state.sessionDetail?.voice?.sessionTitle == "Upload retries")
 
-    try? await Task.sleep(for: .milliseconds(50))
+    try? await CompatTask.sleep(for: .milliseconds(50))
     // The activity shows no title.
     #expect(pushes.value.isEmpty)
     await store.skipInFlightEffects()

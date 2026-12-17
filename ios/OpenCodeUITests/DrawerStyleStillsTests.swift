@@ -38,7 +38,7 @@ final class DrawerStyleStillsTests: FixtureUITestCase {
       XCTAssertTrue(app.descendants(matching: .any)["playground-host-sessionList"].firstMatch.waitForExistence(timeout: 8))
       for (index, name) in names.enumerated() {
         try server.send(["type": "preset", "key": "drawer.list.presets", "index": index])
-        try await Task.sleep(for: .milliseconds(900))
+        try await CompatTask.sleep(for: .milliseconds(900))
         save("\(index + 1)-\(name)-\(style)")
       }
       try server.send(["type": "preset", "key": "drawer.list.presets", "index": 0])
@@ -84,13 +84,13 @@ final class DrawerStyleCompareTests: SessionLabUITestCase {
     tap(pin)
     XCTAssertTrue(app.staticTexts["Pinned"].waitForExistence(timeout: 4))
     try await waitUntilStill([catchUp, row])
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     // Each side's result bundle keeps its own still.
     let attachment = XCTAttachment(data: app.screenshot().pngRepresentation, uniformTypeIdentifier: "public.png")
     attachment.name = "shipped-\(LabCompare.appearance ?? "dark")"
     attachment.lifetime = .keepAlways
     add(attachment)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncEnd()
   }
 }

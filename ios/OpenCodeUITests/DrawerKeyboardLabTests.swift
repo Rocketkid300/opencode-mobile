@@ -25,10 +25,10 @@ final class DrawerKeyboardLabTests: SessionLabUITestCase {
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
     XCTAssertTrue(message.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     tap(message)
     XCTAssertTrue(keyboard.waitForExistence(timeout: 5), "The composer takes the keyboard")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
   }
 
   /// The card's left edge dragged across: the drawer opens under the finger.
@@ -71,7 +71,7 @@ final class DrawerKeyboardLabTests: SessionLabUITestCase {
     let deadline = Date().addingTimeInterval(1.6)
     while Date() < deadline {
       if message.exists, message.isHittable { tops.append(message.frame.minY) }
-      try await Task.sleep(for: .milliseconds(50))
+      try await CompatTask.sleep(for: .milliseconds(50))
     }
     return tops
   }
@@ -98,7 +98,7 @@ final class DrawerKeyboardLabTests: SessionLabUITestCase {
 
     // Resting open, the keys sit beside the open drawer, still up.
     try await dragDrawerOpen()
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     XCTAssertTrue(keyboard.exists, "The keys stay up beside the open drawer")
     let bottomTrace = app.descendants(matching: .any)["drawer-bottom-edge-trace"]
     XCTAssertTrue(bottomTrace.waitForExistence(timeout: 2))
@@ -137,7 +137,7 @@ final class DrawerKeyboardLabTests: SessionLabUITestCase {
   private func expectBackAsBefore(_ before: (composer: CGFloat, lastRow: CGFloat), _ what: String, file: StaticString = #filePath, line: UInt = #line) async throws {
     XCTAssertTrue(keyboard.waitForExistence(timeout: 3), "\(what): the keys come back", file: file, line: line)
     try await waitUntil(timeout: 3) { self.message.isHittable && abs(self.message.frame.minY - before.composer) < 1 }
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     XCTAssertTrue(composerHasFocus, file: file, line: line)
     let after = cardEdges()
     XCTAssertEqual(after.composer, before.composer, accuracy: 1, "\(what): the composer", file: file, line: line)
@@ -147,19 +147,19 @@ final class DrawerKeyboardLabTests: SessionLabUITestCase {
   func testSwitchingSessionsFromTheDrawerLandsWithTheKeyboardDown() async throws {
     try await startWithTheKeyboardUp()
     try await dragDrawerOpen()
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
 
     tap(drawerRow("ses_lab_other_login"))
     // As the card slides back in, its composer only moves sideways.
     var tops: [CGFloat] = []
     let deadline = Date().addingTimeInterval(1.2)
-    try await Task.sleep(for: .milliseconds(150))
+    try await CompatTask.sleep(for: .milliseconds(150))
     while Date() < deadline {
       if message.exists { tops.append(message.frame.minY) }
-      try await Task.sleep(for: .milliseconds(60))
+      try await CompatTask.sleep(for: .milliseconds(60))
     }
     try await waitUntil(timeout: 5) { self.title.label.contains("Fix login flow") }
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     XCTAssertFalse(keyboard.exists, "Another session opens with the keyboard down")
     XCTAssertFalse(composerHasFocus)
     let resting = message.frame.minY
@@ -191,12 +191,12 @@ final class DrawerKeyboardLabTests: SessionLabUITestCase {
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
     XCTAssertTrue(message.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let before = cardEdges()
 
     button("Open sessions").tap()
     try await waitUntil(timeout: 5) { self.drawerRow("ses_lab_other_login").isHittable }
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
 
     let search = app.buttons["drawer-search"]
     XCTAssertTrue(search.waitForExistence(timeout: 3))
@@ -212,11 +212,11 @@ final class DrawerKeyboardLabTests: SessionLabUITestCase {
     XCTAssertEqual(cancel.frame.height, 44, accuracy: 1.5, "The cancel button matches the 44 pt search circle")
 
     field.typeText("Fix")
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
 
     tap(cancel)
     try await waitUntil(timeout: 5) { !self.keyboard.exists && self.app.buttons["drawer-search"].exists }
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
 
     let trace = trace()
     XCTAssertLessThanOrEqual(try traced("searchCard", in: trace), 0.5, "The peeking session card's frame moved: \(trace)")
@@ -228,7 +228,7 @@ final class DrawerKeyboardLabTests: SessionLabUITestCase {
 
     app.buttons["Close session list"].tap()
     try await waitUntil(timeout: 3) { self.message.isHittable }
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     let after = cardEdges()
     XCTAssertEqual(after.composer, before.composer, accuracy: 1, "Closing the drawer leaves the composer where it was")
     XCTAssertEqual(after.lastRow, before.lastRow, accuracy: 1, "Closing the drawer leaves the transcript where it was")
@@ -256,32 +256,32 @@ final class DrawerKeyboardCompareTests: SessionLabUITestCase {
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
     let message = answerField(named: "Message")
     XCTAssertTrue(message.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     tap(message)
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     // A slow drag open, held mid-way, then back onto the same session.
     try await markSyncPoint()
     point(0.06).press(forDuration: 0.05, thenDragTo: point(0.5, 0.41), withVelocity: 160, thenHoldForDuration: 0.8)
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     try await markSyncPoint()
     app.buttons["Close session list"].tap()
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
 
     // Released short of halfway: it falls back.
     try await markSyncPoint()
     point(0.06).press(forDuration: 0.05, thenDragTo: point(0.3, 0.41), withVelocity: 160, thenHoldForDuration: 0.4)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
 
     // Open, then another session.
     try await markSyncPoint()
     point(0.06).press(forDuration: 0.05, thenDragTo: point(0.86, 0.41), withVelocity: 300, thenHoldForDuration: 0.2)
     XCTAssertTrue(drawerRow("ses_lab_other_login").waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     try await markSyncPoint()
     tap(drawerRow("ses_lab_other_login"))
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     try await markSyncEnd()
   }
 
@@ -324,43 +324,43 @@ final class DrawerKeyboardCompareTests: SessionLabUITestCase {
         _ = try await URLSession.shared.data(for: req)
       }
     }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     // Scroll the drawer slightly so rows sit behind and below New Session and Settings.
     button("Open sessions").tap()
     XCTAssertTrue(app.buttons["New Session"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     let scrollStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.7))
     scrollStart.press(forDuration: 0.05, thenDragTo: scrollStart.withOffset(CGVector(dx: 0, dy: -160)), withVelocity: .slow, thenHoldForDuration: 0.3)
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     app.buttons["Close session list"].tap()
 
     let message = answerField(named: "Message")
     XCTAssertTrue(message.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     tap(message)
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     // Open by button with the session keyboard up.
     try await markSyncPoint()
     button("Open sessions").tapDrawn()
     XCTAssertTrue(app.buttons["New Session"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1.4))
+    try await CompatTask.sleep(for: .seconds(1.4))
 
     // Close back onto the same session.
     try await markSyncPoint()
     app.buttons["Close session list"].tap()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
 
     // Drag open and hold mid-pan, then open all the way.
     try await markSyncPoint()
     point(0.06).press(forDuration: 0.05, thenDragTo: point(0.52, 0.41), withVelocity: 160, thenHoldForDuration: 0.9)
-    try await Task.sleep(for: .seconds(1.0))
+    try await CompatTask.sleep(for: .seconds(1.0))
     try await markSyncPoint()
     point(0.06).press(forDuration: 0.05, thenDragTo: point(0.86, 0.41), withVelocity: 300, thenHoldForDuration: 0.2)
     XCTAssertTrue(app.buttons["New Session"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1.4))
+    try await CompatTask.sleep(for: .seconds(1.4))
     try await markSyncEnd()
   }
 
@@ -371,14 +371,14 @@ final class DrawerKeyboardCompareTests: SessionLabUITestCase {
     try await start(mode: "long", environment: env)
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": 12])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     // Open the drawer.
     try await markSyncPoint()
     button("Open sessions").tapDrawn()
     let search = app.buttons["drawer-search"]
     XCTAssertTrue(search.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
 
     // Tap search: the pill stretches and the × droplet buds off while the session card stays still.
     try await markSyncPoint()
@@ -387,7 +387,7 @@ final class DrawerKeyboardCompareTests: SessionLabUITestCase {
     XCTAssertTrue(field.waitForExistence(timeout: 3))
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
     field.typeText("check")
-    try await Task.sleep(for: .seconds(1.0))
+    try await CompatTask.sleep(for: .seconds(1.0))
 
     // Tap Cancel (circular × button on after, blue Cancel text on before).
     let cancel = LabCompare.side == "before"
@@ -396,7 +396,7 @@ final class DrawerKeyboardCompareTests: SessionLabUITestCase {
     try await markSyncPoint()
     cancel.tapDrawn()
     try await waitUntil(timeout: 5) { !self.app.keyboards.firstMatch.exists }
-    try await Task.sleep(for: .seconds(1.4))
+    try await CompatTask.sleep(for: .seconds(1.4))
     try await markSyncEnd()
   }
 }

@@ -235,7 +235,7 @@ final class PlaygroundsUITests: FixtureUITestCase {
       XCTAssertFalse(app.buttons["queued-messages"].exists)
       XCTAssertFalse(app.staticTexts["Steering"].exists)
     }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     capture("mac-driven-replays-no-deck")
 
     try server.command("syntheticJump", value: "promote")
@@ -274,7 +274,7 @@ final class PlaygroundsUITests: FixtureUITestCase {
     XCTAssertTrue(pill.waitForExistence(timeout: 3))
     try server.send(["type": "playgroundCommand", "command": ["action": "controlsOnMac", "flag": true]])
     try await waitUntil(timeout: 5) { !self.panel.exists && !self.pill.exists }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     capture("mac-controls-hide-the-tuning-pill")
     assertNoDeck()
     summonTuning(on: "composer")

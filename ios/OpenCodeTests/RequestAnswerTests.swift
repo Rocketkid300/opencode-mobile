@@ -915,7 +915,7 @@ struct RequestAnswerTests {
 
     // A later layout pass (such as when `settledRecording` finishes 320 ms later)
     // must not step `contentOffset.y` by more than 1.5 pt.
-    try await Task.sleep(for: .milliseconds(350))
+    try await CompatTask.sleep(for: .milliseconds(350))
     host.view.setNeedsLayout()
     host.view.layoutIfNeeded()
     #expect(abs(textView.contentOffset.y - firstOffsetY) <= 1.5, "No delayed scroll step after dictation stops")
@@ -978,7 +978,7 @@ struct RequestAnswerTests {
     window.makeKeyAndVisible()
     defer { window.isHidden = true }
     host.view.layoutIfNeeded()
-    try await Task.sleep(for: .milliseconds(100))
+    try await CompatTask.sleep(for: .milliseconds(100))
 
     func findTextView(in root: UIView) -> ImagePasteTextView? {
       if let tv = root as? ImagePasteTextView { return tv }
@@ -1018,7 +1018,7 @@ struct RequestAnswerTests {
     var prevMinX = initialFrame.minX
     var prevMaxY = initialFrame.maxY
     for _ in 0..<26 {
-      try await Task.sleep(for: .milliseconds(16))
+      try await CompatTask.sleep(for: .milliseconds(16))
       host.view.layoutIfNeeded()
       let current = try #require(textView.superview).convert(textView.frame, to: window)
       #expect(abs(current.minX - prevMinX) <= 1.5, "Inline RequestBar text field never jumps horizontally during dictation fold")
@@ -1046,7 +1046,7 @@ struct RequestAnswerTests {
     }
     var prevBottomTextY = lastLineBottomY()
     for _ in 0..<28 {
-      try await Task.sleep(for: .milliseconds(16))
+      try await CompatTask.sleep(for: .milliseconds(16))
       host.view.layoutIfNeeded()
       let current = try #require(textView.superview).convert(textView.frame, to: window)
       let bottomTextY = lastLineBottomY()

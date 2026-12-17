@@ -38,7 +38,7 @@ extension PhotoFlightTests {
     flights.revealHeldRow(.linear(duration: 0))
     #expect(flights.holdsReservedRow)
     for _ in 0..<50 where flights.holdsReservedRow {
-      try await Task.sleep(for: .milliseconds(10))
+      try await CompatTask.sleep(for: .milliseconds(10))
     }
     #expect(!flights.holdsReservedRow)
     #expect(flights.reservedAttachments == [id])

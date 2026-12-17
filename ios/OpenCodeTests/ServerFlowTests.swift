@@ -100,7 +100,7 @@ struct ServerFlowTests {
     let store = store(connectedState(), clock: clock) {
       $0.health = { _ in
         // Never answers until the switch gives up on it.
-        try? await Task.sleep(for: .seconds(3600))
+        try? await CompatTask.sleep(for: .seconds(3600))
       }
     }
     await switchToStudio(store)
@@ -179,7 +179,7 @@ struct ServerFlowTests {
   @Test
   func pickingTheServerInUseMidSwitchTurnsBackWithoutANote() async {
     let store = store(connectedState()) {
-      $0.health = { _ in try? await Task.sleep(for: .seconds(3600)) }
+      $0.health = { _ in try? await CompatTask.sleep(for: .seconds(3600)) }
     }
     await switchToStudio(store)
     // Picking Studio again changes nothing.

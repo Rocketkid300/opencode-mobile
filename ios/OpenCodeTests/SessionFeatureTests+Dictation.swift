@@ -245,7 +245,7 @@ extension SessionFeatureTests {
     }
 
     func until(_ condition: () -> Bool) async {
-      for _ in 0..<500 where !condition() { try? await Task.sleep(for: .milliseconds(2)) }
+      for _ in 0..<500 where !condition() { try? await CompatTask.sleep(for: .milliseconds(2)) }
     }
   }
 
@@ -324,7 +324,7 @@ extension SessionFeatureTests {
     await mic.until { mic.micsStopped.value == 1 }
     #expect(mic.input.value?.isDiscarded == true)
     await mic.modelLoaded.open()
-    try? await Task.sleep(for: .milliseconds(50))
+    try? await CompatTask.sleep(for: .milliseconds(50))
     #expect(mic.modelsStarted.value == 0, "A discarded press never feeds the model")
     #expect(mic.heard.value.isEmpty)
     #expect(store.state.draft == "Check")
@@ -344,7 +344,7 @@ extension SessionFeatureTests {
       await store.send(.micPressBegan) { $0.dictationPhase = .preparing }
       await store.send(end)
       await mic.permitted.open()
-      try? await Task.sleep(for: .milliseconds(80))
+      try? await CompatTask.sleep(for: .milliseconds(80))
       await store.skipReceivedActions(strict: false)
       #expect(mic.claims.value == 0, "\(end) left the session claimed")
       #expect(mic.captures.value == 0, "\(end) turned the mic on afterwards")
@@ -370,7 +370,7 @@ extension SessionFeatureTests {
     await mic.permitted.open()
     await store.receive(.dictationReady) { $0.dictationPhase = .recording }
     await mic.until { mic.captures.value == 1 }
-    try? await Task.sleep(for: .milliseconds(50))
+    try? await CompatTask.sleep(for: .milliseconds(50))
     #expect(mic.captures.value == 1, "Only the second press records")
     #expect(mic.micIsOn, "The first press's cancel stopped the second's mic")
     #expect(store.state.isDictating)
@@ -395,7 +395,7 @@ extension SessionFeatureTests {
 
     await store.send(.micPressBegan)
     await store.send(.micTapped)
-    try? await Task.sleep(for: .milliseconds(50))
+    try? await CompatTask.sleep(for: .milliseconds(50))
     #expect(store.state.dictationPhase == .idle)
     #expect(store.state.dictationHold == nil)
     #expect(mic.claims.value == 0)

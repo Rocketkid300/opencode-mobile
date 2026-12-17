@@ -20,13 +20,13 @@ final class FileViewerWrapTests: SessionLabUITestCase {
     codeLink.tap()
     XCTAssertTrue(app.descendants(matching: .any)["agent-file-code"].waitForExistence(timeout: 10))
     try await waitUntil(timeout: 5) { self.wrap.exists || self.unwrap.exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
   }
 
   private func close() async throws {
     tap(done)
     XCTAssertTrue(done.waitForNonExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
   }
 
   func testWrapLinesIsRemembered() async throws {
@@ -41,12 +41,12 @@ final class FileViewerWrapTests: SessionLabUITestCase {
     try await openCode()
     try await markSyncPoint()
     tap(wrap)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncPoint()
     try await close()
     try await markSyncPoint()
     try await openCode()
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncEnd()
     guard !LabCompare.isRecording else { return }
 

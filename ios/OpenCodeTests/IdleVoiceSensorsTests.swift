@@ -22,7 +22,7 @@ struct IdleVoiceSensorsTests {
   }
 
   func detector(
-    _ probe: Probe, clock: TestClock<Duration>, heldUp: @escaping () -> Bool = { true },
+    _ probe: Probe, clock: ScriptedClock, heldUp: @escaping () -> Bool = { true },
     takesRaise: Bool = true, proximity: ProximityMonitoring? = nil
   ) -> RaiseToEarDetector {
     let monitoring = proximity ?? ProximityMonitoring { on in probe.proximity.append(on); return true }
@@ -39,9 +39,9 @@ struct IdleVoiceSensorsTests {
 
   @Test func motionStaysOffWhileTheSensorIsClear() async {
     let probe = Probe()
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let detector = detector(probe, clock: clock)
-    await clock.advance(by: .seconds(3_600))
+    await clock.advanceStepping(by: .seconds(3_600))
     #expect(probe.motion.isEmpty, "An hour on an idle session reads no motion")
     #expect(probe.proximity == [true], "Proximity is the trigger and stays on")
     detector.stop()
@@ -51,21 +51,21 @@ struct IdleVoiceSensorsTests {
 
   @Test func motionRunsFromCoverThroughTheEarAndStopsOnceLowered() async {
     let probe = Probe()
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let heldUp = LockIsolated(true)
     let detector = detector(probe, clock: clock, heldUp: { heldUp.value })
 
     detector.proximityChanged(near: true)
     #expect(probe.motion == [true], "Starts with the cover, ahead of the dwell's posture check")
     #expect(probe.covers == 1)
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(probe.raises == 1)
     #expect(probe.near == [true])
     #expect(probe.motion == [true], "Stays on at the ear, for the lower's posture")
 
     heldUp.setValue(false)
     detector.proximityChanged(near: false)
-    await clock.advance(by: RaiseToEarDetector.lowerDwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.lowerDwell)
     #expect(probe.near == [true, false])
     #expect(probe.motion == [true, false], "Off once lowered")
     detector.stop()
@@ -74,18 +74,18 @@ struct IdleVoiceSensorsTests {
 
   @Test func aBriefCoverOrARefusedRaiseTurnsMotionStraightOff() async {
     let probe = Probe()
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let detector = detector(probe, clock: clock, takesRaise: false)
 
     detector.proximityChanged(near: true)
-    await clock.advance(by: .milliseconds(400))
+    await clock.advanceStepping(by: .milliseconds(400))
     detector.proximityChanged(near: false)
     #expect(probe.raises == 0)
     #expect(probe.motion == [true, false])
 
     // Refused (dictating): not at the ear, so nothing left to decide.
     detector.proximityChanged(near: true)
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(probe.raises == 1)
     #expect(probe.motion == [true, false, true, false])
     #expect(detector.isNear && !detector.isAtEar)
@@ -94,14 +94,14 @@ struct IdleVoiceSensorsTests {
 
   @Test func aCoverLyingFlatTurnsMotionOffAfterTheDwell() async {
     let probe = Probe()
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let heldUp = LockIsolated(true)
     let detector = detector(probe, clock: clock, heldUp: { heldUp.value })
     // No posture yet when the sensor's covered (motion just started, so it
     // trusts proximity); flat by the time the dwell ends.
     detector.proximityChanged(near: true)
     heldUp.setValue(false)
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(probe.raises == 0, "Flat on a table is no raise")
     #expect(probe.motion == [true, false])
     detector.stop()
@@ -109,11 +109,11 @@ struct IdleVoiceSensorsTests {
 
   @Test func coveringTheSensorAwayFromTheEarNudgesWarming() async {
     let probe = Probe()
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let detector = detector(probe, clock: clock)
     detector.proximityChanged(near: true)
     #expect(probe.covers == 1)
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(probe.raises == 1)
     // At the ear, a re-cover is no new intent.
     detector.proximityChanged(near: false)
@@ -124,7 +124,7 @@ struct IdleVoiceSensorsTests {
 
   @Test func poppingAScreenLeavesProximityOnForTheOneStillListening() {
     let probe = Probe()
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let monitoring = ProximityMonitoring { on in probe.proximity.append(on); return on }
     let parent = detector(probe, clock: clock, proximity: monitoring)
     let child = detector(probe, clock: clock, proximity: monitoring)
@@ -143,7 +143,7 @@ struct IdleVoiceSensorsTests {
   @Test func noSensorHoldsNothing() {
     let probe = Probe()
     let monitoring = ProximityMonitoring { _ in false }
-    let detector = detector(probe, clock: TestClock(), proximity: monitoring)
+    let detector = detector(probe, clock: ScriptedClock(waitsUntilAdvanced: true), proximity: monitoring)
     #expect(monitoring.holders == 0)
     detector.stop()
     #expect(monitoring.holders == 0)
@@ -152,25 +152,25 @@ struct IdleVoiceSensorsTests {
   // MARK: Warming
 
   @Test func aWarmWindowWarmsSixTimesAndThenNothing() async {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let warms = LockIsolated(0)
     let task = Task { await LiveSocketWarmer.warmWindow(clock: clock) { warms.withValue { $0 += 1 } } }
-    await clock.advance(by: .seconds(120))
+    await clock.advanceStepping(by: .seconds(120))
     await task.value
     // Was every 10 s for as long as the screen was up: 12 in two minutes.
     #expect(warms.value == 6)
-    await clock.advance(by: .seconds(3_600))
+    await clock.advanceStepping(by: .seconds(3_600))
     #expect(warms.value == 6)
   }
 
   @Test func aCancelledWindowStopsWarming() async {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let warms = LockIsolated(0)
     let task = Task { await LiveSocketWarmer.warmWindow(clock: clock) { warms.withValue { $0 += 1 } } }
-    await clock.advance(by: .seconds(25))
+    await clock.advanceStepping(by: .seconds(25))
     task.cancel()
     await task.value
-    await clock.advance(by: .seconds(120))
+    await clock.advanceStepping(by: .seconds(120))
     #expect(warms.value == 3)
   }
 

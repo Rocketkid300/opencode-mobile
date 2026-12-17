@@ -32,7 +32,7 @@ struct VoiceSharedWaitTests {
             throw OpenCodeClientError(message: "Cancelled")
           }
           if let result = outcomes.value[sessionID] { return try result.get() }
-          try? await Task.sleep(for: .milliseconds(5))
+          try? await CompatTask.sleep(for: .milliseconds(5))
         }
       }
       return client
@@ -42,7 +42,7 @@ struct VoiceSharedWaitTests {
   private func until(_ condition: () async -> Bool) async -> Bool {
     for _ in 0..<500 {
       if await condition() { return true }
-      try? await Task.sleep(for: .milliseconds(10))
+      try? await CompatTask.sleep(for: .milliseconds(10))
     }
     return await condition()
   }
@@ -70,12 +70,12 @@ struct VoiceSharedWaitTests {
     try await local.value
     #expect(localDone.value)
     await coordinator.noteSessionSettled(server, "ses_home")
-    try? await Task.sleep(for: .milliseconds(100))
+    try? await CompatTask.sleep(for: .milliseconds(100))
     #expect(!remoteDone.value)
     #expect(await coordinator.waiterCount(otherServer, sessionID: "ses_home") == 1)
 
     await coordinator.noteActiveSessions(otherServer, ["ses_home"])
-    try? await Task.sleep(for: .milliseconds(50))
+    try? await CompatTask.sleep(for: .milliseconds(50))
     #expect(!remoteDone.value)
     await coordinator.noteSessionSettled(otherServer, "ses_home")
     try await remote.value
@@ -134,7 +134,7 @@ struct VoiceSharedWaitTests {
     first.cancel()
     await #expect(throws: (any Error).self) { try await first.value }
     #expect(await until { await coordinator.waiterCount(server, sessionID: "ses_home") == 1 })
-    try? await Task.sleep(for: .milliseconds(50))
+    try? await CompatTask.sleep(for: .milliseconds(50))
     #expect(poll.cancelled.value.isEmpty)
 
     // The last one leaving stops the poll.

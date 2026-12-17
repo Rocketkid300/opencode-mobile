@@ -49,7 +49,7 @@ import UIKit
       host.rootView = AnchorProbe(anchors: anchors, hold: hold, top: top)
       window.frame.size = CGSize(width: width, height: height)
       window.layoutIfNeeded()
-      try await Task.sleep(for: .milliseconds(60))
+      try await CompatTask.sleep(for: .milliseconds(60))
     }
     try await show(.follows, top: 100, width: 400)
     // The named space sits under the window's safe area: measure from here.

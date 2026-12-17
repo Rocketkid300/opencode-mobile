@@ -307,7 +307,7 @@ extension VoiceFeatureTests {
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.submit = { target, _ throws(OpenCodeClientError) in
         targets.withValue { $0.append(target) }
-        try? await Task.sleep(for: .seconds(3600))
+        try? await CompatTask.sleep(for: .seconds(3600))
         throw OpenCodeClientError(message: "Cancelled")
       }
       $0.voiceCall.completeFunction = { _, _ in }

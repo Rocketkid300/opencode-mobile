@@ -6,10 +6,10 @@ import UIKit
 @MainActor
 struct MarkLoadingTests {
   @Test func fastLoadNeverStartsAHandoff() async {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let start = clock.now
     let timing = MarkLoadingTiming(start: 0)
-    await clock.advance(by: .milliseconds(299))
+    await clock.advanceStepping(by: .milliseconds(299))
     let elapsed = start.duration(to: clock.now).seconds
     #expect(timing.opacity(at: elapsed) == 0)
     #expect(timing.handoffDelay(at: elapsed) == nil)
@@ -18,26 +18,26 @@ struct MarkLoadingTests {
   }
 
   @Test func coldLoadHoldsMinimumThenCrossfades() async throws {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let start = clock.now
     // The mark fades in and hands off on `Motion.swap`.
     let timing = MarkLoadingTiming(start: 0)
     #expect(timing.fadeIn == Motion.swapInDuration.value)
     #expect(timing.fadeOut == Motion.swapInDuration.value)
-    await clock.advance(by: .milliseconds(300))
+    await clock.advanceStepping(by: .milliseconds(300))
     #expect(timing.opacity(at: start.duration(to: clock.now).seconds) == 0)
-    await clock.advance(by: .seconds(timing.fadeIn / 2))
+    await clock.advanceStepping(by: .seconds(timing.fadeIn / 2))
     let halfway = start.duration(to: clock.now).seconds
     #expect(abs(timing.opacity(at: halfway) - 0.5) < 0.0001)
-    await clock.advance(by: .seconds(timing.fadeIn / 2))
+    await clock.advanceStepping(by: .seconds(timing.fadeIn / 2))
     let arrived = start.duration(to: clock.now).seconds
     let hold = try #require(timing.handoffDelay(at: arrived))
     // Shown for at least 400 ms from the start of its entrance.
     #expect(abs(arrived + hold - 0.7) < 0.0001)
     #expect(abs(timing.opacity(at: arrived) - 1) < 0.0001)
-    await clock.advance(by: .seconds(hold - 0.001))
+    await clock.advanceStepping(by: .seconds(hold - 0.001))
     #expect(try #require(timing.handoffDelay(at: start.duration(to: clock.now).seconds)) > 0)
-    await clock.advance(by: .milliseconds(1))
+    await clock.advanceStepping(by: .milliseconds(1))
     #expect(abs(try #require(timing.handoffDelay(at: start.duration(to: clock.now).seconds))) < 0.0001)
   }
 
@@ -199,7 +199,7 @@ struct MarkLoadingTests {
   }
 
   @Test func cachedSwitchNeverStartsIndicatorEvenDuringRefresh() async throws {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let server = OpenCodeServer(url: "http://localhost:9", username: "", password: "")
     let session = OpenCodeSession(id: "cached", title: "Cached", projectID: "p", directory: "/p", updatedAt: .distantPast)
     let items: [OpenCodeTranscriptItem] = [.userText(id: "cached-message", text: "Cached message")]
@@ -221,7 +221,7 @@ struct MarkLoadingTests {
     controller.view.layoutIfNeeded()
     #expect(!controller.dataSource.snapshot().itemIdentifiers.contains(.empty))
     #expect(controller.visit.emptyLoadingSince == nil)
-    await clock.advance(by: .seconds(1))
+    await clock.advanceStepping(by: .seconds(1))
     #expect(MarkLoadingTiming(start: controller.visit.emptyLoadingSince).opacity(at: 1) == 0)
     #expect(controller.markHandoff == nil)
   }
@@ -268,7 +268,7 @@ struct MarkLoadingTests {
 
   @Test(arguments: AnimationTimeScale.supportedScales)
   func suspendedAnimationCannotKeepTranscriptDisabledPastDeadline(scale: Double) async throws {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let timeScale = AnimationTimeScale()
     timeScale.setScale(scale, bypassAccessCheck: true)
     defer { timeScale.reset() }
@@ -294,10 +294,10 @@ struct MarkLoadingTests {
     CATransaction.flush()
     defer { handoff.cancel() }
     // Maximum supported hold (1 s) and fade (0.5 s) must finish even at 0.1×.
-    await clock.advance(by: .seconds(1.5 / scale))
+    await clock.advanceStepping(by: .seconds(1.5 / scale))
     #expect(!handoff.isFinished)
     #expect(!list.isUserInteractionEnabled)
-    await clock.advance(by: .milliseconds(200))
+    await clock.advanceStepping(by: .milliseconds(200))
     #expect(handoff.isFinished)
     #expect(list.isUserInteractionEnabled)
     #expect(!list.accessibilityElementsHidden)
@@ -305,7 +305,7 @@ struct MarkLoadingTests {
   }
 
   @Test func cancelledHandoffDeadlineCannotUnlockItsReplacement() async throws {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
     let window = UIWindow(windowScene: scene)
     window.rootViewController = UIViewController()
@@ -328,10 +328,10 @@ struct MarkLoadingTests {
     let second = make(2)
     CATransaction.flush()
     defer { second.cancel() }
-    await clock.advance(by: .milliseconds(1700))
+    await clock.advanceStepping(by: .milliseconds(1700))
     #expect(!second.isFinished)
     #expect(!list.isUserInteractionEnabled)
-    await clock.advance(by: .seconds(1))
+    await clock.advanceStepping(by: .seconds(1))
     #expect(second.isFinished)
     #expect(list.isUserInteractionEnabled)
   }

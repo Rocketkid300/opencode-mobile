@@ -873,7 +873,7 @@ struct CatchUpTests {
     window.makeKeyAndVisible()
     defer { window.isHidden = true }
     host.view.layoutIfNeeded()
-    try await Task.sleep(for: .milliseconds(80))
+    try await CompatTask.sleep(for: .milliseconds(80))
 
     func findCatchUpController(in vc: UIViewController) -> CatchUpControllable? {
       if let controllable = vc as? CatchUpControllable { return controllable }
@@ -901,7 +901,7 @@ struct CatchUpTests {
     pgHost.store.send(.catchUpTapped)
     host.view.layoutIfNeeded()
     let openCPUMs = threadCPUMilliseconds() - openCPU0
-    try await Task.sleep(for: .milliseconds(60))
+    try await CompatTask.sleep(for: .milliseconds(60))
     host.view.layoutIfNeeded()
     let openWallMs = (CACurrentMediaTime() - openWall0) * 1000.0
     #expect((pgHost.store.state.catchUp?.queue.count ?? 0) >= 12)
@@ -930,7 +930,7 @@ struct CatchUpTests {
       layoutCPUMs.append(c2 - c1)
       swipeCPUMs.append(c2 - c0)
       peakRSS = max(peakRSS, residentMemoryMB())
-      try await Task.sleep(for: .milliseconds(25))
+      try await CompatTask.sleep(for: .milliseconds(25))
     }
 
     let exitCPU0 = threadCPUMilliseconds()

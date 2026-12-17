@@ -429,7 +429,7 @@ class FixtureUITestCase: XCTestCase {
   }
 
   func beat(_ seconds: Double = 1.2) async throws {
-    try await Task.sleep(for: .seconds(seconds))
+    try await CompatTask.sleep(for: .seconds(seconds))
   }
 
   /// New text glides up from behind the composer while the transcript
@@ -460,7 +460,7 @@ class FixtureUITestCase: XCTestCase {
       still = present && frames == previous ? still + 1 : 0
       if still >= 2 { return }
       previous = frames
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     XCTFail("Still moving after \(timeout) s: \(previous)", file: file, line: line)
   }
@@ -469,7 +469,7 @@ class FixtureUITestCase: XCTestCase {
     let deadline = Date().addingTimeInterval(timeout)
     while Date() < deadline {
       if condition() { return }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     XCTAssertTrue(condition(), "UI did not reach the expected state")
   }
@@ -565,7 +565,7 @@ class SessionLabUITestCase: FixtureUITestCase {
     while Date() < deadline {
       state = try await fetchLabState()
       if check(state) { return }
-      try await Task.sleep(for: .milliseconds(200))
+      try await CompatTask.sleep(for: .milliseconds(200))
     }
     XCTFail("The lab never reached \(description) in \(timeout) s", file: file, line: line)
   }

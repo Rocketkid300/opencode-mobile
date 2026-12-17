@@ -802,7 +802,7 @@ struct SessionHeaderStyleTests {
     list.layoutIfNeeded()
     list.contentOffset = CGPoint(x: 0, y: 400)
     list.layoutIfNeeded()
-    try await Task.sleep(for: .milliseconds(80))
+    try await CompatTask.sleep(for: .milliseconds(80))
 
     func pocketMetrics() -> [(name: String, screenY: CGFloat, alpha: CGFloat)] {
       list.subviews
@@ -849,7 +849,7 @@ struct SessionHeaderStyleTests {
       ]
     )
     controller.update(configuration: configuration, composerHeight: 97, top: top, reduceMotion: false, jumpRequest: 0)
-    try await Task.sleep(for: .milliseconds(120))
+    try await CompatTask.sleep(for: .milliseconds(120))
 
     let duringRise = pocketMetrics()
     #expect(!duringRise.isEmpty)
@@ -858,7 +858,7 @@ struct SessionHeaderStyleTests {
       #expect(item.alpha >= 0.99, "\(item.name) stays opaque during keyboard rise (got \(item.alpha))")
     }
 
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     let afterRise = pocketMetrics()
     for item in afterRise {
       #expect(abs(item.screenY) <= 0.5, "\(item.name) stays pinned after keyboard rise")
@@ -876,7 +876,7 @@ struct SessionHeaderStyleTests {
       ]
     )
     controller.update(configuration: configuration, composerHeight: 62, top: top, reduceMotion: false, jumpRequest: 0)
-    try await Task.sleep(for: .milliseconds(120))
+    try await CompatTask.sleep(for: .milliseconds(120))
 
     let duringFall = pocketMetrics()
     #expect(!duringFall.isEmpty)
@@ -885,7 +885,7 @@ struct SessionHeaderStyleTests {
       #expect(item.alpha >= 0.99, "\(item.name) stays opaque during keyboard fall (got \(item.alpha))")
     }
 
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     let afterFall = pocketMetrics()
     for item in afterFall {
       #expect(abs(item.screenY) <= 0.5, "\(item.name) stays pinned after keyboard fall")
@@ -907,12 +907,12 @@ struct SessionHeaderStyleTests {
         UIResponder.keyboardAnimationCurveUserInfoKey: UIView.AnimationCurve.easeInOut.rawValue,
       ]
     )
-    try await Task.sleep(for: .milliseconds(120))
+    try await CompatTask.sleep(for: .milliseconds(120))
     for item in pocketMetrics() {
       #expect(abs(item.screenY) <= 0.5, "\(item.name) pinned when rising from top")
       #expect(item.alpha >= 0.99, "\(item.name) opaque when rising from top into pocket")
     }
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
   }
 
 #if !APP_STORE

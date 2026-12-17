@@ -104,7 +104,7 @@ final class ApprovalFlowTests: FixtureUITestCase {
       let mic = app.buttons["Dictate message"]
       XCTAssertTrue(control.waitForExistence(timeout: 8), "\(mode): \(trailing) exists")
       XCTAssertTrue(mic.waitForExistence(timeout: 3), "\(mode): the mic exists")
-      try await Task.sleep(for: .seconds(0.8))
+      try await CompatTask.sleep(for: .seconds(0.8))
       XCTAssertLessThanOrEqual(mic.frame.maxX, control.frame.minX + 0.5,
                                "\(mode): the mic (\(mic.frame)) stays clear of \(trailing) (\(control.frame))")
       XCTAssertEqual(mic.frame.midY, control.frame.midY, accuracy: 1, "\(mode): the mic and \(trailing) share a row")
@@ -155,7 +155,7 @@ final class ApprovalFlowTests: FixtureUITestCase {
     capture("11-submit-failure-answer-retained")
     // Cross the real app's two-second pending-request refresh interval. A
     // successful refresh must not erase an unresolved submission error.
-    try await Task.sleep(for: .milliseconds(2500))
+    try await CompatTask.sleep(for: .milliseconds(2500))
     XCTAssertTrue(error.exists)
     XCTAssertTrue(button("request-send").isHittable)
     XCTAssertEqual(answerField(named: "Your answer").value as? String, "Keep this answer after a failed send")
@@ -359,10 +359,10 @@ final class ApprovalFlowTests: FixtureUITestCase {
           XCTAssertTrue(row.waitForExistence(timeout: 8))
           capture("settled-\(mode)-\(appearance)")
           tap(row)
-          try await Task.sleep(for: .milliseconds(500))
+          try await CompatTask.sleep(for: .milliseconds(500))
           capture("settled-\(mode)-expanded-\(appearance)")
         } else {
-          try await Task.sleep(for: .milliseconds(800))
+          try await CompatTask.sleep(for: .milliseconds(800))
           capture("settled-\(mode)-\(appearance)")
         }
       }
@@ -397,7 +397,7 @@ final class ApprovalFlowTests: FixtureUITestCase {
     XCTAssertLessThan(question.frame.height, 260)
     capture("long-question")
     question.swipeUp(velocity: .slow)
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     XCTAssertTrue(text(containing: "Which should the plan assume?").isHittable, "The question's end scrolls into view")
     XCTAssertEqual(choices.map(\.frame), resting, "The choices hold still while the question scrolls")
     capture("long-question-scrolled")
@@ -448,7 +448,7 @@ final class ApprovalFlowTests: FixtureUITestCase {
     XCTAssertTrue(button("Cancel dictation").exists, "The composer's + is the recording's ×")
     // The panel stays above the recording bar.
     XCTAssertTrue(requestDock.exists)
-    try await Task.sleep(for: .milliseconds(1_600))
+    try await CompatTask.sleep(for: .milliseconds(1_600))
     capture("dictating-answer")
     send.tapDrawn()
     assertForm(try await waitForPosts(1).posts[0], owner: rootID, answer: ["q0": .string(dictatedAnswer)])
@@ -502,7 +502,7 @@ final class ApprovalFlowTests: FixtureUITestCase {
   func testReduceMotionPanelHasItsGlass() async throws {
     try await startApproval(mode: "dinner", launchArguments: ["-lab-reduce-motion", "YES"] + interfaceStyleArguments("dark"))
     XCTAssertTrue(button("Bring Slack forward").waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     let panel = requestDock.frame
     let screenshot = XCUIScreen.main.screenshot().image
     // The fold's wider hit shape (`RequestCollapseClip`) never widens the
@@ -549,48 +549,48 @@ final class ApprovalFlowTests: FixtureUITestCase {
   func testRequestDockComparison() async throws {
     // 1. A single choice, answered by tapping.
     try await startApproval(mode: "dinner")
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     try await markSyncPoint()
     tap(button("Bring Slack forward"))
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     try await markSyncPoint()
     tap(button("request-send"))
     _ = try await waitForPosts(1)
-    try await Task.sleep(for: .milliseconds(1_500))
+    try await CompatTask.sleep(for: .milliseconds(1_500))
 
     // 2. Your own answer.
     try await startApproval(mode: "dinner")
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     let other = button("request-other")
     if other.exists {
       try await markSyncPoint()
       tap(other)
       let field = answerField(named: "Your answer")
       field.typeText(dictatedAnswer)
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       try await markSyncPoint()
       tap(button("request-send"))
     } else {
       try await markSyncPoint()
       app.buttons["Dictate message"].tapDrawn()
-      try await Task.sleep(for: .milliseconds(1_900))
+      try await CompatTask.sleep(for: .milliseconds(1_900))
       // The recording bar's touches never reach the marker's hook.
       try await markSyncPoint(.now)
       button("Send dictation").tapDrawn()
     }
     _ = try await waitForPosts(1)
-    try await Task.sleep(for: .milliseconds(1_500))
+    try await CompatTask.sleep(for: .milliseconds(1_500))
 
     // 3. A permission, denied with a reason.
     try await startApproval(mode: "lab-shell")
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     let reasonText = "Write the new run to .lab-output/run-2"
     try await markSyncPoint()
     if app.textViews["Reason"].exists {
       let reason = app.textViews["Reason"]
       reason.tap()
       reason.typeText(reasonText)
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       try await markSyncPoint()
       tap(button("request-deny"))
     } else {
@@ -598,31 +598,31 @@ final class ApprovalFlowTests: FixtureUITestCase {
       let reason = answerField(named: "Reason")
       XCTAssertTrue(reason.waitForExistence(timeout: 5))
       reason.typeText(reasonText)
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       try await markSyncPoint()
       tap(button("request-deny-confirm"))
     }
     let denial = try await waitForPosts(1).posts[0]
     XCTAssertEqual(denial.payload?.message, reasonText)
-    try await Task.sleep(for: .milliseconds(1_500))
+    try await CompatTask.sleep(for: .milliseconds(1_500))
 
     // 4. A form of two questions, arriving on the open session.
     try await markSyncPoint(.now)
     try await reset(mode: "question")
     try await waitForRequestDock()
     XCTAssertTrue(button("Use native controls").waitForExistence(timeout: 8))
-    try await Task.sleep(for: .milliseconds(1_200))
+    try await CompatTask.sleep(for: .milliseconds(1_200))
     try await markSyncPoint()
     tap(button("Use native controls"))
     XCTAssertTrue(app.staticTexts["What should we verify?"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     try await markSyncPoint()
     try enterAnswer("Keyboard and scrolling")
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     try await markSyncPoint()
     tap(button("request-send"))
     _ = try await waitForPosts(1)
-    try await Task.sleep(for: .milliseconds(1_500))
+    try await CompatTask.sleep(for: .milliseconds(1_500))
     try await markSyncEnd()
   }
 
@@ -646,7 +646,7 @@ final class ApprovalFlowTests: FixtureUITestCase {
         XCTAssertEqual(state.posts.count, count, "Unexpected duplicate network submission")
         return state
       }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     XCTFail("Fixture did not record \(count) replies")
     return try await fixtureState()

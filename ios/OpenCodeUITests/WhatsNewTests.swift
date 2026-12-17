@@ -31,7 +31,7 @@ final class WhatsNewTests: SessionLabUITestCase {
     tap(app.buttons["Settings"])
     XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5))
     if let name {
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture(name)
     }
     XCTAssertTrue(settingsRow.waitForExistence(timeout: 5))
@@ -81,7 +81,7 @@ final class WhatsNewTests: SessionLabUITestCase {
     let visible = { element.exists && element.isHittable && scroller.frame.contains(element.frame) }
     for _ in 0..<maxSwipes where !visible() { scroller.swipeUp(velocity: .slow) }
     for _ in 0..<maxSwipes where !visible() { scroller.swipeDown(velocity: .slow) }
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     XCTAssertTrue(visible(), "\(element.description) scrolls into view", file: file, line: line)
   }
 
@@ -121,7 +121,7 @@ final class WhatsNewTests: SessionLabUITestCase {
       try await scrollTo(entry("share-sheet-sends"))
       XCTAssertEqual(entry("share-sheet-sends").value as? String, "New", "Unseen features carry the dot")
       XCTAssertFalse(app.buttons["Done"].exists, "No sheet")
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       capture("list-\(appearance)")
       XCTAssertTrue(row.exists, "The drawer waits beneath the page")
 
@@ -130,7 +130,7 @@ final class WhatsNewTests: SessionLabUITestCase {
       XCTAssertTrue(detail("model-list-and-level-meter").waitForExistence(timeout: 5))
       XCTAssertTrue(app.staticTexts["New Model Picker"].exists)
       XCTAssertTrue(tryIt.waitForExistence(timeout: 3))
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       capture("detail-\(appearance)")
       tap(app.navigationBars.buttons.firstMatch)
       XCTAssertTrue(entry("model-list-and-level-meter").waitForExistence(timeout: 5))
@@ -144,7 +144,7 @@ final class WhatsNewTests: SessionLabUITestCase {
       // This older entry moves farther down whenever we ship another fix.
       // Allow one swipe per entry rather than assuming twelve screens of notes.
       try await scrollTo(app.descendants(matching: .any)["whats-new-smaller-transcript-keyboard-space"], in: app, maxSwipes: WhatsNewEntry.smallerChanges.count)
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture("smaller-\(appearance)")
       tap(app.navigationBars["Smaller Changes"].buttons.firstMatch)
       XCTAssertTrue(whatsNewBar.waitForExistence(timeout: 5))
@@ -166,12 +166,12 @@ final class WhatsNewTests: SessionLabUITestCase {
     XCTAssertTrue(whatsNewBar.waitForExistence(timeout: 5))
     tap(entry("share-sheet-sends"))
     XCTAssertTrue(detail("share-sheet-sends").waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
 
     postEscape()
     XCTAssertTrue(whatsNewBar.waitForExistence(timeout: 5), "Escape pops the feature's page")
     try await waitUntil { !self.detail("share-sheet-sends").exists }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     postEscape()
     try await waitUntil { !self.whatsNewBar.exists }
     XCTAssertTrue(drawerRow("ses_approval_root").isHittable, "Escape at the root returns to the drawer")
@@ -183,11 +183,11 @@ final class WhatsNewTests: SessionLabUITestCase {
     XCTAssertTrue(whatsNewBar.waitForExistence(timeout: 5), "Settings pushes the same page")
     tap(entry("call-voice"))
     XCTAssertTrue(detail("call-voice").waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     edgeSwipeBack()
     XCTAssertTrue(whatsNewBar.waitForExistence(timeout: 5), "The swipe pops the feature's page")
     try await waitUntil { !self.detail("call-voice").exists }
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     edgeSwipeBack()
     XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 5), "Then back to Settings")
   }
@@ -211,7 +211,7 @@ final class WhatsNewTests: SessionLabUITestCase {
     XCTAssertTrue(composer.waitForExistence(timeout: 5), "The prompt waits in the new session's composer")
     try await waitUntil(timeout: 5) { composer.isHittable }
     XCTAssertTrue(app.buttons["draft-title"].label.hasPrefix("New Session"), "A new session")
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     capture("try-it-prompt")
     let after = try await promptPosts()
     XCTAssertEqual(after, posts, "Try It sends nothing")
@@ -235,7 +235,7 @@ final class WhatsNewTests: SessionLabUITestCase {
     try await scrollTo(entry("session-id-links"))
     let rowActions = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "whats-new-action-"))
     XCTAssertEqual(rowActions.count, 0, "No row carries an action")
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     capture("list-no-actions-dark")
 
     try await scrollTo(entry("themes"))
@@ -244,7 +244,7 @@ final class WhatsNewTests: SessionLabUITestCase {
     XCTAssertTrue(detail("themes").waitForExistence(timeout: 5), "The row opens the entry’s page")
     assertInFoot(tryIt)
     XCTAssertEqual(tryIt.label, "Open Themes")
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     capture("detail-action-themes-dark")
     tap(tryIt)
     XCTAssertTrue(app.navigationBars["Themes"].waitForExistence(timeout: 5), "Open pushes Themes over the page")
@@ -258,7 +258,7 @@ final class WhatsNewTests: SessionLabUITestCase {
     XCTAssertTrue(detail("session-id-links").waitForExistence(timeout: 5))
     assertInFoot(tryIt)
     XCTAssertEqual(tryIt.label, "Try It")
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     capture("detail-action-try-it-dark")
     tap(app.navigationBars.buttons.firstMatch)
     XCTAssertTrue(whatsNewBar.waitForExistence(timeout: 5))
@@ -266,7 +266,7 @@ final class WhatsNewTests: SessionLabUITestCase {
     try await scrollTo(entry("ipad-multiple-windows"))
     tap(entry("ipad-multiple-windows"))
     XCTAssertTrue(detail("ipad-multiple-windows").waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     XCTAssertFalse(tryIt.exists, "An entry without an action has no button")
     tap(app.navigationBars.buttons.firstMatch)
     XCTAssertTrue(whatsNewBar.waitForExistence(timeout: 5))

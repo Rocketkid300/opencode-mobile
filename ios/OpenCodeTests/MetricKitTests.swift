@@ -163,7 +163,7 @@ struct MetricKitTests {
     }.value
 
     for _ in 0..<100 where postedOnMain.value == nil {
-      try await Task.sleep(for: .milliseconds(10))
+      try await CompatTask.sleep(for: .milliseconds(10))
     }
     #expect(postedOnMain.value == true, "DiagnosticsRecorder.didChange must be posted on the main queue")
     store.flush()

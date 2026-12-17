@@ -31,7 +31,7 @@ final class DrawerTextSelectionLabTests: SessionLabUITestCase {
 
     for round in 0..<2 {
       line.coordinate(withNormalizedOffset: CGVector(dx: 0.18, dy: 0.3)).press(forDuration: 1.0)
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       let pressed = XCTAttachment(screenshot: app.screenshot())
       pressed.name = "after the long press on \(line.label.prefix(40))"
       pressed.lifetime = .keepAlways
@@ -46,7 +46,7 @@ final class DrawerTextSelectionLabTests: SessionLabUITestCase {
       // Along its line, or onto the next where the line has no room left.
       let target = end.x < window.width - 80 ? at(min(end.x + 140, window.width - 12), end.y) : at(window.width * 0.4, end.y + 24)
       at(end.x, end.y).press(forDuration: 0.05, thenDragTo: target, withVelocity: 400, thenHoldForDuration: 0.2)
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       selected = trace()
       XCTAssertGreaterThan(selected["selection"] ?? 0, first, "Round \(round + 1): dragging the end handle grew the selection: \(selected)")
       XCTAssertFalse(closeCard.exists, "Round \(round + 1): the drawer stayed shut")
@@ -55,7 +55,7 @@ final class DrawerTextSelectionLabTests: SessionLabUITestCase {
       // Tap away to clear it before the next round.
       at(window.width * 0.5, window.height * 0.15).tap()
       let deadline = Date().addingTimeInterval(3)
-      while Date() < deadline, (trace()["selection"] ?? 0) > 0 { try await Task.sleep(for: .milliseconds(200)) }
+      while Date() < deadline, (trace()["selection"] ?? 0) > 0 { try await CompatTask.sleep(for: .milliseconds(200)) }
     }
   }
 }

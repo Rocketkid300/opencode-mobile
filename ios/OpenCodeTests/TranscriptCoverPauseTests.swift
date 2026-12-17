@@ -47,7 +47,7 @@ struct TranscriptCoverPauseTests {
     for alpha in [0.9, 0.8, 0.7, 1.0] { inner.alpha = alpha }
     #expect(changes.count == 1)
     #expect(await eventually { changes.count == 2 })
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(changes.count == 2, "The burst was reported once")
   }
 
@@ -125,7 +125,7 @@ struct TranscriptCoverPauseTests {
     }
     controller.view.layoutIfNeeded()
     #expect(await eventually { list.isViewLoaded && list.view.window != nil })
-    try await Task.sleep(for: .milliseconds(100))
+    try await CompatTask.sleep(for: .milliseconds(100))
     #expect(!list.timelineGate.isPaused, "The open drawer pauses the card beside it")
   }
 
@@ -187,12 +187,12 @@ struct TranscriptCoverPauseTests {
     }
     host.view.layoutIfNeeded()
     store.isSettingsShown = true
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(!cover.covers, "Not while the push slides in")
     #expect(await eventually { cover.covers }, "Covered once the push lands")
     store.isSettingsShown = false
     #expect(await eventually(timeout: .milliseconds(100)) { !cover.covers }, "Uncovered as it starts to close")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     #expect(!cover.covers)
   }
 
@@ -235,11 +235,11 @@ struct TranscriptCoverPauseTests {
     window.layer.speed = 0.1
     stack.update([])
     #expect(!root.isHidden)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     stack.update([SessionStackPage(id: 2, view: AnyView(Color.white))])
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     #expect(!root.isHidden, "The removed page's fade doesn't land the push")
-    try await Task.sleep(for: .seconds(1.2))  // past where the pop's fade would have ended
+    try await CompatTask.sleep(for: .seconds(1.2))  // past where the pop's fade would have ended
     #expect(!root.isHidden, "Still fading in")
     #expect(await eventually(timeout: .seconds(4)) { root.isHidden }, "Rests on the page once its fade lands")
     #expect(stack.allViews.count == 2)
@@ -256,11 +256,11 @@ struct TranscriptCoverPauseTests {
     let stack = controller.pageStack!
     window.layer.speed = 0.1
     stack.update([SessionStackPage(id: 1, view: AnyView(Color.white))])
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     stack.update([])
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     #expect(stack.allViews.count == 2, "The cut-short push doesn't take the popping page off")
-    try await Task.sleep(for: .seconds(1.3))  // past where the push's fade would have ended
+    try await CompatTask.sleep(for: .seconds(1.3))  // past where the push's fade would have ended
     #expect(stack.allViews.count == 2, "Still fading out")
     #expect(await eventually(timeout: .seconds(4)) { stack.allViews.count == 1 })
     #expect(!stack.allViews[0].isHidden)

@@ -10,14 +10,14 @@ final class TitleLoadingTests: SessionLabUITestCase {
   private func openLab() async throws {
     try await start(mode: "complete", launchArguments: ["-lab-interface-style", "dark"])
     try await waitUntil(timeout: 10) { self.title.label.hasPrefix("Session rendering lab") }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
   }
 
   /// Leaves the app, holds reads `ms` (and the stream's handshake `eventMs`),
   /// comes back, and samples whether the title reads as syncing for `seconds`.
   private func resume(ms: Int, eventMs: Int = 0, watch seconds: TimeInterval) async throws -> [(at: TimeInterval, syncing: Bool)] {
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     _ = try await fixture(path: "/lab/latency", body: ["ms": ms, "eventMs": eventMs])
     let start = Date()
     app.activate()
@@ -58,7 +58,7 @@ final class TitleLoadingTests: SessionLabUITestCase {
     try await openLab()
     let resting = try titleInk()
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     _ = try await fixture(path: "/lab/latency", body: ["ms": 3_000])
     app.activate()
     try await waitUntil(timeout: 5) { (self.title.value as? String)?.contains("Syncing") == true }
@@ -67,7 +67,7 @@ final class TitleLoadingTests: SessionLabUITestCase {
     while Date().timeIntervalSince(start) < 2.2 { inks.append(try titleInk()) }
     _ = try await fixture(path: "/lab/latency", body: ["ms": 0])
     try await waitUntil(timeout: 8) { (self.title.value as? String)?.contains("Syncing") != true }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     let settled = try titleInk()
     XCTAssertLessThan(inks.min() ?? 255, resting * 0.75, "The title breathes down while syncing: \(inks), resting \(resting)")
     XCTAssertEqual(settled, resting, accuracy: resting * 0.05, "and comes back to full")
@@ -79,15 +79,15 @@ final class TitleLoadingTests: SessionLabUITestCase {
   func testSwitchingMidBreathShowsTheNewSessionsTitle() async throws {
     try await openLab()
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await switchTo("ses_lab_other_upload")
     try await waitUntil(timeout: 8) { self.title.label.hasPrefix("Upload tests") }
     try await switchTo("ses_approval_root")
     try await waitUntil(timeout: 8) { self.title.label.hasPrefix("Session rendering lab") }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     _ = try await fixture(path: "/lab/latency", body: ["ms": 1_500])
     app.activate()
     try await waitUntil(timeout: 5) { (self.title.value as? String)?.contains("Syncing") == true }
@@ -109,7 +109,7 @@ final class TitleLoadingTests: SessionLabUITestCase {
     open.tapDrawn()
     let row = drawerRow(sessionID)
     try await waitUntil(timeout: 8) { row.exists }
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     row.tapDrawn()
   }
 
@@ -132,14 +132,14 @@ final class TitleLoadingTests: SessionLabUITestCase {
         launchArguments: ["-lab-interface-style", "dark", "-lab-title-loading-style", style]
       )
       try await waitUntil(timeout: 10) { self.title.label.hasPrefix("Session rendering lab") }
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       let rest = try TitleLook.measure(title, in: app)
       XCUIDevice.shared.press(.home)
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       _ = try await fixture(path: "/lab/latency", body: ["ms": 4_000])
       app.activate()
       try await waitUntil(timeout: 5) { (self.title.value as? String)?.contains("Syncing") == true }
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       let look = try sampleTitleLook(title, rest: rest, for: 2.4)
       _ = try await fixture(path: "/lab/latency", body: ["ms": 0])
       print("TITLE-LOOK \(style): \(look)")
@@ -154,18 +154,18 @@ final class TitleLoadingTests: SessionLabUITestCase {
       launchArguments: ["-lab-interface-style", "dark", "-lab-reduce-motion", "YES"]
     )
     try await waitUntil(timeout: 10) { self.title.label.hasPrefix("Session rendering lab") }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let resting = try titleInk()
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     _ = try await fixture(path: "/lab/latency", body: ["ms": 2_500])
     app.activate()
     try await waitUntil(timeout: 5) { (self.title.value as? String)?.contains("Syncing") == true }
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     let dimmed = try titleInk()
     _ = try await fixture(path: "/lab/latency", body: ["ms": 0])
     try await waitUntil(timeout: 8) { (self.title.value as? String)?.contains("Syncing") != true }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     let settled = try titleInk()
     XCTAssertLessThan(dimmed, resting * 0.75, "Reduce Motion dims the title while syncing: dimmed \(dimmed), resting \(resting)")
     XCTAssertEqual(settled, resting, accuracy: resting * 0.05, "and restores full ink when done")
@@ -291,14 +291,14 @@ final class TitleLoadingCompareTests: SessionLabUITestCase {
   /// activation zooms it in.
   private func resume(ms: Int, eventMs: Int = 0, hold: TimeInterval) async throws {
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     _ = try await fixture(path: "/lab/latency", body: ["ms": ms, "eventMs": eventMs])
     app.activate()
-    try await Task.sleep(for: .seconds(hold))
+    try await CompatTask.sleep(for: .seconds(hold))
     _ = try await fixture(path: "/lab/latency", body: ["ms": 0])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
   }
 
   /// D-54's options, Today beside one style on the same build:
@@ -312,24 +312,24 @@ final class TitleLoadingCompareTests: SessionLabUITestCase {
     try await start(mode: "complete", launchArguments: style.map { ["-lab-title-loading-style", $0] } ?? [])
     try await waitUntil(timeout: 10) { self.title.label.hasPrefix("Session rendering lab") }
     try await waitUntilStill([title])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let rest = try TitleLook.measure(title, in: app)
 
     // A slow sync: reads held 4.5 s.
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     _ = try await fixture(path: "/lab/latency", body: ["ms": 4_500])
     app.activate()
     try await waitUntil(timeout: 5) { (self.title.value as? String)?.contains("Syncing") == true }
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     let look = try sampleTitleLook(title, rest: rest, for: 2.5)
     try await waitUntil(timeout: 8) { (self.title.value as? String)?.contains("Syncing") != true }
     _ = try await fixture(path: "/lab/latency", body: ["ms": 0])
     print("TITLE-LOOK \(LabCompare.side ?? "-") \(style ?? "today"): \(look)")
     look.expect(style)
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
 
     // Auto Rename: the lab takes 2 s to write the title.
     try await markSyncPoint()
@@ -338,16 +338,16 @@ final class TitleLoadingCompareTests: SessionLabUITestCase {
     menu.tapDrawn()
     let rename = app.buttons["Rename"]
     XCTAssertTrue(rename.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     try await markSyncPoint()
     rename.tapDrawn()
     let auto = app.buttons["Auto Rename"]
     XCTAssertTrue(auto.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     try await markSyncPoint()
     auto.tapDrawn()
     try await waitUntil(timeout: 8) { self.title.label.hasPrefix("Fix the flaky upload test") }
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncEnd()
   }
 
@@ -355,7 +355,7 @@ final class TitleLoadingCompareTests: SessionLabUITestCase {
     try await start(mode: "complete")
     try await waitUntil(timeout: 10) { self.title.label.hasPrefix("Session rendering lab") }
     try await waitUntilStill([title])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     try await resume(ms: 1_500, hold: 3)
     // Two reads in a row at 90 ms: about 200 ms, past today's 150 ms delay.
@@ -369,16 +369,16 @@ final class TitleLoadingCompareTests: SessionLabUITestCase {
     menu.tapDrawn()
     let rename = app.buttons["Rename"]
     XCTAssertTrue(rename.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     try await markSyncPoint()
     rename.tapDrawn()
     let auto = app.buttons["Auto Rename"]
     XCTAssertTrue(auto.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     try await markSyncPoint()
     auto.tapDrawn()
     try await waitUntil(timeout: 8) { self.title.label.hasPrefix("Fix the flaky upload test") }
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncEnd()
   }
 }

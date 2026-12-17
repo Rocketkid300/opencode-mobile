@@ -457,7 +457,7 @@ struct SharedLocationTests {
       $0.location.current = { spot }
       $0.openCodeClient.sendPrompt = { _, _, text, _, _, _, _ in sent.withValue { $0.append(text) } }
       $0.openCodeClient.pendingInputs = { _, _ in [] }
-      $0.openCodeClient.waitForIdle = { _, _ in try? await Task.sleep(for: .seconds(60)) }
+      $0.openCodeClient.waitForIdle = { _, _ in try? await CompatTask.sleep(for: .seconds(60)) }
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(.locationTapped) { $0.isLocating = true }
@@ -790,7 +790,7 @@ struct SharedLocationTests {
         gate.cancel()
       }
     }
-    try? await Task.sleep(for: .milliseconds(15))
+    try? await CompatTask.sleep(for: .milliseconds(15))
     gateTask.cancel()
     let gateResult = await gateTask.value
     #expect(gateResult == nil)
@@ -830,7 +830,7 @@ struct SharedLocationTests {
       $0.location = client
     }
 
-    let started = ContinuousClock.now
+    let started = CompatContinuousClock.now
     await store.send(.locationTapped) {
       $0.isLocating = true
       $0.locationError = nil
@@ -839,7 +839,7 @@ struct SharedLocationTests {
       $0.isLocating = false
       $0.pendingLocation = spot
     }
-    let elapsed = ContinuousClock.now - started
+    let elapsed = CompatContinuousClock.now - started
     #expect(elapsed >= .milliseconds(1100))
     #expect(elapsed < .milliseconds(2500))
     #expect(snapshotAttempts.value == 1)

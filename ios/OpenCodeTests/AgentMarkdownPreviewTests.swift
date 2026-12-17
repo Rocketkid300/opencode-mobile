@@ -245,7 +245,7 @@ struct AgentMarkdownPreviewTests {
   func largeReportLoadsAndLaysOutWithinBudget(outerPipes: Bool) async throws {
     let report = Self.report(outerPipes: outerPipes)
     #expect((320_000...345_000).contains(report.utf8.count))
-    let clock = ContinuousClock()
+    let clock = CompatContinuousClock()
     let memory = PeakFootprint()
     let start = clock.now
     let content = try await load(report, as: AgentFileReference(path: "health.md"))

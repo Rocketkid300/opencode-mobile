@@ -48,7 +48,7 @@ final class TranscriptDragLabTests: SessionLabUITestCase {
       withVelocity: .default,
       thenHoldForDuration: 0
     )
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     let dragsAfterScroll = try await dragBeginCount()
     XCTAssertEqual(dragsAfterScroll, initialDrags, "Immediate scroll must not trigger a drag")
 
@@ -96,7 +96,7 @@ final class TranscriptDragLabTests: SessionLabUITestCase {
       pendingAttachment.waitForExistence(timeout: 10),
       "Dragging a transcript image into the composer should attach it"
     )
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     let secondAttachment = app.descendants(matching: .any)["pending-attachment-1"]
     XCTAssertFalse(
       secondAttachment.exists,

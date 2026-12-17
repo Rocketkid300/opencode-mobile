@@ -32,8 +32,8 @@ extension SessionFeatureTests {
         return [.userText(id: messageID, text: "hello")]
       }
       $0.openCodeClient.pendingInputs = { _, _ in [] }
-      $0.openCodeClient.getSession = { _, _ in try? await Task.sleep(for: .seconds(3600)); return testSession() }
-      $0.openCodeClient.transcript = { _, _, _ in try? await Task.sleep(for: .seconds(3600)); return [] }
+      $0.openCodeClient.getSession = { _, _ in try? await CompatTask.sleep(for: .seconds(3600)); return testSession() }
+      $0.openCodeClient.transcript = { _, _, _ in try? await CompatTask.sleep(for: .seconds(3600)); return [] }
       $0.openCodeClient.runningShells = { _, _ in [] }
       $0.openCodeClient.familyPendingRequests = { _, _, _ throws(OpenCodeClientError) in
         throw OpenCodeClientError(message: "Offline")
@@ -590,7 +590,7 @@ extension SessionFeatureTests {
   /// Lets running effects reach their next clock sleep.
   func settleEffects() async {
     for _ in 0..<20 { await Task.yield() }
-    try? await Task.sleep(for: .milliseconds(30))
+    try? await CompatTask.sleep(for: .milliseconds(30))
   }
 
   @Test

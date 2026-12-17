@@ -9,9 +9,9 @@ nonisolated struct ServerLinkPoolTests {
   /// A store whose clock the test moves.
   private static func store(
     resets: LockIsolated<Int> = .init(0),
-    offset: LockIsolated<Duration> = .init(.zero)
+    offset: LockIsolated<CompatDuration> = .init(.zero)
   ) -> ServerLinkStore {
-    let base = ContinuousClock.now
+    let base = CompatContinuousClock.now
     return ServerLinkStore(
       health: { _ throws(OpenCodeClientError) in },
       resetPools: { resets.withValue { $0 += 1 } },
@@ -33,7 +33,7 @@ nonisolated struct ServerLinkPoolTests {
 
   @Test func aResetForgetsAddressesBumpsTheEpochAndCoalescesABurst() {
     let resets = LockIsolated(0)
-    let offset = LockIsolated<Duration>(.zero)
+    let offset = LockIsolated<CompatDuration>(.zero)
     let store = Self.store(resets: resets, offset: offset)
     store.adopt(ServerLinkTests.saved.at(url: ServerLinkTests.tailnet))
     store.reset(.reroute)
@@ -50,7 +50,7 @@ nonisolated struct ServerLinkPoolTests {
 
   @Test func onlyALongTripToTheBackgroundResets() {
     let resets = LockIsolated(0)
-    let offset = LockIsolated<Duration>(.zero)
+    let offset = LockIsolated<CompatDuration>(.zero)
     let store = Self.store(resets: resets, offset: offset)
     store.note(.background)
     offset.setValue(.seconds(5))
@@ -69,7 +69,7 @@ nonisolated struct ServerLinkPoolTests {
 
   @Test func twoTimeoutsInARowResetPoolsThatHadAnswered() {
     let resets = LockIsolated(0)
-    let offset = LockIsolated<Duration>(.zero)
+    let offset = LockIsolated<CompatDuration>(.zero)
     let store = Self.store(resets: resets, offset: offset)
     store.noteTimeout()
     store.noteTimeout()
@@ -101,7 +101,7 @@ nonisolated struct ServerLinkPoolTests {
   /// observed: the trip away still counts.
   @Test func aReturnCountsEvenBeforeTheAppsActivationArrives() {
     let resets = LockIsolated(0)
-    let offset = LockIsolated<Duration>(.zero)
+    let offset = LockIsolated<CompatDuration>(.zero)
     let center = NotificationCenter()
     let store = Self.store(resets: resets, offset: offset)
     store.followAppPhases(center)
@@ -117,7 +117,7 @@ nonisolated struct ServerLinkPoolTests {
 
   @Test func aReturnAfterTheAppsActivationCountsToo() {
     let resets = LockIsolated(0)
-    let offset = LockIsolated<Duration>(.zero)
+    let offset = LockIsolated<CompatDuration>(.zero)
     let center = NotificationCenter()
     let store = Self.store(resets: resets, offset: offset)
     store.followAppPhases(center)
@@ -140,7 +140,7 @@ nonisolated struct ServerLinkPoolTests {
       await store.changed(since: 0)
       woke.setValue(true)
     }
-    try? await Task.sleep(for: .milliseconds(50))
+    try? await CompatTask.sleep(for: .milliseconds(50))
     #expect(!woke.value)
     store.adopt(saved.at(url: ServerLinkTests.tailnet))
     await waiter.value
@@ -173,7 +173,7 @@ nonisolated struct ServerLinkPoolTests {
     }
     defer { fixture.close() }
     let store = Self.store()
-    let started = ContinuousClock.now
+    let started = CompatContinuousClock.now
     let read = Task {
       try await withDependencies { $0.serverLink = .live(store) } operation: {
         try await NetworkRetry.$policy.withValue(.request) {
@@ -183,12 +183,12 @@ nonisolated struct ServerLinkPoolTests {
         }
       }
     }
-    for _ in 0..<100 where attempts.value == 0 { try await Task.sleep(for: .milliseconds(10)) }
-    try await Task.sleep(for: .milliseconds(50))
+    for _ in 0..<100 where attempts.value == 0 { try await CompatTask.sleep(for: .milliseconds(10)) }
+    try await CompatTask.sleep(for: .milliseconds(50))
     store.reset(.reroute)
     try await read.value
     #expect(attempts.value == 2)
-    #expect(ContinuousClock.now - started < .seconds(5), "Not the 10 s request timeout")
+    #expect(CompatContinuousClock.now - started < .seconds(5), "Not the 10 s request timeout")
   }
 
   /// A GET that spends something (a pairing code) or a probe of one address
@@ -210,9 +210,9 @@ nonisolated struct ServerLinkPoolTests {
       }
       finished.setValue(true)
     }
-    for _ in 0..<100 where fixture.requests.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+    for _ in 0..<100 where fixture.requests.isEmpty { try await CompatTask.sleep(for: .milliseconds(10)) }
     store.reset(.retry)
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     #expect(!finished.value, "Still waiting for its answer")
     read.cancel()
     _ = await read.value
@@ -226,13 +226,13 @@ nonisolated struct ServerLinkPoolTests {
     let link = ServerLinkClient.live(store)
     let before = store.epoch
     store.reset(.reroute)
-    let started = ContinuousClock.now
+    let started = CompatContinuousClock.now
     await #expect(throws: (any Error).self) {
       try await OpenCodeClient.untilLinkChanges(since: before, server: ServerLinkTests.saved, link: link) {
-        try await Task.sleep(for: .seconds(30))
+        try await CompatTask.sleep(for: .seconds(30))
       }
     }
-    #expect(ContinuousClock.now - started < .seconds(2))
+    #expect(CompatContinuousClock.now - started < .seconds(2))
   }
 
   /// Timeouts from probes don't count toward a reset; a read's do.
@@ -273,10 +273,10 @@ nonisolated struct ServerLinkPoolTests {
         }
       }
     }
-    for _ in 0..<200 where !connected.value { try await Task.sleep(for: .milliseconds(10)) }
+    for _ in 0..<200 where !connected.value { try await CompatTask.sleep(for: .milliseconds(10)) }
     #expect(connected.value)
     store.reset(.timeouts)
-    for _ in 0..<200 where outcome.value == nil { try await Task.sleep(for: .milliseconds(10)) }
+    for _ in 0..<200 where outcome.value == nil { try await CompatTask.sleep(for: .milliseconds(10)) }
     reader.cancel()
     #expect(outcome.value?.transport == .interrupted)
   }
@@ -295,9 +295,9 @@ nonisolated struct ServerLinkPoolTests {
       }
       finished.setValue(true)
     }
-    for _ in 0..<100 where fixture.requests.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
+    for _ in 0..<100 where fixture.requests.isEmpty { try await CompatTask.sleep(for: .milliseconds(10)) }
     store.reset(.retry)
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     #expect(!finished.value, "Still waiting for its answer")
     send.cancel()
     _ = await send.value

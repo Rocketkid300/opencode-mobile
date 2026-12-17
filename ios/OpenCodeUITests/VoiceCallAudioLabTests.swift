@@ -17,7 +17,7 @@ final class VoiceCallAudioLabTests: SessionLabUITestCase {
   func testPlayerRowPausesAndStops() async throws {
     try await start(mode: "markdown", launchArguments: interfaceStyleArguments("dark"))
     startCallFromDrawer()
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     CFNotificationCenterPostNotification(
       CFNotificationCenterGetDarwinNotifyCenter(),
       CFNotificationName("ai.opencode.lab.voice-play-audio" as CFString), nil, nil, true

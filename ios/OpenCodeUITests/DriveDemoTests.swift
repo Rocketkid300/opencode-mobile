@@ -89,7 +89,7 @@ final class DriveTableStreamTests: FixtureUITestCase {
     capture("drive-table-before-end")
 
     try await waitUntilAboveComposer(note)
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     XCTAssertFalse(closing.exists, "The note must arrive during the held turn")
     let noteInk = try app.inkFraction(in: note.frame)
     capture("drive-table-mid-turn-note")
@@ -98,7 +98,7 @@ final class DriveTableStreamTests: FixtureUITestCase {
     // The closing line lands in the same update that ends the run and
     // removes Working…; that combination used to leave it unpainted.
     try await waitUntilAboveComposer(closing)
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     let ink = try app.inkFraction(in: closing.frame)
     capture("drive-table-complete")
     XCTAssertGreaterThan(ink, 0.03, "Closing text at \(closing.frame) is in accessibility but not painted")

@@ -665,7 +665,7 @@ extension SessionFeatureTests {
         seen.withValue { $0.append(PromptNotification.callbackURL) }
       }
       $0.openCodeClient.pendingInputs = { _, _ in [] }
-      $0.openCodeClient.waitForIdle = { _, _ in try? await Task.sleep(for: .seconds(60)) }
+      $0.openCodeClient.waitForIdle = { _, _ in try? await CompatTask.sleep(for: .seconds(60)) }
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(.sendTapped)
@@ -687,7 +687,7 @@ extension SessionFeatureTests {
       $0.uuid = .incrementing
       $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in }
       $0.openCodeClient.pendingInputs = { _, _ in [] }
-      $0.openCodeClient.waitForIdle = { _, _ in try? await Task.sleep(for: .seconds(60)) }
+      $0.openCodeClient.waitForIdle = { _, _ in try? await CompatTask.sleep(for: .seconds(60)) }
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(.transcriptBrowsingChanged(true))

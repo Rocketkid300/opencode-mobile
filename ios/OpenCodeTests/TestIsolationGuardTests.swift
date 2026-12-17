@@ -141,7 +141,7 @@ struct TestIsolationGuardTests {
       timeline.withLock { $0.append("first:start") }
       AnimationTimeScale.shared.setScale(0.25)
       UIView.setAnimationsEnabled(false)
-      try? await Task.sleep(for: .milliseconds(25))
+      try? await CompatTask.sleep(for: .milliseconds(25))
       #expect(AnimationTimeScale.shared.scale == 0.25)
       #expect(!UIView.areAnimationsEnabled)
       AnimationTimeScale.shared.reset()
@@ -155,7 +155,7 @@ struct TestIsolationGuardTests {
     ) {
       timeline.withLock { $0.append("second:start") }
       AnimationTimeScale.shared.setScale(0.5)
-      try? await Task.sleep(for: .milliseconds(25))
+      try? await CompatTask.sleep(for: .milliseconds(25))
       #expect(AnimationTimeScale.shared.scale == 0.5)
       AnimationTimeScale.shared.reset()
       timeline.withLock { $0.append("second:end") }
@@ -177,7 +177,7 @@ struct TestIsolationGuardTests {
         location: nil,
         isTopLevelScope: false
       )
-      try? await Task.sleep(for: .milliseconds(10))
+      try? await CompatTask.sleep(for: .milliseconds(10))
       let nestedViolations = TestIsolationGuard.endTestSync(nested)
       #expect(nestedViolations.isEmpty, "Nested scope must not check probes while outer scope is active")
       #expect(AnimationTimeScale.shared.scale == 0.4, "Nested scope must not reset live state under outer scope")
@@ -190,7 +190,7 @@ struct TestIsolationGuardTests {
   func parameterizedAsyncCasesDoNotInterleaveAcrossSuspensionPoints(scale: Double) async throws {
     AnimationTimeScale.shared.setScale(scale)
     defer { AnimationTimeScale.shared.reset() }
-    try await Task.sleep(for: .milliseconds(20))
+    try await CompatTask.sleep(for: .milliseconds(20))
     #expect(AnimationTimeScale.shared.scale == scale)
   }
 }

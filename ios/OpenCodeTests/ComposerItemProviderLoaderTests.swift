@@ -102,7 +102,7 @@ struct ComposerItemProviderLoaderTests {
 
     importer.start(
       [.loader {
-        try? await Task.sleep(for: .seconds(10))
+        try? await CompatTask.sleep(for: .seconds(10))
         return Data([1])
       }],
       process: { [self] data, id in attachment(data, id: id) },

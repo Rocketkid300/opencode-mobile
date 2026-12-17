@@ -111,9 +111,9 @@ extension FixtureUITestCase {
       guard Date() < deadline else {
         return XCTFail("The app never armed the sync marker: was it launched through FixtureUITestCase.launch?", file: file, line: line)
       }
-      try await Task.sleep(for: .milliseconds(20))
+      try await CompatTask.sleep(for: .milliseconds(20))
     }
-    try await Task.sleep(for: .milliseconds(175))
+    try await CompatTask.sleep(for: .milliseconds(175))
     if isFirstMoment {
       LabCompare.firstMomentWallTime = ProcessInfo.processInfo.systemUptime
     }
@@ -183,7 +183,7 @@ extension FixtureUITestCase {
       guard Date() < deadline else {
         return XCTFail("The app never applied the lab time scale (\(scale)x)", file: file, line: line)
       }
-      try await Task.sleep(for: .milliseconds(20))
+      try await CompatTask.sleep(for: .milliseconds(20))
     }
     LabCompare.appliedTimeScale = scale
   }
@@ -201,11 +201,11 @@ extension FixtureUITestCase {
     LabCompare.post("arm")
     let deadline = Date().addingTimeInterval(2)
     while LabCompare.armedCount == armed && Date() < deadline {
-      try await Task.sleep(for: .milliseconds(20))
+      try await CompatTask.sleep(for: .milliseconds(20))
     }
-    try await Task.sleep(for: .milliseconds(175))
+    try await CompatTask.sleep(for: .milliseconds(175))
     LabCompare.post("end")
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
   }
 }
 
@@ -266,24 +266,24 @@ final class LabCompareTests: SessionLabUITestCase {
     let origin = app.coordinate(withNormalizedOffset: .zero)
     let micPoint = origin.withOffset(CGVector(dx: mic.frame.midX, dy: mic.frame.midY))
     let cancel = button("Cancel dictation")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     try await markSyncPoint()
     micPoint.tap()
     XCTAssertTrue(cancel.waitForExistence(timeout: 3))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     let cancelPoint = origin.withOffset(CGVector(dx: cancel.frame.midX, dy: cancel.frame.midY))
 
     try await markSyncPoint()
     cancelPoint.tap()
-    try await Task.sleep(for: .milliseconds(150))
+    try await CompatTask.sleep(for: .milliseconds(150))
     micPoint.tap()
     XCTAssertTrue(cancel.waitForExistence(timeout: 3))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
 
     try await markSyncPoint()
     cancelPoint.tap()
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncEnd()
   }
 
@@ -309,19 +309,19 @@ final class LabCompareTests: SessionLabUITestCase {
     micPoint.tap()
     XCTAssertTrue(stop.waitForExistence(timeout: 3))
     let stopPoint = origin.withOffset(CGVector(dx: stop.frame.midX, dy: stop.frame.midY))
-    try await Task.sleep(for: .milliseconds(180))
+    try await CompatTask.sleep(for: .milliseconds(180))
     cancel.tapDrawn()
     try await waitUntilStill([deny, mic])
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
 
     let scale = max(0.1, LabCompare.configuredTimeScale)
     try await markMoment("request-bar-dictation-fold", at: .nextTouch, pre: 0.15, post: 0.55)
     micPoint.tap()
-    try await Task.sleep(for: .seconds(max(2.55, 0.7 / scale)))
+    try await CompatTask.sleep(for: .seconds(max(2.55, 0.7 / scale)))
 
     try await markMoment("request-bar-dictation-unfold", at: .nextTouch, pre: 0.15, post: 0.65)
     stopPoint.tap()
-    try await Task.sleep(for: .seconds(max(1.0, 0.85 / scale)))
+    try await CompatTask.sleep(for: .seconds(max(1.0, 0.85 / scale)))
     try await markSyncEnd()
   }
 
@@ -344,7 +344,7 @@ final class LabCompareTests: SessionLabUITestCase {
     let scenario = env["LAB_COMPARE_SCENARIO"] ?? "showcase"
     try await openLabSession(scenario, launchArguments: Self.scenarioLaunchArguments[scenario] ?? ["-lab-link-previews"])
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(scenario == "stream-text" ? 1.8 : 4.0))
+    try await CompatTask.sleep(for: .seconds(scenario == "stream-text" ? 1.8 : 4.0))
     try await markMoment(scenario, at: .now)
     var body: [String: Any] = [:]
     if scenario == "stream-text" {
@@ -359,7 +359,7 @@ final class LabCompareTests: SessionLabUITestCase {
     }
     let response = try JSONSerialization.jsonObject(with: await fixture(path: "/lab/\(scenario)", body: body)) as? [String: Any]
     let duration = (response?["durationMs"] as? Double ?? 0) / 1000
-    try await Task.sleep(for: .seconds(duration + 0.35))
+    try await CompatTask.sleep(for: .seconds(duration + 0.35))
     try await waitForLab("the scenario's end", timeout: max(30, duration + 15)) {
       // Scenarios report their clock as `showcase`.
       (($0[scenario] ?? $0["showcase"]) as? [String: Any])?["active"] as? Bool == false
@@ -367,7 +367,7 @@ final class LabCompareTests: SessionLabUITestCase {
     let settleSeconds = scenario == "stream-text"
       ? max(0.95, min(3.8, (LabCompare.configuredTimeScale <= 0.12 ? 0.32 : 0.96) / max(0.1, LabCompare.configuredTimeScale)))
       : 1.0
-    try await Task.sleep(for: .seconds(settleSeconds))
+    try await CompatTask.sleep(for: .seconds(settleSeconds))
     try await markSyncEnd()
   }
 
@@ -377,7 +377,7 @@ final class LabCompareTests: SessionLabUITestCase {
     let env = ProcessInfo.processInfo.environment
     try await openLabSession("stream-text", launchArguments: ["-lab-motion-trace"])
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1.8))
+    try await CompatTask.sleep(for: .seconds(1.8))
     let scale = LabCompare.configuredTimeScale
     let cadence = env["LAB_STREAM_CADENCE"] ?? "steady"
     let paragraphs = env["LAB_STREAM_PARAGRAPHS"].flatMap(Int.init) ?? (scale <= 0.12 ? 1 : 2)
@@ -390,12 +390,12 @@ final class LabCompareTests: SessionLabUITestCase {
       ])
     ) as? [String: Any]
     let duration = (response?["durationMs"] as? Double ?? 0) / 1000
-    try await Task.sleep(for: .seconds(duration + 0.35))
+    try await CompatTask.sleep(for: .seconds(duration + 0.35))
     try await waitForLab("the stream-text end", timeout: max(30, duration + 15)) {
       (($0["streamText"] ?? $0["showcase"]) as? [String: Any])?["active"] as? Bool == false
     }
     let settleSeconds = max(0.95, min(3.8, (scale <= 0.12 ? 0.32 : 0.96) / max(0.1, scale)))
-    try await Task.sleep(for: .seconds(settleSeconds))
+    try await CompatTask.sleep(for: .seconds(settleSeconds))
     try await markSyncEnd()
   }
 
@@ -404,7 +404,7 @@ final class LabCompareTests: SessionLabUITestCase {
     try await openLabSession("long")
     let last = text(containing: "Review detail 12:")
     XCTAssertTrue(last.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     _ = try await fixture(path: "/lab/reply-delay", body: ["ms": 1500])
     let anchor = text(containing: "Review detail 4:")
     for _ in 0..<12 where !anchor.isHittable { transcriptList.swipeDown(velocity: .slow) }
@@ -413,10 +413,10 @@ final class LabCompareTests: SessionLabUITestCase {
     tap(message)
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3))
     message.typeText("What changed in the release notes?")
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     try await markSyncPoint()
     tap(button("Send message"))
-    try await Task.sleep(for: .seconds(5))
+    try await CompatTask.sleep(for: .seconds(5))
     try await markSyncEnd()
   }
 
@@ -435,16 +435,16 @@ final class LabCompareTests: SessionLabUITestCase {
     tap(message)
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3))
     message.typeText("Check the failing snapshot first")
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     try await markSyncPoint()
     tap(button("Send message"))
     // Before, the steer waits behind the watcher: wait without failing.
     let deadline = Date().addingTimeInterval(4)
     while Date() < deadline,
           !(capsule.label == "1 subagent · 2 shells" && text(containing: "Checking the failing snapshot assertion").exists) {
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     try await markSyncEnd()
   }
 
@@ -456,7 +456,7 @@ final class LabCompareTests: SessionLabUITestCase {
     let working = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Working")).firstMatch
     XCTAssertTrue(working.waitForExistence(timeout: 10))
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .seconds(6))
+    try await CompatTask.sleep(for: .seconds(6))
     try await markSyncEnd()
   }
 
@@ -471,12 +471,12 @@ final class LabCompareTests: SessionLabUITestCase {
     _ = try await fixture(path: "/lab/background-work", body: ["counts": [0, 2]])
     try await waitUntil(timeout: 8) { capsule.label == "2 shells" }
     try await waitUntilStill([capsule])
-    try await Task.sleep(for: .seconds(0.6))
+    try await CompatTask.sleep(for: .seconds(0.6))
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     for counts in [[1, 0], [1, 2]] {
       _ = try await fixture(path: "/lab/background-work", body: ["counts": counts])
-      try await Task.sleep(for: .seconds(2.5))
+      try await CompatTask.sleep(for: .seconds(2.5))
     }
     try await markSyncEnd()
   }
@@ -488,9 +488,9 @@ final class LabCompareTests: SessionLabUITestCase {
     try await openDrawer()
     let newSession = button("New Session")
     try await waitUntilStill([newSession])
-    try await Task.sleep(for: .seconds(0.6))
+    try await CompatTask.sleep(for: .seconds(0.6))
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     try await markSyncEnd()
   }
 
@@ -504,24 +504,24 @@ final class LabCompareTests: SessionLabUITestCase {
     try await waitUntil(timeout: 8) { capsule.label == "1 subagent · 2 shells" }
     _ = try await fixture(path: "/lab/background-work", body: ["counts": [0, 0]])
     try await waitUntil(timeout: 5) { !capsule.exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     for counts in [[0, 1], [1, 1], [1, 2], [2, 2], [2, 3], [2, 1], [1, 1], [0, 1], [0, 2], [0, 0]] {
       try await markSyncPoint(.now)
       _ = try await fixture(path: "/lab/background-work", body: ["counts": counts])
-      try await Task.sleep(for: .seconds(1.3))
+      try await CompatTask.sleep(for: .seconds(1.3))
     }
     try await markSyncPoint(.now)
     for counts in [[0, 1], [1, 1], [1, 2], [2, 2], [3, 4]] {
       _ = try await fixture(path: "/lab/background-work", body: ["counts": counts])
-      try await Task.sleep(for: .milliseconds(120))
+      try await CompatTask.sleep(for: .milliseconds(120))
     }
-    try await Task.sleep(for: .seconds(1.3))
+    try await CompatTask.sleep(for: .seconds(1.3))
     try await markSyncPoint(.now)
     for counts in [[2, 2], [1, 1], [0, 1]] {
       _ = try await fixture(path: "/lab/background-work", body: ["counts": counts])
-      try await Task.sleep(for: .milliseconds(120))
+      try await CompatTask.sleep(for: .milliseconds(120))
     }
-    try await Task.sleep(for: .seconds(1.3))
+    try await CompatTask.sleep(for: .seconds(1.3))
     try await markSyncEnd()
   }
 
@@ -535,7 +535,7 @@ final class LabCompareTests: SessionLabUITestCase {
       XCTAssertTrue(pill.waitForExistence(timeout: 10))
       try await waitUntilStill([pill])
       try await markSyncPoint(.now)
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
     }
     try await markSyncEnd()
   }
@@ -550,21 +550,21 @@ final class LabCompareTests: SessionLabUITestCase {
     XCTAssertTrue(capsule.waitForExistence(timeout: 8))
     try await waitUntil(timeout: 8) { capsule.label == "1 subagent · 9 shells" }
     try await waitUntilStill([capsule])
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
 
     // Sync 1: Background-work capsule carries (9 → 10, 10 → 9) and rapid 120 ms burst (8..14).
     _ = try await fixture(path: "/lab/background-work", body: ["counts": [1, 10]])
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .seconds(0.9))
+    try await CompatTask.sleep(for: .seconds(0.9))
     for counts in [[2, 10], [2, 9], [1, 8]] {
       _ = try await fixture(path: "/lab/background-work", body: ["counts": counts])
-      try await Task.sleep(for: .seconds(0.9))
+      try await CompatTask.sleep(for: .seconds(0.9))
     }
     for shells in 9...14 {
       _ = try await fixture(path: "/lab/background-work", body: ["counts": [1, shells]])
-      try await Task.sleep(for: .milliseconds(120))
+      try await CompatTask.sleep(for: .milliseconds(120))
     }
-    try await Task.sleep(for: .seconds(1.1))
+    try await CompatTask.sleep(for: .seconds(1.1))
 
     // Sync 2: Session sheet context % (79% → 80% → 99% → 100% → 19%) and cost ($0.18 → $2.35).
     let title = app.buttons["session-title"]
@@ -573,11 +573,11 @@ final class LabCompareTests: SessionLabUITestCase {
     tap(title)
     let sheet = app.descendants(matching: .any)["session-sheet"]
     XCTAssertTrue(sheet.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
 
     for (pct, usd) in [(79, 0.89), (80, 1.04), (99, 1.95), (100, 2.10), (19, 2.35)] {
       _ = try await fixture(path: "/lab/context", body: ["percent": pct, "cost": usd])
-      try await Task.sleep(for: .seconds(0.95))
+      try await CompatTask.sleep(for: .seconds(0.95))
     }
 
     app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
@@ -586,40 +586,40 @@ final class LabCompareTests: SessionLabUITestCase {
       app.swipeDown(velocity: .fast)
     }
     try await waitUntil(timeout: 5) { !sheet.exists }
-    try await Task.sleep(for: .seconds(0.6))
+    try await CompatTask.sleep(for: .seconds(0.6))
 
     // Drawer Catch Up badge (2 → 9 → 10) and Sync 3: Catch Up "N Left" header (10 → 9 → 8 → 9 → 10).
     _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": 2])
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     try await openDrawer()
     let catchUp = app.buttons["drawer-catch-up"]
     XCTAssertTrue(catchUp.waitForExistence(timeout: 5))
     try await waitUntilStill([catchUp])
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
 
     for unread in [9, 10] {
       _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": unread])
-      try await Task.sleep(for: .seconds(0.9))
+      try await CompatTask.sleep(for: .seconds(0.9))
     }
 
     try await markSyncPoint()
     tap(catchUp)
     let remaining = app.staticTexts["catch-up-remaining"]
     XCTAssertTrue(remaining.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1.0))
+    try await CompatTask.sleep(for: .seconds(1.0))
 
     let swipeStart = app.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.45))
     let swipeEnd = app.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.46))
     for _ in 0..<2 {
       swipeStart.press(forDuration: 0.06, thenDragTo: swipeEnd, withVelocity: XCUIGestureVelocity(420), thenHoldForDuration: 0)
-      try await Task.sleep(for: .seconds(1.0))
+      try await CompatTask.sleep(for: .seconds(1.0))
     }
     let undo = app.buttons["Undo"]
     if undo.exists && undo.isEnabled {
       tap(undo)
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       tap(undo)
-      try await Task.sleep(for: .milliseconds(150))
+      try await CompatTask.sleep(for: .milliseconds(150))
     }
     try await markSyncEnd()
   }
@@ -635,12 +635,12 @@ final class LabCompareTests: SessionLabUITestCase {
     tap(message)
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3))
     message.typeText("Check the run's end")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncPoint()
     tap(button("Send message"))
     XCTAssertTrue(app.staticTexts["Final streamed message"].waitForExistence(timeout: 15))
     try await waitUntil(timeout: 8) { !self.app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Working")).firstMatch.exists }
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncEnd()
   }
 
@@ -653,9 +653,9 @@ final class LabCompareTests: SessionLabUITestCase {
     _ = try await fixture(path: "/lab/play", body: ["action": "glyph-done", "delayMs": 200, "tps": 200])
     postOrb("done")
     postOrb("preview")
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     postOrb("idle")
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     let canvasTap = transcriptList.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5))
     try await markSyncPoint()
     canvasTap.tap()
@@ -673,11 +673,11 @@ final class LabCompareTests: SessionLabUITestCase {
     ]
     for (state, duration) in sequence {
       postOrb(state)
-      try await Task.sleep(for: .seconds(duration))
+      try await CompatTask.sleep(for: .seconds(duration))
     }
     _ = try await fixture(path: "/lab/play", body: ["action": "glyph-end", "delayMs": 100, "tps": 200])
     _ = try await fixture(path: "/lab/play", body: ["action": "working-stop"])
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     canvasTap.tap()
     try await markSyncEnd()
     postOrb("live")
@@ -688,14 +688,14 @@ final class LabCompareTests: SessionLabUITestCase {
   func testAgentMessageReveal() async throws {
     try await openLabSession("playground", launchArguments: ["-lab-reveal-slowmo", "3"])
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     let canvasTap = transcriptList.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5))
     try await markSyncPoint()
     canvasTap.tap()
     _ = try await fixture(path: "/lab/play", body: ["action": "voice-delivered", "delayMs": 200, "tps": 200])
-    try await Task.sleep(for: .seconds(4.8))
+    try await CompatTask.sleep(for: .seconds(4.8))
     _ = try await fixture(path: "/lab/play", body: ["action": "agent-message", "delayMs": 200, "tps": 200])
-    try await Task.sleep(for: .seconds(4.6))
+    try await CompatTask.sleep(for: .seconds(4.6))
     canvasTap.tap()
     try await markSyncEnd()
   }
@@ -727,13 +727,13 @@ final class LabCompareTests: SessionLabUITestCase {
     try await openLabSession("long", launchArguments: ["-lab-motion-trace", "-lab-scroll-trace"])
     XCTAssertTrue(text(containing: "Review detail 12:").waitForExistence(timeout: 10))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await returnThroughTheDrawer(to: "ses_lab_other_upload")
     _ = try await fixture(path: "/lab/catch-up", body: ["shape": "bottom-loading"])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     _ = try await fixture(path: "/lab/latency", body: ["ms": 2500])
     try await returnThroughTheDrawer(to: "ses_approval_root", marked: true, openPause: 0.4)
-    try await Task.sleep(for: .seconds(6.5))
+    try await CompatTask.sleep(for: .seconds(6.5))
     _ = try await fixture(path: "/lab/latency", body: ["ms": 0])
     try await markSyncEnd()
     if let trace = transcriptList.value as? String {
@@ -749,18 +749,18 @@ final class LabCompareTests: SessionLabUITestCase {
     try await openLabSession("long")
     XCTAssertTrue(text(containing: "Review detail 12:").waitForExistence(timeout: 10))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await returnThroughTheDrawer(to: "ses_lab_other_upload")
     _ = try await fixture(path: "/lab/catch-up", body: ["shape": "reply"])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await returnThroughTheDrawer(to: "ses_approval_root", marked: true)
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     _ = try await fixture(path: "/lab/catch-up", body: ["shape": "many"])
     try await markSyncPoint(.now)
     app.activate()
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     try await markSyncEnd()
   }
 
@@ -771,15 +771,15 @@ final class LabCompareTests: SessionLabUITestCase {
     try await openLabSession("playground")
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await returnThroughTheDrawer(to: "ses_lab_other_upload")
     // Relaunched on the other session, the lab session has nothing cached.
     app.terminate()
     launch()
     XCTAssertTrue(button("Open sessions").waitForExistence(timeout: 20))
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     try await returnThroughTheDrawer(to: "ses_approval_root", marked: true)
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     try await markSyncEnd()
   }
 
@@ -789,10 +789,10 @@ final class LabCompareTests: SessionLabUITestCase {
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
     _ = try await fixture(path: "/lab/play", body: ["action": "reply-long", "delayMs": 400, "tps": 25])
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await returnThroughTheDrawer(to: "ses_lab_other_upload")
     try await returnThroughTheDrawer(to: "ses_approval_root", marked: true)
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     try await markSyncEnd()
   }
 
@@ -802,10 +802,10 @@ final class LabCompareTests: SessionLabUITestCase {
     if marked { try await markSyncPoint() }
     tap(button("Open sessions"))
     try await waitUntil(timeout: 8) { row.exists && row.isHittable }
-    try await Task.sleep(for: .seconds(openPause))
+    try await CompatTask.sleep(for: .seconds(openPause))
     if marked { try await markSyncPoint() }
     row.tap()
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
   }
 
   /// The cases that once held space below the transcript's end: three quick
@@ -815,7 +815,7 @@ final class LabCompareTests: SessionLabUITestCase {
   func testBottomSpace() async throws {
     try await openLabSession("long")
     XCTAssertTrue(text(containing: "Review detail 12:").waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     _ = try await fixture(path: "/lab/reply-delay", body: ["ms": 300])
     let message = answerField(named: "Message")
     tap(message)
@@ -826,30 +826,30 @@ final class LabCompareTests: SessionLabUITestCase {
       try await waitUntil(timeout: 3) { ["Send message", "Steer message"].contains(send.label) && send.isEnabled }
       if index == 1 { try await markSyncPoint() }
       send.tap()
-      try await Task.sleep(for: .milliseconds(250))
+      try await CompatTask.sleep(for: .milliseconds(250))
     }
     try await waitForLabStreamToEnd(timeout: 30)
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
 
     // A short drag with the keyboard up dismisses it.
     if !app.keyboards.firstMatch.exists {
       tap(message)
       XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3))
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
     }
     try await markSyncPoint()
     let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
     start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 90)), withVelocity: .slow, thenHoldForDuration: 0.3)
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
 
     // Back to the end from history.
     let anchor = text(containing: "Review detail 4:")
     for _ in 0..<12 where !anchor.isHittable { transcriptList.swipeDown(velocity: .slow) }
     XCTAssertTrue(button("Scroll to latest").waitForExistence(timeout: 3))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncPoint()
     tap(button("Scroll to latest"))
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     try await markSyncEnd()
   }
 
@@ -859,17 +859,17 @@ final class LabCompareTests: SessionLabUITestCase {
   func testOutsideSend() async throws {
     try await openLabSession("long")
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(4))
+    try await CompatTask.sleep(for: .seconds(4))
     try await markSyncPoint(.now)
     let sent = Date()
     _ = try await fixture(path: "/lab/outside-send", body: ["pageDelayMs": 4000, "thinkMs": 5000])
     try await waitForLabStreamToEnd(timeout: 30)
     // On the lab's clock, not when this poll noticed: the reply ends about
     // 5.3 s after the send.
-    try await Task.sleep(for: .seconds(max(0, 6 - Date().timeIntervalSince(sent))))
+    try await CompatTask.sleep(for: .seconds(max(0, 6 - Date().timeIntervalSince(sent))))
     try await markSyncPoint(.now)
     // The settling read is held too.
-    try await Task.sleep(for: .seconds(5.5))
+    try await CompatTask.sleep(for: .seconds(5.5))
     try await markSyncEnd()
   }
 
@@ -886,24 +886,24 @@ final class LabCompareTests: SessionLabUITestCase {
     message.typeText("Check the build")
     let send = button("Send message")
     try await waitUntil(timeout: 4) { send.isEnabled }
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     try await markSyncPoint()
     tap(send)
     XCTAssertTrue(app.staticTexts["Working"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     message.typeText("Use the staging bucket instead")
     try await waitUntil(timeout: 4) { send.label == "Steer message" && send.isEnabled }
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     try await markSyncPoint()
     tap(send)
     XCTAssertTrue(app.staticTexts["Use the staging bucket instead"].waitForExistence(timeout: 5))
     try await waitForLab("the steering message waiting", timeout: 5) { ($0["queuedInputs"] as? [String])?.count == 1 }
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     let stop = app.buttons["Stop"]
     XCTAssertTrue(stop.waitForExistence(timeout: 3))
     try await markSyncPoint()
     tap(stop)
-    try await Task.sleep(for: .seconds(7))
+    try await CompatTask.sleep(for: .seconds(7))
     try await markSyncEnd()
   }
 
@@ -921,9 +921,9 @@ final class LabCompareTests: SessionLabUITestCase {
     }
     try await openLabSession("typography-bugs", launchArguments: args)
     XCTAssertTrue(text(containing: "Why Stream.takeUntil changed").waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .seconds(1.8))
+    try await CompatTask.sleep(for: .seconds(1.8))
 
     if env["OPENCODE_LAB_REDUCE_MOTION"] == "1" {
       try await markSyncPoint(.now)
@@ -936,7 +936,7 @@ final class LabCompareTests: SessionLabUITestCase {
         withVelocity: .slow,
         thenHoldForDuration: 1.6
       )
-      try await Task.sleep(for: .seconds(0.8))
+      try await CompatTask.sleep(for: .seconds(0.8))
     }
     try await markSyncEnd()
   }
@@ -953,17 +953,17 @@ final class LabCompareTests: SessionLabUITestCase {
     try await waitUntilStill([usedTools])
     let origin = app.coordinate(withNormalizedOffset: .zero)
     let usedToolsPoint = origin.withOffset(CGVector(dx: usedTools.frame.midX, dy: usedTools.frame.midY))
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .seconds(2.2))
+    try await CompatTask.sleep(for: .seconds(2.2))
 
     try await markSyncPoint()
     usedToolsPoint.tap()
-    try await Task.sleep(for: .seconds(1.8))
+    try await CompatTask.sleep(for: .seconds(1.8))
 
     try await markSyncPoint()
     usedToolsPoint.tap()
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncEnd()
   }
 
@@ -973,13 +973,13 @@ final class LabCompareTests: SessionLabUITestCase {
   func testStreamedTextReveal() async throws {
     try await openLabSession("playground")
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     try await markSyncPoint(.now)
     _ = try await fixture(path: "/lab/play", body: ["action": "reply-long", "delayMs": 150, "tps": 32])
-    try await Task.sleep(for: .seconds(5.2))
+    try await CompatTask.sleep(for: .seconds(5.2))
     try await markSyncPoint(.now)
     _ = try await fixture(path: "/lab/play", body: ["action": "reply-code", "delayMs": 150, "tps": 32])
-    try await Task.sleep(for: .seconds(4.2))
+    try await CompatTask.sleep(for: .seconds(4.2))
     try await markSyncEnd()
   }
 
@@ -1001,16 +1001,16 @@ final class LabCompareTests: SessionLabUITestCase {
     }
     try await openLabSession("intro", launchArguments: args)
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
 
     let scale = max(0.05, LabCompare.configuredTimeScale)
     LabCompare.post("arm")
     LabCompare.post("prepare")
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
 
     let virtualDuration: Double = isReduced ? 0.45 : 0.90
     try await markMoment("launch-bloom", at: .now, pre: 0.15, post: virtualDuration + 0.25)
-    try await Task.sleep(for: .seconds((virtualDuration + 0.45) / scale + 0.6))
+    try await CompatTask.sleep(for: .seconds((virtualDuration + 0.45) / scale + 0.6))
     try await markSyncEnd()
   }
 
@@ -1022,16 +1022,16 @@ final class LabCompareTests: SessionLabUITestCase {
     try await openLabSession("empty", launchArguments: interfaceStyleArguments("dark"))
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     try await returnThroughTheDrawer(to: "ses_lab_other_upload")
     let row = drawerRow("ses_approval_root")
     tap(button("Open sessions"))
     try await waitUntil(timeout: 8) { row.exists && row.isHittable }
-    try await Task.sleep(for: .seconds(0.6))
+    try await CompatTask.sleep(for: .seconds(0.6))
     _ = try await fixture(path: "/lab/queue-tail", body: ["count": 0, "pageDelayMs": 1800])
     try await markSyncPoint()
     row.tap()
-    try await Task.sleep(for: .seconds(4.2))
+    try await CompatTask.sleep(for: .seconds(4.2))
     try await markSyncEnd()
   }
 
@@ -1042,19 +1042,19 @@ final class LabCompareTests: SessionLabUITestCase {
     try await openLabSession("empty", launchArguments: interfaceStyleArguments("dark"))
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     try await returnThroughTheDrawer(to: "ses_lab_other_upload")
     let row = drawerRow("ses_approval_root")
     tap(button("Open sessions"))
     try await waitUntil(timeout: 8) { row.exists && row.isHittable }
-    try await Task.sleep(for: .seconds(0.6))
+    try await CompatTask.sleep(for: .seconds(0.6))
     _ = try await fixture(path: "/lab/queue-tail", body: ["count": 0, "pageDelayMs": 1800])
     _ = try await fixture(path: "/lab/catch-up", body: ["count": 4])
     try await markSyncPoint()
     row.tap()
-    try await Task.sleep(for: .seconds(0.5))
+    try await CompatTask.sleep(for: .seconds(0.5))
     _ = try await fixture(path: "/lab/queue-tail", body: ["count": 0, "pageDelayMs": 0])
-    try await Task.sleep(for: .seconds(3.7))
+    try await CompatTask.sleep(for: .seconds(3.7))
     try await markSyncEnd()
   }
 
@@ -1116,13 +1116,13 @@ final class LabCompareTests: SessionLabUITestCase {
     _ = try await fixture(path: "/lab/page-failures", body: ["count": 2])
     _ = try await fixture(path: "/lab/queue-tail", body: ["count": 0, "pageDelayMs": 600])
     _ = try await fixture(path: "/lab/latency", body: ["ms": 1150])
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
 
     try await markSyncPoint()
     tap(myMac)
-    try await Task.sleep(for: .milliseconds(1450))
+    try await CompatTask.sleep(for: .milliseconds(1450))
     _ = try await fixture(path: "/lab/latency", body: ["ms": 0])
-    try await Task.sleep(for: .milliseconds(6000))
+    try await CompatTask.sleep(for: .milliseconds(6000))
     _ = try await fixture(path: "/lab/queue-tail", body: ["count": 0, "pageDelayMs": 0])
     _ = try await fixture(path: "/lab/page-failures", body: ["count": 0])
     try await markSyncEnd()
@@ -1141,14 +1141,14 @@ final class LabCompareTests: SessionLabUITestCase {
     }
 
     if LabCompare.side == "after" {
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       _ = try await fixture(path: "/lab/queue-tail", body: ["count": 0, "pageDelayMs": 2000])
       app.terminate()
       launch(
         arguments: interfaceStyleArguments("light"),
         environment: env
       )
-      try await Task.sleep(for: .milliseconds(1100))
+      try await CompatTask.sleep(for: .milliseconds(1100))
       if let dir = ProcessInfo.processInfo.environment["OPENCODE_CAPTURE_DIR"], !dir.isEmpty {
         try? FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
         let url = URL(fileURLWithPath: dir).appendingPathComponent("mark-loading-light.png")
@@ -1167,13 +1167,13 @@ final class LabCompareTests: SessionLabUITestCase {
     XCTAssertTrue(openSessions.waitForExistence(timeout: 5))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
     try await waitUntilStill([openSessions])
-    try await Task.sleep(for: .seconds(1.0))
+    try await CompatTask.sleep(for: .seconds(1.0))
 
     let scale = LabCompare.configuredTimeScale
     try await markMoment("drawer-dot-arrival", at: .now, pre: 0.15, post: 0.90)
     _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": 1])
     let settleWall = max(1.1, 1.05 / max(0.1, scale))
-    try await Task.sleep(for: .seconds(settleWall))
+    try await CompatTask.sleep(for: .seconds(settleWall))
     try await markSyncEnd()
   }
   /// OC-375: while browsing mid-history with the previous reply peeking under
@@ -1182,7 +1182,7 @@ final class LabCompareTests: SessionLabUITestCase {
   func testBrowsingAnchorHold() async throws {
     try await openLabSession("long")
     XCTAssertTrue(text(containing: "Review detail 12:").waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     let header = button("Open sessions").frame.maxY
     let middle = transcriptList.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
@@ -1195,18 +1195,18 @@ final class LabCompareTests: SessionLabUITestCase {
       if let top, top >= header + 20, top <= header + 36 { break }
       let distance = top.map { max(-260, min(260, header + 28 - $0)) } ?? 220
       middle.press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: distance)), withVelocity: .slow, thenHoldForDuration: 0.3)
-      try await Task.sleep(for: .milliseconds(450))
+      try await CompatTask.sleep(for: .milliseconds(450))
     }
     XCTAssertTrue(button("Scroll to latest").waitForExistence(timeout: 3))
-    try await Task.sleep(for: .seconds(1.0))
+    try await CompatTask.sleep(for: .seconds(1.0))
 
     try await markSyncPoint(.now)
     _ = try await fixture(path: "/lab/browsing-update", body: ["target": 7, "step": 1])
-    try await Task.sleep(for: .seconds(1.8))
+    try await CompatTask.sleep(for: .seconds(1.8))
 
     try await markSyncPoint(.now)
     _ = try await fixture(path: "/lab/browsing-update", body: ["target": 7, "step": 2])
-    try await Task.sleep(for: .seconds(1.8))
+    try await CompatTask.sleep(for: .seconds(1.8))
     try await markSyncEnd()
   }
 
@@ -1224,7 +1224,7 @@ final class LabCompareTests: SessionLabUITestCase {
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
     _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": 3])
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
 
     try await openDrawer()
     let search = app.buttons["drawer-search"]
@@ -1238,7 +1238,7 @@ final class LabCompareTests: SessionLabUITestCase {
     let field = app.textFields["Search sessions"]
     XCTAssertTrue(field.waitForExistence(timeout: 3))
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
     let warmCancel = app.buttons["drawer-search-cancel"].exists ? app.buttons["drawer-search-cancel"] : app.buttons["Cancel"]
     XCTAssertTrue(warmCancel.waitForExistence(timeout: 3))
     let cancelFrame = warmCancel.frame
@@ -1246,7 +1246,7 @@ final class LabCompareTests: SessionLabUITestCase {
     cancelTap.tap()
     try await waitUntil(timeout: 5) { !self.app.keyboards.firstMatch.exists && search.exists }
     try await waitUntilStill([search])
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
 
     let scale = max(0.1, LabCompare.configuredTimeScale)
     let settleSeconds = max(1.0, 0.55 / scale)
@@ -1255,11 +1255,11 @@ final class LabCompareTests: SessionLabUITestCase {
 
     try await markSyncPoint()
     searchTap.tap()
-    try await Task.sleep(for: .seconds(settleSeconds))
+    try await CompatTask.sleep(for: .seconds(settleSeconds))
 
     try await markSyncPoint()
     cancelTap.tap()
-    try await Task.sleep(for: .seconds(settleSeconds))
+    try await CompatTask.sleep(for: .seconds(settleSeconds))
     try await markSyncEnd()
   }
 
@@ -1273,12 +1273,12 @@ final class LabCompareTests: SessionLabUITestCase {
         arguments: ["-tuning-enabled", "YES", "-tuning-playground", playground] + interfaceStyleArguments(appearance),
         environment: [:]
       )
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       let scale = max(0.1, LabCompare.configuredTimeScale)
       try await markSyncPoint()
       let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65))
       start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -160)), withVelocity: .slow, thenHoldForDuration: 0.2)
-      try await Task.sleep(for: .seconds(max(1.0, 0.6 / scale)))
+      try await CompatTask.sleep(for: .seconds(max(1.0, 0.6 / scale)))
       try await markSyncEnd()
       return
     }
@@ -1289,18 +1289,18 @@ final class LabCompareTests: SessionLabUITestCase {
       _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
       try await openDrawer()
     }
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     let scale = max(0.1, LabCompare.configuredTimeScale)
     if let action = env["LAB_COMPARE_ACTION"], !action.isEmpty {
       try await markSyncPoint(.now)
       let path = action.hasPrefix("/") ? action : "/lab/\(action)"
       _ = try await fixture(path: path, body: [:])
-      try await Task.sleep(for: .seconds(max(1.4, 0.9 / scale)))
+      try await CompatTask.sleep(for: .seconds(max(1.4, 0.9 / scale)))
     } else {
       try await markSyncPoint()
       let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.65))
       start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -160)), withVelocity: .slow, thenHoldForDuration: 0.2)
-      try await Task.sleep(for: .seconds(max(1.0, 0.6 / scale)))
+      try await CompatTask.sleep(for: .seconds(max(1.0, 0.6 / scale)))
     }
     try await markSyncEnd()
   }
@@ -1317,7 +1317,7 @@ final class LabCompareTests: SessionLabUITestCase {
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": 5])
     _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": 2])
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
 
     try await openDrawer()
     let recents = app.staticTexts["Recents"]
@@ -1340,7 +1340,7 @@ final class LabCompareTests: SessionLabUITestCase {
     let secondRecent = sessionRow("Background check 4")
     XCTAssertTrue(firstRecent.waitForExistence(timeout: 5))
     try await waitUntilStill([recents, firstRecent])
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
 
     let scale = max(0.1, LabCompare.configuredTimeScale)
     let holdDuration = 0.65 / scale
@@ -1356,11 +1356,11 @@ final class LabCompareTests: SessionLabUITestCase {
       withVelocity: .slow,
       thenHoldForDuration: holdDuration
     )
-    try await Task.sleep(for: .seconds(settleDuration))
+    try await CompatTask.sleep(for: .seconds(settleDuration))
 
     if emptyOnly {
       try await markSyncEnd()
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       return
     }
 
@@ -1375,7 +1375,7 @@ final class LabCompareTests: SessionLabUITestCase {
       withVelocity: .slow,
       thenHoldForDuration: holdDuration
     )
-    try await Task.sleep(for: .seconds(settleDuration))
+    try await CompatTask.sleep(for: .seconds(settleDuration))
 
     // Moment 3: Dragging a pinned row down into Recents unpins it.
     try await waitUntilStill([secondRecent, recents])
@@ -1387,7 +1387,7 @@ final class LabCompareTests: SessionLabUITestCase {
       withVelocity: .slow,
       thenHoldForDuration: holdDuration
     )
-    try await Task.sleep(for: .seconds(settleDuration))
+    try await CompatTask.sleep(for: .seconds(settleDuration))
     try await markSyncEnd()
   }
 
@@ -1399,29 +1399,29 @@ final class LabCompareTests: SessionLabUITestCase {
     try await openLabSession("intro", launchArguments: interfaceStyleArguments(LabCompare.appearance ?? "dark"))
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
     _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": 2])
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     try await openDrawer()
     let catchUp = app.buttons["drawer-catch-up"]
     let firstRow = drawerRow("ses_lab_other_upload")
     XCTAssertTrue(catchUp.waitForExistence(timeout: 5))
     XCTAssertTrue(firstRow.waitForExistence(timeout: 5))
     try await waitUntilStill([catchUp, firstRow])
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
 
     let scale = max(0.1, LabCompare.configuredTimeScale)
     let settle = max(1.3, 0.95 / scale)
     try await setLabTimeScale(scale)
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
 
     // Sync 1: Catch Up exits the drawer as unread count drops to zero.
     try await pulseSyncNow()
     _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": 0])
-    try await Task.sleep(for: .seconds(settle))
+    try await CompatTask.sleep(for: .seconds(settle))
 
     // Sync 2: Catch Up enters the drawer as unread sessions arrive.
     try await pulseSyncNow()
     _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": 2])
-    try await Task.sleep(for: .seconds(settle))
+    try await CompatTask.sleep(for: .seconds(settle))
 
     // Sync 3: Open Catch Up, then tap the card's title to expand smoothly into the session.
     tap(catchUp)
@@ -1432,11 +1432,11 @@ final class LabCompareTests: SessionLabUITestCase {
     let titleFrame = title.frame
     let titlePoint = app.coordinate(withNormalizedOffset: .zero)
       .withOffset(CGVector(dx: titleFrame.midX, dy: titleFrame.midY))
-    try await Task.sleep(for: .seconds(max(1.2, 0.85 / scale)))
+    try await CompatTask.sleep(for: .seconds(max(1.2, 0.85 / scale)))
 
     try await pulseSyncNow()
     titlePoint.tap()
-    try await Task.sleep(for: .seconds(max(1.2, 0.85 / scale)))
+    try await CompatTask.sleep(for: .seconds(max(1.2, 0.85 / scale)))
     try await pulseSyncEnd()
   }
 
@@ -1460,12 +1460,12 @@ final class LabCompareTests: SessionLabUITestCase {
     XCTAssertTrue(catchUp.waitForExistence(timeout: 5))
     XCTAssertTrue(whatsNew.waitForExistence(timeout: 5))
     try await waitUntilStill([catchUp, whatsNew])
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
 
     let scale = max(0.1, LabCompare.configuredTimeScale)
     let settle = max(1.1, 0.85 / scale)
     try await setLabTimeScale(scale)
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
 
     // Push What’s New over the drawer, then close it so the row collapses on return.
     tap(whatsNew)
@@ -1476,16 +1476,16 @@ final class LabCompareTests: SessionLabUITestCase {
     let backFrame = back.frame
     let backPoint = app.coordinate(withNormalizedOffset: .zero)
       .withOffset(CGVector(dx: backFrame.midX, dy: backFrame.midY))
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
 
     try await pulseSyncNow()
     backPoint.tap()
-    try await Task.sleep(for: .seconds(settle))
+    try await CompatTask.sleep(for: .seconds(settle))
 
     // Clear the remaining unread session so Catch Up collapses too.
     try await pulseSyncNow()
     _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": 0])
-    try await Task.sleep(for: .seconds(settle))
+    try await CompatTask.sleep(for: .seconds(settle))
     try await pulseSyncEnd()
   }
 
@@ -1495,23 +1495,23 @@ final class LabCompareTests: SessionLabUITestCase {
   private func pulseSyncNow() async throws {
     try await markSyncPoint(.now)
     for _ in 0..<2 {
-      try await Task.sleep(for: .milliseconds(35))
+      try await CompatTask.sleep(for: .milliseconds(35))
       LabCompare.post("now")
     }
     _ = app.frame
-    try await Task.sleep(for: .milliseconds(120))
+    try await CompatTask.sleep(for: .milliseconds(120))
   }
 
   private func pulseSyncEnd() async throws {
     LabCompare.post("end")
     for _ in 0..<2 {
-      try await Task.sleep(for: .milliseconds(35))
+      try await CompatTask.sleep(for: .milliseconds(35))
       LabCompare.post("end")
     }
     _ = app.frame
-    try await Task.sleep(for: .milliseconds(120))
+    try await CompatTask.sleep(for: .milliseconds(120))
     _ = app.frame
-    try await Task.sleep(for: .seconds(0.9))
+    try await CompatTask.sleep(for: .seconds(0.9))
   }
 
   /// Scroll Jumps Round 2 (items 1–3): (1) row resizing above while user scrolls
@@ -1520,13 +1520,13 @@ final class LabCompareTests: SessionLabUITestCase {
   func testScrollJumpsRound2() async throws {
     try await openLabSession("long")
     XCTAssertTrue(text(containing: "Review detail 12:").waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
 
     // Scroll up into history so `Scroll to latest` appears and `browsingWindowStartID` pins the window.
     let middle = transcriptList.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
     for _ in 0..<4 {
       middle.press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: 240)), withVelocity: .slow, thenHoldForDuration: 0.15)
-      try await Task.sleep(for: .milliseconds(350))
+      try await CompatTask.sleep(for: .milliseconds(350))
     }
     let jump = button("Scroll to latest")
     XCTAssertTrue(jump.waitForExistence(timeout: 4))
@@ -1536,19 +1536,19 @@ final class LabCompareTests: SessionLabUITestCase {
     _ = try await fixture(path: "/lab/browsing-update", body: ["target": 4, "step": 1])
     middle.press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: -90)), withVelocity: .slow, thenHoldForDuration: 0.25)
     _ = try await fixture(path: "/lab/browsing-update", body: ["target": 4, "step": 2])
-    try await Task.sleep(for: .seconds(1.4))
+    try await CompatTask.sleep(for: .seconds(1.4))
 
     // (1) `g2-a`: append tail messages while browsing so the window exceeds `visibleLimit`, then tap `↓`.
     _ = try await fixture(path: "/lab/catch-up", body: ["count": 8])
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     try await markSyncPoint()
     tap(jump)
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
 
     // (3) `g-evicted`: scroll back up into the prefix, append tail items, and send from the composer.
     for _ in 0..<5 {
       middle.press(forDuration: 0.05, thenDragTo: middle.withOffset(CGVector(dx: 0, dy: 260)), withVelocity: .slow, thenHoldForDuration: 0.15)
-      try await Task.sleep(for: .milliseconds(300))
+      try await CompatTask.sleep(for: .milliseconds(300))
     }
     _ = try await fixture(path: "/lab/catch-up", body: ["count": 10])
     let message = answerField(named: "Message")
@@ -1556,10 +1556,10 @@ final class LabCompareTests: SessionLabUITestCase {
     message.typeText("Ship the scroll fixes")
     let send = button("Send message")
     try await waitUntil(timeout: 4) { send.isEnabled }
-    try await Task.sleep(for: .seconds(0.6))
+    try await CompatTask.sleep(for: .seconds(0.6))
     try await markSyncPoint()
     tap(send)
-    try await Task.sleep(for: .seconds(2.0))
+    try await CompatTask.sleep(for: .seconds(2.0))
     try await markSyncEnd()
   }
 
@@ -1571,28 +1571,28 @@ final class LabCompareTests: SessionLabUITestCase {
     _ = try await fixture(path: "/lab/other-session", body: ["action": "unread", "count": 12])
     _ = try await fixture(path: "/lab/other-session", body: ["action": "input"])
     _ = try await fixture(path: "/lab/other-session", body: ["action": "done", "ms": 9500])
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     try await openDrawer()
     let catchUp = app.buttons["drawer-catch-up"]
     let firstRow = drawerRow("ses_lab_other_upload")
     XCTAssertTrue(catchUp.waitForExistence(timeout: 5))
     XCTAssertTrue(firstRow.waitForExistence(timeout: 5))
     try await waitUntilStill([catchUp, firstRow])
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
 
     let listPoint = app.coordinate(withNormalizedOffset: CGVector(dx: 0.42, dy: 0.68))
 
     try await pulseSyncNow()
     listPoint.press(forDuration: 0.05, thenDragTo: listPoint.withOffset(CGVector(dx: 0, dy: -260)), withVelocity: .slow, thenHoldForDuration: 0.25)
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
 
     try await pulseSyncNow()
     listPoint.press(forDuration: 0.05, thenDragTo: listPoint.withOffset(CGVector(dx: 0, dy: -260)), withVelocity: .slow, thenHoldForDuration: 0.25)
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
 
     try await pulseSyncNow()
     listPoint.press(forDuration: 0.05, thenDragTo: listPoint.withOffset(CGVector(dx: 0, dy: 480)), withVelocity: .slow, thenHoldForDuration: 0.25)
-    try await Task.sleep(for: .seconds(1.4))
+    try await CompatTask.sleep(for: .seconds(1.4))
     try await pulseSyncEnd()
   }
 }

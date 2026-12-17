@@ -72,7 +72,7 @@ class GauntletUITestCase: FixtureUITestCase {
   /// Schedules host-side screenshots at `delays` after the call, then runs
   /// `gesture` and attaches them. XCUITest blocks until the finger lifts, so
   /// this is how a test sees the screen mid-drag.
-  func captureDuring(_ name: String, after delays: [Duration], _ gesture: () -> Void) async throws {
+  func captureDuring(_ name: String, after delays: [CompatDuration], _ gesture: () -> Void) async throws {
     let udid = try XCTUnwrap(ProcessInfo.processInfo.environment["SIMULATOR_UDID"], "Mid-gesture captures need the simulator")
     let names = delays.indices.map { "\(name)-\($0 + 1)" }
     for (shot, delay) in zip(names, delays) {
@@ -84,7 +84,7 @@ class GauntletUITestCase: FixtureUITestCase {
       components.path = "/lab/screenshot"
       components.queryItems = [URLQueryItem(name: "name", value: shot)]
       let url = try XCTUnwrap(components.url)
-      let deadline = ContinuousClock.now + .seconds(10)
+      let deadline = CompatContinuousClock.now + .seconds(10)
       while true {
         let object = try JSONSerialization.jsonObject(with: try await URLSession.shared.data(from: url).0) as? [String: Any]
         if object?["ready"] as? Bool == true {
@@ -95,8 +95,8 @@ class GauntletUITestCase: FixtureUITestCase {
           add(attachment)
           break
         }
-        guard ContinuousClock.now < deadline else { return XCTFail("Timed out waiting for \(shot)") }
-        try await Task.sleep(for: .milliseconds(100))
+        guard CompatContinuousClock.now < deadline else { return XCTFail("Timed out waiting for \(shot)") }
+        try await CompatTask.sleep(for: .milliseconds(100))
       }
     }
   }

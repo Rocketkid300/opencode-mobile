@@ -68,7 +68,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     // A slow partial drag holds the keyboard between endpoints, then returns.
     start.press(forDuration: 0.02, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 105)),
       withVelocity: XCUIGestureVelocity(rawValue: 90), thenHoldForDuration: 0.4)
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     // UIKit may commit dismissal even from a partial held drag. Start the
     // full sweep from a focused, settled field in either case.
     tap(input)
@@ -80,20 +80,20 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     let full = root.withOffset(CGVector(dx: current.midX, dy: current.minY + 20))
     full.press(forDuration: 0.02, thenDragTo: root.withOffset(CGVector(dx: current.midX, dy: app.frame.maxY - 12)),
       withVelocity: XCUIGestureVelocity(rawValue: 180), thenHoldForDuration: 0)
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     XCTAssertFalse(app.keyboards.firstMatch.exists)
     let resting = composer.frame
     for _ in 0..<3 {
       try await markSyncPoint()
       let up = root.withOffset(CGVector(dx: resting.midX, dy: resting.midY))
       up.press(forDuration: 0.02, thenDragTo: up.withOffset(CGVector(dx: 0, dy: -90)), withVelocity: .fast, thenHoldForDuration: 0)
-      try await Task.sleep(for: .milliseconds(150))
+      try await CompatTask.sleep(for: .milliseconds(150))
       start.press(forDuration: 0.02, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 320)), withVelocity: .fast, thenHoldForDuration: 0)
     }
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     try await markSyncPoint()
     signal("reverse")
-    try await Task.sleep(for: .seconds(1.7))
+    try await CompatTask.sleep(for: .seconds(1.7))
     // Photos keep their full row while the same keyboard-driven gap moves.
     tap(input)
     try await openMenu()
@@ -108,7 +108,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     let photoStart = root.withOffset(CGVector(dx: withPhoto.midX, dy: withPhoto.maxY - 70))
     photoStart.press(forDuration: 0.02, thenDragTo: root.withOffset(CGVector(dx: withPhoto.midX, dy: app.frame.maxY - 12)),
       withVelocity: XCUIGestureVelocity(rawValue: 180), thenHoldForDuration: 0)
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     XCTAssertTrue(attachment(0).exists)
     try await markSyncEnd()
     signal("stop")
@@ -148,19 +148,19 @@ final class PlusMenuLabTests: SessionLabUITestCase {
         tap(app.buttons["Photos"])
         XCTAssertTrue(grid.waitForExistence(timeout: 5))
         try await waitUntilStill([grid])
-        try await Task.sleep(for: .milliseconds(500))
+        try await CompatTask.sleep(for: .milliseconds(500))
         save("photo-sheet-open-sharp")
         tap(app.buttons["plus-photo-back"])
         XCTAssertTrue(menu.waitForExistence(timeout: 5))
         try await waitUntilStill([menu])
       }
-      try await Task.sleep(for: .milliseconds(350))
+      try await CompatTask.sleep(for: .milliseconds(350))
       try await markSyncPoint()
       // The dismiss scrim covers the composer while the menu is modal.
       app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.3)).tap()
       try await waitUntil(timeout: 4) { !self.menu.exists }
       XCTAssertFalse(app.buttons["Photos"].exists)
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       save(keyboardUp ? "native-glass-keyboard-closed" : "native-glass-resting-closed")
     }
     try await markSyncEnd()
@@ -201,7 +201,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
       tap(app.buttons["plus-photo-add"])
       if reduceMotion {
         XCTAssertTrue(attachment(2).waitForExistence(timeout: 5), "Attached (\(label))")
-        try await Task.sleep(for: .milliseconds(600))
+        try await CompatTask.sleep(for: .milliseconds(600))
         print("PHOTOFLIGHT reduce motion: \(flightTrace.value as? String ?? "")")
         save("flown-reduced")
         continue
@@ -269,21 +269,21 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     tap(plus)
     XCTAssertTrue(menu.waitForExistence(timeout: 3))
     try await waitUntilStill([menu])
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     try await markSyncPoint()
     tap(app.buttons["Photos"])
     XCTAssertTrue(photo(4).waitForExistence(timeout: 3))
     try await waitUntilStill([grid])
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     try await markSyncPoint()
     for index in [0, 2, 3] {
       tap(photo(index))
     }
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     try await markSyncPoint()
     tap(app.buttons["plus-photo-add"])
     XCTAssertTrue(attachment(2).waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(1800))
+    try await CompatTask.sleep(for: .milliseconds(1800))
     try await markSyncEnd()
     if trace.exists { print("RETURNTRACE \(trace.value as? String ?? "")") }
     if flightTrace.exists, (flightTrace.value as? String ?? "").hasPrefix("batch=") {
@@ -308,25 +308,25 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     tap(app.buttons["Photos"])
     XCTAssertTrue(photo(1).waitForExistence(timeout: 3))
     try await waitUntilStill([grid])
-    try await Task.sleep(for: .seconds(1.2 / LabCompare.configuredTimeScale))
+    try await CompatTask.sleep(for: .seconds(1.2 / LabCompare.configuredTimeScale))
     // The generic reveal helper scrolls a transitioning photo sheet when its
     // accessibility snapshot still says unhittable. These tiles are drawn.
     photo(0).tapDrawn()
     photo(2).tapDrawn()
     let add = app.buttons["plus-photo-add"]
     XCTAssertTrue(add.waitForExistence(timeout: 2))
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
     if profiling {
       print("PHOTO_PROFILE_READY")
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
     }
     try await markSyncPoint()
     tap(add)
-    try await Task.sleep(for: .milliseconds(2200))
+    try await CompatTask.sleep(for: .milliseconds(2200))
     XCTAssertTrue(attachment(1).exists)
     XCTAssertTrue(app.buttons["Send message"].exists)
     try await markSyncEnd()
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
   }
 
   /// Kit's requested count round-trip, plus the Photos/Back keyboard handoff.
@@ -338,7 +338,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
         CFNotificationName("ai.opencode.lab.plus.\(command)" as CFString), nil, nil, true)
     }
     func settle() async throws {
-      try await Task.sleep(for: .seconds(1.2 / LabCompare.configuredTimeScale))
+      try await CompatTask.sleep(for: .seconds(1.2 / LabCompare.configuredTimeScale))
     }
     let field = answerField(named: "Message")
     let fieldPoint = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 330, dy: field.frame.midY))
@@ -347,13 +347,13 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     try await openMenu()
     try await settle()
     capture("stop")
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     capture("outside")
     try await markSyncPoint()
     fieldPoint.tap() // tap-target: ok intentionally tests the modal scrim over the composer
     try await settle()
     capture("stop")
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     let swallowed = !menu.exists && !app.keyboards.firstMatch.exists
     print("PLUS_OUTSIDE swallowed=\(swallowed)")
     if LabCompare.side != "before", ProcessInfo.processInfo.environment["OPENCODE_LAB_EXPECT_FIXED"] == "1" {
@@ -369,7 +369,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.3)).tap()
     try await settle()
     capture("stop")
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     tap(field)
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
     try await openMenu()
@@ -384,15 +384,15 @@ final class PlusMenuLabTests: SessionLabUITestCase {
       try await settle()
     }
     capture("stop")
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     capture("add")
     let add = app.buttons["plus-photo-add"]
     XCTAssertEqual(add.label, "Add 2 Photos")
     try await markSyncPoint()
     tap(add)
-    try await Task.sleep(for: .seconds(3 / LabCompare.configuredTimeScale))
+    try await CompatTask.sleep(for: .seconds(3 / LabCompare.configuredTimeScale))
     capture("stop")
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     XCTAssertTrue(attachment(1).exists)
     try await recordAddWithExistingAttachments(capture: capture, settle: settle)
     try await markSyncEnd()
@@ -444,7 +444,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     for index in [0, 1, 2, 2, 1, 0] {
       try await markSyncPoint()
       tap(photo(index))
-      try await Task.sleep(for: .milliseconds(650))
+      try await CompatTask.sleep(for: .milliseconds(650))
     }
     save("pill-count-round-trip")
     try await markSyncPoint()
@@ -519,7 +519,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     mark("start")
     XCTAssertFalse(app.buttons["Send message"].isEnabled)
     save("tour-01-rest")
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     mark("menu")
     try await openMenu()
     XCTAssertGreaterThan(menu.frame.maxY, app.keyboards.firstMatch.frame.minY)
@@ -529,7 +529,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     XCTAssertTrue(grid.waitForExistence(timeout: 5))
     try await waitUntilStill([grid])
     save("tour-03-sheet")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let addPhotos = app.buttons["plus-photo-add"]
     for (count, index) in [0, 2, 3].enumerated() {
       mark("pick-\(count + 1)")
@@ -539,7 +539,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
       let expected = count == 0 ? "Add 1 Photo" : "Add \(count + 1) Photos"
       try await waitUntil(timeout: 3) { addPhotos.label == expected }
       save("tour-0\(count + 4)-pick-\(count + 1)")
-      try await Task.sleep(for: .milliseconds(450))
+      try await CompatTask.sleep(for: .milliseconds(450))
     }
     mark("deselect")
     photo(3).tapDrawn()
@@ -551,7 +551,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
     try await waitUntilStill([composer])
     save("tour-08-attached")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     mark("location-menu")
     try await openMenu()
     mark("location")
@@ -562,13 +562,13 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     XCTAssertTrue(card.label.contains("1 Apple Park Way"))
     XCTAssertEqual(attachment(0).frame.height, card.frame.height, accuracy: 1)
     save("tour-09-real-map")
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     mark("remove")
     app.buttons["remove-pending-attachment-0"].tapDrawn()
     try await waitUntil(timeout: 4) { !self.attachment(1).exists }
     try await waitUntilStill([composer])
     save("tour-10-removed")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     mark("type")
     answerField(named: "Message").typeText("Hello")
     XCTAssertTrue(app.buttons["Send message"].isEnabled)
@@ -577,7 +577,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     tap(app.buttons["Send message"])
     // Leave the main thread alone during the flight; repeated AX snapshots
     // from querying the trace can stall the simulator's presentation frames.
-    try await Task.sleep(for: .milliseconds(1500))
+    try await CompatTask.sleep(for: .milliseconds(1500))
     let sentTrace = app.descendants(matching: .any)["sent-image-trace"].firstMatch
     try await waitUntil(timeout: 5) { (sentTrace.value as? String ?? "").count > 4 }
     let traceData = XCTAttachment(string: sentTrace.value as? String ?? "")
@@ -590,7 +590,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     let landing = try XCTUnwrap(frames.last)
     XCTAssertEqual(landing[3], landing[7], accuracy: 3, "The copy reaches its real transcript slot")
     save("tour-12-sent")
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
   }
 
   /// Faded White keeps the same target and mic placement when typing.
@@ -676,15 +676,15 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     tap(answerField(named: "Message"))
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
     try await waitUntilStill([composer])
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     try await markSyncPoint()
     tap(plus)
-    try await Task.sleep(for: .milliseconds(1800))
+    try await CompatTask.sleep(for: .milliseconds(1800))
     XCTAssertTrue(menu.exists)
     try await markSyncEnd()
-    try await Task.sleep(for: .milliseconds(350))
+    try await CompatTask.sleep(for: .milliseconds(350))
     tap(plus)
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
   }
 
   /// Dark-mode showcase of D-85 Option 2 (Floating All Photos):
@@ -698,12 +698,12 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     tap(answerField(named: "Message"))
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
     try await waitUntilStill([composer])
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
 
     tap(plus)
     XCTAssertTrue(menu.waitForExistence(timeout: 3))
     try await waitUntilStill([menu])
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
 
     tap(app.buttons["Photos"])
     let allPhotos = app.buttons["plus-photo-all-photos"]
@@ -714,21 +714,21 @@ final class PlusMenuLabTests: SessionLabUITestCase {
       app.buttons["plus-photo-camera"].frame.minY, grid.frame.minY, accuracy: 2,
       "Top row is flush with the top of the photo sheet"
     )
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
 
     tap(photo(0))
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
     tap(photo(1))
     let add = app.buttons["plus-photo-add"]
     XCTAssertTrue(add.waitForExistence(timeout: 2))
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
 
     tap(add)
     XCTAssertTrue(attachment(0).waitForExistence(timeout: 5))
     XCTAssertTrue(app.descendants(matching: .any)["pending-file-Lab Video 2.mov"].waitForExistence(timeout: 5), "The video uploads as a file")
     XCTAssertFalse(attachment(1).exists, "Not a frame of it as an image")
     try await waitUntilStill([composer], timeout: 6)
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
 
     tap(plus)
     XCTAssertTrue(menu.waitForExistence(timeout: 3))
@@ -737,23 +737,23 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     let cameraTile = app.buttons["plus-photo-camera"]
     XCTAssertTrue(cameraTile.waitForExistence(timeout: 3))
     try await waitUntilStill([grid])
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
 
     tap(cameraTile)
     let shutter = app.buttons["Take photo"]
     XCTAssertTrue(shutter.waitForExistence(timeout: 3))
-    try await Task.sleep(for: .milliseconds(550))
+    try await CompatTask.sleep(for: .milliseconds(550))
 
     tap(shutter)
     XCTAssertTrue(attachment(1).waitForExistence(timeout: 5))
     try await waitUntilStill([composer], timeout: 6)
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
 
     let remove = app.buttons["remove-pending-attachment-1"]
     XCTAssertTrue(remove.waitForExistence(timeout: 2))
     tap(remove)
     try await waitUntil(timeout: 3) { !self.attachment(1).exists }
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
   }
 
   /// Holding + shows the newest photos; sliding to one and letting go adds
@@ -767,7 +767,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     // Held and let go where it started: nothing.
     let start = plus.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
     start.press(forDuration: 0.6, thenDragTo: start, withVelocity: .slow, thenHoldForDuration: 0.2)
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     XCTAssertFalse(attachment.exists, "Let go on + adds nothing")
     XCTAssertFalse(menu.exists, "A hold shows photos, not the menu")
 
@@ -808,7 +808,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
       try await waitUntilStill([composer])
 
       try await openMenu()
-      try await Task.sleep(for: .milliseconds(380))
+      try await CompatTask.sleep(for: .milliseconds(380))
       let locationButton = app.buttons["Location"]
       XCTAssertTrue(locationButton.waitForExistence(timeout: 2), "Location row in + menu (\(label))")
       menu.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.82)).tap()
@@ -883,7 +883,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     // Warm up CoreLocation permission and MapKit tiles before the first sync mark
     // so both `before` (anomaly/main) and `after` run with permission granted.
     try await openMenu()
-    try await Task.sleep(for: .milliseconds(380))
+    try await CompatTask.sleep(for: .milliseconds(380))
     menu.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.82)).tap()
     let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     let allowWhileUsing = springboard.buttons["Allow While Using App"]
@@ -897,7 +897,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     let warmDeadline = Date().addingTimeInterval(8)
     while Date() < warmDeadline, !remove.exists {
       if allowWhileUsing.exists { allowWhileUsing.tap() }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     if remove.exists {
       tap(remove)
@@ -908,7 +908,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     message.tapDrawn()
     _ = app.keyboards.firstMatch.waitForExistence(timeout: 4)
     try await waitUntilStill([composer])
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
 
     let scale = LabCompare.configuredTimeScale
     if abs(scale - 1.0) > 1e-4 {
@@ -919,12 +919,12 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     tap(plus)
     XCTAssertTrue(menu.waitForExistence(timeout: 5))
     try await waitUntilStill([menu])
-    try await Task.sleep(for: .milliseconds(Int((380 * slowFactor).rounded())))
+    try await CompatTask.sleep(for: .milliseconds(Int((380 * slowFactor).rounded())))
 
     try await markMoment("location-attach", at: .nextTouch, pre: 0.25, post: 1.5 * slowFactor)
     menu.coordinate(withNormalizedOffset: CGVector(dx: 0.6, dy: 0.82)).press(forDuration: 0.01)
     XCTAssertTrue(remove.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .milliseconds(Int((1400 * slowFactor).rounded())))
+    try await CompatTask.sleep(for: .milliseconds(Int((1400 * slowFactor).rounded())))
 
     for _ in 0..<2 {
       CFNotificationCenterPostNotification(
@@ -934,7 +934,7 @@ final class PlusMenuLabTests: SessionLabUITestCase {
         nil,
         true
       )
-      try await Task.sleep(for: .milliseconds(40))
+      try await CompatTask.sleep(for: .milliseconds(40))
     }
     try await markSyncEnd()
   }
@@ -955,39 +955,39 @@ final class PlusMenuLabTests: SessionLabUITestCase {
     try await waitUntilStill([composer])
     let origin = app.coordinate(withNormalizedOffset: .zero)
     let plusPoint = origin.withOffset(CGVector(dx: plus.frame.midX, dy: plus.frame.midY))
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
 
     _ = try? await fixture(path: "/lab/background-work", body: ["counts": [2, 2]])
     try await markMoment("plus-photo-polish", at: .now)
     let pulseNow = Task.detached {
       for _ in 0..<3 {
-        try? await Task.sleep(for: .milliseconds(30))
+        try? await CompatTask.sleep(for: .milliseconds(30))
         CFNotificationCenterPostNotification(
           CFNotificationCenterGetDarwinNotifyCenter(),
           CFNotificationName("ai.opencode.lab-sync.now" as CFString), nil, nil, true
         )
       }
     }
-    try await Task.sleep(for: .milliseconds(45))
+    try await CompatTask.sleep(for: .milliseconds(45))
     plusPoint.tap()
     _ = await pulseNow.value
     XCTAssertTrue(menu.waitForExistence(timeout: 8))
-    try await Task.sleep(for: .seconds(0.35 / scale))
+    try await CompatTask.sleep(for: .seconds(0.35 / scale))
     tap(app.buttons["Photos"])
     XCTAssertTrue(photo(1).waitForExistence(timeout: 8))
-    try await Task.sleep(for: .seconds(0.55 / scale))
+    try await CompatTask.sleep(for: .seconds(0.55 / scale))
 
     // Drag upward on the photo grid to expand to all photos.
     let expandStart = grid.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55))
     let expandEnd = expandStart.withOffset(CGVector(dx: 0, dy: -220))
     expandStart.press(forDuration: 0.05, thenDragTo: expandEnd)
-    try await Task.sleep(for: .seconds(0.65 / scale))
+    try await CompatTask.sleep(for: .seconds(0.65 / scale))
 
     // Drag downward from the top of the expanded grid to collapse back to compact mode.
     let collapseStart = grid.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.22))
     let collapseEnd = collapseStart.withOffset(CGVector(dx: 0, dy: 220))
     collapseStart.press(forDuration: 0.05, thenDragTo: collapseEnd)
-    try await Task.sleep(for: .seconds(0.65 / scale))
+    try await CompatTask.sleep(for: .seconds(0.65 / scale))
 
     // Reopen if the old build dismissed instead of collapsing.
     if !grid.exists {
@@ -995,19 +995,19 @@ final class PlusMenuLabTests: SessionLabUITestCase {
       if menu.waitForExistence(timeout: 5) {
         tap(app.buttons["Photos"])
         _ = photo(1).waitForExistence(timeout: 5)
-        try await Task.sleep(for: .seconds(0.45 / scale))
+        try await CompatTask.sleep(for: .seconds(0.45 / scale))
       }
     }
 
     // Pick two photos so bottom-right All Photos morphs into Add 2 Photos, then attach.
     if photo(0).exists { tap(photo(0)) }
-    try await Task.sleep(for: .seconds(0.25 / scale))
+    try await CompatTask.sleep(for: .seconds(0.25 / scale))
     if photo(2).exists { tap(photo(2)) }
-    try await Task.sleep(for: .seconds(0.4 / scale))
+    try await CompatTask.sleep(for: .seconds(0.4 / scale))
     if app.buttons["plus-photo-add"].exists {
       tap(app.buttons["plus-photo-add"])
     }
-    try await Task.sleep(for: .seconds(0.85 / scale))
+    try await CompatTask.sleep(for: .seconds(0.85 / scale))
 
     // Reopen Photos and tap the camera button to expand the camera surface.
     tap(plus)
@@ -1015,29 +1015,29 @@ final class PlusMenuLabTests: SessionLabUITestCase {
       tap(app.buttons["Photos"])
       let cameraTile = app.buttons["plus-photo-camera"]
       if cameraTile.waitForExistence(timeout: 5) {
-        try await Task.sleep(for: .seconds(0.3 / scale))
+        try await CompatTask.sleep(for: .seconds(0.3 / scale))
         tap(cameraTile)
         let shutter = app.buttons["Take photo"]
         if shutter.waitForExistence(timeout: 5) {
-          try await Task.sleep(for: .seconds(0.45 / scale))
+          try await CompatTask.sleep(for: .seconds(0.45 / scale))
           tap(shutter)
         }
       }
     }
-    try await Task.sleep(for: .seconds(0.85 / scale))
+    try await CompatTask.sleep(for: .seconds(0.85 / scale))
     if abs(scale - 1.0) > 1e-4 {
       try? await setLabTimeScale(1.0)
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     _ = try? await fixture(path: "/lab/background-work", body: ["counts": [0, 0]])
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
     for _ in 0..<4 {
       CFNotificationCenterPostNotification(
         CFNotificationCenterGetDarwinNotifyCenter(),
         CFNotificationName("ai.opencode.lab-sync.end" as CFString), nil, nil, true
       )
-      try await Task.sleep(for: .milliseconds(50))
+      try await CompatTask.sleep(for: .milliseconds(50))
     }
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
   }
 }

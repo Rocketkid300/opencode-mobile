@@ -39,7 +39,7 @@ extension SessionLabTests {
 
       tap(updates)
       // Quiet while it animates: accessibility queries stall the main thread.
-      try await Task.sleep(for: .seconds(1.2))
+      try await CompatTask.sleep(for: .seconds(1.2))
       XCTAssertEqual(updates.value as? String, "Expanded")
       // An inline notice row: its name and detail read as one element (its
       // two texts still show to XCUITest as that element's children).
@@ -56,7 +56,7 @@ extension SessionLabTests {
       _ = try await fixture(path: "/lab/deliver-notices", body: [:])
       let followUp = text(containing: "small fixes are in")
       XCTAssertTrue(followUp.waitForExistence(timeout: 8))
-      try await Task.sleep(for: .seconds(1.2))
+      try await CompatTask.sleep(for: .seconds(1.2))
       XCTAssertEqual(updates.value as? String, "Expanded")
       XCTAssertEqual(notices.count, 1)
       // Between the group's label (whose target reaches into the row below)
@@ -167,7 +167,7 @@ extension SessionLabTests {
           seen.append(label)
         }
       }
-      try await Task.sleep(for: .milliseconds(40))
+      try await CompatTask.sleep(for: .milliseconds(40))
     }
     let frame = group.frame
     let shot = XCUIScreen.main.screenshot()
@@ -189,7 +189,7 @@ extension SessionLabTests {
     tap(group)
     try await waitUntil(timeout: 3) { (group.value as? String)?.hasPrefix("Expanded") == true }
     // Completion changes the row, then the idle repaint reloads its cell.
-    try await Task.sleep(for: .seconds(6))
+    try await CompatTask.sleep(for: .seconds(6))
     XCTAssertTrue(group.exists)
     XCTAssertTrue((group.value as? String)?.hasPrefix("Expanded") == true,
                   "A cell reload must not collapse a group the reader opened: \(String(describing: group.value))")
@@ -268,7 +268,7 @@ extension SessionLabTests {
     }
     XCTAssertTrue(reply.waitForExistence(timeout: 10))
     try await waitUntil(timeout: 5) { reply.isHittable && !self.button("Scroll to latest").exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await assertDisclosureHoldsRow(button("Used 10 tools"), above: text(containing: "Check step 9"),
                                        firstTool: "Step9Case1", name: "following")
   }
@@ -290,7 +290,7 @@ extension SessionLabTests {
                   withVelocity: .slow, thenHoldForDuration: 0.4)
     }
     XCTAssertTrue(button("Scroll to latest").waitForExistence(timeout: 3))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await assertDisclosureHoldsRow(group, above: text(containing: "Check step 5"),
                                        firstTool: "Step5Case1", name: "browsing")
   }
@@ -312,7 +312,7 @@ extension SessionLabTests {
     print("[DisclosureTest] \(name) tapped=\(group.frame) above=\(String(describing: aboveY))")
     group.tap()
     // Quiet while it animates: accessibility queries stall the main thread.
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertEqual(group.value as? String, "Expanded", file: file, line: line)
     XCTAssertEqual(group.frame.minY, rowY, accuracy: 0.5, "\(name): opening moved the tapped row", file: file, line: line)
     if let aboveY { XCTAssertEqual(above.frame.minY, aboveY, accuracy: 0.5, "\(name): opening moved the row above", file: file, line: line) }
@@ -323,10 +323,10 @@ extension SessionLabTests {
       XCTAssertTrue(button("Scroll to latest").exists, "\(name): the new end lies below; Jump to latest offers it", file: file, line: line)
     }
     capture("disclosure-\(name)-expanded")
-    try await Task.sleep(for: .seconds(0.6))
+    try await CompatTask.sleep(for: .seconds(0.6))
 
     group.tap()
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertEqual(group.value as? String, "Collapsed", file: file, line: line)
     XCTAssertEqual(group.frame.minY, rowY, accuracy: 0.5, "\(name): closing moved the tapped row", file: file, line: line)
     if let aboveY { XCTAssertEqual(above.frame.minY, aboveY, accuracy: 0.5, "\(name): closing moved the row above", file: file, line: line) }
@@ -375,10 +375,10 @@ extension SessionLabTests {
     message.typeText("Stream a reply")
     tap(button("Send message"))
     // Quiet while the reply streams; see the arrivals test.
-    try await Task.sleep(for: .seconds(7))
+    try await CompatTask.sleep(for: .seconds(7))
     let final = app.staticTexts["Final streamed message"]
     try await waitUntil(timeout: 8) { final.exists && final.isHittable }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     XCTAssertGreaterThan(try app.darkFraction(in: final.frame), 0.03, "The last streamed line at \(final.frame) must paint opaque")
     let detail = text(containing: "Reply detail 14")
     XCTAssertGreaterThan(try app.darkFraction(in: detail.frame), 0.03, "Earlier streamed text must paint opaque")

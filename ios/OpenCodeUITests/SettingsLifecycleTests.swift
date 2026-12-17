@@ -43,7 +43,7 @@ final class SettingsLifecycleTests: SessionLabUITestCase {
     try await openDrawer()
     tap(button("Settings"))
     XCTAssertTrue(settingsBar.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
   }
 
   private func edgeSwipeBack() {
@@ -228,7 +228,7 @@ final class SettingsLifecycleTests: SessionLabUITestCase {
     let deadline = Date().addingTimeInterval(timeout)
     while Date() < deadline {
       if cardStatus.hasPrefix(prefix) { return }
-      try await Task.sleep(for: .milliseconds(50))
+      try await CompatTask.sleep(for: .milliseconds(50))
     }
     XCTFail("The card never read \(prefix); it reads “\(cardStatus)”", file: file, line: line)
   }
@@ -239,7 +239,7 @@ final class SettingsLifecycleTests: SessionLabUITestCase {
     try await startLab(interfaceStyleArguments("dark"))
     startCallFromDrawer()
     XCTAssertTrue(callOrb.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     let starts = try await marks("voice_call_start")
     XCTAssertEqual(starts, 1)
 
@@ -249,10 +249,10 @@ final class SettingsLifecycleTests: SessionLabUITestCase {
     try await waitUntil { !self.settingsBar.exists }
     tap(button("Settings"))
     XCTAssertTrue(settingsBar.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     edgeSwipeBack()
     try await waitUntil { !self.settingsBar.exists }
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
 
     let after = try await marks("voice_call_start")
     XCTAssertEqual(after, starts, "Closing Settings must not start the call again")
@@ -275,17 +275,17 @@ final class SettingsLifecycleTests: SessionLabUITestCase {
     tap(fix)
     let providerBar = app.navigationBars["Voice Provider"]
     XCTAssertTrue(providerBar.waitForExistence(timeout: 5), "Choose Provider opens Settings › Voice › Voice Provider")
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     tap(providerBar.buttons.firstMatch)
     let voiceBar = app.navigationBars["Voice"]
     XCTAssertTrue(voiceBar.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     tap(voiceBar.buttons.firstMatch)
     XCTAssertTrue(settingsBar.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     tap(settingsBackButton)
     try await waitUntil { !self.settingsBar.exists }
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     let after = try await marks("voice_call_start")
     XCTAssertEqual(after, starts, "Back from Settings must not try the call again")
     XCTAssertTrue(fix.exists, "The failure stays until it's closed")
@@ -297,17 +297,17 @@ final class SettingsLifecycleTests: SessionLabUITestCase {
     try await startLab()
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
     try await openDrawer()
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     let tasks = try await marks("session_task_started")
     let reads = try await messageReads()
     for _ in 0..<2 {
       tap(button("Settings"))
       XCTAssertTrue(settingsBar.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       tap(settingsBackButton)
       try await waitUntil { !self.settingsBar.exists }
     }
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     let tasksAfter = try await marks("session_task_started")
     let readsAfter = try await messageReads()
     XCTAssertEqual(tasksAfter, tasks, "The session's task doesn't run again")
@@ -323,10 +323,10 @@ final class SettingsLifecycleTests: SessionLabUITestCase {
       tap(app.buttons["settings-experimental"])
       let advanced = app.navigationBars["Experimental"]
       XCTAssertTrue(advanced.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       postEscape()
       try await waitUntil { !advanced.exists }
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       XCTAssertTrue(settingsBar.exists, "Escape on a page goes back to Settings (reduce motion: \(reduceMotion))")
       postEscape()
       try await waitUntil { !self.settingsBar.exists }
@@ -345,7 +345,7 @@ final class SettingsLifecycleTests: SessionLabUITestCase {
     let edit = app.buttons["connection-card-edit-server"]
     XCTAssertTrue(edit.waitForExistence(timeout: 3) && edit.isHittable)
     XCTAssertFalse(app.buttons["connection-card-retry"].exists, "No Retry: the same password can't succeed")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     capture("connection-card-sign-in-failed-dark")
     tap(card)
     XCTAssertTrue(app.buttons["server-page-edit-server"].waitForExistence(timeout: 5))
@@ -380,7 +380,7 @@ final class SettingsLifecycleTests: SessionLabUITestCase {
     try await waitForCard("Connected", timeout: 15)
     XCTAssertEqual(card.label, "Localhost", "The card names the new server: \(card.label)")
     XCTAssertTrue(settingsBar.exists, "Settings is still open on the new server")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     capture("connection-card-switched-dark")
   }
 }
@@ -478,11 +478,11 @@ final class ReportProblemLabTests: SessionLabUITestCase {
         labState = state ?? [:]
         let texts = (state?["promptPosts"] as? [[String: Any]] ?? []).compactMap { $0["text"] as? String }
         report = texts.last { $0.hasPrefix("[problem report ") }
-        if report == nil { try await Task.sleep(for: .milliseconds(250)) }
+        if report == nil { try await CompatTask.sleep(for: .milliseconds(250)) }
       }
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
     } else {
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
     }
     capture("report-problem-sent-to-session-dark")
     try await markSyncPoint()
@@ -495,7 +495,7 @@ final class ReportProblemLabTests: SessionLabUITestCase {
     let chip = app.descendants(matching: .any)
       .matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", "report-", "Open report-")).firstMatch
     let chipShown = chip.waitForExistence(timeout: 10)
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     try await markSyncEnd()
     capture("report-problem-in-session-dark")
     guard !LabCompare.isRecording else { return }
@@ -576,7 +576,7 @@ final class ReportProblemLabTests: SessionLabUITestCase {
 
       let practiceSent = app.descendants(matching: .any)["team-feedback-practice-sent"]
       XCTAssertTrue(practiceSent.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(350))
+      try await CompatTask.sleep(for: .milliseconds(350))
       capture("team-feedback-tutorial-sent-\(appearance)")
 
       tap(app.buttons["team-feedback-got-it"])

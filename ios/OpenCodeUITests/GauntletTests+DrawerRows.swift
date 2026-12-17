@@ -21,7 +21,7 @@ extension GauntletTests {
           && self.status(self.id(3)).contains("Working")
           && self.status(self.id(4)).contains("Unread")
       }
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       capture("drawer-left-edge-\(appearance)")
 
       // Ink, not frames: headers report their whole cell. The drawer's title
@@ -116,33 +116,33 @@ extension GauntletTests {
       let title = app.descendants(matching: .any)["drawer-title"]
       XCTAssertTrue(title.waitForExistence(timeout: 5))
       XCTAssertEqual(title.label, "My Mac", "Several servers: the title is the server in use")
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       capture("v2-three-servers-\(appearance)")
       XCTAssertGreaterThan(try peakContrast(title), 215, "Online, the title is at full strength")
 
       // An outage dims the title, and the menu offers Try Again.
       try await act("outage", ["enabled": true])
       try await waitUntil(timeout: 15) { title.value as? String == "Offline" }
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       XCTAssertLessThan(try peakContrast(title), 195, "Offline, the title dims")
       XCTAssertFalse(app.buttons["Offline"].exists, "and nothing appears beside it")
       capture("v2-three-servers-offline-\(appearance)")
       tap(title)
       XCTAssertTrue(app.buttons["Try Again"].waitForExistence(timeout: 3), "Several servers: Try Again is in the menu")
       XCTAssertTrue(app.buttons["Manage Servers…"].exists)
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       capture("v2-server-menu-offline-\(appearance)")
       tap(app.buttons["Try Again"])
       try await act("outage", ["enabled": false])
       try await waitUntil(timeout: 20) { (title.value as? String ?? "").isEmpty }
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       XCTAssertGreaterThan(try peakContrast(title), 215, "Back online, it's at full strength again")
 
       tap(title)
       XCTAssertTrue(app.buttons["Manage Servers…"].waitForExistence(timeout: 3))
       XCTAssertTrue(app.buttons["Studio"].exists || app.switches["Studio"].exists, "Names, never addresses: studio.tail1234.ts.net reads Studio")
       XCTAssertTrue(app.buttons["Kits Mini"].exists || app.switches["Kits Mini"].exists, "kits-mini.local reads Kits Mini")
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       capture("v2-server-menu-\(appearance)")
       tap(app.buttons["Manage Servers…"])
       // Settings, at the server page: every saved server, the current one
@@ -153,7 +153,7 @@ extension GauntletTests {
       XCTAssertTrue(studio.isHittable)
       XCTAssertTrue((app.buttons["settings-server-My Mac"].value as? String)?.hasPrefix("Current server, ") == true, "VoiceOver reads the current server and its address")
       XCTAssertTrue(app.buttons["settings-add-server"].exists)
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       capture("v2-settings-servers-\(appearance)")
       tap(app.buttons["Studio options"])
       XCTAssertTrue(app.buttons["Remove…"].waitForExistence(timeout: 3), "Another server can be removed")
@@ -177,7 +177,7 @@ extension GauntletTests {
       search.typeText("composer")
       try await waitUntil(timeout: 5) { !self.drawerRow(self.id(1)).exists }
       XCTAssertTrue(drawerRow(id(2)).exists, "Search filters the list")
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       capture("v2-search-\(appearance)")
       tap(app.buttons["drawer-search-cancel"])
       try await waitUntil(timeout: 3) { title.isHittable }
@@ -212,14 +212,14 @@ extension GauntletTests {
       try await waitUntil(timeout: 15) { title.value as? String == "Offline" }
       XCTAssertFalse(title.label.contains("127.0.0.1") || title.label.contains(":") || title.label == "Sessions",
                      "One server: its name, never its address")
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       XCTAssertLessThan(try peakContrast(title), 195, "One server offline: the title dims")
       XCTAssertFalse(app.buttons["Offline"].exists, "with no mark or retry button beside it")
       capture("v2-one-server-offline-\(appearance)")
       // Offline, the one server's title becomes a menu: Try Again and Manage Servers….
       tap(title)
       XCTAssertTrue(app.buttons["Try Again"].waitForExistence(timeout: 3), "One server: Try Again is in the title's menu")
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       capture("v2-one-server-menu-offline-\(appearance)")
       tap(app.buttons["Manage Servers…"])
       // The server page offers to edit the server that won't connect.
@@ -240,7 +240,7 @@ extension GauntletTests {
         tap(app.buttons["Pin"])
         try await waitUntil(timeout: 2) { self.status(self.id(6)).contains("Pinned") }
       }
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture("dots-right-unread-\(appearance)")
 
       try await act("ask", ["sessionID": id(6)])
@@ -250,7 +250,7 @@ extension GauntletTests {
         self.status(self.id(6)).contains("Needs your input") && self.status(self.id(3)).contains("Working")
       }
       XCTAssertTrue(app.buttons["drawer-catch-up"].exists)
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture("dots-right-mixed-\(appearance)")
 
       // Answering lets the waiting run carry on; end it and the other.
@@ -267,23 +267,23 @@ extension GauntletTests {
         tap(app.buttons["Mark All as Read"])
       }
       // Anything the fixture's clock finished meanwhile is read too.
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       for index in 1...8 where status(id(index)).contains("Unread") {
         drawerRow(id(index)).press(forDuration: 1.0)
         if app.buttons["Mark as Read"].waitForExistence(timeout: 3) { tap(app.buttons["Mark as Read"]) }
-        try await Task.sleep(for: .milliseconds(500))
+        try await CompatTask.sleep(for: .milliseconds(500))
       }
       let quiet = (1...8).allSatisfy { index in
         let value = status(id(index))
         return !value.contains("Unread") && !value.contains("Working") && !value.contains("Needs your input")
       }
       XCTAssertTrue(quiet, "No notifications anywhere")
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture("dots-right-none-\(appearance)")
 
       drawerSearchField().typeText("composer")
       try await waitUntil(timeout: 5) { !self.drawerRow(self.id(1)).exists }
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       capture("dots-right-search-\(appearance)")
       app.terminate()
     }
@@ -317,7 +317,7 @@ extension GauntletTests {
       app.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.96)).tap()
       try await waitUntil(timeout: 3) { !self.app.buttons["Unpin"].exists }
     }
-    try await Task.sleep(for: .milliseconds(1_800))
+    try await CompatTask.sleep(for: .milliseconds(1_800))
     XCTAssertFalse(lift.exists, "A short hold leaves no lifted row behind")
     XCTAssertFalse(cover.exists)
     XCTAssertGreaterThan(try app.inkFraction(in: row.frame), 0.005, "The row paints in its place")
@@ -338,12 +338,12 @@ extension GauntletTests {
     row.press(forDuration: 1.0)
     XCTAssertTrue(app.buttons["Unpin"].waitForExistence(timeout: 3))
     // Past the first hold's release: the lifted row still shows on its card.
-    try await Task.sleep(for: .milliseconds(1_200))
+    try await CompatTask.sleep(for: .milliseconds(1_200))
     XCTAssertGreaterThan(try app.inkFraction(in: card), 0.005, "The second hold's lifted row stays on its card")
     capture("hold-second-within-a-second")
     tap(app.buttons["Unpin"])
     try await waitUntil(timeout: 3) { !self.status(self.id(6)).contains("Pinned") }
-    try await Task.sleep(for: .milliseconds(1_500))
+    try await CompatTask.sleep(for: .milliseconds(1_500))
     XCTAssertFalse(lift.exists, "Unpin leaves no lifted row behind")
     XCTAssertFalse(cover.exists, "or a cover")
     XCTAssertGreaterThan(try app.inkFraction(in: drawerRow(id(6)).frame), 0.005, "The row paints in its new place")
@@ -371,12 +371,12 @@ extension GauntletTests {
           holdForMenu(row)
         }
         XCTAssertTrue(app.buttons["Delete"].waitForExistence(timeout: 3), "\(name): the menu is open")
-        try await Task.sleep(for: .milliseconds(500))
+        try await CompatTask.sleep(for: .milliseconds(500))
         capture("hold-\(name)-\(appearance)-open")
         dismissMenu()
         try await waitUntil(timeout: 3) { !self.app.buttons["Delete"].exists }
         try await waitUntil(timeout: 3) { row.isHittable }
-        try await Task.sleep(for: .milliseconds(400))
+        try await CompatTask.sleep(for: .milliseconds(400))
         XCTAssertGreaterThan(try app.inkFraction(in: row.frame), 0.005, "\(name): the row is back in its place")
       }
       app.terminate()
@@ -391,7 +391,7 @@ extension GauntletTests {
       try await connectDrawer()
       tap(drawerRow(id(1)))
       XCTAssertTrue(button("Open sessions").waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       let window = app.windows.firstMatch.frame
       let start = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 24, dy: window.height * 0.45))
       try await captureDuring("drawer-mid-drag-\(appearance)", after: [.milliseconds(1_700), .milliseconds(2_200)]) {
@@ -418,7 +418,7 @@ extension GauntletTests {
     message.typeText("Hold here, then slide")
     let start = message.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5))
     start.press(forDuration: 1.0, thenDragTo: start.withOffset(CGVector(dx: 220, dy: 0)), withVelocity: .slow, thenHoldForDuration: 0.3)
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     XCTAssertTrue(button("Open sessions").exists, "The drawer stayed shut")
     XCTAssertFalse(drawerRow(id(1)).isHittable)
     XCTAssertTrue(app.keyboards.firstMatch.exists, "The hold's editing wasn't cancelled")
@@ -463,7 +463,7 @@ extension GauntletTests {
         XCTAssertTrue(lift.exists, "\(name): the row itself lifts")
         let lifted = lift.frame
         XCTAssertLessThan(abs(lifted.midY - resting.midY), 24, "\(name): the lifted row stays over its place")
-        try await Task.sleep(for: .milliseconds(400))
+        try await CompatTask.sleep(for: .milliseconds(400))
         XCTAssertGreaterThan(try app.inkFraction(in: resting.insetBy(dx: -12, dy: -12)), 0.005, "\(name): the lifted row paints")
         capture("drawer-\(name)-hold-menu-\(appearance)")
         if appearance == "dark" {
@@ -482,7 +482,7 @@ extension GauntletTests {
 
         dismissMenu()
         try await waitUntil(timeout: 3) { !self.app.buttons["Delete"].exists }
-        try await Task.sleep(for: .milliseconds(1_200))
+        try await CompatTask.sleep(for: .milliseconds(1_200))
         XCTAssertFalse(lift.exists, "\(name): closing leaves no lifted row behind")
         XCTAssertFalse(app.descendants(matching: .any)["drawer-lift-cover"].exists)
         XCTAssertTrue(row.isHittable, "The drawer stays open")
@@ -525,7 +525,7 @@ extension GauntletTests {
         XCTAssertGreaterThan(peak, 60, "The rows slid to uncover the times: \(value)")
         XCTAssertLessThan(peak, 120, "and rubber-banded short of the finger: \(value)")
       }
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       XCTAssertEqual(row.frame, resting, "The rows spring back")
       XCTAssertTrue(drawerRow(id(1)).isSelected, "The drag opened nothing")
       XCTAssertFalse(row.isSelected)
@@ -554,7 +554,7 @@ extension GauntletTests {
         thenHoldForDuration: 1.0
       )
     }
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     XCTAssertTrue(other.isHittable, "A short drag falls back open")
     XCTAssertFalse(app.buttons["Delete"].exists, "No row action is revealed")
     XCTAssertFalse(other.isSelected)

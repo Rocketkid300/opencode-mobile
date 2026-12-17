@@ -31,24 +31,24 @@ extension LabCompareTests {
     // Warm up the software keyboard process once before recording sync points.
     tap(message)
     XCTAssertTrue(model.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     let warmRect = composer.frame
     let root = app.coordinate(withNormalizedOffset: .zero)
     let warmStart = root.withOffset(CGVector(dx: warmRect.midX, dy: warmRect.minY + 18))
     warmStart.press(forDuration: 0.05, thenDragTo: warmStart.withOffset(CGVector(dx: 0, dy: 90)), withVelocity: .fast, thenHoldForDuration: 0)
-    try await Task.sleep(for: .seconds(1.0))
+    try await CompatTask.sleep(for: .seconds(1.0))
 
     for _ in 0..<2 {
       try await markSyncPoint()
       tap(message)
       XCTAssertTrue(model.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .seconds(1.1))
+      try await CompatTask.sleep(for: .seconds(1.1))
 
       let rect = composer.frame
       let startPoint = root.withOffset(CGVector(dx: rect.midX, dy: rect.minY + 18))
       try await markSyncPoint()
       startPoint.press(forDuration: 0.05, thenDragTo: startPoint.withOffset(CGVector(dx: 0, dy: 90)), withVelocity: .fast, thenHoldForDuration: 0)
-      try await Task.sleep(for: .seconds(1.1))
+      try await CompatTask.sleep(for: .seconds(1.1))
     }
     try await markSyncEnd()
   }

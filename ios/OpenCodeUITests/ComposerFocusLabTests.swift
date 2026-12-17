@@ -37,9 +37,9 @@ final class ComposerFocusLabTests: SessionLabUITestCase {
     // Warm the keyboard once so its first show isn't a cold one.
     tap(message)
     XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     swipeComposer(dy: 110)
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
   }
 
   private func swipeComposer(dy: CGFloat) {
@@ -51,7 +51,7 @@ final class ComposerFocusLabTests: SessionLabUITestCase {
   /// `composer-focus-trace`: `segment.role` → jumps.
   private func jumps() async throws -> [String: Int] {
     mark("dump")
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     // A recorded side may be a build without the trace (lab-compare's before).
     if LabCompare.isRecording { return [:] }
     let element = app.descendants(matching: .any)["composer-focus-trace"]
@@ -81,18 +81,18 @@ final class ComposerFocusLabTests: SessionLabUITestCase {
     try await markSyncPoint(.now)
     tap(message)
     XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
 
     mark("swipe-down")
     try await markSyncPoint(.now)
     swipeComposer(dy: 110)
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
 
     mark("swipe-up")
     try await markSyncPoint(.now)
     swipeComposer(dy: -70)
     XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
 
     // The transcript dismisses the keys interactively: down into the keys,
     // back up while still held, down again and released.
@@ -108,7 +108,7 @@ final class ComposerFocusLabTests: SessionLabUITestCase {
       (point(0.5, top + 0.16), 3.1),
       (point(0.5, top + 0.06), 3.6),
     ])
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     mark("drag-release")
     try await markSyncPoint(.now)
     TouchPath.drag(through: [
@@ -117,18 +117,18 @@ final class ComposerFocusLabTests: SessionLabUITestCase {
       (point(0.5, top + 0.2), 0.7),
       (point(0.5, 0.97), 0.85),
     ])
-    try await Task.sleep(for: .milliseconds(1100))
+    try await CompatTask.sleep(for: .milliseconds(1100))
 
     // Quick toggles, each interrupting the last.
     mark("toggle")
     try await markSyncPoint(.now)
     for _ in 0..<3 {
       swipeComposer(dy: -70)
-      try await Task.sleep(for: .milliseconds(140))
+      try await CompatTask.sleep(for: .milliseconds(140))
       swipeComposer(dy: 110)
-      try await Task.sleep(for: .milliseconds(140))
+      try await CompatTask.sleep(for: .milliseconds(140))
     }
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     // The drawer covers lab-compare's sync marker: recordings end here.
     if LabCompare.isRecording {
       try await markSyncEnd()
@@ -139,16 +139,16 @@ final class ComposerFocusLabTests: SessionLabUITestCase {
     // The drawer opens over a focused composer and closes again.
     tap(message)
     XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     mark("drawer-open")
     try await markSyncPoint(.now)
     point(0.02, 0.42).press(forDuration: 0.05, thenDragTo: point(0.86, 0.42), withVelocity: 300, thenHoldForDuration: 0.2)
     try await waitUntil(timeout: 5) { self.firstDrawerRow.isHittable }
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     mark("drawer-close")
     try await markSyncPoint(.now)
     app.buttons["Close session list"].tap()
-    try await Task.sleep(for: .milliseconds(1200))
+    try await CompatTask.sleep(for: .milliseconds(1200))
     try await markSyncEnd()
 
     assertNoJumps(try await jumps())
@@ -162,21 +162,21 @@ final class ComposerFocusLabTests: SessionLabUITestCase {
     tap(app.buttons["attachment-menu-button"])
     let paste = app.buttons["Paste"]
     XCTAssertTrue(paste.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     tap(paste)
     XCTAssertTrue(app.descendants(matching: .any)["pending-attachment-0"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     if !keyboard.exists {
       tap(message)
-      try await Task.sleep(for: .milliseconds(900))
+      try await CompatTask.sleep(for: .milliseconds(900))
     }
     mark("attach-dismiss")
     swipeComposer(dy: 110)
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     mark("attach-focus")
     tap(message)
     XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     assertNoJumps(try await jumps())
   }
 
@@ -187,7 +187,7 @@ final class ComposerFocusLabTests: SessionLabUITestCase {
     try await startLab(arguments: ["-lab-photo-fixture"], environment: environment)
     tap(message)
     XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     tap(app.buttons["attachment-menu-button"])
     let menu = app.descendants(matching: .any)["attachment-menu"]
     XCTAssertTrue(menu.waitForExistence(timeout: 3))
@@ -195,16 +195,16 @@ final class ComposerFocusLabTests: SessionLabUITestCase {
     tap(app.buttons["Photos"])
     let photo = app.buttons["plus-photo-lab-photo-0"]
     XCTAssertTrue(photo.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     photo.tapDrawn()
     let add = app.buttons["plus-photo-add"]
     XCTAssertTrue(add.waitForExistence(timeout: 3))
-    try await Task.sleep(for: .milliseconds(450))
+    try await CompatTask.sleep(for: .milliseconds(450))
     mark("add-return")
     try await markSyncPoint(.now)
     tap(add)
     XCTAssertTrue(app.descendants(matching: .any)["pending-attachment-0"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(1500))
+    try await CompatTask.sleep(for: .milliseconds(1500))
     try await markSyncEnd()
     // The capsule's height here is the photo hand-off's growth, not the morph.
     let jumps = try await jumps()
@@ -222,10 +222,10 @@ final class ComposerFocusLabTests: SessionLabUITestCase {
     mark("reduced-focus")
     tap(message)
     XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     mark("reduced-dismiss")
     swipeComposer(dy: 110)
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     // The capsule and placeholder change place at once; the controls
     // don't move and the model chip fades.
     let jumps = try await jumps()

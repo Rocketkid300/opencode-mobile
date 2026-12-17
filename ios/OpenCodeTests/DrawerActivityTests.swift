@@ -185,7 +185,7 @@ struct DrawerActivityTests {
     snapshots.answer(.init(projects: [], sessions: [root], activeSessionIDs: ["ses_child"], activeSessionParents: ["ses_child": root.id]))
     await store.receive(\.snapshotRefreshed)
     #expect(store.state.indicator(for: root) == .running)
-    try? await Task.sleep(for: .milliseconds(50))
+    try? await CompatTask.sleep(for: .milliseconds(50))
     #expect(snapshots.requests.value == 2)
     await store.skipInFlightEffects(strict: false)
   }

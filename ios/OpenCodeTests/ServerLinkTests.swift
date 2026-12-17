@@ -20,13 +20,13 @@ nonisolated struct ServerLinkTests {
     { server throws(OpenCodeClientError) in
       calls.withValue { $0.append(server.url) }
       if server.url == lan {
-        do { try await Task.sleep(for: .seconds(30)) } catch {
+        do { try await CompatTask.sleep(for: .seconds(30)) } catch {
           lanCancelled.setValue(true)
           throw OpenCodeClientError(message: "Cancelled")
         }
         throw OpenCodeClientError.unreachable(.timedOut)
       }
-      try? await Task.sleep(for: .milliseconds(20))
+      try? await CompatTask.sleep(for: .milliseconds(20))
     }
   }
 
@@ -49,7 +49,7 @@ nonisolated struct ServerLinkTests {
 
   @Test func theFastestVerifiedAnswerWinsWhateverItsRoute() async throws {
     let store = ServerLinkStore(health: { server throws(OpenCodeClientError) in
-      try? await Task.sleep(for: server.url == Self.lan ? .milliseconds(5) : .milliseconds(150))
+      try? await CompatTask.sleep(for: server.url == Self.lan ? .milliseconds(5) : .milliseconds(150))
     })
     #expect(try await store.probe(Self.saved).url == Self.lan)
   }
@@ -63,7 +63,7 @@ nonisolated struct ServerLinkTests {
   func aForeignAnswerOnTheLANNeverBeatsTheRealServer(_ foreign: OpenCodeClientError) async throws {
     let store = ServerLinkStore(health: { server throws(OpenCodeClientError) in
       if server.url == Self.lan { throw foreign }
-      try? await Task.sleep(for: .milliseconds(30))
+      try? await CompatTask.sleep(for: .milliseconds(30))
     })
     #expect(try await store.probe(Self.saved).url == Self.tailnet)
   }
@@ -82,7 +82,7 @@ nonisolated struct ServerLinkTests {
     let calls = LockIsolated<[String]>([])
     let store = ServerLinkStore(health: { server throws(OpenCodeClientError) in
       calls.withValue { $0.append(server.url) }
-      try? await Task.sleep(for: .milliseconds(80))
+      try? await CompatTask.sleep(for: .milliseconds(80))
     })
     let winners = try await withThrowingTaskGroup(of: String.self) { group in
       for _ in 0..<5 { group.addTask { try await store.probe(Self.saved).url } }
@@ -271,14 +271,14 @@ nonisolated struct ServerLinkTests {
     let seen = LockIsolated<[String]>([])
     let store = ServerLinkStore(health: { server throws(OpenCodeClientError) in
       seen.withValue { $0.append(server.password) }
-      try? await Task.sleep(for: .milliseconds(60))
+      try? await CompatTask.sleep(for: .milliseconds(60))
     })
     let other = OpenCodeServer(
       url: Self.saved.url, username: Self.saved.username, password: "1800000000.other",
       alternateURLs: Self.saved.alternateURLs, name: Self.saved.name
     )
     let first = Task { try await store.probe(Self.saved) }
-    try await Task.sleep(for: .milliseconds(10))
+    try await CompatTask.sleep(for: .milliseconds(10))
     let second = Task { try await store.probe(other) }
     let (a, b) = try await (first.value, second.value)
     #expect(a.password == Self.saved.password)
@@ -411,12 +411,12 @@ nonisolated struct ServerLinkTests {
     // Wi-Fi joins, the tunnel attaches, then moves: one settled change.
     path.yield(Snapshot(status: .satisfied, interfaces: [wifi, .init(type: "other", name: "utun3")]))
     path.yield(Snapshot(status: .satisfied, interfaces: [wifi, .init(type: "other", name: "utun4")]))
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     #expect(count.value == 1)
     // A change that drops the path before it settles isn't one.
     path.yield(Snapshot(status: .satisfied, interfaces: [wifi]))
     path.yield(Snapshot(status: .unsatisfied, interfaces: []))
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     #expect(count.value == 1)
     path.finish()
   }
@@ -526,14 +526,14 @@ nonisolated struct ServerLinkTests {
     }
     defer { reader.cancel() }
     // Let the request and its first frame land before time moves.
-    for _ in 0..<50 where fixture.requests.isEmpty { try await Task.sleep(for: .milliseconds(10)) }
-    try await Task.sleep(for: .milliseconds(50))
+    for _ in 0..<50 where fixture.requests.isEmpty { try await CompatTask.sleep(for: .milliseconds(10)) }
+    try await CompatTask.sleep(for: .milliseconds(50))
     clock.advance(by: deadline - .seconds(1))
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(!done.value, "Not before the deadline")
     for _ in 0..<40 where !done.value {
       clock.advance(by: .milliseconds(500))
-      try await Task.sleep(for: .milliseconds(10))
+      try await CompatTask.sleep(for: .milliseconds(10))
     }
     #expect(done.value)
     #expect(outcome.value?.transport == .timedOut)

@@ -248,7 +248,7 @@ struct RaiseToTalkTests {
   @Test func readingTiltStartsNoCallButALiveCallStillMovesToTheReceiver() async {
     let reading: RaiseToEarDetector.Gravity = (x: 0, y: -0.7, z: -0.7)
     for live in [false, true] {
-      let clock = TestClock()
+      let clock = ScriptedClock(waitsUntilAdvanced: true)
       let events = LockIsolated<[EarRoute]>([])
       let detector = RaiseToEarDetector(clock: clock, gravity: { reading }, onNote: { _ in })
       detector.start(
@@ -257,7 +257,7 @@ struct RaiseToTalkTests {
         callIsLive: { live }
       )
       detector.proximityChanged(near: true)
-      await clock.advance(by: RaiseToEarDetector.dwell)
+      await clock.advanceStepping(by: RaiseToEarDetector.dwell)
       #expect(events.value == (live ? [.near(true), .raise] : []), live ? "A live call goes to the receiver" : "No call starts")
       detector.stop()
     }
@@ -267,9 +267,9 @@ struct RaiseToTalkTests {
     // A finger crossing the sensor for 400 ms (over the old 350 ms dwell).
     let (detector, events, clock) = listen(heldUp: true)
     detector.proximityChanged(near: true)
-    await clock.advance(by: .milliseconds(400))
+    await clock.advanceStepping(by: .milliseconds(400))
     detector.proximityChanged(near: false)
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(events.value.isEmpty)
     #expect(RaiseToEarDetector.dwell >= .milliseconds(600))
     detector.stop()
@@ -282,18 +282,18 @@ struct RaiseToTalkTests {
     )
     // Covered while upside-down/tilted in a pocket, then jostled upright before dwell ends.
     detector.proximityChanged(near: true)
-    await clock.advance(by: .milliseconds(150))
+    await clock.advanceStepping(by: .milliseconds(150))
     gravity.setValue((x: -0.2, y: -0.9, z: -0.3))
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(events.value.isEmpty)
 
     // Covered while upright in hand, then inverted into a pocket before dwell ends.
     detector.proximityChanged(near: false)
     gravity.setValue((x: -0.2, y: -0.9, z: -0.3))
     detector.proximityChanged(near: true)
-    await clock.advance(by: .milliseconds(150))
+    await clock.advanceStepping(by: .milliseconds(150))
     gravity.setValue((x: 0.65, y: 0.65, z: -0.2))
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(events.value.isEmpty)
     detector.stop()
   }
@@ -304,22 +304,22 @@ struct RaiseToTalkTests {
       isHeldUp: { RaiseToEarDetector.isHeldUp(gravity: gravity.value) }
     )
     detector.proximityChanged(near: true)
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(events.value == [.near(true), .raise])
 
     // Head tilts ~60° (gravity.y ≈ -0.5) and side-lying (gravity.y ≈ -0.25) while proximity flickers clear.
     gravity.setValue((x: -0.75, y: -0.5, z: -0.3))
     detector.proximityChanged(near: false)
-    await clock.advance(by: RaiseToEarDetector.lowerDwell + .milliseconds(200))
+    await clock.advanceStepping(by: RaiseToEarDetector.lowerDwell + .milliseconds(200))
     #expect(events.value == [.near(true), .raise])
     gravity.setValue((x: -0.85, y: -0.25, z: -0.2))
-    await clock.advance(by: .milliseconds(200))
+    await clock.advanceStepping(by: .milliseconds(200))
     #expect(events.value == [.near(true), .raise])
     #expect(notes.value.isEmpty)
 
     // Lowering the phone flat drops ear routing on the next motion poll.
     gravity.setValue((x: 0.05, y: -0.1, z: -0.99))
-    await clock.advance(by: RaiseToEarDetector.motionPoll)
+    await clock.advanceStepping(by: RaiseToEarDetector.motionPoll)
     #expect(events.value == [.near(true), .raise, .near(false)])
     detector.stop()
   }
@@ -328,9 +328,9 @@ struct RaiseToTalkTests {
     let (detector, events, clock) = listen(heldUp: true)
     detector.proximityChanged(near: true)
     #expect(events.value.isEmpty)
-    await clock.advance(by: RaiseToEarDetector.dwell - .milliseconds(1))
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell - .milliseconds(1))
     #expect(events.value.isEmpty)
-    await clock.advance(by: .milliseconds(1))
+    await clock.advanceStepping(by: .milliseconds(1))
     #expect(events.value == [.near(true), .raise])
     detector.stop()
   }
@@ -338,7 +338,7 @@ struct RaiseToTalkTests {
   @Test func coveredAndFlatReportsNothing() async {
     let (detector, events, clock) = listen(heldUp: false)
     detector.proximityChanged(near: true)
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(events.value.isEmpty)
     detector.stop()
   }
@@ -346,10 +346,10 @@ struct RaiseToTalkTests {
   @Test func uncoveringBeforeTheDwellReportsNothing() async {
     let (detector, events, clock) = listen(heldUp: true)
     detector.proximityChanged(near: true)
-    await clock.advance(by: .milliseconds(200))
+    await clock.advanceStepping(by: .milliseconds(200))
     detector.proximityChanged(near: false)
     #expect(events.value.isEmpty)
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(events.value.isEmpty)
     detector.stop()
   }
@@ -358,13 +358,13 @@ struct RaiseToTalkTests {
     let heldUp = LockIsolated(true)
     let (detector, events, notes, clock) = listenWithNotes( isHeldUp: { heldUp.value })
     detector.proximityChanged(near: true)
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(events.value == [.near(true), .raise])
 
     // A brief proximity flicker at the ear (< 0.8 s) even while lowering does not switch to speaker.
     heldUp.setValue(false)
     detector.proximityChanged(near: false)
-    await clock.advance(by: RaiseToEarDetector.lowerDwell - .milliseconds(100))
+    await clock.advanceStepping(by: RaiseToEarDetector.lowerDwell - .milliseconds(100))
     #expect(events.value == [.near(true), .raise])
 
     // Re-covering within the window cancels the lower and logs it.
@@ -373,7 +373,7 @@ struct RaiseToTalkTests {
     #expect(events.value == [.near(true), .raise])
     #expect(notes.value == ["Cancelled lower (proximity re-covered at ear)"])
 
-    await clock.advance(by: RaiseToEarDetector.lowerDwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.lowerDwell)
     #expect(events.value == [.near(true), .raise])
     detector.stop()
   }
@@ -382,18 +382,18 @@ struct RaiseToTalkTests {
     let heldUp = LockIsolated(true)
     let (detector, events, notes, clock) = listenWithNotes(isHeldUp: { heldUp.value })
     detector.proximityChanged(near: true)
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(events.value == [.near(true), .raise])
 
     // Proximity clears for over 0.8 s, but the phone is still held up at the ear.
     detector.proximityChanged(near: false)
-    await clock.advance(by: RaiseToEarDetector.lowerDwell + .milliseconds(400))
+    await clock.advanceStepping(by: RaiseToEarDetector.lowerDwell + .milliseconds(400))
     #expect(events.value == [.near(true), .raise])
     #expect(notes.value.isEmpty)
 
     // Once the phone is no longer held up, it reports lowered.
     heldUp.setValue(false)
-    await clock.advance(by: RaiseToEarDetector.motionPoll)
+    await clock.advanceStepping(by: RaiseToEarDetector.motionPoll)
     #expect(events.value == [.near(true), .raise, .near(false)])
     #expect(notes.value == ["Debounced lower (800 ms clear, phone lowered)"])
     detector.stop()
@@ -403,21 +403,21 @@ struct RaiseToTalkTests {
     let heldUp = LockIsolated(true)
     let (detector, events, notes, clock) = listenWithNotes(isHeldUp: { heldUp.value })
     detector.proximityChanged(near: true)
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(events.value == [.near(true), .raise])
 
     heldUp.setValue(false)
     detector.proximityChanged(near: false)
-    await clock.advance(by: RaiseToEarDetector.lowerDwell - .milliseconds(1))
+    await clock.advanceStepping(by: RaiseToEarDetector.lowerDwell - .milliseconds(1))
     #expect(events.value == [.near(true), .raise])
-    await clock.advance(by: .milliseconds(1))
+    await clock.advanceStepping(by: .milliseconds(1))
     #expect(events.value == [.near(true), .raise, .near(false)])
     #expect(notes.value == ["Debounced lower (800 ms clear, phone lowered)"])
     detector.stop()
   }
 
   @Test func noMotionDataLowersAfterLowerDwell() async {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let events = LockIsolated<[EarRoute]>([])
     let notes = LockIsolated<[String]>([])
     // `isHeldUp: nil` and no CMMotionManager samples: raising trusts proximity,
@@ -436,13 +436,13 @@ struct RaiseToTalkTests {
     )
 
     detector.proximityChanged(near: true)
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(events.value == [.near(true), .raise])
 
     detector.proximityChanged(near: false)
-    await clock.advance(by: RaiseToEarDetector.lowerDwell - .milliseconds(1))
+    await clock.advanceStepping(by: RaiseToEarDetector.lowerDwell - .milliseconds(1))
     #expect(events.value == [.near(true), .raise])
-    await clock.advance(by: .milliseconds(1))
+    await clock.advanceStepping(by: .milliseconds(1))
     #expect(events.value == [.near(true), .raise, .near(false)])
     #expect(notes.value == ["Debounced lower (800 ms clear, phone lowered)"])
     detector.stop()
@@ -455,15 +455,15 @@ struct RaiseToTalkTests {
     let takes = LockIsolated(false)
     let (detector, events, _, clock) = listenWithNotes(isHeldUp: { true }, takesRaise: { takes.value })
     detector.proximityChanged(near: true)
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(events.value == [.near(true), .raise])
     #expect(!detector.isAtEar)
 
     detector.proximityChanged(near: false)
-    await clock.advance(by: .milliseconds(100))
+    await clock.advanceStepping(by: .milliseconds(100))
     takes.setValue(true)
     detector.proximityChanged(near: true)
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(events.value == [.near(true), .raise, .near(true), .raise])
     #expect(detector.isAtEar)
     detector.stop()
@@ -472,29 +472,29 @@ struct RaiseToTalkTests {
   @Test func heldUpForeverLowersByTheCap() async {
     let (detector, events, notes, clock) = listenWithNotes(isHeldUp: { true })
     detector.proximityChanged(near: true)
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(events.value == [.near(true), .raise])
 
     // Uncovered while held up forever: lowers once `lowerCap` (2.5 s) is reached.
     detector.proximityChanged(near: false)
-    await clock.advance(by: RaiseToEarDetector.lowerCap - RaiseToEarDetector.motionPoll)
+    await clock.advanceStepping(by: RaiseToEarDetector.lowerCap - RaiseToEarDetector.motionPoll)
     #expect(events.value == [.near(true), .raise])
-    await clock.advance(by: RaiseToEarDetector.motionPoll)
+    await clock.advanceStepping(by: RaiseToEarDetector.motionPoll)
     #expect(events.value == [.near(true), .raise, .near(false)])
     #expect(notes.value == ["Debounced lower (2500 ms clear cap reached)"])
     detector.stop()
   }
 
   @Test func releasingDetectorWithoutStopDoesNotLeak() async {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     weak var weakDetector: RaiseToEarDetector?
     do {
       let detector = RaiseToEarDetector(clock: clock, isHeldUp: { true })
       weakDetector = detector
       detector.proximityChanged(near: true)
-      await clock.advance(by: RaiseToEarDetector.dwell)
+      await clock.advanceStepping(by: RaiseToEarDetector.dwell)
       detector.proximityChanged(near: false)
-      await clock.advance(by: RaiseToEarDetector.lowerDwell + RaiseToEarDetector.motionPoll)
+      await clock.advanceStepping(by: RaiseToEarDetector.lowerDwell + RaiseToEarDetector.motionPoll)
     }
     #expect(weakDetector == nil)
   }
@@ -502,7 +502,7 @@ struct RaiseToTalkTests {
   @Test func stoppingAtTheEarLeavesTheEarpiece() async {
     let (detector, events, clock) = listen(heldUp: true)
     detector.proximityChanged(near: true)
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     detector.stop()
     #expect(events.value == [.near(true), .raise, .near(false)])
   }
@@ -510,17 +510,17 @@ struct RaiseToTalkTests {
   @Test func stoppingBeforeTheDwellReportsNothing() async {
     let (detector, events, clock) = listen(heldUp: true)
     detector.proximityChanged(near: true)
-    await clock.advance(by: .milliseconds(200))
+    await clock.advanceStepping(by: .milliseconds(200))
     detector.stop()
     #expect(events.value.isEmpty)
-    await clock.advance(by: RaiseToEarDetector.dwell)
+    await clock.advanceStepping(by: RaiseToEarDetector.dwell)
     #expect(events.value.isEmpty)
   }
 
   @Test func raiseStartedCallConfiguresReceiverBeforeAnyPlayback() async throws {
     let fake = FakeVoiceAudioSession(outputPorts: [.builtInReceiver])
     let notes = LockIsolated<[String]>([])
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let engine = VoiceAudioEngine(
       atEar: true,
       demo: false,

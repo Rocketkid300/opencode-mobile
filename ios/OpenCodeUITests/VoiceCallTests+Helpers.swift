@@ -63,10 +63,10 @@ extension VoiceResumeLabTests {
     environment["OPENCODE_LAB_VOICE_ROTATE_AFTER"] = ProcessInfo.processInfo.environment["ROTATE_AFTER"] ?? "12"
     environment["OPENCODE_LAB_VOICE_SOUND_LOG"] = logPath
     try await start(mode: "markdown", launchArguments: interfaceStyleArguments("dark"), environment: environment)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     startCallFromDrawer()
     XCTAssertTrue(callOrb.waitForExistence(timeout: 8))
-    try await Task.sleep(for: .seconds(7))
+    try await CompatTask.sleep(for: .seconds(7))
     tap(button("Voice call"))
     capture("\(prefix)-first-session")
     XCTAssertTrue(text(containing: "upload test is flaky").exists)
@@ -80,7 +80,7 @@ extension VoiceResumeLabTests {
     var sawReconnecting = false
     for _ in 0..<150 where !sawReconnecting {
       sawReconnecting = reconnecting.exists
-      if !sawReconnecting { try await Task.sleep(for: .milliseconds(100)) }
+      if !sawReconnecting { try await CompatTask.sleep(for: .milliseconds(100)) }
     }
     XCTAssertTrue(sawReconnecting)
     capture("\(prefix)-reconnecting")
@@ -108,12 +108,12 @@ extension VoiceResumeLabTests {
     let rejoin = button("Rejoin")
     XCTAssertTrue(rejoin.waitForExistence(timeout: 20))
     capture("\(prefix)-call-ended")
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     tap(rejoin)
     XCTAssertTrue(callOrb.waitForExistence(timeout: 8))
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     capture("\(prefix)-rejoined")
     endVoiceCall()
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
   }
 }

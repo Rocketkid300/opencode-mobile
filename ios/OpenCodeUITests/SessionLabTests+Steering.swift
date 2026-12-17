@@ -38,7 +38,7 @@ extension SessionLabTests {
         tap(attachmentMenuButton)
         let paste = app.buttons["Paste"]
         XCTAssertTrue(paste.waitForExistence(timeout: 5))
-        try await Task.sleep(for: .milliseconds(600))
+        try await CompatTask.sleep(for: .milliseconds(600))
         tap(paste)
         XCTAssertTrue(app.descendants(matching: .any)["pending-attachment-0"].waitForExistence(timeout: 5))
         if !app.keyboards.firstMatch.exists { tap(message) }
@@ -48,7 +48,7 @@ extension SessionLabTests {
       try await markSyncPoint()
       tap(send)
       XCTAssertTrue(app.staticTexts[text].waitForExistence(timeout: 4))
-      try await Task.sleep(for: .milliseconds(900))
+      try await CompatTask.sleep(for: .milliseconds(900))
     }
     // Down with the keyboard, so the whole run shows.
     let composer = app.descendants(matching: .any)["session-composer"]
@@ -80,7 +80,7 @@ extension SessionLabTests {
     // Taken, the first leaves the run: the label moves on to the second.
     if !backToBack {
       try await waitUntil(timeout: 4) { steering.firstMatch.exists && steering.firstMatch.frame.minY > rows[0].frame.maxY }
-      try await Task.sleep(for: .milliseconds(1_100))
+      try await CompatTask.sleep(for: .milliseconds(1_100))
     }
     if !captureOnly, !backToBack {
       // The label stayed with the run, now over its new first message.
@@ -94,7 +94,7 @@ extension SessionLabTests {
     capture("grouped-steering-standard-first-taken")
 
     try await waitUntil(timeout: 6) { !steering.firstMatch.exists }
-    try await Task.sleep(for: .milliseconds(1_200))
+    try await CompatTask.sleep(for: .milliseconds(1_200))
     if measures {
       // Delivered, the run keeps its 4 pt spacing above Working.
       XCTAssertEqual(image.frame.minY - rows[0].frame.maxY, 4, accuracy: 1)
@@ -109,7 +109,7 @@ extension SessionLabTests {
       traces = try await labMarks().filter { $0.name == "promotion_trace" }.dropFirst(tracesBefore)
         .map { $0.values["frames"] as? [[Double]] ?? [] }
       if traces.count >= 3 { break }
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
     }
     let applies = try await labMarks().filter { ["snapshot_apply", "promotion_started", "promotion_trace"].contains($0.name) }
       .map { mark in "\(mark.t) \(mark.name) " + ["changed", "inserted", "removed"].map { "\($0)=\(mark.values[$0] ?? "-")" }.joined(separator: " ") }

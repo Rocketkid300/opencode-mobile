@@ -74,7 +74,7 @@ struct VoiceAudioPrestartTests {
     // Raised to the ear before the call was set up.
     _ = try await prestart.start(atEar: true)
     prestart.discard(token: token)
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(fake.begins.value == [false], "One engine, started at the tap")
     #expect(fake.atEar.value == [true])
     #expect(fake.stops.value == 0, "Adopted audio is the call's to stop")
@@ -92,29 +92,29 @@ struct VoiceAudioPrestartTests {
     let fake = Fake()
     let prestart = fake.prestart()
     let first = prestart.prepare(atEar: false)
-    try await Task.sleep(for: .milliseconds(20))
+    try await CompatTask.sleep(for: .milliseconds(20))
     // A newer tap replaced it before the first call's failure discarded it.
     let second = prestart.prepare(atEar: false)
     prestart.discard(token: first)
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(fake.stops.value == 1, "The replaced start is stopped")
     _ = try await prestart.start(atEar: false)
     #expect(fake.begins.value.count == 2, "The second call adopts the newer start")
     prestart.discard(token: second)
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     for _ in 0..<100 where fake.stops.value == 0 { await Task.yield() }
     #expect(fake.stops.value == 1)
 
     let failed = prestart.prepare(atEar: false)
-    try await Task.sleep(for: .milliseconds(20))
+    try await CompatTask.sleep(for: .milliseconds(20))
     prestart.discard(token: failed)
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(fake.stops.value == 2, "A start no call adopted is stopped")
 
     // Discarded before it began: no engine starts at all.
     let begins = fake.begins.value.count
     prestart.discard(token: prestart.prepare(atEar: false))
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(fake.begins.value.count == begins)
     #expect(fake.stops.value == 2)
   }
@@ -125,7 +125,7 @@ struct VoiceAudioPrestartTests {
     let prestart = fake.prestart(gate: gate.stream)
     _ = prestart.prepare(atEar: false)
     let call = Task { try await prestart.start(atEar: false) }
-    try await Task.sleep(for: .milliseconds(20))
+    try await CompatTask.sleep(for: .milliseconds(20))
     call.cancel()
     gate.continuation.yield(())
     await #expect(throws: CancellationError.self) { try await call.value }
@@ -206,7 +206,7 @@ struct VoiceAudioStuckStopTests {
     weak var released = prestart
     let first = try await prestart!.start(atEar: false)
     let hung = Task { await first.stop() }
-    try await Task.sleep(for: .milliseconds(10))
+    try await CompatTask.sleep(for: .milliseconds(10))
 
     let clock = CompatContinuousClock()
     for _ in 0..<5 {
@@ -218,7 +218,7 @@ struct VoiceAudioStuckStopTests {
       _ = try await prestart!.start(atEar: false)
       #expect(began.duration(to: clock.now) < .milliseconds(200), "No wait for the stuck stop")
     }
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     prestart = nil
     #expect(released == nil, "No task inside the prestart is left waiting on the stuck stop")
     hung.cancel()

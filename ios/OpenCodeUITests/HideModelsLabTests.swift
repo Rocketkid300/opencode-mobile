@@ -23,7 +23,7 @@ final class HideModelsLabTests: SessionLabUITestCase {
   }
 
   private func pause(_ seconds: Double = 1.2) async throws {
-    try await Task.sleep(for: .seconds(seconds))
+    try await CompatTask.sleep(for: .seconds(seconds))
   }
 
   /// `fresh` forgets favorite, recent, and hidden models.

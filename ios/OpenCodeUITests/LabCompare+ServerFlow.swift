@@ -23,24 +23,24 @@ extension LabCompareTests {
     let title = app.descendants(matching: .any)["drawer-title"]
     XCTAssertTrue(title.waitForExistence(timeout: 5))
     try await waitUntilStill([title])
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
 
     let scale = max(0.1, LabCompare.configuredTimeScale)
     func pick(_ server: String, settle: Double) async throws {
       tap(title)
       let item = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", server)).firstMatch
       XCTAssertTrue(item.waitForExistence(timeout: 3), "\(server) in the server menu")
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
       try await markSyncPoint()
       tap(item)
-      try await Task.sleep(for: .seconds(settle / scale))
+      try await CompatTask.sleep(for: .seconds(settle / scale))
     }
 
     try await pick("Localhost", settle: 2.4)
     try await pick("My Mac", settle: 2.4)
     // It never answers: the drawer turns back after the timeout.
     try await pick("Studio", settle: 1.5)
-    try await Task.sleep(for: .seconds(9))
+    try await CompatTask.sleep(for: .seconds(9))
     try await markSyncEnd()
   }
 
@@ -58,7 +58,7 @@ extension LabCompareTests {
     app.terminate()
     launch()
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .seconds(4))
+    try await CompatTask.sleep(for: .seconds(4))
     try await markSyncEnd()
   }
 
@@ -90,27 +90,27 @@ extension LabCompareTests {
     if app.buttons["Continue"].waitForExistence(timeout: 1) { app.buttons["Continue"].tap() }
     let send = button("Send message")
     try await waitUntil(timeout: 4) { send.isEnabled }
-    try await Task.sleep(for: .seconds(0.8))
+    try await CompatTask.sleep(for: .seconds(0.8))
     try await markSyncPoint()
     tap(send)
 
     let status = app.buttons["failed-send-status"]
     XCTAssertTrue(status.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncPoint()
     tap(status)
     XCTAssertTrue(app.buttons["Edit"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
     try await waitUntil(timeout: 5) { !self.app.buttons["Edit"].exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     let move = app.buttons["failed-send-move"]
     let action = move.exists ? move : app.buttons["failed-send-retry"]
     XCTAssertTrue(action.exists)
     try await markSyncPoint()
     tap(action)
-    try await Task.sleep(for: .seconds(6))
+    try await CompatTask.sleep(for: .seconds(6))
     try await markSyncEnd()
   }
 }

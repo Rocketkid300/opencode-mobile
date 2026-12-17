@@ -21,21 +21,21 @@ final class DrawerKeyboardResumeLabTests: SessionLabUITestCase {
     for round in 1...2 {
       if !keyboard.exists { message.tapDrawn() }
       XCTAssertTrue(keyboard.waitForExistence(timeout: 5), "Round \(round): the composer takes the keyboard")
-      try await Task.sleep(for: .milliseconds(500))
+      try await CompatTask.sleep(for: .milliseconds(500))
 
       button("Open sessions").tap()
       try await waitUntil(timeout: 5) { self.closeCard.exists }
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
 
       XCUIDevice.shared.press(.home)
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       app.activate()
       try await waitUntil(timeout: 5) { self.closeCard.exists }
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
 
       closeCard.tap()
       try await waitUntil(timeout: 5) { !self.closeCard.exists }
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
 
       XCTAssertTrue(keyboard.exists, "Round \(round): the keyboard is still up")
       let keys = keyboard.frame

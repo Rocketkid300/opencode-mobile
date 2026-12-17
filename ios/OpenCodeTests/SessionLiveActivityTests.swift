@@ -298,11 +298,11 @@ struct SessionLiveActivityTests {
       $0.continuousClock = ImmediateClock()
       $0.date.now = t0
       $0.openCodeClient.homeAttention = { _, _, _ in
-        try? await Task.sleep(for: .seconds(3600))
+        try? await CompatTask.sleep(for: .seconds(3600))
         return []
       }
       $0.openCodeClient.homeSnapshot = { _ in
-        try? await Task.sleep(for: .seconds(3600))
+        try? await CompatTask.sleep(for: .seconds(3600))
         return .init(projects: [], sessions: [], activeSessionIDs: [])
       }
       $0.experimentalFeatures = .enabling([.sessionLiveActivity])
@@ -383,7 +383,7 @@ struct SessionLiveActivityTests {
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
       $0.continuousClock = ImmediateClock()
       $0.openCodeClient.homeSnapshot = { _ in
-        try? await Task.sleep(for: .seconds(3600))
+        try? await CompatTask.sleep(for: .seconds(3600))
         return .init(projects: [], sessions: [], activeSessionIDs: [])
       }
       $0.experimentalFeatures = .enabling([.sessionLiveActivity])

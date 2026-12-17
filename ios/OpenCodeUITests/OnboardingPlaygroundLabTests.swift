@@ -62,7 +62,7 @@ final class OnboardingPlaygroundLabTests: SessionLabUITestCase {
     XCTAssertTrue(page("waiting").waitForExistence(timeout: 3))
     phase("welcome")
     XCTAssertTrue(page("welcome").waitForExistence(timeout: 3))
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     XCTAssertTrue(page("welcome").exists, "An interrupted wait never brings the reply")
     XCTAssertFalse(page("connected").exists)
 
@@ -107,7 +107,7 @@ final class OnboardingPlaygroundLabTests: SessionLabUITestCase {
     }
     try await openPlayground()
     tap(app.buttons["onboarding-hide-controls"])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     for (index, variant) in ["signalSweep", "quietRelay", "echoHandshake"].enumerated() {
       tap(app.buttons["onboarding-show-controls"])
@@ -115,34 +115,34 @@ final class OnboardingPlaygroundLabTests: SessionLabUITestCase {
       app.segmentedControls["onboarding-latency"].buttons["1.5 s"].tap()
       phase("camera")
       tap(app.buttons["onboarding-hide-controls"])
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       mark("\(variant)-start")
       tap(app.buttons["onboarding-sample-code"])
       XCTAssertTrue(page("connected").waitForExistence(timeout: 6))
-      try await Task.sleep(for: .seconds(1.6))
+      try await CompatTask.sleep(for: .seconds(1.6))
       tap(app.buttons["onboarding-start-session"])
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
       mark("\(variant)-end")
       // A slow server for the interrupted run, so Cancel lands mid-wait.
       tap(app.buttons["onboarding-show-controls"])
       app.segmentedControls["onboarding-latency"].buttons["5 s"].tap()
       tap(app.buttons["onboarding-hide-controls"])
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
 
       // Interrupted: back from the session mid-wipe, then a new wait cut short.
       mark("\(variant)-interrupt-start")
       tap(app.buttons["Open Sessions"])
-      try await Task.sleep(for: .milliseconds(250))
+      try await CompatTask.sleep(for: .milliseconds(250))
       tap(app.buttons["onboarding-start-session"])
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       tap(app.buttons["Open Sessions"])
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       tap(app.buttons["Pair Again"])
-      try await Task.sleep(for: .seconds(1.2))
+      try await CompatTask.sleep(for: .seconds(1.2))
       tap(app.buttons["onboarding-sample-code"])
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       tap(app.buttons["onboarding-cancel"])
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       mark("\(variant)-interrupt-end")
     }
   }

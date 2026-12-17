@@ -74,7 +74,7 @@ struct RequestDockGlassTests {
     /// A few frames, as the run loop gives them.
     func frames(_ count: Int) async throws {
       for _ in 0..<count {
-        try await Task.sleep(for: .milliseconds(16))
+        try await CompatTask.sleep(for: .milliseconds(16))
         host.view.layoutIfNeeded()
       }
     }
@@ -84,7 +84,7 @@ struct RequestDockGlassTests {
       var last: CGFloat = -1
       var still = 0
       for _ in 0..<80 where still < 6 {
-        try await Task.sleep(for: .milliseconds(50))
+        try await CompatTask.sleep(for: .milliseconds(50))
         host.view.layoutIfNeeded()
         let now = try room()
         still = abs(now - last) < 0.5 ? still + 1 : 0

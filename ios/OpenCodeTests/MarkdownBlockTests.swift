@@ -1010,13 +1010,13 @@ struct TranscriptTextRevealTests {
 
 struct TranscriptTextRevealWaitTests {
   /// Wall-clock time that advances only as far as each sleep reaches.
-  private final class Clock: @unchecked Sendable {
+  private final class CompatClock: @unchecked Sendable {
     var now: TimeInterval = 0
     var sleeps = 0
   }
 
   @Test func anEarlyWakeKeepsWaitingUntilTheFadeEnds() async {
-    let clock = Clock()
+    let clock = CompatClock()
     let settled = await TranscriptTextReveal.wait(until: 0.2, now: { clock.now }) { duration in
       clock.sleeps += 1
       let asked = Double(duration.components.seconds) + Double(duration.components.attoseconds) / 1e18
@@ -1115,7 +1115,7 @@ struct LineHoldTests {
     #expect(activeProseCalls >= 3, "Expected layered ZStack while fade is active, got \(activeProseCalls) style calls")
 
     // Let `.task(id: ends)` wait out the 40 ms fade and increment `settled`.
-    try await Task.sleep(for: .milliseconds(120))
+    try await CompatTask.sleep(for: .milliseconds(120))
     reveal.settleAll()
     styleCallCount = 0
     host.rootView = makeView(false, false)
@@ -1241,7 +1241,7 @@ struct StreamRevealNoFlashTests {
     #expect(one.overlays[0].text == ArrivingText<Text>.legacyShowing(sample, arrival: active[0], of: [active[0]]))
   }
 
-  @Test func aSweepNeverDimsAGlyphItAlreadyShowed() {
+  @Test func aSweepNeverDimsAGlyphItAlreadyShowed() { guard #available(iOS 16.0, *) else { return }
     for feather in [0.25, 1.0, 3.0] {
       for position in stride(from: 0.0, through: 1.0, by: 0.05) {
         var last = 0.0
@@ -1256,7 +1256,7 @@ struct StreamRevealNoFlashTests {
     }
   }
 
-  @Test func aSweepRunsInReadingOrder() {
+  @Test func aSweepRunsInReadingOrder() { guard #available(iOS 16.0, *) else { return }
     for u in stride(from: 0.0, through: 1.0, by: 0.1) {
       var last = 1.0
       for position in stride(from: 0.0, through: 1.0, by: 0.05) {

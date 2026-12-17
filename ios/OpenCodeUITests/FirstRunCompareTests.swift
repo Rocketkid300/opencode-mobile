@@ -21,9 +21,9 @@ final class FirstRunCompareTests: FixtureUITestCase {
   func testWelcome() async throws {
     launchFresh()
     XCTAssertTrue(app.buttons["Scan Code"].waitForExistence(timeout: 15))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .seconds(4))
+    try await CompatTask.sleep(for: .seconds(4))
     try await markSyncEnd()
   }
 
@@ -35,14 +35,14 @@ final class FirstRunCompareTests: FixtureUITestCase {
     tap(scan)
     let paste = app.buttons.matching(NSPredicate(format: "label == 'Paste Link'")).firstMatch
     XCTAssertTrue(paste.waitForExistence(timeout: 15))
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     try await markSyncPoint()
     paste.tap()
     // If something is on the simulator's clipboard, decline it: the app then reads nothing.
     let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     let decline = springboard.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don'")).firstMatch
     if decline.waitForExistence(timeout: 1.5) { decline.tap() }
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     try await markSyncEnd()
   }
 }

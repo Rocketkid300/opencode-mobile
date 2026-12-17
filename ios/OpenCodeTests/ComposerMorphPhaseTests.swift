@@ -29,7 +29,7 @@ struct ComposerMorphPhaseTests {
     morph.open()
     var landedIn: ComposerMorph.Phase?
     morph.launchThenFold(close, reduceMotion: true, launch: {}, edge: { nil }, landed: { landedIn = morph.phase })
-    for _ in 0..<100 where landedIn == nil { try await Task.sleep(for: .milliseconds(10)) }
+    for _ in 0..<100 where landedIn == nil { try await CompatTask.sleep(for: .milliseconds(10)) }
     #expect(landedIn == .closing)
 
     let reopened = ComposerMorph()
@@ -37,7 +37,7 @@ struct ComposerMorphPhaseTests {
     var landed = false
     reopened.launchThenFold(close, reduceMotion: true, launch: {}, edge: { nil }, landed: { landed = true })
     reopened.open()
-    try await Task.sleep(for: .milliseconds(100))
+    try await CompatTask.sleep(for: .milliseconds(100))
     #expect(!landed)
     #expect(reopened.isOpen)
   }

@@ -555,7 +555,7 @@ struct BrowserLifetimeTests {
     #expect(!pages.hasEventHandler(id), "Off screen, the page holds no store")
 
     await store.send(.sessionTapped("other"))
-    for _ in 0..<100 where pages.entryCount > 0 { try await Task.sleep(for: .milliseconds(10)) }
+    for _ in 0..<100 where pages.entryCount > 0 { try await CompatTask.sleep(for: .milliseconds(10)) }
     #expect(pages.entryCount == 0, "The session that left took its page with it")
     await store.skipInFlightEffects()
   }

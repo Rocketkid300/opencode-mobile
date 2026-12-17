@@ -116,7 +116,7 @@ struct SelectedTranscriptCancellationTests {
         guard sessionID == "slow" else { return [] }
         reads.started.withValue { $0 += 1 }
         await withTaskCancellationHandler {
-          try? await Task.sleep(for: .seconds(60))
+          try? await CompatTask.sleep(for: .seconds(60))
         } onCancel: {
           reads.cancelled.withValue { $0 += 1 }
         }
@@ -125,7 +125,7 @@ struct SelectedTranscriptCancellationTests {
       $0.openCodeClient.viewSession = { _, _, _ in }
       $0.openCodeClient.getSession = { _, id in await self.session(id, updated: 20) }
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
-      $0.openCodeClient.deleteSession = { _, _ in try? await Task.sleep(for: .seconds(60)) }
+      $0.openCodeClient.deleteSession = { _, _ in try? await CompatTask.sleep(for: .seconds(60)) }
       $0.openCodeClient.familyPendingRequests = { _, _, _ in OpenCodePendingRequests(permissions: []) }
       $0.openCodeClient.pendingInputs = { _, _ in [] }
       $0.openCodeClient.sessionFamily = { _, root in .init(sessions: [root], activeSessionIDs: []) }

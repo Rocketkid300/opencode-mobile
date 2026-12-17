@@ -867,7 +867,7 @@ struct NewMessagesTests {
         stub(&$0) { [m1, m2, live] }
         // The return restarts the pending-work poll; its request read stays out.
         $0.openCodeClient.familyPendingRequests = { _, _, _ throws(OpenCodeClientError) in
-          try? await Task.sleep(for: .seconds(3600))
+          try? await CompatTask.sleep(for: .seconds(3600))
           throw OpenCodeClientError(message: "Held")
         }
       }

@@ -65,7 +65,7 @@ struct AttachmentCameraControlsRenderTests {
         window.overrideUserInterfaceStyle = style
         window.rootViewController = UIHostingController(rootView: view)
         window.makeKeyAndVisible()
-        try await Task.sleep(for: .milliseconds(600))
+        try await CompatTask.sleep(for: .milliseconds(600))
         let image = UIGraphicsImageRenderer(bounds: window.bounds).image { _ in
           window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
         }

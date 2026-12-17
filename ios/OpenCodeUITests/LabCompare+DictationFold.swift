@@ -26,10 +26,10 @@ extension LabCompareTests {
     // Warm the scope's Metal pipeline before the marks.
     origin.withOffset(CGVector(dx: mic.frame.midX, dy: mic.frame.midY)).tap()
     XCTAssertTrue(cancel.waitForExistence(timeout: 3))
-    try await Task.sleep(for: .milliseconds(400))
+    try await CompatTask.sleep(for: .milliseconds(400))
     cancel.tapDrawn()
     try await waitUntil(timeout: 3) { !cancel.exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let scale = max(0.1, LabCompare.configuredTimeScale)
     var traces: [String] = []
     func record(_ label: String) {
@@ -43,7 +43,7 @@ extension LabCompareTests {
         tap(message)
         XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
         try await waitUntilStill([composer])
-        try await Task.sleep(for: .milliseconds(500))
+        try await CompatTask.sleep(for: .milliseconds(500))
       }
       try await waitUntilStill([mic])
       let micPoint = origin.withOffset(CGVector(dx: mic.frame.midX, dy: mic.frame.midY))
@@ -51,12 +51,12 @@ extension LabCompareTests {
       try await markSyncPoint()
       micPoint.tap()
       XCTAssertTrue(cancel.waitForExistence(timeout: 3))
-      try await Task.sleep(for: .seconds(max(1.2, 1.1 / scale)))
+      try await CompatTask.sleep(for: .seconds(max(1.2, 1.1 / scale)))
       record(label)
       let cancelPoint = origin.withOffset(CGVector(dx: cancel.frame.midX, dy: cancel.frame.midY))
       try await markSyncPoint()
       cancelPoint.tap()
-      try await Task.sleep(for: .seconds(max(1.2, 1.1 / scale)))
+      try await CompatTask.sleep(for: .seconds(max(1.2, 1.1 / scale)))
       record(label)
     }
     try await markSyncEnd()

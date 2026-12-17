@@ -11,7 +11,7 @@ struct VoiceCallLogLiveTests {
     var all: [UUID] { ids.withLock { $0 } }
     func add(_ log: VoiceCallLog) { ids.withLock { $0.append(log.id) } }
     func wait(for count: Int) async {
-      for _ in 0..<200 where all.count < count { try? await Task.sleep(for: .milliseconds(10)) }
+      for _ in 0..<200 where all.count < count { try? await CompatTask.sleep(for: .milliseconds(10)) }
     }
   }
 

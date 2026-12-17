@@ -33,7 +33,7 @@ extension SessionLabTests {
     func waitForInbox(_ description: String, _ check: ([Inbox.Input]) -> Bool) async throws {
       for _ in 0..<120 {
         if let inputs = try? await inbox(), check(inputs) { return }
-        try await Task.sleep(for: .milliseconds(100))
+        try await CompatTask.sleep(for: .milliseconds(100))
       }
       let last = try? await inbox()
       XCTFail("Inbox never became \(description): \(String(describing: last))")
@@ -77,7 +77,7 @@ extension SessionLabTests {
     choose("Delete", on: try await steer(second))
     try await waitUntil(timeout: 4) { !self.app.staticTexts[second].exists }
     // Admitted after 10 s, then cancelled: only the first message remains.
-    try await Task.sleep(for: .seconds(10))
+    try await CompatTask.sleep(for: .seconds(10))
     try await waitForInbox("the deleted message cancelled") { $0.map(\.payload.text) == [first] }
     XCTAssertFalse(app.staticTexts[second].exists)
     XCTAssertFalse(app.buttons["failed-send-retry"].exists, "A deleted message's send isn't a failure")
@@ -90,7 +90,7 @@ extension SessionLabTests {
     choose("Move to Queue", on: row)
     try await waitUntil(timeout: 4) { pill.exists && pill.label == "2 queued messages" }
     try await waitForInbox("both queued") { $0.map(\.delivery) == ["queue", "queue"] }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     XCTAssertFalse(app.staticTexts[third].exists, "A later inbox read keeps it in the pill")
     capture("steering-moved-to-queue-admitted")
   }
@@ -123,13 +123,13 @@ extension SessionLabTests {
     try await markSyncPoint()
     holdForMenu(multiLine)
     if LabCompare.side == "before" {
-      try await Task.sleep(for: .milliseconds(1600))
+      try await CompatTask.sleep(for: .milliseconds(1600))
       try withoutSettling { app.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap() }
-      try await Task.sleep(for: .milliseconds(400))
+      try await CompatTask.sleep(for: .milliseconds(400))
       tap(message)
     } else {
       XCTAssertTrue(copy.waitForExistence(timeout: 3), "Holding a sent user message opens its Copy menu")
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       capture("user-message-menu-multiline")
       try withoutSettling { tap(copy) }
       try await waitUntil(timeout: 3) { !copy.exists }
@@ -151,10 +151,10 @@ extension SessionLabTests {
     try await markSyncPoint()
     holdForMenu(singleLine)
     if LabCompare.side == "before" {
-      try await Task.sleep(for: .milliseconds(1600))
+      try await CompatTask.sleep(for: .milliseconds(1600))
     } else {
       XCTAssertTrue(copy.waitForExistence(timeout: 3), "Holding a newly sent user message opens its Copy menu")
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       capture("user-message-menu-singleline")
       try withoutSettling { tap(copy) }
       try await waitUntil(timeout: 3) { !copy.exists }
@@ -183,9 +183,9 @@ extension SessionLabTests {
     try await markSyncPoint()
     multiLine.press(forDuration: 1.0)
     if LabCompare.side == "before" {
-      try await Task.sleep(for: .milliseconds(3200))
+      try await CompatTask.sleep(for: .milliseconds(3200))
       app.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.5)).tap()
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       try await markSyncEnd()
       return
     }
@@ -201,14 +201,14 @@ extension SessionLabTests {
       app.keyboards.firstMatch.exists,
       "Selecting a non-editable user bubble must not raise the software keyboard"
     )
-    try await Task.sleep(for: .milliseconds(650))
+    try await CompatTask.sleep(for: .milliseconds(650))
     capture("user-message-selected-full")
 
     // Drag the leading selection handle inward to narrow the selected range.
     let handleStart = selection.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.12))
     let handleTarget = selection.coordinate(withNormalizedOffset: CGVector(dx: 0.45, dy: 0.12))
     handleStart.press(forDuration: 0.15, thenDragTo: handleTarget)
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     let narrowed = selection.label
     XCTAssertFalse(narrowed.isEmpty, "Selection remains active after adjusting handle")
     XCTAssertNotEqual(narrowed, multiLinePrompt, "Dragging the handle narrows the selected range")
@@ -232,7 +232,7 @@ extension SessionLabTests {
       for _ in 0..<40 {
         if let inbox = try? JSONDecoder().decode(Inbox.self, from: await fixture(path: "/api/session/ses_approval_root/inbox")),
            check(inbox) { return }
-        try await Task.sleep(for: .milliseconds(100))
+        try await CompatTask.sleep(for: .milliseconds(100))
       }
       XCTFail("Inbox never became \(description)")
     }
@@ -254,7 +254,7 @@ extension SessionLabTests {
     XCTAssertTrue(app.staticTexts["No Queued Messages"].waitForExistence(timeout: 3))
     try await waitForInbox("steering") { $0.data.first?.delivery == "steer" }
     tap(app.buttons["queued-messages-close"])
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     capture("queued-message-sent-now")
     XCTAssertFalse(pill.exists, "Sent now, it leaves the pill")
     let steering = app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", "Steering", "Steering")).firstMatch
@@ -295,7 +295,7 @@ extension SessionLabTests {
     XCTAssertTrue(queue.waitForExistence(timeout: 2), "One hold opens the delivery menu mid-stream")
     XCTAssertTrue(button("Steer").exists)
     capture("send-hold-menu-streaming")
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     tap(queue)
     XCTAssertTrue(app.buttons["queued-messages"].waitForExistence(timeout: 6))
   }
@@ -312,17 +312,17 @@ extension SessionLabTests {
     for _ in 0..<3 where cell.frame.midY > 560 {
       transcriptList.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).press(forDuration: 0.05, thenDragTo: transcriptList.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)), withVelocity: 200, thenHoldForDuration: 0.3)
     }
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     capture("table-\(appearance)")
     let from = cell.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).withOffset(CGVector(dx: 150, dy: 0))
     from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: -200, dy: 0)), withVelocity: 180, thenHoldForDuration: 0.4)
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     capture("table-\(appearance)-scrolled")
     from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: -200, dy: 0)), withVelocity: 180, thenHoldForDuration: 0.4)
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     capture("table-\(appearance)-end")
     from.press(forDuration: 0.05, thenDragTo: from.withOffset(CGVector(dx: 300, dy: 0)), withVelocity: 260, thenHoldForDuration: 0.4)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
   }
 
   func testDrawerButtonOverText() async throws {
@@ -334,7 +334,7 @@ extension SessionLabTests {
       for _ in 0..<3 where heading.frame.minY > 40 {
         transcriptList.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).press(forDuration: 0.05, thenDragTo: transcriptList.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45)), withVelocity: 200, thenHoldForDuration: 0.3)
       }
-      try await Task.sleep(for: .milliseconds(900))
+      try await CompatTask.sleep(for: .milliseconds(900))
       capture("drawer-icon-drawer-\(appearance)")
     }
   }
@@ -350,27 +350,27 @@ extension SessionLabTests {
       // Start the capture at the top of the answer.
       for _ in 0..<3 where heading.frame.minY > 160 { transcriptList.swipeUp(velocity: .slow) }
       for _ in 0..<3 where heading.frame.minY < 100 { transcriptList.swipeDown(velocity: .slow) }
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       capture("typography-\(appearance)")
       // A long code line fades at the card's edge; scrolled, the start fades too.
       let code = text(containing: "\"bash\": {")
       if code.exists {
         code.swipeLeft(velocity: .slow)
-        try await Task.sleep(for: .milliseconds(700))
+        try await CompatTask.sleep(for: .milliseconds(700))
         capture("typography-\(appearance)-code-scrolled")
         code.swipeRight(velocity: .fast)
       }
       transcriptList.swipeUp(velocity: .slow)
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       capture("typography-\(appearance)-2")
       // Tables share the code band: full width, scrolling to the screen edges.
       let cell = text(containing: "Permission order")
       for _ in 0..<6 where !cell.isHittable { transcriptList.swipeUp(velocity: .slow) }
       XCTAssertTrue(cell.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       capture("typography-\(appearance)-table")
       cell.swipeLeft(velocity: .slow)
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       capture("typography-\(appearance)-table-scrolled")
     }
   }
@@ -395,7 +395,7 @@ extension SessionLabTests {
       // left settles back onto the end: swipe until one rests above it.
       for _ in 0..<4 {
         transcriptList.swipeDown()
-        try await Task.sleep(for: .seconds(1.5))
+        try await CompatTask.sleep(for: .seconds(1.5))
         if latest.exists { break }
       }
       XCTAssertTrue(latest.waitForExistence(timeout: 5))
@@ -406,7 +406,7 @@ extension SessionLabTests {
       XCTAssertGreaterThan(try app.inkFraction(in: latest.frame), 0.005)
       capture("jump-on-pill-row-\(appearance)")
       // The drag left the bottom: arriving content doesn't pull the reader back.
-      try await Task.sleep(for: .milliseconds(1500))
+      try await CompatTask.sleep(for: .milliseconds(1500))
       XCTAssertTrue(latest.exists, "Still browsing")
       latest.tap()
       try await waitUntil(timeout: 8) { !latest.exists }
@@ -434,7 +434,7 @@ extension SessionLabTests {
       message.typeText("Check the layout")
       tap(button("Send message"))
       XCTAssertTrue(workingLine.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(900))
+      try await CompatTask.sleep(for: .milliseconds(900))
       assertWorkingClearsPills("following with the keyboard, \(appearance)")
       capture("working-above-pills-keyboard-\(appearance)")
 
@@ -443,14 +443,14 @@ extension SessionLabTests {
       let latest = button("Scroll to latest")
       for _ in 0..<3 {
         transcriptList.swipeDown()
-        try await Task.sleep(for: .seconds(1.5))
+        try await CompatTask.sleep(for: .seconds(1.5))
         if latest.exists { break }
       }
       XCTAssertTrue(latest.waitForExistence(timeout: 5))
       XCTAssertEqual(latest.frame.midY, capsule.frame.midY, accuracy: 1, "The jump button shares the capsule's row")
       tap(latest)
       try await waitUntil(timeout: 8) { !latest.exists }
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       XCTAssertTrue(workingLine.exists)
       assertWorkingClearsPills("after jump, \(appearance)")
       XCTAssertGreaterThan(try app.inkFraction(in: workingLine.frame), 0.005, "Working is painted, not just reported")
@@ -482,7 +482,7 @@ extension SessionLabTests {
       try await waitUntil(timeout: 8) { !latest.exists }
       _ = try await fixture(path: "/lab/background-work", body: ["end": "now"])
       try await waitUntil(timeout: 5) { !capsule.exists }
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       let without = try XCTUnwrap(composerInset())
       // Copy's frame is its touch target, which reaches 26 pt below the
       // glyph: measure where the end rests, not the target's reach.
@@ -493,7 +493,7 @@ extension SessionLabTests {
       let start = transcriptList.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
       start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -24)), withVelocity: .slow, thenHoldForDuration: 2.5)
       XCTAssertTrue(capsule.waitForExistence(timeout: 3))
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       capture("pill-row-under-finger-\(appearance)")
       let with = try XCTUnwrap(composerInset())
       XCTAssertGreaterThan(with, without, "The capsule's row is part of the inset")
@@ -512,7 +512,7 @@ extension SessionLabTests {
     // About two screens: within the follower's glide reach, where it crawled.
     _ = try await fixture(path: "/lab/catch-up", body: ["count": 16])
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     app.activate()
     let first = text(containing: "Catch-up question 000")
     let last = text(containing: "Catch-up answer 015, part 4")
@@ -538,7 +538,7 @@ extension SessionLabTests {
     transcriptList.swipeDown()
     let latest = button("Scroll to latest")
     XCTAssertTrue(latest.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let middle = transcriptList.frame.midY
     // A heading or prompt: their labels are unique in the transcript.
     let held = try XCTUnwrap(transcriptList.staticTexts.allElementsBoundByIndex
@@ -547,10 +547,10 @@ extension SessionLabTests {
     let before = held.frame.minY
     _ = try await fixture(path: "/lab/catch-up", body: ["count": 40])
     XCUIDevice.shared.press(.home)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     app.activate()
     // The refresh lands while the reader stays where they were.
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     let same = transcriptList.staticTexts[label]
     XCTAssertTrue(same.exists)
     XCTAssertEqual(same.frame.minY, before, accuracy: 1, "The reader's place is kept")
@@ -566,17 +566,17 @@ extension SessionLabTests {
     let final = text(containing: "Detail 12")
     XCTAssertTrue(final.waitForExistence(timeout: 10))
     try await waitUntil(timeout: 5) { final.isHittable && !self.button("Scroll to latest").exists }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     let resting = try XCTUnwrap(composerInset())
     let restingEnd = final.frame.maxY
     transcriptList.swipeDown()
     let latest = button("Scroll to latest")
     XCTAssertTrue(latest.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     XCTAssertEqual(composerInset(), resting, "A lone jump button floats; the insets stay")
     tap(latest)
     try await waitUntil(timeout: 8) { !latest.exists }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     XCTAssertEqual(composerInset(), resting)
     XCTAssertEqual(final.frame.maxY, restingEnd, accuracy: 1, "The end rests where it did")
   }

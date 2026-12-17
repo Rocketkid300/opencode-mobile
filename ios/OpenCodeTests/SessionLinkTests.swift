@@ -243,7 +243,7 @@ struct SessionLinkTests {
   }
 
   @Test func linkLookupsQueueBeyondSixAndAFailureAsksAgain() async {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let ids = (1...7).map { "ses_queue\($0)" }
     let calls = LockIsolated<[String]>([])
     let found = Self.found
@@ -264,20 +264,20 @@ struct SessionLinkTests {
     }
     #expect(calls.value.count == 6, "Six at a time")
 
-    await clock.advance(by: .seconds(1))
+    await clock.advanceStepping(by: .seconds(1))
     await store.receive(\.linkedSessionFetched) {
       $0.linkedSessionFetches = Set(ids.dropFirst())
       $0.linkedSessionQueue = []
       $0.linkedSessions[ids[0]] = found(ids[0])
       $0.sessionDetail?.sessionLinks[ids[0]] = .session(title: "T1", parentID: nil)
     }
-    await clock.advance(by: .seconds(1))
+    await clock.advanceStepping(by: .seconds(1))
     await store.receive(\.linkedSessionFetched) {
       $0.linkedSessionFetches.remove(ids[1])
       $0.sessionDetail?.sessionLinks[ids[1]] = nil
     }
     for index in 2...5 {
-      await clock.advance(by: .seconds(1))
+      await clock.advanceStepping(by: .seconds(1))
       await store.receive(\.linkedSessionFetched) {
         $0.linkedSessionFetches.remove(ids[index])
         $0.linkedSessions[ids[index]] = found(ids[index])
@@ -285,7 +285,7 @@ struct SessionLinkTests {
       }
     }
     // The queued ID started when the first finished, at one second.
-    await clock.advance(by: .seconds(2))
+    await clock.advanceStepping(by: .seconds(2))
     await store.receive(\.linkedSessionFetched) {
       $0.linkedSessionFetches = []
       $0.linkedSessions[ids[6]] = found(ids[6])
@@ -299,7 +299,7 @@ struct SessionLinkTests {
     await store.receive(\.sessionDetail.presented.delegate.resolveSessionLinks) {
       $0.linkedSessionFetches = [ids[1]]
     }
-    await clock.advance(by: .seconds(2))
+    await clock.advanceStepping(by: .seconds(2))
     await store.receive(\.linkedSessionFetched) {
       $0.linkedSessionFetches = []
       $0.linkedSessions[ids[1]] = found(ids[1])
@@ -310,7 +310,7 @@ struct SessionLinkTests {
   }
 
   @Test func aLinkLookupThatLandsAfterLeavingItsScreenOpensNothing() async {
-    let clock = TestClock()
+    let clock = ScriptedClock(waitsUntilAdvanced: true)
     let target = session(Self.id, title: "Elsewhere")
     var state = home()
     state.pushSubagent(session("ses_subsubsubsubsubsubsubsubsu", title: "Explore", parent: "ses_rootrootrootrootrootrootro"))
@@ -329,7 +329,7 @@ struct SessionLinkTests {
     await store.withExhaustivity(.off(showSkippedAssertions: false)) {
       await store.send(.subagentsPopped(toDepth: 0))
     }
-    await clock.advance(by: .seconds(1))
+    await clock.advanceStepping(by: .seconds(1))
     await store.receive(\.linkedSessionOpened) {
       $0.linkedSessions[Self.id] = target
       $0.pendingLinkedSessionOpen = nil
@@ -534,7 +534,7 @@ extension TranscriptCPUBenchmarkTests {
     var checksum = 0
     for run in 0..<8 {
       await Task.yield()
-      let start = ContinuousClock.now
+      let start = CompatContinuousClock.now
       checksum += autoreleasepool { operation() }
       let elapsed = start.duration(to: .now).components
       if run > 0 { samples.append(Double(elapsed.seconds) * 1_000 + Double(elapsed.attoseconds) / 1e15) }

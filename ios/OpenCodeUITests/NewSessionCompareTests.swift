@@ -28,7 +28,7 @@ final class NewSessionCompareTests: SessionLabUITestCase {
   private func send() async throws {
     let target = app.buttons["Send message"].frame
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .seconds(0.5))
+    try await CompatTask.sleep(for: .seconds(0.5))
     point(CGPoint(x: target.midX, y: target.midY)).tap()
   }
 
@@ -44,9 +44,9 @@ final class NewSessionCompareTests: SessionLabUITestCase {
     let newSession = button("New Session")
     XCTAssertTrue(newSession.waitForExistence(timeout: 5))
     try await waitUntilStill([newSession, firstDrawerRow])
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await tapMarked(newSession)
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
   }
 
   /// Project subtitle, native sheet, and an outside-the-five choice: every
@@ -61,28 +61,28 @@ final class NewSessionCompareTests: SessionLabUITestCase {
     for name in ["field-notes", "harbor-api"] {
       try await markSyncPoint()
       tap(row(name))
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
     }
     try await markSyncPoint()
     tap(app.buttons["draft-projects-all"])
     XCTAssertTrue(app.navigationBars["Project"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     capture("project-picker-dark")
     let search = app.searchFields.firstMatch
     tap(search)
     search.typeText("pantry")
     let pantry = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'pantry'")).firstMatch
     XCTAssertTrue(pantry.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(0.5))
+    try await CompatTask.sleep(for: .seconds(0.5))
     try await markSyncPoint()
     tap(pantry)
     XCTAssertTrue(app.navigationBars["Project"].waitForNonExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let outsideY = names.map { row($0).frame.minY }
     print("PROJECT_SLOTS outside delta: \(zip(initialY, outsideY).map { $1 - $0 })")
     try await markSyncPoint()
     tap(row("harbor-api"))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     print("PROJECT_SLOTS return delta: \(zip(initialY, names.map { row($0).frame.minY }).map { $1 - $0 })")
     try await markSyncEnd()
   }
@@ -94,16 +94,16 @@ final class NewSessionCompareTests: SessionLabUITestCase {
     let capsule = app.buttons["Project"]
     // After: the row. Before: the header's capsule, then the sheet's row.
     try await tapMarked(project.exists ? project : capsule)
-    try await Task.sleep(for: .seconds(1.8))
+    try await CompatTask.sleep(for: .seconds(1.8))
     try await tapMarked(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'tidepool-web'")).firstMatch)
-    try await Task.sleep(for: .seconds(1.8))
+    try await CompatTask.sleep(for: .seconds(1.8))
     let message = answerField(named: "Message")
     try await tapMarked(message)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     message.typeText("Rename the offline banner")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await send()
-    try await Task.sleep(for: .seconds(4))
+    try await CompatTask.sleep(for: .seconds(4))
     try await markSyncEnd()
   }
 
@@ -114,19 +114,19 @@ final class NewSessionCompareTests: SessionLabUITestCase {
     let project = app.buttons.matching(identifier: "draft-project-row").matching(NSPredicate(format: "label == 'field-notes'")).firstMatch
     // After: the row, twice. Before: the header's capsule, then the sheet's row.
     try await tapMarked(project.exists ? project : app.buttons["Project"])
-    try await Task.sleep(for: .seconds(1.8))
+    try await CompatTask.sleep(for: .seconds(1.8))
     try await tapMarked(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'field-notes'")).firstMatch)
-    try await Task.sleep(for: .seconds(1.8))
+    try await CompatTask.sleep(for: .seconds(1.8))
     tap(button("Open sessions"))
     _ = drawerCallButton.waitForExistence(timeout: 5)
     try await tapMarked(drawerCallButton)
     closeSessionDrawer()
-    try await Task.sleep(for: .seconds(6))
+    try await CompatTask.sleep(for: .seconds(6))
     // Before, End rests on the call bar; after, it's in the orb's panel.
     let end = button("End voice call")
     if !end.exists { tap(callOrb) }
     try await tapMarked(end)
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     try await markSyncEnd()
   }
 
@@ -136,28 +136,28 @@ final class NewSessionCompareTests: SessionLabUITestCase {
     let all = app.buttons["All Projects"]
     try await tapMarked(all.exists ? all : app.buttons["Project"])
     XCTAssertTrue(app.navigationBars["Project"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     let title = app.navigationBars["Project"].frame
     let sheetTitle = CGPoint(x: title.midX, y: title.midY)
     try await tapMarked(app.buttons["choose-folder"], orElse: sheetTitle)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await tapMarked(app.buttons["code"], orElse: sheetTitle)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await tapMarked(app.buttons["lantern-ios"], orElse: sheetTitle)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await tapMarked(app.buttons["Select Folder"], orElse: sheetTitle)
-    try await Task.sleep(for: .seconds(1.8))
+    try await CompatTask.sleep(for: .seconds(1.8))
     // Before, the sheet is still up: Cancel. After, it closed on Select.
     let cancel = app.buttons["Cancel"]
     try await tapMarked(cancel.exists ? cancel : app.buttons["no-such-control"])
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     let message = answerField(named: "Message")
     try await tapMarked(message)
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     message.typeText("Hello from the folder")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await send()
-    try await Task.sleep(for: .seconds(4))
+    try await CompatTask.sleep(for: .seconds(4))
     try await markSyncEnd()
   }
 }

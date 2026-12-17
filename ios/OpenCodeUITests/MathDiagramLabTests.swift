@@ -44,10 +44,10 @@ final class MathDiagramLabTests: SessionLabUITestCase {
       try await bringOnScreen(heading)
       capture("math-diagrams-\(appearance)-top")
       transcriptList.swipeUp(velocity: .slow)
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
       capture("math-diagrams-\(appearance)-diagrams")
       transcriptList.swipeUp(velocity: .slow)
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
       capture("math-diagrams-\(appearance)-end")
     }
   }
@@ -74,7 +74,7 @@ final class MathDiagramLabTests: SessionLabUITestCase {
           return
         }
         try await bringOnScreen(card)
-        try await Task.sleep(for: .milliseconds(500))
+        try await CompatTask.sleep(for: .milliseconds(500))
         try assertPaints(card, "\(type) (\(appearance))", minimum: 0.01)
         capture("diagram-\(type)-\(appearance)")
       }

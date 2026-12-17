@@ -19,15 +19,15 @@ struct DotScopeSimulationTests {
     controller.view.addSubview(ancestor)
     window.isHidden = false
     defer { scope.isPaused = true; scope.delegate = nil; window.isHidden = true; window.rootViewController = nil }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let visible = counter.draws
     ancestor.isHidden = true
     #expect(scope.isPaused)
     counter.draws = 0
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let covered = counter.draws
     counter.draws = 0
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let settled = counter.draws
     print("PERF_SCOPE visible=\(visible) covered=\(covered) settled=\(settled) paused=\(scope.isPaused)")
     #expect(visible > 0)
@@ -36,7 +36,7 @@ struct DotScopeSimulationTests {
     ancestor.isHidden = false
     #expect(!scope.isPaused)
     counter.draws = 0
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
     #expect(counter.draws > 0)
     scope.removeFromSuperview()
     #expect(scope.isPaused)
@@ -59,20 +59,20 @@ struct DotScopeSimulationTests {
     window.isHidden = false
     defer { scope.isPaused = true; scope.delegate = nil; window.isHidden = true; window.rootViewController = nil }
     scope.setRendering(isStill: false, isPaused: false, redraw: false)
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     #expect(counter.draws > 0)
 
     blanked = true
     NotificationCenter.default.post(name: UIDevice.proximityStateDidChangeNotification, object: UIDevice.current)
     #expect(scope.isPaused)
     counter.draws = 0
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     #expect(counter.draws == 0, "No frames while the screen is off")
 
     blanked = false
     NotificationCenter.default.post(name: UIDevice.proximityStateDidChangeNotification, object: UIDevice.current)
     #expect(!scope.isPaused)
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
     #expect(counter.draws > 0)
   }
 
@@ -93,21 +93,21 @@ struct DotScopeSimulationTests {
     window.rootViewController = host
     window.isHidden = false
     defer { window.isHidden = true; window.rootViewController = nil }
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
     let scope = try #require(findScope(host.view))
     #expect(!scope.isPaused)
     host.rootView = content(covered: true)
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
     #expect(scope.isPaused)
     let coveredDraws = counter.draws
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
     #expect(counter.draws == coveredDraws)
     host.rootView = content(covered: false)
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
     #expect(!scope.isPaused)
     #expect(counter.draws > coveredDraws)
     host.rootView = content(covered: false, still: true)
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
     #expect(scope.isPaused)
   }
 
@@ -190,7 +190,7 @@ struct DotScopeSimulationTests {
       window.rootViewController = nil
     }
     controller.view.layoutIfNeeded()
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     func findScope(_ view: UIView) -> DotScopeMTKView? {
       if let scope = view as? DotScopeMTKView { return scope }
       return view.subviews.lazy.compactMap(findScope).first
@@ -206,7 +206,7 @@ struct DotScopeSimulationTests {
     #expect(await eventually { !scope.isEffectivelyVisible })
     #expect(scope.isPaused)
     let beforeBrowser = counter.draws
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
     #expect(counter.draws == beforeBrowser)
     controller.pageStack.update([])
     #expect(await eventually { scope.isEffectivelyVisible })
@@ -218,10 +218,10 @@ struct DotScopeSimulationTests {
     #expect(!scope.isEffectivelyVisible)
     #expect(scope.isPaused)
     let beforeCatchUp = counter.draws
-    try await Task.sleep(for: .milliseconds(250))
+    try await CompatTask.sleep(for: .milliseconds(250))
     #expect(counter.draws == beforeCatchUp)
     controller.updateCatchUp(nil, animated: false)
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     #expect(scope.isEffectivelyVisible)
     #expect(scope.isPaused == still)
     #expect(counter.draws > beforeCatchUp)
@@ -303,7 +303,7 @@ struct DotScopeSimulationTests {
     #expect(await eventually(wallClock: true) { scope.isUnderSheet })
     #expect(scope.preferredFramesPerSecond == DotScopeMTKView.sheetCheckRate)
     let covered = counter.draws
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     #expect(counter.draws == covered, "No frame work under the sheet")
     sheet.dismiss(animated: false)
     #expect(await eventually(wallClock: true) { counter.draws > covered })

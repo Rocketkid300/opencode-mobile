@@ -42,7 +42,7 @@ extension SessionLabTests {
       revealBelowHeader(app.buttons["Open drawer-spec.pdf"])
       tap(app.buttons["Open drawer-spec.pdf"])
       XCTAssertTrue(app.descendants(matching: .any)["agent-file-quick-look"].waitForExistence(timeout: 10))
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       capture("agent-file-pdf-\(appearance)")
       try close()
 
@@ -58,7 +58,7 @@ extension SessionLabTests {
         capture("agent-file-downloading-\(appearance)")
       }
       XCTAssertTrue(app.descendants(matching: .any)["agent-file-player"].waitForExistence(timeout: 20))
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       capture("agent-file-video-\(appearance)")
       try close()
       let downloaded = try await reads(of: "drawer-demo.mp4")
@@ -76,18 +76,18 @@ extension SessionLabTests {
       XCTAssertTrue(app.descendants(matching: .any)["agent-file-player-streaming"].waitForExistence(timeout: 10))
       var ranged = 0
       for _ in 0..<40 where ranged < 3 {
-        try await Task.sleep(for: .milliseconds(200))
+        try await CompatTask.sleep(for: .milliseconds(200))
         ranged = try await reads(of: "drawer-demo.mp4").filter { $0.status == 206 }.count
       }
       XCTAssertGreaterThanOrEqual(ranged, 3, "The probe plus AVPlayer's own range requests")
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       capture("agent-file-video-streaming-\(appearance)")
       try close()
 
       revealBelowHeader(app.buttons["Open memo.m4a"])
       tap(app.buttons["Open memo.m4a"])
       XCTAssertTrue(app.descendants(matching: .any)["agent-file-player-streaming"].waitForExistence(timeout: 10))
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       capture("agent-file-audio-\(appearance)")
       try close()
 
@@ -157,7 +157,7 @@ extension SessionLabTests {
     revealBelowHeader(video)
     tap(video)
     XCTAssertTrue(app.descendants(matching: .any)["agent-file-player-streaming"].waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     capture("share-streamed-video")
     let share = app.buttons["agent-file-share"]
     XCTAssertTrue(share.waitForExistence(timeout: 5), "A streamed video still offers Share")
@@ -167,7 +167,7 @@ extension SessionLabTests {
     XCTAssertTrue(label("Save Video").waitForExistence(timeout: 15), "The share sheet opens once the copy lands")
     let shared = try await statuses()
     XCTAssertTrue(shared.contains(200), "Share downloaded the whole file")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     capture("share-streamed-video-sheet")
   }
 
@@ -184,7 +184,7 @@ extension SessionLabTests {
     XCTAssertFalse(close.exists)
     XCTAssertFalse(saveToPhotos.exists)
     XCTAssertFalse(share.exists)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     fullScreen.tap()
     try await waitUntil(timeout: 3) { close.isHittable && saveToPhotos.isHittable && share.isHittable }
     capture("share-transcript-image")
@@ -192,7 +192,7 @@ extension SessionLabTests {
     tap(share)
     let save = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Save Image")).firstMatch
     XCTAssertTrue(save.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     capture("share-transcript-image-sheet")
   }
 }

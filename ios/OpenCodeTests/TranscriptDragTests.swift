@@ -205,7 +205,7 @@ struct TranscriptDragTests {
     }
     #expect(copiedData.starts(with: [0x89, 0x50, 0x4E, 0x47]))
     // Give the completion callback's post-call cleanup line a brief moment to finish.
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     let matchingDirs = (try? FileManager.default.contentsOfDirectory(
       at: FileManager.default.temporaryDirectory,
       includingPropertiesForKeys: nil

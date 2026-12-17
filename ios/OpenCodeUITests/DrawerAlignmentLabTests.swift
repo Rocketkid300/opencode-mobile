@@ -63,13 +63,13 @@ final class DrawerAlignmentLabTests: SessionLabUITestCase {
       XCTAssertEqual(newSession.frame.midY, plusFrame.midY, accuracy: 1)
       XCTAssertEqual(settings.frame.midY, plusFrame.midY, accuracy: 1)
     }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncPoint()
     tap(isSidebar ? hideSidebar : app.buttons["Close session list"])
     try await waitUntilStill([toggle, plus])
     XCTAssertEqual(toggle.frame.midY, headerFrame.midY, accuracy: 1)
     XCTAssertEqual(plus.frame.midY, plusFrame.midY, accuracy: 1)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncEnd()
   }
 }

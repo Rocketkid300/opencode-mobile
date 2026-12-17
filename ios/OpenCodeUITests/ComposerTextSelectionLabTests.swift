@@ -41,7 +41,7 @@ final class ComposerTextSelectionLabTests: SessionLabUITestCase {
     tap(field)
     XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
     field.typeText("Selecting words in this draft should never put the keyboard away or pull the composer around")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await waitUntilStill([composer])
     XCTAssertGreaterThan(field.frame.height, 50, "The draft wraps onto several lines")
     return field
@@ -53,7 +53,7 @@ final class ComposerTextSelectionLabTests: SessionLabUITestCase {
 
     // Select a word on the first line, then drag its end handle down a line.
     field.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.2)).doubleTap()
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     attach("a word selected")
     let selected = selection()
     XCTAssertGreaterThan(selected.length, 0, "The double tap selected a word")
@@ -63,7 +63,7 @@ final class ComposerTextSelectionLabTests: SessionLabUITestCase {
       forDuration: 0.05, thenDragTo: at(CGPoint(x: selected.end.x, y: selected.end.y + 60)),
       withVelocity: 400, thenHoldForDuration: 0.2
     )
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     attach("after the handle drag")
     XCTAssertTrue(keyboard.exists, "Dragging the selection's handle down keeps the keyboard up")
     XCTAssertEqual(composer.frame.height, composerHeight, accuracy: 2, "The composer didn't collapse")
@@ -75,7 +75,7 @@ final class ComposerTextSelectionLabTests: SessionLabUITestCase {
       forDuration: 0.05, thenDragTo: at(CGPoint(x: onSelection.x - 8, y: onSelection.y + 80)),
       withVelocity: .fast, thenHoldForDuration: 0
     )
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     XCTAssertTrue(keyboard.exists, "A drag on the selection keeps the keyboard up")
   }
 
@@ -86,19 +86,19 @@ final class ComposerTextSelectionLabTests: SessionLabUITestCase {
     // A long press brings up the loupe; dragging it down moves the caret.
     let start = field.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.2))
     start.press(forDuration: 0.8, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 70)), withVelocity: 300, thenHoldForDuration: 0.2)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     attach("after the loupe drag")
     XCTAssertTrue(keyboard.exists, "Dragging the loupe down keeps the keyboard up")
     XCTAssertEqual(composer.frame.height, composerHeight, accuracy: 2, "The composer didn't collapse")
 
     // With nothing selected, a quick swipe down still puts the keyboard away.
     field.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.9)).tap()
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     XCTAssertEqual(selection().length, 0)
     let rect = composer.frame
     let swipe = at(CGPoint(x: rect.midX, y: rect.minY + 24))
     swipe.press(forDuration: 0.05, thenDragTo: swipe.withOffset(CGVector(dx: 0, dy: 80)), withVelocity: .fast, thenHoldForDuration: 0)
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertFalse(keyboard.exists, "A plain swipe down on the composer still dismisses the keyboard")
   }
 }

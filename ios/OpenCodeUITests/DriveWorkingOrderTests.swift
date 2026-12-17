@@ -19,7 +19,7 @@ final class DriveWorkingOrderTests: FixtureUITestCase {
     tap(row)
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 20))
     let id = try await sessionID(titled: "Blog game")
-    try await Task.sleep(for: .seconds(6))
+    try await CompatTask.sleep(for: .seconds(6))
 
     let token = String(UUID().uuidString.prefix(6))
     let text = "Voice delegation. Instruction is the user's own spoken words since the previous delegation.\n{\n  \"instruction\" : \"improve the desk lockbox \(token) slow 5000\"\n}"
@@ -43,12 +43,12 @@ final class DriveWorkingOrderTests: FixtureUITestCase {
         // Top edges: a row easing in reports its full height while clipped.
         if message.frame.minY >= working.frame.minY { messageAboveWorking = false }
       }
-      try await Task.sleep(for: .milliseconds(50))
+      try await CompatTask.sleep(for: .milliseconds(50))
     }
     print("working-order: Working at \(workingAt.map { String(format: "%.2f s", $0) } ?? "never"), message at \(messageAt.map { String(format: "%.2f s", $0) } ?? "never")")
     capture("working-order-after-send")
     // Let the turn play out for the recording.
-    try await Task.sleep(for: .seconds(7))
+    try await CompatTask.sleep(for: .seconds(7))
     capture("working-order-reply")
 
     let shownAt = try XCTUnwrap(messageAt, "The message never showed")

@@ -126,12 +126,12 @@ struct LiveDictationTests {
   }
 
   private func until(_ condition: () -> Bool) async {
-    for _ in 0..<500 where !condition() { try? await Task.sleep(for: .milliseconds(2)) }
+    for _ in 0..<500 where !condition() { try? await CompatTask.sleep(for: .milliseconds(2)) }
   }
 
   /// Lets queued actor work run, for checks that something never happens.
   private func settle() async {
-    try? await Task.sleep(for: .milliseconds(60))
+    try? await CompatTask.sleep(for: .milliseconds(60))
   }
 
   /// Whether a transcript stream has ended, read in the background.
@@ -170,7 +170,7 @@ struct LiveDictationTests {
     #expect(first.value)
     #expect(fake.finished.value.count == 1)
     await until { fake.started.value.count == 2 }
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(!second.value, "the older stop ended the newer recording")
     await dictation.stop(secondPress)
     await until { second.value }
@@ -186,7 +186,7 @@ struct LiveDictationTests {
     _ = watch(stream)
     await until { fake.started.value.count == 1 }
     let stopping = Task { await dictation.stop(press) }
-    try await Task.sleep(for: .milliseconds(20))
+    try await CompatTask.sleep(for: .milliseconds(20))
     fake.owner.withValue { $0 += 1 }  // a voice call starts
     await dictation.cancel(press)  // the call's start stops dictation, which is already stopping
     await fake.finishGate.open()
@@ -447,7 +447,7 @@ struct LiveDictationTests {
     let nope = NSError(domain: DictationError.avfAudioErrorDomain, code: 1_852_797_029)
     let fake = Fake()
     fake.captureErrors.setValue([nope])
-    let sleeps = LockIsolated<[Duration]>([])
+    let sleeps = LockIsolated<[CompatDuration]>([])
     let dictation = LiveDictation(engine: fake.engine) { delay in
       sleeps.withValue { $0.append(delay) }
     }

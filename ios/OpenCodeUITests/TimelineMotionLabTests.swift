@@ -35,7 +35,7 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
     )
     XCTAssertTrue(transcriptList.waitForExistence(timeout: 10))
     XCTAssertTrue(composer.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await waitUntilStill([composer])
   }
 
@@ -45,15 +45,15 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
 
   /// Waits for the playground's actions to finish: a server runs one turn at
   /// a time, so two replies streaming at once aren't a real session.
-  private func waitForPlayground(timeout: Duration = .seconds(20)) async throws {
-    let deadline = ContinuousClock.now + timeout
+  private func waitForPlayground(timeout: CompatDuration = .seconds(20)) async throws {
+    let deadline = CompatContinuousClock.now + timeout
     // The action starts on the lab's own thread.
-    try await Task.sleep(for: .milliseconds(500))
-    while ContinuousClock.now < deadline {
+    try await CompatTask.sleep(for: .milliseconds(500))
+    while CompatContinuousClock.now < deadline {
       let state = try JSONSerialization.jsonObject(with: await fixture(path: "/lab/state")) as? [String: Any]
       let playground = state?["playground"] as? [String: Any]
       if (playground?["active"] as? Int ?? 0) == 0 { return }
-      try await Task.sleep(for: .milliseconds(250))
+      try await CompatTask.sleep(for: .milliseconds(250))
     }
     XCTFail("The playground was still playing after \(timeout)")
   }
@@ -68,7 +68,7 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
       try await self.open("playground")
     } scenario: {
       try await self.play("subagent")
-      try await Task.sleep(for: .seconds(12))
+      try await CompatTask.sleep(for: .seconds(12))
     }
   }
 
@@ -77,7 +77,7 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
       try await self.open("playground", appearance: "light")
     } scenario: {
       try await self.play("subagent")
-      try await Task.sleep(for: .seconds(12))
+      try await CompatTask.sleep(for: .seconds(12))
     }
   }
 
@@ -88,7 +88,7 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
       try await self.open("playground")
     } scenario: {
       try await self.play("subagent")
-      try await Task.sleep(for: .seconds(12))
+      try await CompatTask.sleep(for: .seconds(12))
     }
   }
 
@@ -99,7 +99,7 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
       try await self.open("playground")
     } scenario: {
       try await self.play("reply-long", tps: 30)
-      try await Task.sleep(for: .seconds(8))
+      try await CompatTask.sleep(for: .seconds(8))
     }
   }
 
@@ -110,7 +110,7 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
       try await self.open("playground")
     } scenario: {
       try await self.play("subagent")
-      try await Task.sleep(for: .seconds(12))
+      try await CompatTask.sleep(for: .seconds(12))
     }
   }
 
@@ -121,11 +121,11 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
     try await audit("pills-come-and-go", maxComposerStep: 16) {
       try await self.open("background-work")
       _ = try await self.fixture(path: "/lab/background-work", body: ["counts": [0, 0]])
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
     } scenario: {
       for counts in [[1, 0], [2, 1], [0, 0], [1, 0], [0, 0]] {
         _ = try await self.fixture(path: "/lab/background-work", body: ["counts": counts])
-        try await Task.sleep(for: .seconds(1.4))
+        try await CompatTask.sleep(for: .seconds(1.4))
         print("timeline-motion pills \(counts): capsule \(self.app.buttons["background-activity"].exists)")
       }
     }
@@ -137,9 +137,9 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
       try await self.open("playground")
     } scenario: {
       try await self.play("reply-long", tps: 30)
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       try await self.play("permission")
-      try await Task.sleep(for: .seconds(5))
+      try await CompatTask.sleep(for: .seconds(5))
     }
   }
 
@@ -150,7 +150,7 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
       try await self.open("playground")
     } scenario: {
       try await self.play("reply-long", tps: 400)
-      try await Task.sleep(for: .seconds(5))
+      try await CompatTask.sleep(for: .seconds(5))
     }
   }
 
@@ -159,7 +159,7 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
       try await self.open("playground")
     } scenario: {
       try await self.play("reply-long", tps: 5)
-      try await Task.sleep(for: .seconds(8))
+      try await CompatTask.sleep(for: .seconds(8))
     }
   }
 
@@ -169,7 +169,7 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
       try await self.open("playground")
     } scenario: {
       try await self.play("reply-long", tps: 40)
-      try await Task.sleep(for: .seconds(7))
+      try await CompatTask.sleep(for: .seconds(7))
     }
   }
 
@@ -182,7 +182,7 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
       for action in ["reply-table", "reply-code", "tool-burst", "reply-image", "subagent"] {
         try await self.play(action, tps: 80)
         try await self.waitForPlayground()
-        try await Task.sleep(for: .seconds(1.5))
+        try await CompatTask.sleep(for: .seconds(1.5))
       }
     }
   }
@@ -194,7 +194,7 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
     } scenario: {
       for action in ["compaction", "error", "reply-short"] {
         try await self.play(action)
-        try await Task.sleep(for: .seconds(3))
+        try await CompatTask.sleep(for: .seconds(3))
       }
     }
   }
@@ -206,14 +206,14 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
       try await self.open("playground")
     } scenario: {
       try await self.play("reply-long", tps: 30)
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
       let root = self.app.coordinate(withNormalizedOffset: .zero)
       let mid = CGVector(dx: self.app.frame.width / 2, dy: self.app.frame.height * 0.4)
       root.withOffset(mid).press(forDuration: 0.02, thenDragTo: root.withOffset(CGVector(dx: mid.dx, dy: mid.dy + 220)), withVelocity: .fast, thenHoldForDuration: 0)
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
       let jump = self.button("Scroll to latest")
       if jump.exists { self.tap(jump) }
-      try await Task.sleep(for: .seconds(3))
+      try await CompatTask.sleep(for: .seconds(3))
     }
   }
 
@@ -226,22 +226,22 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
       try await self.open("playground")
     } scenario: {
       try await self.play("reply-long", tps: 20)
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       self.tap(self.answerField(named: "Message"))
       // A tap landing as a row reflows under it can miss: once more.
       if !self.app.keyboards.firstMatch.waitForExistence(timeout: 3) {
         self.tap(self.answerField(named: "Message"))
       }
       XCTAssertTrue(self.app.keyboards.firstMatch.waitForExistence(timeout: 5), "The keyboard came up")
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       for chunk in ["Also check the drawer\n", "and the header\n", "please"] {
         self.app.typeText(chunk)
-        try await Task.sleep(for: .milliseconds(500))
+        try await CompatTask.sleep(for: .milliseconds(500))
       }
       let send = self.button("Send message")
       XCTAssertTrue(send.waitForExistence(timeout: 5))
       send.tapDrawn()
-      try await Task.sleep(for: .seconds(4))
+      try await CompatTask.sleep(for: .seconds(4))
     }
   }
 
@@ -251,11 +251,11 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
       try await self.open("playground")
     } scenario: {
       try await self.play("reply-long", tps: 20)
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
       let stop = self.button("Stop")
       XCTAssertTrue(stop.waitForExistence(timeout: 5))
       stop.tapDrawn()
-      try await Task.sleep(for: .seconds(3))
+      try await CompatTask.sleep(for: .seconds(3))
     }
   }
 
@@ -265,11 +265,11 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
       try await self.open("playground")
     } scenario: {
       try await self.play("reply-long", tps: 25)
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       XCUIDevice.shared.press(.home)
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       self.app.activate()
-      try await Task.sleep(for: .seconds(5))
+      try await CompatTask.sleep(for: .seconds(5))
     }
   }
 
@@ -298,7 +298,7 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
           withVelocity: .slow,
           thenHoldForDuration: 0.2
         )
-        try await Task.sleep(for: .seconds(0.4))
+        try await CompatTask.sleep(for: .seconds(0.4))
         let frames = try await motionFrames(since: started)
         let offsets = frames.map(\.offset)
         let moved = (offsets.max() ?? 0) - (offsets.min() ?? 0)
@@ -308,7 +308,7 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
         if moved < 20 || frames.filter(\.gesture).count < 3 || !errors.isEmpty { dead.append(label) }
         let jump = button("Scroll to latest")
         if jump.exists { tap(jump) }
-        try await Task.sleep(for: .seconds(0.8))
+        try await CompatTask.sleep(for: .seconds(0.8))
       }
     }
     try await markSyncEnd()
@@ -325,7 +325,7 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
     root.withOffset(mid).press(forDuration: 0.05, thenDragTo: root.withOffset(CGVector(dx: mid.dx, dy: mid.dy + 300)), withVelocity: .fast, thenHoldForDuration: 0.1)
     let jump = button("Scroll to latest")
     XCTAssertTrue(jump.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     for (name, distance, velocity) in [("down slow", 160.0, XCUIGestureVelocity.slow), ("up fling", -220.0, .fast)] {
       let start = jump.frame
       let started = Date()
@@ -335,7 +335,7 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
         withVelocity: velocity,
         thenHoldForDuration: 0
       )
-      try await Task.sleep(for: .seconds(2.5))
+      try await CompatTask.sleep(for: .seconds(2.5))
       let frames = try await motionFrames(since: started)
       let offsets = frames.map(\.offset)
       let moved = (offsets.max() ?? 0) - (offsets.min() ?? 0)
@@ -347,10 +347,10 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
     if !jump.exists {
       root.withOffset(mid).press(forDuration: 0.05, thenDragTo: root.withOffset(CGVector(dx: mid.dx, dy: mid.dy + 300)), withVelocity: .fast, thenHoldForDuration: 0.1)
       XCTAssertTrue(jump.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
     }
     tap(jump)
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     XCTAssertFalse(jump.exists, "A tap on Jump to latest still jumps")
   }
 
@@ -379,7 +379,7 @@ final class TimelineMotionLabTests: SessionLabUITestCase {
     let started = Date()
     try await markSyncPoint(.now)
     try await scenario()
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     try await markSyncEnd()
     let frames = try await motionFrames(since: started)
     let findings = MotionAuditDetector.findings(in: frames)

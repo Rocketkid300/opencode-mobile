@@ -61,7 +61,7 @@ final class DayStampsLabTests: SessionLabUITestCase {
     var seenPause = false, seenDate = false
     for _ in 0..<12 where !(seenPause && seenDate) {
       drag(by: 420)
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       try assertStampsOnScreen()
       if stamp(beginningWith: "2:10").exists { seenPause = true }
       if stamps.allElementsBoundByIndex.contains(where: { $0.label.contains(",") && $0.label.split(separator: ",").count == 3 }) { seenDate = true }
@@ -79,18 +79,18 @@ final class DayStampsLabTests: SessionLabUITestCase {
     _ = try await fixture(path: "/lab/reply-delay", body: ["ms": 12000])
     let message = answerField(named: "Message")
     XCTAssertTrue(message.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
 
     // Up through the week, then back to the end.
     for _ in 0..<4 {
       try await markSyncPoint()
       drag(by: 380)
-      try await Task.sleep(for: .milliseconds(900))
+      try await CompatTask.sleep(for: .milliseconds(900))
     }
     for _ in 0..<4 {
       try await markSyncPoint()
       drag(by: -380)
-      try await Task.sleep(for: .milliseconds(900))
+      try await CompatTask.sleep(for: .milliseconds(900))
     }
     let jump = button("Jump to latest")
     if jump.exists {
@@ -99,17 +99,17 @@ final class DayStampsLabTests: SessionLabUITestCase {
     } else {
       try await markSyncPoint(.now)
     }
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
 
     // The first message sent today brings its stamp with it.
     try await markSyncPoint()
     tap(message)
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     message.typeText("Morning. Did the duplicate fix land?")
     let send = button("Send message")
     try await waitUntilStill([send])
     try await markSyncPoint(.now)
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     tap(send)
     if !LabCompare.isRecording {
       let today = stamp(beginningWith: "Today, ")
@@ -125,7 +125,7 @@ final class DayStampsLabTests: SessionLabUITestCase {
       capture("day-stamps-sent")
     }
     XCTAssertTrue(text(containing: "Final streamed message").waitForExistence(timeout: 45), "The reply finished")
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     try await markSyncEnd()
   }
 }

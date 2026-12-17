@@ -535,11 +535,11 @@ struct DictationAudioTests {
     let press = dictation.begin()
     let stream = try await dictation.start(press)
     let ended = Task { do { for try await _ in stream {} } catch {} }
-    for _ in 0..<500 where fake.started.value.isEmpty { try await Task.sleep(for: .milliseconds(2)) }
+    for _ in 0..<500 where fake.started.value.isEmpty { try await CompatTask.sleep(for: .milliseconds(2)) }
     dictation.ends(press, .send)
     fake.events.value.first?(.interrupted)
     await ended.value
-    for _ in 0..<500 where fake.releasedEnds.value.isEmpty { try await Task.sleep(for: .milliseconds(2)) }
+    for _ in 0..<500 where fake.releasedEnds.value.isEmpty { try await CompatTask.sleep(for: .milliseconds(2)) }
     #expect(fake.releasedEnds.value == [.failed])
   }
 
@@ -642,10 +642,10 @@ struct DictationAudioTests {
     let press = dictation.begin()
     let stream = try await dictation.start(press)
     let ended = Task { do { for try await _ in stream {} } catch {} }
-    for _ in 0..<500 where fake.started.value.isEmpty { try await Task.sleep(for: .milliseconds(2)) }
+    for _ in 0..<500 where fake.started.value.isEmpty { try await CompatTask.sleep(for: .milliseconds(2)) }
     dictation.ends(press, .insert)
     let stopping = Task { await dictation.stop(press) }
-    for _ in 0..<500 where fake.micsStopped.value == 0 { try await Task.sleep(for: .milliseconds(2)) }
+    for _ in 0..<500 where fake.micsStopped.value == 0 { try await CompatTask.sleep(for: .milliseconds(2)) }
     await dictation.cancel(press)
     #expect(fake.releasedEnds.value == [.cancel])
     await ended.value
@@ -792,7 +792,7 @@ struct DictationHoldReportingTests {
     }
 
     await store.send(.voiceTapped)
-    for _ in 0..<500 where releases.value.isEmpty { try? await Task.sleep(for: .milliseconds(2)) }
+    for _ in 0..<500 where releases.value.isEmpty { try? await CompatTask.sleep(for: .milliseconds(2)) }
     #expect(releases.value == [.call])
     #expect(store.state.voice == nil, "the call started before dictation let go")
     await letGo.open()

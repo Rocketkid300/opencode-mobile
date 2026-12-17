@@ -189,7 +189,7 @@ struct NewMessagesListTests {
     let h = try harness(id: "slide-\(tall)")
     defer { h.window.isHidden = true }
     try arrive(tall ? [tallReply("r1")] : [shortReply("r1")], in: h, reduceMotion: false)
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     h.controller.view.layoutIfNeeded()
     #expect(h.controller.showsNewMessagesDividerRow == tall)
     #expect(reportedFit(h) == !tall)
@@ -236,7 +236,7 @@ struct NewMessagesListTests {
         #expect(!h.controller.isFollowingForTesting, "The slide browses")
         #expect(!h.controller.isFollowerRunningForTesting, "No second motion beside the slide")
       }
-      try await Task.sleep(for: .milliseconds(8))
+      try await CompatTask.sleep(for: .milliseconds(8))
     }
     #expect(sawReveal)
     h.controller.view.layoutIfNeeded()
@@ -250,7 +250,7 @@ struct NewMessagesListTests {
     let h = try harness(id: "shrink-fit")
     defer { h.window.isHidden = true }
     try arrive(tinyReplies(5), in: h, reduceMotion: false)
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     h.controller.view.layoutIfNeeded()
     #expect(!h.controller.showsNewMessagesDividerRow)
     #expect(abs(h.list.contentOffset.y - bottom(h.list)) < 1)
@@ -414,7 +414,7 @@ struct NewMessagesListTests {
   }
 
   private func waitForPassed(_ h: Harness) async throws {
-    for _ in 0..<40 where !passed(h) { try await Task.sleep(for: .milliseconds(50)) }
+    for _ in 0..<40 where !passed(h) { try await CompatTask.sleep(for: .milliseconds(50)) }
   }
 
   /// Where the last row sits on screen.
@@ -441,7 +441,7 @@ struct NewMessagesListTests {
     #expect(!h.controller.showsNewMessagesDividerRow)
     #expect(abs(lastRowOnScreen(h) - before) < 1, "The last row moved \(lastRowOnScreen(h) - before) pt")
     #expect(abs(h.list.contentOffset.y - bottom(h.list)) < 1, "The reader stays at the end")
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     h.controller.view.layoutIfNeeded()
     #expect(abs(lastRowOnScreen(h) - before) < 1, "The last row moved \(lastRowOnScreen(h) - before) pt")
   }
@@ -471,7 +471,7 @@ struct NewMessagesListTests {
     #expect(!h.controller.showsNewMessagesDividerRow)
     var heights: [CGFloat] = []
     for _ in 0..<20 {
-      try await Task.sleep(for: .milliseconds(50))
+      try await CompatTask.sleep(for: .milliseconds(50))
       h.controller.view.layoutIfNeeded()
       #expect(abs(lastRowOnScreen(h) - before) < 1, "The last row moved \(lastRowOnScreen(h) - before) pt")
       if let frame = h.controller.layoutFrame(for: .newDivider) { heights.append(frame.height) }
@@ -507,7 +507,7 @@ struct NewMessagesListTests {
     try await showDividerAtTheEnd(h)
     let before = lastRowOnScreen(h)
     setMark(nil, h)
-    try await Task.sleep(for: .milliseconds(120))
+    try await CompatTask.sleep(for: .milliseconds(120))
     h.controller.view.layoutIfNeeded()
     let mid = try #require(h.controller.layoutFrame(for: .newDivider)?.height)
     #expect(h.controller.dividerMotion != nil && mid > 2 && mid < 44, "Mid-collapse: \(mid) pt")
@@ -518,7 +518,7 @@ struct NewMessagesListTests {
     h.controller.viewWillAppear(false)
     h.controller.viewDidAppear(false)
     h.controller.view.layoutIfNeeded()
-    try await Task.sleep(for: .milliseconds(300))
+    try await CompatTask.sleep(for: .milliseconds(300))
     h.controller.view.layoutIfNeeded()
     #expect(h.controller.dividerMotion == nil)
     #expect(h.controller.dataSource.snapshot().indexOfItem(.newDivider) == nil)
@@ -538,10 +538,10 @@ struct NewMessagesListTests {
     h.controller.scrollViewDidEndDragging(h.list, willDecelerate: false)
     await settle()
     #expect(h.controller.dividerMotion?.direction == .leaving)
-    try await Task.sleep(for: .milliseconds(120))
+    try await CompatTask.sleep(for: .milliseconds(120))
     h.controller.scrollViewWillBeginDragging(h.list)
     #expect(h.controller.dividerMotion?.direction == .entering)
-    try await Task.sleep(for: .milliseconds(30))
+    try await CompatTask.sleep(for: .milliseconds(30))
     h.controller.view.layoutIfNeeded()
     let mid = try #require(h.controller.layoutFrame(for: .newDivider)?.height)
     #expect(mid < full - 2, "Mid-return: \(mid) of \(full) pt")
@@ -566,7 +566,7 @@ struct NewMessagesListTests {
     try await restAtTheEndWithTheDividerOnScreen(h)
     await settle()
     h.controller.scrollViewWillBeginDragging(h.list)
-    try await Task.sleep(for: .milliseconds(700))
+    try await CompatTask.sleep(for: .milliseconds(700))
     #expect(!passed(h))
     #expect(h.controller.showsNewMessagesDividerRow)
   }

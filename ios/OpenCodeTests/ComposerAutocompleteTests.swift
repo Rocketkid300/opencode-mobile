@@ -621,7 +621,7 @@ struct ComposerAutocompleteTests {
         }
         $0.openCodeClient.commands = { _, _ in sampleCommands }
         $0.openCodeClient.findFiles = { _, _, _, _ in [] }
-        $0.openCodeClient.mentionSessions = { _, _, _ in try? await Task.sleep(for: .seconds(3_600)); return [] }
+        $0.openCodeClient.mentionSessions = { _, _, _ in try? await CompatTask.sleep(for: .seconds(3_600)); return [] }
       }
     )
 

@@ -29,14 +29,14 @@ final class VoicePanelLayoutLabTests: SessionLabUITestCase {
     let message = point(field.frame)
     startCallFromDrawer()
     XCTAssertTrue(orb.waitForExistence(timeout: 8))
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     try await waitUntilStill([orb, capsule])
     let orbAt = point(orb.frame)
 
     // The card opens beside (or over) the subagents row.
     try await markSyncPoint()
     orbAt.tap()
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
     let status = app.descendants(matching: .any)["floating-call-status"]
     XCTAssertTrue(status.waitForExistence(timeout: 3))
     capture("card-subagents-\(appearance)")
@@ -45,29 +45,29 @@ final class VoicePanelLayoutLabTests: SessionLabUITestCase {
     // keyboard comes up under the card.
     try await markSyncPoint()
     if field.exists, field.isHittable { message.tap() }
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
     capture("card-keyboard-\(appearance)")
     let minimizeAt = point(button("Minimize").frame)
     try await markSyncPoint()
     minimizeAt.tap()
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
 
     // The keyboard up: the orb rides above it, then the card opens there.
     if !app.keyboards.firstMatch.exists {
       message.tap()
-      try await Task.sleep(for: .seconds(1.6))
+      try await CompatTask.sleep(for: .seconds(1.6))
     }
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 4))
     capture("orb-keyboard-\(appearance)")
     let raisedOrb = point(orb.frame)
     try await markSyncPoint()
     raisedOrb.tap()
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
     capture("card-from-keyboard-\(appearance)")
     let minimize = point(button("Minimize").frame)
     try await markSyncPoint()
     minimize.tap()
-    try await Task.sleep(for: .seconds(1.4))
+    try await CompatTask.sleep(for: .seconds(1.4))
     try await markSyncEnd()
 
     endCall()
@@ -81,23 +81,23 @@ final class VoicePanelLayoutLabTests: SessionLabUITestCase {
     try await start(mode: "intro", launchArguments: interfaceStyleArguments("dark"))
     startCallFromDrawer()
     XCTAssertTrue(orb.waitForExistence(timeout: 8))
-    try await Task.sleep(for: .seconds(2.5))
+    try await CompatTask.sleep(for: .seconds(2.5))
     try await waitUntilStill([orb])
     let rest = orb.frame
     point(rest).tap()
     let status = app.descendants(matching: .any)["floating-call-status"]
     XCTAssertTrue(status.waitForExistence(timeout: 3))
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
 
     tap(button("Open sessions"))
     let search = app.buttons["drawer-search"]
     XCTAssertTrue(search.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     tap(search)
     let keyboard = app.keyboards.firstMatch
     XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
     try await waitUntil(timeout: 5) { self.orb.exists && self.orb.isHittable }
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     try await waitUntilStill([orb])
     capture("orb-drawer-search")
     XCTAssertLessThan(orb.frame.maxY, keyboard.frame.minY, "The orb rests above the drawer search's keyboard")
@@ -106,7 +106,7 @@ final class VoicePanelLayoutLabTests: SessionLabUITestCase {
     let cancel = app.buttons["drawer-search-cancel"].exists ? app.buttons["drawer-search-cancel"] : app.buttons["Cancel"]
     tap(cancel)
     try await waitUntil(timeout: 5) { !keyboard.exists }
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     try await waitUntilStill([orb])
     XCTAssertEqual(orb.frame.maxY, rest.maxY, accuracy: 2, "The orb goes back to its rest once the keyboard has gone")
 

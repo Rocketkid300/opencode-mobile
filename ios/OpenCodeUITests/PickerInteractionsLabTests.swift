@@ -72,7 +72,7 @@ final class PickerInteractionsLabTests: SessionLabUITestCase {
     let point = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2))
     point.tap()
     try await waitUntil(timeout: 3) { !self.grid.exists }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
   }
 
   /// The model list opened from the chip, then closed with a tap above it.
@@ -80,7 +80,7 @@ final class PickerInteractionsLabTests: SessionLabUITestCase {
     XCTAssertTrue(modelChip.waitForExistence(timeout: 5))
     tap(modelChip)
     XCTAssertTrue(modelSheet.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     closeModelList()
     try await waitUntil(timeout: 5) { !self.modelSheet.exists }
   }
@@ -150,7 +150,7 @@ final class PickerInteractionsLabTests: SessionLabUITestCase {
       if path == "tap" {
         // An outside tap dismisses modally and leaves typing as it was
         // (testOutsideDismissalSwallowsHeaderTranscriptAndComposerTaps).
-        try await Task.sleep(for: .milliseconds(600))
+        try await CompatTask.sleep(for: .milliseconds(600))
         XCTAssertTrue(keyboard.exists, "The keyboard stays after an outside tap")
         continue
       }
@@ -204,7 +204,7 @@ final class PickerInteractionsLabTests: SessionLabUITestCase {
     XCTAssertTrue(modelChip.waitForExistence(timeout: 5))
     tap(modelChip)
     XCTAssertTrue(modelSheet.waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     closeModelList()
     // Straight to +, as the list is still going and the keyboard coming back.
     try await waitUntil(timeout: 3) { self.plus.isHittable }
@@ -221,7 +221,7 @@ final class PickerInteractionsLabTests: SessionLabUITestCase {
     tap(button("New Session"))
     let allProjects = app.buttons["All Projects"]
     _ = allProjects.waitForExistence(timeout: 8)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     save("draft-start")
     try await openMenu()
     save("draft-menu")
@@ -246,7 +246,7 @@ final class PickerInteractionsLabTests: SessionLabUITestCase {
     try await start(mode: "markdown", launchArguments: interfaceStyleArguments("dark"))
     let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     let alert = springboard.alerts.firstMatch
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     save("real-before-photos")
     XCTAssertFalse(alert.exists, "Nothing asks for photo access before Photos opens")
 
@@ -294,7 +294,7 @@ final class PickerInteractionsLabTests: SessionLabUITestCase {
       launch(arguments: ["-tuning-enabled", "YES", "-tuning-playground", playground])
       let host = app.descendants(matching: .any)["playground-host-\(playground)"].firstMatch
       XCTAssertTrue(host.waitForExistence(timeout: 8))
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       save("playground-\(playground)-start")
       if !plus.waitForExistence(timeout: 3) || !plus.isHittable {
         tap(answerField(named: "Message"))
@@ -304,7 +304,7 @@ final class PickerInteractionsLabTests: SessionLabUITestCase {
       try await waitUntilStill([menu])
       save("playground-\(playground)-menu")
       tap(app.buttons["Photos"])
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       save("playground-\(playground)-photos")
       XCTAssertTrue(grid.exists, "Grid (\(playground))")
       XCTAssertTrue(photo(0).exists && photo(0).isHittable, "Photo hittable (\(playground))")
@@ -313,7 +313,7 @@ final class PickerInteractionsLabTests: SessionLabUITestCase {
       XCTAssertTrue(add.waitForExistence(timeout: 2), "Add (\(playground))")
       tap(add)
       try await waitUntil(timeout: 3) { !self.grid.exists }
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       save("playground-\(playground)-added")
       XCTAssertFalse(app.alerts.firstMatch.exists, "The fixture photo is added (\(playground))")
     }

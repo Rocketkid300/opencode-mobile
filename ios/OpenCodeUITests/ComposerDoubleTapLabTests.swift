@@ -37,7 +37,7 @@ final class ComposerDoubleTapLabTests: SessionLabUITestCase {
     field.tapDrawn(at: .centre)
     XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
     field.typeText(text ?? draft)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     XCTAssertTrue(modelChip.waitForExistence(timeout: 5))
     try await waitUntilStill([field, modelChip])
     if text == nil { XCTAssertGreaterThan(field.frame.height, 50, "The draft wraps onto two lines") }
@@ -69,7 +69,7 @@ final class ComposerDoubleTapLabTests: SessionLabUITestCase {
       let second = CGPoint(x: point.x, y: lastLine + point.drift)
       // The second tap 0.2 s after the first, drifted down.
       TouchPath.taps([(at(first), 0), (at(second), 0.2)])
-      try await Task.sleep(for: .milliseconds(900))
+      try await CompatTask.sleep(for: .milliseconds(900))
       let shot = XCTAttachment(screenshot: app.screenshot())
       shot.name = "double tap \(index)"
       shot.lifetime = .keepAlways
@@ -78,7 +78,7 @@ final class ComposerDoubleTapLabTests: SessionLabUITestCase {
       XCTAssertGreaterThan(selectionLength(), 0, "Double tap \(index) selected a word")
       XCTAssertEqual(modelChip.value as? String, model, "Double tap \(index) left the model alone")
       XCTAssertEqual(field.value as? String, draft, "Double tap \(index) left the draft alone")
-      if pickerList.exists || modelSheet.exists { app.swipeDown(); try await Task.sleep(for: .seconds(1)) }
+      if pickerList.exists || modelSheet.exists { app.swipeDown(); try await CompatTask.sleep(for: .seconds(1)) }
     }
   }
 

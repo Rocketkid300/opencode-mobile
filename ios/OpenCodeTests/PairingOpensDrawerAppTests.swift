@@ -212,7 +212,7 @@ struct PairingOpensDrawerAppTests {
     let gates = Gates()
     let store = pairingStore(paired: paired, gates: gates) { () throws(OpenCodeClientError) in
       await withTaskCancellationHandler {
-        try? await Task.sleep(for: .seconds(60))
+        try? await CompatTask.sleep(for: .seconds(60))
       } onCancel: {
         cancelled.setValue(true)
       }

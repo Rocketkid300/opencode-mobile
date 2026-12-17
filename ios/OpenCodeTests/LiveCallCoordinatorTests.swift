@@ -114,7 +114,7 @@ struct LiveCallCoordinatorTests {
             await Task.yield()
             if case .appendCommentary = command,
                socket.commentaryEntered.withValue({ $0 += 1; return $0 }) == 1 {
-              while socket.stallFirstCommentary.value { try? await Task.sleep(for: .milliseconds(5)) }
+              while socket.stallFirstCommentary.value { try? await CompatTask.sleep(for: .milliseconds(5)) }
             }
             try socket.send(command)
           },
@@ -212,13 +212,13 @@ struct LiveCallCoordinatorTests {
     // An answer arriving before the phone asks for it waits for it.
     socket.server.yield(.responseEvent(delegationID: "del_1", .message("You have one project, opencode-ios.")))
     socket.server.yield(.responseEvent(delegationID: "del_1", .finished(responseID: "resp_2", status: "completed", error: nil)))
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     let second = await harness.coordinator.delegatorRound(delegationID: "del_1")
     #expect(second == .success(VoiceDelegator.Response(id: "resp_2", calls: [], text: "You have one project, opencode-ios.")))
 
     // GPT-Live already has the answer: completing it appends nothing.
     await harness.coordinator.completeFunction(callID: "del_1", output: "")
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     #expect(!socket.commands.value.contains {
       switch $0 {
       case let .appendCommentary(_, delegationID, _), let .appendThinking(_, delegationID, _), let .appendInstructions(_, delegationID, _):
@@ -255,7 +255,7 @@ struct LiveCallCoordinatorTests {
     #expect(try await iterator.next() == .serverDelegation(callID: "del_2"))
     let coordinator = harness.coordinator
     let waiting = Task { await coordinator.delegatorRound(delegationID: "del_2") }
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     await coordinator.end()
     let round = await waiting.value
     #expect(round == .failure(OpenCodeClientError(message: "The voice call ended.")))
@@ -313,7 +313,7 @@ struct LiveCallCoordinatorTests {
     await waitUntil { harness.sockets.value.count == 2 }
     let next = harness.sockets.value[1]
     next.server.yield(.sessionStarted(id: "live_2", expiresAt: nil))
-    try await Task.sleep(for: .milliseconds(100))
+    try await CompatTask.sleep(for: .milliseconds(100))
     socket.stallFirstCommentary.setValue(false)
     await answering.value
     await waitUntil { Self.commentary(next).contains { $0.content.contains("roly-poly") } }
@@ -333,7 +333,7 @@ struct LiveCallCoordinatorTests {
     let (harness, socket) = (call.harness, call.socket)
     let instructions = Task { await harness.coordinator.updateInstructions(full: "Full.", delta: "Context for session C.") }
     let cancelled = Task { await harness.coordinator.updateInstructions(full: "Full.", delta: "Cancelled context.") }
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     cancelled.cancel()
     await cancelled.value
     await harness.coordinator.end()
@@ -342,7 +342,7 @@ struct LiveCallCoordinatorTests {
     // The send that held the slot fails now the call is over.
     socket.failOnCommentaryIndex.setValue(0)
     socket.stallFirstCommentary.setValue(false)
-    try await Task.sleep(for: .milliseconds(100))
+    try await CompatTask.sleep(for: .milliseconds(100))
     #expect(!socket.commands.value.contains {
       switch $0 {
       case let .appendCommentary(_, _, content): content.contains("roly-poly")
@@ -370,7 +370,7 @@ struct LiveCallCoordinatorTests {
     if lateSendFails { socket.failOnCommentaryIndex.setValue(0) }
     socket.stallFirstCommentary.setValue(false)
     await answering.value
-    try await Task.sleep(for: .milliseconds(100))
+    try await CompatTask.sleep(for: .milliseconds(100))
     #expect(Self.commentary(socket).count == (lateSendFails ? 0 : 1), "Only the chunk already under way")
     #expect(socket.commentaryEntered.value == 1, "No further chunk was even tried")
     #expect(await harness.coordinator.pendingAppendCount == 0, "Nothing queued after the call ended")
@@ -395,7 +395,7 @@ struct LiveCallCoordinatorTests {
     await waitUntil { harness.sockets.value.count == 2 }
     let next = harness.sockets.value[1]
     next.server.yield(.sessionStarted(id: "live_2", expiresAt: nil))
-    try await Task.sleep(for: .milliseconds(200))
+    try await CompatTask.sleep(for: .milliseconds(200))
     if lateSendFails { socket.failOnCommentaryIndex.setValue(0) }
     socket.stallFirstCommentary.setValue(false)
     await answering.value
@@ -406,7 +406,7 @@ struct LiveCallCoordinatorTests {
         .joined().filter { !$0.isWhitespace }
     }
     await waitUntil { delivered().count >= expected.count }
-    try await Task.sleep(for: .milliseconds(150))
+    try await CompatTask.sleep(for: .milliseconds(150))
     #expect(delivered() == expected, "Every part once, in order")
     #expect(Self.commentary(socket).count == (lateSendFails ? 0 : 1))
     #expect(Self.commentary(next).allSatisfy { $0.delegationID == nil })
@@ -438,13 +438,13 @@ struct LiveCallCoordinatorTests {
     await waitUntil { harness.sockets.value.count == 2 }
     let next = harness.sockets.value[1]
     next.server.yield(.sessionStarted(id: "live_2", expiresAt: nil))
-    try await Task.sleep(for: .milliseconds(200))
+    try await CompatTask.sleep(for: .milliseconds(200))
     socket.failOnCommentaryIndex.setValue(0)
     socket.stallFirstCommentary.setValue(false)
     let expected = chunks.joined().filter { !$0.isWhitespace }
     let delivered: @Sendable () -> String = { Self.commentary(next).map(\.content).joined().filter { !$0.isWhitespace } }
     await waitUntil { delivered().count >= expected.count }
-    try await Task.sleep(for: .milliseconds(150))
+    try await CompatTask.sleep(for: .milliseconds(150))
     #expect(Self.commentary(socket).isEmpty)
     #expect(delivered() == expected, "The beginning first, every part once")
     #expect(Self.commentary(next).allSatisfy { $0.delegationID == nil })
@@ -621,7 +621,7 @@ struct LiveCallCoordinatorTests {
     #expect(second.config.input.contains(LiveInputMessage(role: .user, text: "Why is the upload test flaky?")))
 
     second.server.yield(.sessionStarted(id: "live_2", expiresAt: nil))
-    try await Task.sleep(for: .milliseconds(30))
+    try await CompatTask.sleep(for: .milliseconds(30))
     #expect(!first.closed.value, "Voluntary standby rotation waits while a delegation is open")
 
     first.server.yield(.sessionClosed(reason: .expired, usageSeconds: 7_200))
@@ -717,7 +717,7 @@ struct LiveCallCoordinatorTests {
 
     // Words said before the new session confirms reach it as a transcript of his words.
     let followUp = "Picking a gym, what do you mean"
-    try await Task.sleep(for: .milliseconds(50))
+    try await CompatTask.sleep(for: .milliseconds(50))
     third.server.yield(.inputTranscriptDelta(delta: followUp, startMilliseconds: 100, endMilliseconds: 1_000))
     while let event = try await iterator.next(), event != .userTranscript(itemID: "live-u-3", text: followUp, final: true) {}
     third.server.yield(.sessionStarted(id: "live_3", expiresAt: nil))
@@ -873,7 +873,7 @@ struct LiveCallCoordinatorTests {
     var startError: (any Error)?
     do { _ = try await unconfirmedIterator.next() } catch { startError = error }
     #expect((startError as? URLError)?.code == .networkConnectionLost)
-    try await Task.sleep(for: .milliseconds(30))
+    try await CompatTask.sleep(for: .milliseconds(30))
     #expect(unconfirmed.sockets.value.count == 1)
     #expect(unconfirmed.voiceEvents == ["voice_connect_failed"])
 
@@ -974,7 +974,7 @@ struct LiveCallCoordinatorTests {
 
     // A 1-byte (`pcm.count == 1`) audio buffer is ignored and never enqueues.
     socket.server.yield(.outputAudio(pcm: Data([1]), startMilliseconds: 2_000, endMilliseconds: 2_010))
-    try await Task.sleep(for: .milliseconds(10))
+    try await CompatTask.sleep(for: .milliseconds(10))
     #expect(harness.enqueues.value == 0)
 
     // Brief buffer drain mid-sentence does not split one assistant reply into two bubbles.
@@ -992,7 +992,7 @@ struct LiveCallCoordinatorTests {
     #expect(try await iterator.next() == .assistantDone(itemID: "live-a-1", text: "Checking now."))
     #expect(try await iterator.next() == .audioInterrupted)
     socket.server.yield(.outputAudio(pcm: Data([1, 2]), startMilliseconds: 2_300, endMilliseconds: 2_400))
-    try await Task.sleep(for: .milliseconds(20))
+    try await CompatTask.sleep(for: .milliseconds(20))
     #expect(harness.enqueues.value == enqueuesBefore)
     harness.audioEvents.yield(.resumed)
     #expect(try await iterator.next() == .audioResumed)

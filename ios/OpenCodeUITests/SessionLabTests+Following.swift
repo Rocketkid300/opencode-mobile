@@ -15,7 +15,7 @@ extension SessionLabTests {
       body: ["durationMs": 10000, "intervalMs": 100]
     )
     for _ in 0..<100 {
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
       XCTAssertFalse(button("Scroll to latest").exists, "Following mode should stay pinned during streaming")
     }
     // The last update may land just as the loop ends, still gliding in: the
@@ -35,11 +35,11 @@ extension SessionLabTests {
     let last = app.staticTexts["Detail 12"]
     XCTAssertTrue(last.waitForExistence(timeout: 10))
     try await waitUntil(timeout: 5) { last.isHittable && !self.button("Scroll to latest").exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     _ = try await fixture(path: "/lab/arrivals", body: ["intervalMs": 900])
     // Accessibility queries stall the app's main thread; stay quiet while
     // the rows arrive so the recorded motion is the app's own.
-    try await Task.sleep(for: .seconds(8))
+    try await CompatTask.sleep(for: .seconds(8))
     let composer = app.descendants(matching: .any)["session-composer"]
     let final = text(containing: "Nothing else needs attention")
     try await waitUntil(timeout: 5) { final.exists && final.isHittable }
@@ -74,11 +74,11 @@ extension SessionLabTests {
     repeat {
       if check("Both release checks") { seenWhileRunning += 1 }
       check("nothing else needs")
-      try await Task.sleep(for: .milliseconds(200))
+      try await CompatTask.sleep(for: .milliseconds(200))
     } while Date() < until
     XCTAssertGreaterThan(seenWhileRunning, 0, "The streamed paragraph was read during the run")
     try await waitForLabStreamToEnd()
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     XCTAssertTrue(check("Both release checks"))
     XCTAssertTrue(check("nothing else needs"))
   }
@@ -92,11 +92,11 @@ extension SessionLabTests {
     try await waitUntilFollowing()
     _ = try await fixture(path: "/lab/turn", body: ["intervalMs": 800])
     // Quiet while the rows arrive; see the arrivals test.
-    try await Task.sleep(for: .seconds(13))
+    try await CompatTask.sleep(for: .seconds(13))
     try await waitForLabStreamToEnd()
     let final = text(containing: "nothing else needs attention")
     try await waitUntil(timeout: 5) { final.exists && final.isHittable }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     XCTAssertFalse(button("Scroll to latest").exists, "Arrivals must not leave the following reader behind")
     XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Open tool image")).firstMatch.exists)
     XCTAssertLessThanOrEqual(gapAboveComposer(), restingGap)
@@ -161,12 +161,12 @@ extension SessionLabTests {
     try await startLab("long", launchArguments: ["-lab-scroll-trace"] + windowAppearanceArguments)
     try await waitUntilFollowing()
     _ = try await fixture(path: "/lab/turn", body: ["intervalMs": 500])
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     let start = transcriptList.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
     start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 500)), withVelocity: .slow, thenHoldForDuration: 0.5)
     XCTAssertTrue(button("Scroll to latest").waitForExistence(timeout: 3))
     tap(button("Scroll to latest"))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     reportFollowStats("jump-mid-turn")
     let jump = try XCTUnwrap(followStats("jump"))
     XCTAssertEqual(jump.count, 1, "The jump reached the end")
@@ -180,7 +180,7 @@ extension SessionLabTests {
     // and XCTest fails a hittability query there instead of answering false.
     let mosaic = app.descendants(matching: .any)["tool-image-mosaic"]
     try await waitUntil(timeout: 5) { !(mosaic.exists && mosaic.frame.intersects(final.frame)) && final.isHittable }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     XCTAssertFalse(button("Scroll to latest").exists)
     XCTAssertLessThanOrEqual(gapAboveComposer(), restingGap)
     XCTAssertEqual(trailingSpace(), 0)
@@ -196,7 +196,7 @@ extension SessionLabTests {
     let end = text(containing: "The tall arrival ends here")
     let composer = app.descendants(matching: .any)["session-composer"]
     try await waitUntil(timeout: 2) { end.exists && end.isHittable && end.frame.maxY <= composer.frame.minY + 1 }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     XCTAssertFalse(button("Scroll to latest").exists)
     XCTAssertLessThanOrEqual(gapAboveComposer(), restingGap)
     XCTAssertGreaterThan(try app.inkFraction(in: end.frame), 0.005)
@@ -239,7 +239,7 @@ extension SessionLabTests {
     try await waitUntil(timeout: 3) { send.label == "Steer message" }
     tap(send)
     // Quiet while the row arrives and promotes; see the arrivals test.
-    try await Task.sleep(for: .seconds(6))
+    try await CompatTask.sleep(for: .seconds(6))
     let row = app.staticTexts["Steer toward the release notes"]
     try await waitUntil(timeout: 4) { row.exists && !self.app.staticTexts["Steering"].exists }
     XCTAssertTrue(row.isHittable)
@@ -267,7 +267,7 @@ extension SessionLabTests {
     // not merely exist in accessibility.
     let after = app.staticTexts["After the table."]
     try await waitUntilAboveComposer(after, timeout: 8)
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     XCTAssertGreaterThan(try app.inkFraction(in: after.frame), 0.03, "Trailing text at \(after.frame) is not painted")
     capture("table-stream-complete")
   }
@@ -310,7 +310,7 @@ extension SessionLabTests {
       body: ["durationMs": 10000, "intervalMs": 100]
     )
     for _ in 0..<100 {
-      try await Task.sleep(for: .milliseconds(100))
+      try await CompatTask.sleep(for: .milliseconds(100))
       XCTAssertTrue(anchor.exists)
       XCTAssertEqual(anchor.frame.minY, anchorMinY, accuracy: 1, "Streaming tail moved the browsing anchor")
     }
@@ -361,7 +361,7 @@ extension SessionLabTests {
         else { tap(button("Send message")) }
         let sent = app.staticTexts.matching(NSPredicate(format: "label == %@", prompt)).firstMatch
         XCTAssertTrue(sent.waitForExistence(timeout: 3))
-        try await Task.sleep(for: .milliseconds(800))
+        try await CompatTask.sleep(for: .milliseconds(800))
         // The bubble rises out of the composer and rests just above it, with
         // only the Working line below: the draft clearing holds no space.
         let composer = app.descendants(matching: .any)["session-composer"]
@@ -393,17 +393,17 @@ extension SessionLabTests {
       let send = button("Send message")
       try await waitUntil(timeout: 3) { ["Send message", "Steer message"].contains(send.label) && send.isEnabled }
       send.tap()
-      try await Task.sleep(for: .milliseconds(250))
+      try await CompatTask.sleep(for: .milliseconds(250))
     }
     // Quiet while the replies and promotions land; see the arrivals test.
-    try await Task.sleep(for: .seconds(9))
+    try await CompatTask.sleep(for: .seconds(9))
     let history = String(decoding: try await fixture(path: "/api/session/ses_approval_root/message"), as: UTF8.self)
     for text in texts { XCTAssertTrue(history.contains(text), "\(text) was delivered") }
     XCTAssertTrue(app.staticTexts[texts[texts.count - 1]].exists || text(containing: "Final streamed message").exists)
     XCTAssertFalse(button("Scroll to latest").exists)
     capture("repeated-sends")
     assertSmoothScroll("repeated-sends")
-    try await Task.sleep(for: .seconds(4))
+    try await CompatTask.sleep(for: .seconds(4))
     try await assertSettledWhenIdle("repeated-sends")
   }
 
@@ -441,7 +441,7 @@ extension SessionLabTests {
     XCTAssertTrue(history.contains(followUp), "The follow-up was delivered")
     // Let the last answer's glide finish before querying accessibility,
     // which would stall the frames the scroll trace is measuring.
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let final = text(containing: "Two files changed")
     try await waitUntilAboveComposer(final, timeout: 8)
     let composer = app.descendants(matching: .any)["session-composer"]
@@ -465,10 +465,10 @@ extension SessionLabTests {
     // The lab runs one stream at a time: start the arrivals once the burst
     // has ended, after a moment for its last row to land.
     try await waitForLabStreamToEnd()
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     _ = try await fixture(path: "/lab/arrivals", body: ["intervalMs": 700])
     // Quiet while the rows arrive; see the arrivals test.
-    try await Task.sleep(for: .seconds(8))
+    try await CompatTask.sleep(for: .seconds(8))
     let final = text(containing: "Nothing else needs attention")
     try await waitUntil(timeout: 5) { final.exists }
     reportFollowStats("arrivals")
@@ -482,17 +482,17 @@ extension SessionLabTests {
     let start = transcriptList.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
     start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 500)), withVelocity: .slow, thenHoldForDuration: 0.5)
     XCTAssertTrue(button("Scroll to latest").waitForExistence(timeout: 3))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let anchor = try XCTUnwrap(transcriptList.staticTexts.allElementsBoundByIndex.first {
       $0.isHittable && $0.frame.minY > transcriptList.frame.midY - 200
     })
     let anchorMinY = anchor.frame.minY
     _ = try await fixture(path: "/lab/delegations", body: ["count": 2, "intervalMs": 600])
-    try await Task.sleep(for: .seconds(4))
+    try await CompatTask.sleep(for: .seconds(4))
     XCTAssertEqual(anchor.frame.minY, anchorMinY, accuracy: 0.5, "Arrivals must not move a browsing reader")
     tap(button("Scroll to latest"))
     try await waitUntil(timeout: 4) { !self.button("Scroll to latest").exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     reportFollowStats("jump")
     let jump = try XCTUnwrap(followStats("jump"))
     XCTAssertEqual(jump.count, 1)
@@ -510,7 +510,7 @@ extension SessionLabTests {
     // The stream's 50 steps take longer than 5 s on a busy host; read the
     // stats after its end, plus the settling the old fixed pause allowed.
     try await waitForLabStreamToEnd()
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     reportFollowStats("stream")
     let lag = try XCTUnwrap(followStats("lag"))
     XCTAssertGreaterThan(lag.count, 0)
@@ -554,10 +554,10 @@ extension SessionLabTests {
     for _ in 0..<8 where !anchor.isHittable { transcriptList.swipeDown() }
     XCTAssertTrue(anchor.isHittable)
     XCTAssertTrue(button("Scroll to latest").waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let anchorMinY = anchor.frame.minY
     _ = try await fixture(path: "/lab/delegations", body: ["count": 4, "intervalMs": 600])
-    try await Task.sleep(for: .seconds(7))
+    try await CompatTask.sleep(for: .seconds(7))
     XCTAssertEqual(anchor.frame.minY, anchorMinY, accuracy: 0.5, "Arrivals must not move a browsing reader")
     XCTAssertTrue(button("Scroll to latest").exists)
     capture("browsing-during-delegations")
@@ -565,9 +565,9 @@ extension SessionLabTests {
     // Scrolling back down by hand resumes following.
     for _ in 0..<12 where button("Scroll to latest").exists { transcriptList.swipeUp() }
     try await waitUntil(timeout: 4) { !self.button("Scroll to latest").exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     _ = try await fixture(path: "/lab/arrivals", body: ["intervalMs": 500])
-    try await Task.sleep(for: .seconds(6))
+    try await CompatTask.sleep(for: .seconds(6))
     let final = text(containing: "Nothing else needs attention")
     try await waitUntil(timeout: 5) { final.exists }
     let composer = app.descendants(matching: .any)["session-composer"]
@@ -595,7 +595,7 @@ extension SessionLabTests {
       let start = transcriptList.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
       start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 420)), withVelocity: .slow, thenHoldForDuration: 0.3)
       XCTAssertTrue(latest.waitForExistence(timeout: 3))
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
     }
 
     // A slow drag back down that passes the end by about 250 pt and holds.
@@ -609,7 +609,7 @@ extension SessionLabTests {
       XCTAssertEqual(lastEvent(), "hide:scrolling", "Hidden while the finger still held the list past the end")
     }
     try await waitUntil(timeout: 4) { !latest.exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
 
     // A fling that decelerates into the end and bounces.
     try await browseUp()
@@ -620,7 +620,7 @@ extension SessionLabTests {
       XCTAssertEqual(lastEvent(), "hide:scrolling", "Hidden as the deceleration reached the end, before it came to rest")
     }
     try await waitUntil(timeout: 4) { !latest.exists }
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     try await markSyncEnd()
   }
 
@@ -629,16 +629,16 @@ extension SessionLabTests {
     try await startLab("long", launchArguments: ["-lab-scroll-trace"])
     try await waitUntilFollowing()
     _ = try await fixture(path: "/lab/arrivals", body: ["intervalMs": 900])
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     answerField(named: "Message").tap()
     XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     // Any drag dismisses the keyboard; one toward the end only pulls past the
     // bottom and springs back, so the reader keeps following.
     let start = transcriptList.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.35))
     start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -60)), withVelocity: .slow, thenHoldForDuration: 0.3)
     try await waitUntil(timeout: 3) { !self.app.keyboards.firstMatch.exists }
-    try await Task.sleep(for: .seconds(5))
+    try await CompatTask.sleep(for: .seconds(5))
     let final = text(containing: "Nothing else needs attention")
     try await waitUntil(timeout: 5) { final.exists }
     let composer = app.descendants(matching: .any)["session-composer"]
@@ -664,12 +664,12 @@ extension SessionLabTests {
     XCTAssertTrue(button("Scroll to latest").waitForExistence(timeout: 3))
     if !app.keyboards.firstMatch.exists { message.tap() }
     // At rest, so only the send moves the list.
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     XCTAssertTrue(button("Scroll to latest").exists, "Still browsing before the send")
     let flightsBefore = try await sendFlightsStarted()
     tap(button("Send message"))
     // Quiet while it glides: accessibility queries stall the main thread.
-    try await Task.sleep(for: .seconds(1.2))
+    try await CompatTask.sleep(for: .seconds(1.2))
     XCTAssertFalse(button("Scroll to latest").exists, "Sending returns the reader to the end")
     let sent = text(containing: "Sent while reading")
     XCTAssertTrue(sent.exists && sent.isHittable, "The sent message is on screen")
@@ -706,11 +706,11 @@ extension SessionLabTests {
     for round in 0..<2 {
       _ = try await fixture(path: "/lab/catch-up", body: ["count": 25])
       XCUIDevice.shared.press(.home)
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       app.activate()
       let last = text(containing: "Catch-up \(round == 0 ? "question 024" : "answer 049")")
       try await waitUntil(timeout: 10) { last.exists }
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
     }
     _ = try await fixture(path: "/lab/reply-delay", body: ["ms": 2500])
     // A few screens up the newest rows, far from the window's top.
@@ -719,11 +719,11 @@ extension SessionLabTests {
     let message = answerField(named: "Message")
     tap(message)
     message.typeText("Sent from the window")
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     XCTAssertTrue(button("Scroll to latest").exists, "Still browsing before the send")
     tap(button("Send message"))
     // Quiet while it glides: accessibility queries stall the main thread.
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     XCTAssertFalse(button("Scroll to latest").exists, "Sending returns the reader to the end")
     let sent = text(containing: "Sent from the window")
     XCTAssertTrue(sent.exists && sent.isHittable, "The sent message is on screen")
@@ -759,11 +759,11 @@ extension SessionLabTests {
     let message = answerField(named: "Message")
     tap(message)
     message.typeText("Sent during the jump")
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let flightsBefore = try await sendFlightsStarted()
     tap(latest)
     tap(button("Send message"))
-    try await Task.sleep(for: .seconds(4))
+    try await CompatTask.sleep(for: .seconds(4))
     let sent = text(containing: "Sent during the jump")
     XCTAssertTrue(sent.exists && sent.isHittable, "The sent message is on screen")
     XCTAssertFalse(latest.exists)
@@ -795,7 +795,7 @@ extension SessionLabTests {
     tap(button("Send message"))
     let sent = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "This dictated prompt")).firstMatch
     XCTAssertTrue(sent.waitForExistence(timeout: 3))
-    try await Task.sleep(for: .milliseconds(900))
+    try await CompatTask.sleep(for: .milliseconds(900))
     XCTAssertFalse(button("Scroll to latest").exists, "Just sent from the bottom: following")
     capture("long-prompt-sent")
 
@@ -814,7 +814,7 @@ extension SessionLabTests {
     // is already final), no space waits between the last row and the
     // composer for the finger to lift. The drawn tracking is in the lab
     // comparison (`LabCompareTests/testBottomSpace`).
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let state = try JSONSerialization.jsonObject(with: await fixture(path: "/lab/state")) as? [String: Any]
     let since = Int(dragged.timeIntervalSince1970 * 1000)
     let frames = (state?["windowMarks"] as? [[String: Any]] ?? [])
@@ -856,10 +856,10 @@ extension SessionLabTests {
     start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 70)), withVelocity: .slow, thenHoldForDuration: 0.6)
     XCTAssertTrue(button("Scroll to latest").waitForExistence(timeout: 3), "Resting above the bottom is browsing")
     let anchor = app.staticTexts["Detail 12"]
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     let anchorY = anchor.frame.minY
     _ = try await fixture(path: "/lab/arrivals", body: ["intervalMs": 500])
-    try await Task.sleep(for: .seconds(6))
+    try await CompatTask.sleep(for: .seconds(6))
     XCTAssertEqual(anchor.frame.minY, anchorY, accuracy: 0.5, "Arrivals must not pull back a reader resting above the bottom")
     capture("rest-above-bottom")
     assertSmoothScroll("rest-above-bottom")
@@ -878,11 +878,11 @@ extension SessionLabTests {
     // ends during the tap and swaps the steering Menu for the idle Button,
     // leaving the draft unsent instead of exercising a send during motion.
     _ = try await fixture(path: "/lab/tool-burst", body: ["count": 6, "intervalMs": 300])
-    try await Task.sleep(for: .milliseconds(350))
+    try await CompatTask.sleep(for: .milliseconds(350))
     let send = button("Send message")
     try await waitUntil(timeout: 3) { ["Send message", "Steer message"].contains(send.label) && send.isEnabled }
     send.tap()
-    try await Task.sleep(for: .seconds(3))
+    try await CompatTask.sleep(for: .seconds(3))
     let sent = app.staticTexts["Sent mid-glide"]
     XCTAssertTrue(sent.exists)
     let composer = app.descendants(matching: .any)["session-composer"]
@@ -901,9 +901,9 @@ extension SessionLabTests {
     tap(message)
     let draft = String(repeating: "A draft long enough to wrap across several lines of the composer. ", count: 3)
     message.typeText(draft)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     message.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: draft.count))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     XCTAssertEqual(trailingSpace(), 0, "An idle composer shrinking holds no space")
     XCTAssertLessThanOrEqual(gapAboveComposer(), restingGap, "The end rests on the composer again")
     capture("draft-deleted")
@@ -943,7 +943,7 @@ extension SessionLabTests {
     let last = app.staticTexts["Detail 12"]
     XCTAssertTrue(last.waitForExistence(timeout: 10))
     try await waitUntil(timeout: 5) { last.isHittable && !self.button("Scroll to latest").exists }
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
   }
 
   /// Worst on-screen motion the `-lab-scroll-trace` build saw since launch:

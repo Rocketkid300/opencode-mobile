@@ -14,7 +14,7 @@ extension SessionLabTests {
       let dataset = app.descendants(matching: .any)["pending-file-training-data.zip"]
       XCTAssertTrue(dataset.waitForExistence(timeout: 15))
       try await waitUntil(timeout: 10) { (dataset.value as? String)?.hasPrefix("Uploading") == true }
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture("files-uploading-\(appearance)")
 
       let message = answerField(named: "Message")
@@ -72,7 +72,7 @@ extension SessionLabTests {
       let retry = app.buttons["pending-file-SessionView.swift"]
       XCTAssertTrue(retry.waitForExistence(timeout: 15))
       XCTAssertEqual(retry.value as? String, "Couldn’t upload")
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture("files-upload-failed-\(appearance)")
 
       _ = try await fixture(path: "/lab/upload", body: ["mode": "ok"])
@@ -87,7 +87,7 @@ extension SessionLabTests {
       try pickFiles(["SessionView"])
       let unsupported = app.descendants(matching: .any)["pending-file-SessionView.swift"]
       try await waitUntil(timeout: 15) { (unsupported.value as? String) == "Server doesn’t support files" }
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture("files-upload-unsupported-\(appearance)")
       tap(app.buttons["Add attachment"])
       XCTAssertTrue(app.buttons["Photos"].waitForExistence(timeout: 5))
@@ -112,7 +112,7 @@ extension SessionLabTests {
     XCTAssertTrue(chip.waitForExistence(timeout: 20))
     try await waitUntil(timeout: 20) { (chip.value as? String)?.hasPrefix("MP4") == true || (chip.value as? String)?.hasPrefix("MOV") == true }
     try await waitUntil { self.selectedPickerItemCount == 1 }
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     capture("files-picker-video-uploaded")
 
     // Deselecting the video removes its upload chip.
@@ -131,7 +131,7 @@ extension SessionLabTests {
       XCTAssertTrue(app.buttons["Photos"].waitForExistence(timeout: 5))
       XCTAssertTrue(app.buttons["Files"].exists)
       XCTAssertTrue(app.keyboards.firstMatch.exists, "Opening the floating menu keeps the keyboard")
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture("attachment-menu-\(appearance)")
 
       tap(app.buttons["Photos"])
@@ -141,7 +141,7 @@ extension SessionLabTests {
       if notice.waitForExistence(timeout: 1) { notice.tap() }
       XCTAssertTrue(app.buttons["Back"].isHittable)
       XCTAssertTrue(app.buttons["Show"].isHittable, "The All Photos filter floats on the card")
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture("attachment-picker-\(appearance)")
 
       tapPickerItem(1)
@@ -150,12 +150,12 @@ extension SessionLabTests {
       XCTAssertTrue(app.descendants(matching: .any)["pending-attachment-1"].waitForExistence(timeout: 8))
       let composer = app.otherElements["session-composer"]
       XCTAssertLessThan(inlinePhotoPicker.frame.maxY, composer.frame.minY, "The card floats above the composer")
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture("attachment-picker-picked-\(appearance)")
 
       tap(app.buttons["Back"])
       XCTAssertTrue(app.buttons["Photos"].waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture("attachment-menu-back-\(appearance)")
 
       tap(app.buttons["Photos"])
@@ -164,7 +164,7 @@ extension SessionLabTests {
       app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
       XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 3), "Closing the picker returns focus")
       XCTAssertTrue(app.descendants(matching: .any)["pending-attachment-1"].exists)
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       capture("attachment-picker-closed-\(appearance)")
     }
   }
@@ -249,7 +249,7 @@ extension SessionLabTests {
       let composer = app.descendants(matching: .any)["session-composer"]
       let plus = attachmentMenuButton
       XCTAssertTrue(plus.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(600))
+      try await CompatTask.sleep(for: .milliseconds(600))
       let composerFrame = composer.frame
       let plusFrame = plus.frame
       let replyFrame = reply.frame
@@ -260,7 +260,7 @@ extension SessionLabTests {
       tap(plus)
       let menu = app.descendants(matching: .any)["attachment-menu"]
       XCTAssertTrue(menu.waitForExistence(timeout: 5))
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       XCTAssertLessThanOrEqual(menu.frame.maxY, composerFrame.minY - 8, "The menu stands above the composer")
       XCTAssertEqual(menu.frame.minX, composerFrame.minX, accuracy: 1, "Aligned with the composer's leading edge")
       XCTAssertEqual(composer.frame, composerFrame, "The composer stays put")
@@ -282,7 +282,7 @@ extension SessionLabTests {
       XCTAssertTrue(pickerItem(1).waitForExistence(timeout: 10))
       let notice = inlinePhotoPicker.buttons["OK"]
       if notice.waitForExistence(timeout: 1) { notice.tap() }
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       let grid = inlinePhotoPicker.frame
       let back = app.buttons["Back"]
       let filter = app.buttons["Show"]
@@ -303,7 +303,7 @@ extension SessionLabTests {
 
       tap(plus)
       try await waitUntil { !back.exists && plus.label == "Add attachment" }
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       XCTAssertEqual(composer.frame, composerFrame)
       XCTAssertEqual(reply.frame, replyFrame)
       XCTAssertLessThan(changedFraction(try app.rgba(in: field), fieldPixels), 0.01, "Closing leaves nothing behind")
@@ -367,7 +367,7 @@ extension SessionLabTests {
 
     let outside = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
     anchor.press(forDuration: 0.6, thenDragTo: outside, withVelocity: 400, thenHoldForDuration: 0.2)
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     XCTAssertTrue(app.buttons["Photos"].isHittable, "Releasing away from the rows leaves the menu open")
     // An outside tap still dismisses it.
     outside.tap()
@@ -385,7 +385,7 @@ extension SessionLabTests {
     XCTAssertTrue(plus.waitForExistence(timeout: 5))
     let anchor = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: plus.frame.midX, dy: plus.frame.midY))
     anchor.press(forDuration: 0.05, thenDragTo: anchor.withOffset(CGVector(dx: 260, dy: 0)), withVelocity: 900, thenHoldForDuration: 0.2)
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
     XCTAssertFalse(firstDrawerRow.isHittable, "The drawer stays closed")
     XCTAssertTrue(app.buttons["Photos"].isHittable, "The drag opened the menu instead, which stays open")
     app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).tap()
@@ -408,7 +408,7 @@ extension SessionLabTests {
     XCTAssertTrue(button("Stop dictation").waitForExistence(timeout: 3))
     // The menu's × stays a ×, now the recording's.
     XCTAssertEqual(attachmentMenuButton.label, "Cancel dictation")
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     attachmentMenuButton.tap()
     try await waitUntil(timeout: 3) { !self.button("Stop dictation").exists }
     XCTAssertEqual(attachmentMenuButton.label, "Add attachment")
@@ -425,7 +425,7 @@ extension SessionLabTests {
     let micPoint = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: mic.frame.midX, dy: mic.frame.midY))
     micPoint.tap()
     XCTAssertTrue(button("Cancel dictation").waitForExistence(timeout: 3), "A tap locks the recording")
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
 
     micPoint.press(forDuration: 0.02, thenDragTo: micPoint.withOffset(CGVector(dx: 44, dy: 0)), withVelocity: .fast, thenHoldForDuration: 0)
     try await waitUntil(timeout: 3) { self.firstDrawerRow.isHittable }
@@ -442,7 +442,7 @@ extension SessionLabTests {
     let anchor = origin.withOffset(CGVector(dx: plus.frame.midX, dy: plus.frame.midY))
     anchor.tap()
     XCTAssertTrue(app.buttons["Photos"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .milliseconds(600))
+    try await CompatTask.sleep(for: .milliseconds(600))
     var rows: [String: XCUICoordinate] = [:]
     for title in ["Camera", "Photos", "Files"] where app.buttons[title].exists {
       let frame = app.buttons[title].frame
@@ -473,17 +473,17 @@ extension SessionLabTests {
     // Fixed screen coordinates: the button's label changes while it's open.
     let anchor = app.coordinate(withNormalizedOffset: .zero)
       .withOffset(CGVector(dx: plus.frame.midX, dy: plus.frame.midY))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
 
     // Tap open, tap the same button (now a ×) closed.
     anchor.tap()
     XCTAssertTrue(app.buttons["Files"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
     capture("tour-open-\(appearance)")
     let files = app.buttons["Files"].frame
     let photos = app.buttons["Photos"].frame
     anchor.tap()
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
     capture("tour-closed-again-\(appearance)")
 
     let origin = app.coordinate(withNormalizedOffset: .zero)
@@ -495,32 +495,32 @@ extension SessionLabTests {
     anchor.press(forDuration: 0.6, thenDragTo: overFiles, withVelocity: 180, thenHoldForDuration: 0.6)
     let cancel = app.buttons["Cancel"]
     if cancel.waitForExistence(timeout: 4) {
-      try await Task.sleep(for: .seconds(1.2))
+      try await CompatTask.sleep(for: .seconds(1.2))
       cancel.tap()
     }
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
 
     // Released away from the rows, the menu stays open; the × closes it.
     anchor.press(forDuration: 0.6, thenDragTo: outside, withVelocity: 260, thenHoldForDuration: 0.3)
-    try await Task.sleep(for: .seconds(1.4))
+    try await CompatTask.sleep(for: .seconds(1.4))
     capture("tour-released-outside-\(appearance)")
     anchor.tap()
-    try await Task.sleep(for: .seconds(1.4))
+    try await CompatTask.sleep(for: .seconds(1.4))
 
     // Press-drag onto Photos: the menu morphs into the inline picker.
     anchor.press(forDuration: 0.6, thenDragTo: overPhotos, withVelocity: 180, thenHoldForDuration: 0.5)
     XCTAssertTrue(inlinePhotoPicker.waitForExistence(timeout: 5))
     let notice = inlinePhotoPicker.buttons["OK"]
     if notice.waitForExistence(timeout: 1) { notice.tap() }
-    try await Task.sleep(for: .seconds(2))
+    try await CompatTask.sleep(for: .seconds(2))
     capture("tour-photos-\(appearance)")
     tap(app.buttons["Back"])
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
     capture("tour-back-\(appearance)")
     tap(app.buttons["Photos"])
-    try await Task.sleep(for: .seconds(1.8))
+    try await CompatTask.sleep(for: .seconds(1.8))
     app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.15)).tap()
-    try await Task.sleep(for: .seconds(1.6))
+    try await CompatTask.sleep(for: .seconds(1.6))
     capture("tour-closed-\(appearance)")
   }
 
@@ -535,20 +535,20 @@ extension SessionLabTests {
     try await startLab("long", launchArguments: interfaceStyleArguments(appearance))
     let plus = attachmentMenuButton
     XCTAssertTrue(plus.waitForExistence(timeout: 10))
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     // Pull the transcript down a little so its text sits behind the composer.
     let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
     start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 150)), withVelocity: 200, thenHoldForDuration: 0.3)
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     tap(plus)
     XCTAssertTrue(app.buttons["Photos"].waitForExistence(timeout: 5))
-    try await Task.sleep(for: .seconds(1))
+    try await CompatTask.sleep(for: .seconds(1))
     capture("glass-menu-\(appearance)")
     tap(app.buttons["Photos"])
     XCTAssertTrue(inlinePhotoPicker.waitForExistence(timeout: 5))
     let notice = inlinePhotoPicker.buttons["OK"]
     if notice.waitForExistence(timeout: 1) { notice.tap() }
-    try await Task.sleep(for: .seconds(1.5))
+    try await CompatTask.sleep(for: .seconds(1.5))
     capture("glass-photos-\(appearance)")
     tap(plus)
   }

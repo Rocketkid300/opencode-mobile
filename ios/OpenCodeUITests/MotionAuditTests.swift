@@ -61,7 +61,7 @@ final class MotionAuditTests: SessionLabUITestCase {
       _ = try await self.fixture(path: "/lab/latency", body: ["ms": 900])
     } scenario: {
       try await self.switchTo(Self.labSession)
-      try await Task.sleep(for: .seconds(4))
+      try await CompatTask.sleep(for: .seconds(4))
       _ = try await self.fixture(path: "/lab/latency", body: ["ms": 0])
     }
   }
@@ -119,7 +119,7 @@ final class MotionAuditTests: SessionLabUITestCase {
         try await self.switchTo(Self.otherSession)
       } else {
         XCUIDevice.shared.press(.home)
-        try await Task.sleep(for: .seconds(1.5))
+        try await CompatTask.sleep(for: .seconds(1.5))
       }
       _ = try await self.fixture(path: "/lab/catch-up", body: ["shape": shape])
       reads = try await self.labQuiet().reads
@@ -188,7 +188,7 @@ final class MotionAuditTests: SessionLabUITestCase {
         try await self.settle(atMost: 1.5)
       }
       XCUIDevice.shared.press(.home)
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       _ = try await self.fixture(path: "/lab/catch-up", body: ["shape": change == .earlierHistory ? "deep" : "long"])
       let reads = try await self.labQuiet().reads
       self.app.activate()
@@ -213,15 +213,15 @@ final class MotionAuditTests: SessionLabUITestCase {
         catchUp.tapDrawn()
         let markRead = self.app.buttons["Mark as Read"]
         XCTAssertTrue(markRead.waitForExistence(timeout: 5))
-        try await Task.sleep(for: .seconds(1))
+        try await CompatTask.sleep(for: .seconds(1))
         markRead.tapDrawn()
-        try await Task.sleep(for: .seconds(1.2))
+        try await CompatTask.sleep(for: .seconds(1.2))
         try await self.switchTo(Self.labSession, settle: 0)
       case .earlierHistory:
         // Up to the top of the window: the earlier page comes in above.
         for _ in 0..<4 {
           self.transcriptList.swipeDown(velocity: .fast)
-          try await Task.sleep(for: .seconds(1.2))
+          try await CompatTask.sleep(for: .seconds(1.2))
         }
       case .reconnect:
         _ = try await self.fixture(path: "/lab/catch-up", body: ["count": 1])
@@ -258,9 +258,9 @@ final class MotionAuditTests: SessionLabUITestCase {
     menu.tapDrawn()
     let button = app.buttons[item]
     XCTAssertTrue(button.waitForExistence(timeout: 5), "\(item) is in the header menu")
-    try await Task.sleep(for: .milliseconds(500))
+    try await CompatTask.sleep(for: .milliseconds(500))
     button.tap()
-    try await Task.sleep(for: .milliseconds(800))
+    try await CompatTask.sleep(for: .milliseconds(800))
   }
 
   /// Back in a session whose reply is still streaming.
@@ -269,12 +269,12 @@ final class MotionAuditTests: SessionLabUITestCase {
       try await self.open("playground", $0)
       try await self.addOtherSessions()
       try await self.play("reply-long", tps: 25)
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       try await self.switchTo(Self.otherSession)
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
     } scenario: {
       try await self.switchTo(Self.labSession)
-      try await Task.sleep(for: .seconds(6))
+      try await CompatTask.sleep(for: .seconds(6))
     }
   }
 
@@ -285,10 +285,10 @@ final class MotionAuditTests: SessionLabUITestCase {
       try await self.open("long", $0)
     } scenario: {
       XCUIDevice.shared.press(.home)
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       _ = try await self.fixture(path: "/lab/catch-up", body: ["count": 2])
       self.app.activate()
-      try await Task.sleep(for: .seconds(4))
+      try await CompatTask.sleep(for: .seconds(4))
     }
   }
 
@@ -303,12 +303,12 @@ final class MotionAuditTests: SessionLabUITestCase {
     try await audit("cold-launch", auditsSetup: false) {
       appearance = $0
       try await self.open("long", $0)
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       self.app.terminate()
       _ = try await self.fixture(path: "/lab/catch-up", body: ["count": 2])
     } scenario: {
       self.launch(arguments: self.interfaceStyleArguments(appearance) + ["-lab-motion-trace"])
-      try await Task.sleep(for: .seconds(5))
+      try await CompatTask.sleep(for: .seconds(5))
     }
   }
 
@@ -322,7 +322,7 @@ final class MotionAuditTests: SessionLabUITestCase {
         try await self.switchTo(Self.otherSession, settle: 0.3)
         try await self.switchTo(Self.labSession, settle: 0.3)
       }
-      try await Task.sleep(for: .seconds(3))
+      try await CompatTask.sleep(for: .seconds(3))
     }
   }
 
@@ -335,7 +335,7 @@ final class MotionAuditTests: SessionLabUITestCase {
     } scenario: {
       _ = try await self.fixture(path: "/lab/turn", body: ["intervalMs": 700])
       try await self.waitForLabStreamToEnd(timeout: 30)
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
     }
   }
 
@@ -348,7 +348,7 @@ final class MotionAuditTests: SessionLabUITestCase {
     } scenario: {
       // About 4 s of words at 40 a second, then the settle.
       try await self.play("reply-long", tps: 40)
-      try await Task.sleep(for: .seconds(8))
+      try await CompatTask.sleep(for: .seconds(8))
     }
   }
 
@@ -360,17 +360,17 @@ final class MotionAuditTests: SessionLabUITestCase {
       try await self.open("long", $0)
       self.answerField(named: "Message").tap()
       XCTAssertTrue(self.app.keyboards.firstMatch.waitForExistence(timeout: 5), "The keyboard came up")
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
     } scenario: {
       for chunk in ["Can you check why the drawer ", "stutters when four sessions ", "stream at once?\n", "Then the header.\n", "Thanks"] {
         self.app.typeText(chunk)
-        try await Task.sleep(for: .milliseconds(400))
+        try await CompatTask.sleep(for: .milliseconds(400))
       }
       for count in [6, 17, 16, 30] {
         self.app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: count))
-        try await Task.sleep(for: .milliseconds(400))
+        try await CompatTask.sleep(for: .milliseconds(400))
       }
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
     }
   }
 
@@ -382,13 +382,13 @@ final class MotionAuditTests: SessionLabUITestCase {
       self.answerField(named: "Message").tap()
       XCTAssertTrue(self.app.keyboards.firstMatch.waitForExistence(timeout: 5), "The keyboard came up")
       self.app.typeText("Can you check why the drawer stutters\nwhen four sessions stream at once?\nThen the header.")
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
     } scenario: {
       let send = self.button("Send message")
       XCTAssertTrue(send.waitForExistence(timeout: 5))
       try await self.waitUntilStill([send])
       send.tapDrawn()
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
     }
   }
 
@@ -397,16 +397,16 @@ final class MotionAuditTests: SessionLabUITestCase {
     try await audit("turn-browsing-jump") {
       try await self.open("long", $0)
       self.transcriptList.swipeDown(velocity: .slow)
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
     } scenario: {
       _ = try await self.fixture(path: "/lab/turn", body: ["intervalMs": 700])
       try await self.waitForLabStreamToEnd(timeout: 30)
-      try await Task.sleep(for: .seconds(1))
+      try await CompatTask.sleep(for: .seconds(1))
       let latest = self.button("Scroll to latest")
       XCTAssertTrue(latest.waitForExistence(timeout: 5))
       try await self.waitUntilStill([latest])
       latest.tapDrawn()
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
     }
   }
 
@@ -417,15 +417,15 @@ final class MotionAuditTests: SessionLabUITestCase {
       try await self.open("playground", $0)
     } scenario: {
       try await self.play("tool-burst")
-      try await Task.sleep(for: .seconds(6))
+      try await CompatTask.sleep(for: .seconds(6))
       try await self.play("tool")
-      try await Task.sleep(for: .seconds(4))
+      try await CompatTask.sleep(for: .seconds(4))
       let group = self.app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Used'")).allElementsBoundByIndex.last { $0.isHittable }
       if let group {
         group.tap()
-        try await Task.sleep(for: .seconds(1.5))
+        try await CompatTask.sleep(for: .seconds(1.5))
         group.tap()
-        try await Task.sleep(for: .seconds(1.5))
+        try await CompatTask.sleep(for: .seconds(1.5))
       }
     }
   }
@@ -436,9 +436,9 @@ final class MotionAuditTests: SessionLabUITestCase {
       try await self.open("playground", $0)
     } scenario: {
       try await self.play("steering")
-      try await Task.sleep(for: .seconds(7))
+      try await CompatTask.sleep(for: .seconds(7))
       try await self.play("queued")
-      try await Task.sleep(for: .seconds(8))
+      try await CompatTask.sleep(for: .seconds(8))
     }
   }
 
@@ -448,7 +448,7 @@ final class MotionAuditTests: SessionLabUITestCase {
       try await self.open("playground", $0)
     } scenario: {
       try await self.play("compaction")
-      try await Task.sleep(for: .seconds(7))
+      try await CompatTask.sleep(for: .seconds(7))
     }
   }
 
@@ -460,14 +460,14 @@ final class MotionAuditTests: SessionLabUITestCase {
       let message = self.answerField(named: "Message")
       XCTAssertTrue(message.waitForExistence(timeout: 5))
       message.tap()
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
       // The first short drag dismisses it.
       let start = self.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
       start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: 20)), withVelocity: .slow, thenHoldForDuration: 0.3)
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
       // And up again, with the reader following.
       message.tap()
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
     }
   }
 
@@ -480,14 +480,14 @@ final class MotionAuditTests: SessionLabUITestCase {
       let message = self.answerField(named: "Message")
       XCTAssertTrue(message.waitForExistence(timeout: 5))
       message.tap()
-      try await Task.sleep(for: .milliseconds(800))
+      try await CompatTask.sleep(for: .milliseconds(800))
       message.typeText("Check the animation timing")
       let send = self.button("Send message")
       XCTAssertTrue(send.waitForExistence(timeout: 5))
       try await self.waitUntilStill([send])
       send.tapDrawn()
       _ = self.text(containing: "Final streamed message").waitForExistence(timeout: 25)
-      try await Task.sleep(for: .seconds(2.5))
+      try await CompatTask.sleep(for: .seconds(2.5))
     }
   }
 
@@ -502,7 +502,7 @@ final class MotionAuditTests: SessionLabUITestCase {
       XCTAssertTrue(message.waitForExistence(timeout: 5))
       if !self.app.buttons["Choose model"].exists {
         message.tap()
-        try await Task.sleep(for: .milliseconds(700))
+        try await CompatTask.sleep(for: .milliseconds(700))
       }
       let choose = self.app.buttons["Choose model"]
       if choose.waitForExistence(timeout: 5) {
@@ -510,9 +510,9 @@ final class MotionAuditTests: SessionLabUITestCase {
         choose.tapDrawn()
         let pro = self.app.buttons["model-row-fixture/fixture-pro"]
         if pro.waitForExistence(timeout: 5) {
-          try await Task.sleep(for: .milliseconds(600))
+          try await CompatTask.sleep(for: .milliseconds(600))
           pro.tapDrawn()
-          try await Task.sleep(for: .milliseconds(900))
+          try await CompatTask.sleep(for: .milliseconds(900))
         }
       }
       let level = self.app.descendants(matching: .any)["composer-level"]
@@ -521,10 +521,10 @@ final class MotionAuditTests: SessionLabUITestCase {
         level.tapDrawn()
         let track = self.app.descendants(matching: .any)["level-panel"]
         if track.waitForExistence(timeout: 5) {
-          try await Task.sleep(for: .milliseconds(500))
+          try await CompatTask.sleep(for: .milliseconds(500))
           let frame = track.frame
           track.coordinate(withNormalizedOffset: CGVector(dx: (22 + (frame.width - 44) * 2 / 3) / max(1, frame.width), dy: 0.5)).tap()
-          try await Task.sleep(for: .milliseconds(800))
+          try await CompatTask.sleep(for: .milliseconds(800))
         }
       } else if choose.waitForExistence(timeout: 5) {
         try await self.waitUntilStill([choose])
@@ -534,15 +534,15 @@ final class MotionAuditTests: SessionLabUITestCase {
           thinking.tap()
           let high = self.app.buttons["High"]
           if high.waitForExistence(timeout: 5) { high.tap() }
-          try await Task.sleep(for: .milliseconds(500))
+          try await CompatTask.sleep(for: .milliseconds(500))
           let cancel = self.app.buttons["Cancel"]
           if cancel.exists { cancel.tap() }
-          try await Task.sleep(for: .milliseconds(800))
+          try await CompatTask.sleep(for: .milliseconds(800))
         }
       }
       if !self.app.keyboards.firstMatch.exists {
         message.tap()
-        try await Task.sleep(for: .milliseconds(600))
+        try await CompatTask.sleep(for: .milliseconds(600))
       }
       message.typeText("Use Fixture Pro High")
       let send = self.button("Send message")
@@ -551,7 +551,7 @@ final class MotionAuditTests: SessionLabUITestCase {
         send.tapDrawn()
       }
       _ = self.text(containing: "Final streamed message").waitForExistence(timeout: 25)
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
     }
   }
 
@@ -563,13 +563,13 @@ final class MotionAuditTests: SessionLabUITestCase {
       let more = self.app.buttons["link-preview-more"]
       for _ in 0..<3 where !more.exists {
         self.transcriptList.swipeDown(velocity: .slow)
-        try await Task.sleep(for: .milliseconds(700))
+        try await CompatTask.sleep(for: .milliseconds(700))
       }
       if more.exists, more.frame.minY > 320 || more.frame.minY < 160 {
         let start = self.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
         let end = start.withOffset(CGVector(dx: 0, dy: 260 - more.frame.minY))
         start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.4)
-        try await Task.sleep(for: .seconds(1.2))
+        try await CompatTask.sleep(for: .seconds(1.2))
       }
     } scenario: {
       let more = self.app.buttons["link-preview-more"]
@@ -578,11 +578,11 @@ final class MotionAuditTests: SessionLabUITestCase {
       try await self.waitUntilStill([more])
       more.tapDrawn()
       try await self.waitUntil(timeout: 5) { more.label == "Show Fewer Links" }
-      try await Task.sleep(for: .seconds(1.4))
+      try await CompatTask.sleep(for: .seconds(1.4))
       try await self.waitUntilStill([more])
       more.tapDrawn()
       try await self.waitUntil(timeout: 5) { more.label == "Show All Links" }
-      try await Task.sleep(for: .seconds(1.4))
+      try await CompatTask.sleep(for: .seconds(1.4))
     }
   }
 
@@ -596,7 +596,7 @@ final class MotionAuditTests: SessionLabUITestCase {
       let message = self.answerField(named: "Message")
       XCTAssertTrue(message.waitForExistence(timeout: 5))
       message.tap()
-      try await Task.sleep(for: .milliseconds(700))
+      try await CompatTask.sleep(for: .milliseconds(700))
       message.typeText("Morning check on stamps")
       let send = self.button("Send message")
       if send.waitForExistence(timeout: 5) {
@@ -604,7 +604,7 @@ final class MotionAuditTests: SessionLabUITestCase {
         send.tapDrawn()
       }
       _ = self.text(containing: "Final streamed message").waitForExistence(timeout: 25)
-      try await Task.sleep(for: .seconds(2))
+      try await CompatTask.sleep(for: .seconds(2))
     }
   }
 
@@ -616,7 +616,7 @@ final class MotionAuditTests: SessionLabUITestCase {
       _ = try await self.fixture(path: "/lab/other-session", body: ["action": "add"])
       _ = try await self.fixture(path: "/lab/other-session", body: ["action": "input"])
       _ = try await self.fixture(path: "/lab/other-session", body: ["action": "done", "ms": 200])
-      try await Task.sleep(for: .seconds(1.2))
+      try await CompatTask.sleep(for: .seconds(1.2))
     } scenario: {
       let drawer = self.button("Open sessions")
       if drawer.waitForExistence(timeout: 5) {
@@ -627,15 +627,15 @@ final class MotionAuditTests: SessionLabUITestCase {
       if catchUp.waitForExistence(timeout: 5) {
         try await self.waitUntilStill([catchUp])
         catchUp.tapDrawn()
-        try await Task.sleep(for: .seconds(1.2))
+        try await CompatTask.sleep(for: .seconds(1.2))
         let swipeStart = self.app.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.45))
         let swipeEnd = self.app.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.46))
         swipeStart.press(forDuration: 0.06, thenDragTo: swipeEnd, withVelocity: XCUIGestureVelocity(420), thenHoldForDuration: 0)
-        try await Task.sleep(for: .seconds(1.2))
+        try await CompatTask.sleep(for: .seconds(1.2))
         let leave = self.app.buttons["Leave Catch Up"]
         if leave.exists {
           leave.tapDrawn()
-          try await Task.sleep(for: .seconds(1.2))
+          try await CompatTask.sleep(for: .seconds(1.2))
         }
       }
       try await self.switchTo(Self.labSession, settle: 1.5)
@@ -654,13 +654,13 @@ final class MotionAuditTests: SessionLabUITestCase {
         used.tapDrawn()
         let task = self.app.buttons["subagent-task"]
         if task.waitForExistence(timeout: 5) {
-          try await Task.sleep(for: .milliseconds(600))
+          try await CompatTask.sleep(for: .milliseconds(600))
           task.tapDrawn()
           let back = self.app.buttons["subagent-back"]
           if back.waitForExistence(timeout: 8) {
-            try await Task.sleep(for: .seconds(1.2))
+            try await CompatTask.sleep(for: .seconds(1.2))
             back.tapDrawn()
-            try await Task.sleep(for: .seconds(1.4))
+            try await CompatTask.sleep(for: .seconds(1.4))
           }
         }
       }
@@ -673,18 +673,18 @@ final class MotionAuditTests: SessionLabUITestCase {
       try await self.open("background-work", $0)
     } scenario: {
       _ = try await self.fixture(path: "/lab/background-work", body: ["counts": [2, 2]])
-      try await Task.sleep(for: .seconds(1.2))
+      try await CompatTask.sleep(for: .seconds(1.2))
       _ = try await self.fixture(path: "/lab/background-work", body: ["counts": [1, 2]])
-      try await Task.sleep(for: .seconds(1.2))
+      try await CompatTask.sleep(for: .seconds(1.2))
       let capsule = self.app.buttons["background-activity"]
       if capsule.waitForExistence(timeout: 5) {
         try await self.waitUntilStill([capsule])
         capsule.tapDrawn()
         let panel = self.app.descendants(matching: .any)["background-work-panel"]
         if panel.waitForExistence(timeout: 5) {
-          try await Task.sleep(for: .seconds(1.2))
+          try await CompatTask.sleep(for: .seconds(1.2))
           self.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.25)).tap()
-          try await Task.sleep(for: .seconds(1.2))
+          try await CompatTask.sleep(for: .seconds(1.2))
         }
       }
     }
@@ -711,9 +711,9 @@ final class MotionAuditTests: SessionLabUITestCase {
       var startBody: [String: Any] = ["speed": 2.0, "loop": false, "action": "start"]
       if let replayFile, !replayFile.isEmpty { startBody["file"] = replayFile }
       _ = try await self.fixture(path: "/lab/replay", body: startBody)
-      try await Task.sleep(for: .seconds(6))
+      try await CompatTask.sleep(for: .seconds(6))
       _ = try await self.fixture(path: "/lab/replay", body: ["action": "stop"])
-      try await Task.sleep(for: .seconds(1.5))
+      try await CompatTask.sleep(for: .seconds(1.5))
     }
   }
 
@@ -745,7 +745,7 @@ final class MotionAuditTests: SessionLabUITestCase {
     if let text {
       // Just after the opening lands on this text: what comes next is audited.
       XCTAssertTrue(self.text(containing: text).waitForExistence(timeout: 10))
-      try await Task.sleep(for: .seconds(0.3))
+      try await CompatTask.sleep(for: .seconds(0.3))
     } else {
       try await settle(atMost: 2)
     }
@@ -757,7 +757,7 @@ final class MotionAuditTests: SessionLabUITestCase {
 
   private func addOtherSessions() async throws {
     _ = try await fixture(path: "/lab/other-session", body: ["action": "add"])
-    try await Task.sleep(for: .seconds(0.5))
+    try await CompatTask.sleep(for: .seconds(0.5))
   }
 
   /// Opens the drawer and taps a session's row; the card slides back over it.
@@ -821,7 +821,7 @@ final class MotionAuditTests: SessionLabUITestCase {
         previous = state.last
       }
       let left = deadline.timeIntervalSinceNow
-      if left > 0 { try await Task.sleep(for: .seconds(min(0.3, left))) }
+      if left > 0 { try await CompatTask.sleep(for: .seconds(min(0.3, left))) }
     }
   }
 
@@ -838,7 +838,7 @@ final class MotionAuditTests: SessionLabUITestCase {
       if Date().timeIntervalSince(start) >= 0.5, state.now - state.last >= 1000, previous == state.last { return }
       previous = state.last
       let left = deadline.timeIntervalSinceNow
-      if left > 0 { try await Task.sleep(for: .seconds(min(0.25, left))) }
+      if left > 0 { try await CompatTask.sleep(for: .seconds(min(0.25, left))) }
     }
   }
 

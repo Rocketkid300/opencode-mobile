@@ -351,9 +351,8 @@ actor ProjectIconLoader: CoalescedLoaderActor {
     }
 #endif
     let contact = server.persistenceID
-    let reachable: (@Sendable () async -> Void)? = isServerRoute
-      ? { @Sendable in await ServerContact.shared.next(from: contact) }
-      : nil
+    let answered: @Sendable (_ server: String) async -> Void = { await ServerContact.shared.next(from: $0) }
+    let reachable: (@Sendable () async -> Void)? = if isServerRoute { { @Sendable in await answered(contact) } } else { nil }
     return try await NetworkRetry.run(
       idempotency: .idempotent,
       label: "GET project icon",

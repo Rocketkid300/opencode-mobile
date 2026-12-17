@@ -197,13 +197,7 @@ struct ImageDrawingEditor: View {
       HStack(spacing: 0) {
         ForEach(ImageDrawing.Ink.allCases, id: \.self) { ink in
           Button { store.send(.inkSelected(ink)) } label: {
-            Circle().fill(Color(uiColor: ink.color))
-              .overlay { Circle().strokeBorder(.gray, lineWidth: 1) }
-              .frame(width: 24, height: 24)
-              .overlay {
-                if store.drawing.ink == ink { Circle().stroke(.white, lineWidth: 2).padding(-3) }
-              }
-              .openCodeTapTarget()
+            inkSwatch(ink, isSelected: store.drawing.ink == ink)
           }
           .buttonStyle(.plain)
           .accessibilityLabel(ink.rawValue.capitalized)
@@ -232,6 +226,25 @@ struct ImageDrawingEditor: View {
       Text(failure.message)
     }
   }
+  }
+
+  // Split out of the button label so each expression type-checks on its
+  // own (the nested overlay chain timed the checker out inline).
+  @ViewBuilder
+  private func inkSwatch(_ ink: ImageDrawing.Ink, isSelected: Bool) -> some View {
+    Circle()
+      .fill(Color(uiColor: ink.color))
+      .overlay { Circle().strokeBorder(.gray, lineWidth: 1) }
+      .frame(width: 24, height: 24)
+      .overlay { selectionRing(isSelected: isSelected) }
+      .openCodeTapTarget()
+  }
+
+  @ViewBuilder
+  private func selectionRing(isSelected: Bool) -> some View {
+    if isSelected {
+      Circle().stroke(.white, lineWidth: 2).padding(-3)
+    }
   }
 }
 

@@ -49,9 +49,8 @@ nonisolated extension OpenCodeClient {
     let isServerRead = !isExternalURL && (requestURL.path.hasPrefix("/api/fs/read/") || isMachineRead) && server.matchesOrigin(of: requestURL)
     let contact = server.persistenceID
     @Dependency(\.openCodeTransport) var transport
-    let reachable: (@Sendable () async -> Void)? = isServerRead
-      ? { @Sendable in await ServerContact.shared.next(from: contact) }
-      : nil
+    let answered: @Sendable (_ server: String) async -> Void = { await ServerContact.shared.next(from: $0) }
+    let reachable: (@Sendable () async -> Void)? = if isServerRead { { @Sendable in await answered(contact) } } else { nil }
     guard let data = try? await NetworkRetry.run(
       idempotency: .idempotent,
       label: isServerRead ? (isMachineRead ? "GET " + OpenCodeServer.machineFileReadPath : "GET /api/fs/read") : "GET image",

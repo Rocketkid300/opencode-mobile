@@ -5,15 +5,15 @@ import SwiftUI
 import Perception
 import UniformTypeIdentifiers
 
-/// The `Transferable` conformance is iOS 16+ (CoreTransferable); the
-/// value itself stays usable below 16, where paste/drop lanes that
-/// vend it are absent and picks load through `loadData(from:)`.
-struct ComposerImageTransfer {
+/// The `Transferable` conformance is iOS 16+ (CoreTransferable) — the
+/// floor is 16.1, so picks load through `loadData(from:)`'s
+/// `loadTransferable` unconditionally.
+nonisolated struct ComposerImageTransfer {
   let data: Data
 }
 
 @available(iOS 16.0, *)
-extension ComposerImageTransfer: Transferable {
+nonisolated extension ComposerImageTransfer: Transferable {
   static var transferRepresentation: some TransferRepresentation {
     DataRepresentation(importedContentType: .image) { data in
       Self(data: data)
@@ -135,14 +135,11 @@ enum ComposerImageSource {
     }
   }
 
-  /// `loadTransferable` is iOS 16+ (CoreTransferable); below 16 the
-  /// picker's pre-transferable data representation (iOS 14+) carries
-  /// the same image bytes.
+  /// `loadTransferable` is iOS 16+ — always true at the 16.1 floor, and
+  /// the only public lane on `PhotosPickerItem`, which has no
+  /// `loadDataRepresentation` method (that is `NSItemProvider`'s).
   private static func loadData(from item: PhotosPickerItem) async -> Data? {
-    if #available(iOS 16.0, *) {
-      return try? await item.loadTransferable(type: Data.self)
-    }
-    return try? await item.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier)
+    try? await item.loadTransferable(type: Data.self)
   }
 
   @MainActor

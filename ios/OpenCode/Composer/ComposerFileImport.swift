@@ -21,14 +21,15 @@ enum ComposerFileSource {
 }
 
 /// Photos hands over movies as a temporary file; copy it before it goes away.
-/// The `Transferable` conformance is iOS 16+ (CoreTransferable); below 16
-/// `stage(photosItem:)` loads the movie through `NSItemProvider` instead.
-struct ComposerMovieFile {
+/// The `Transferable` conformance is iOS 16+ (CoreTransferable) — the floor
+/// is 16.1, and `PhotosPickerItem` has no public `NSItemProvider` lane, so
+/// `stage(photosItem:)` loads through `loadTransferable` unconditionally.
+nonisolated struct ComposerMovieFile {
   let staged: ComposerStagedFile
 }
 
 @available(iOS 16.0, *)
-extension ComposerMovieFile: Transferable {
+nonisolated extension ComposerMovieFile: Transferable {
   static var transferRepresentation: some TransferRepresentation {
     FileRepresentation(importedContentType: .movie) { received in
       Self(staged: try ComposerFileStaging.stage(received.file))
@@ -113,20 +114,12 @@ final class ComposerFileImporter {
     }
   }
 
-  /// `loadTransferable` is iOS 16+ (CoreTransferable). Below 16 the same
-  /// movie comes through the picker's `NSItemProvider` file
-  /// representation instead, staged inside the load closure while its
-  /// temporary file is still valid — the copy `FileRepresentation`
-  /// makes on the native lane.
+  /// `loadTransferable` is iOS 16+ — always true at the 16.1 floor, and
+  /// the only public lane on `PhotosPickerItem` (it exposes no
+  /// `itemProvider`; that is `PHPickerResult`'s). `FileRepresentation`
+  /// copies the temporary file inside the load, before it goes away.
   private static func stage(photosItem item: PhotosPickerItem) async -> ComposerStagedFile? {
-    if #available(iOS 16.0, *) {
-      return try? await item.loadTransferable(type: ComposerMovieFile.self)?.staged
-    }
-    return await withCheckedContinuation { continuation in
-      _ = item.itemProvider.loadFileRepresentation(forTypeIdentifier: UTType.movie.identifier) { url, _ in
-        continuation.resume(returning: url.flatMap { try? ComposerFileStaging.stage($0) })
-      }
-    }
+    try? await item.loadTransferable(type: ComposerMovieFile.self)?.staged
   }
 
   /// The movie is written into a folder of its own in the staging

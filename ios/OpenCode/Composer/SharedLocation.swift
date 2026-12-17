@@ -328,7 +328,9 @@ private final class LegacyLocator: NSObject, CLLocationManagerDelegate {
           return
         }
         try? await CompatTask.sleep(for: LiveLocation.timeout - LiveLocation.settle)
-        guard let self, self.continuation != nil else { return }
+        // `self` was already unwrapped by the settle guard above, so it
+        // is non-Optional here — only the pending check remains.
+        guard self.continuation != nil else { return }
         if let best = self.best {
           self.resume(returning: best)
         } else {

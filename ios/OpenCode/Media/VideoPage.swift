@@ -33,7 +33,7 @@ struct VideoPage: View {
       })
     } else {
       playerView.simultaneousGesture(MagnificationGesture().onChanged { (pinch: MagnificationGesture.Value) in
-        updatePinch(pinch.magnification)
+        updatePinch(pinch)
       })
     }
   }

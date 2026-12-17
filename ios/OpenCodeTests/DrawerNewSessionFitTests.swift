@@ -18,7 +18,7 @@ struct DrawerNewSessionFitTests {
     let root = HStack(spacing: 0) {
       DrawerNewSessionLabel()
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width.setValue($0) }
+        .onGeometryChangeCompat(for: CGFloat.self) { $0.size.width } action: { _, newValue in width.setValue(newValue) }
       Spacer(minLength: 12)
       // The call button and Settings: two `footerHeight` squares.
       Color.clear.frame(width: 2 * height, height: height)

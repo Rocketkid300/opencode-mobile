@@ -278,7 +278,7 @@ struct RollingNumberTests {
         let ideal = SizeBox()
         let idealHost = UIHostingController(rootView: number()
           .fixedSize()
-          .onGeometryChange(for: CGSize.self) { $0.size } action: { ideal.size = $0 })
+          .onGeometryChangeCompat(for: CGSize.self) { $0.size } action: { _, newValue in ideal.size = newValue })
         window.rootViewController = idealHost
         window.layoutIfNeeded()
         idealHost.view.layoutIfNeeded()
@@ -292,7 +292,7 @@ struct RollingNumberTests {
         let box = SizeBox()
         let boxHost = UIHostingController(rootView: HStack(spacing: 0) {
           number()
-            .onGeometryChange(for: CGSize.self) { $0.size } action: { box.size = $0 }
+            .onGeometryChangeCompat(for: CGSize.self) { $0.size } action: { _, newValue in box.size = newValue }
             .frame(width: snapped)
           Spacer(minLength: 0)
         })

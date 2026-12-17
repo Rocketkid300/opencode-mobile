@@ -211,7 +211,7 @@ private struct GeometryRecord: ViewModifier {
   let key: String
   let frames: LockIsolated<[String: CGRect]>
   func body(content: Content) -> some View {
-    content.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+    content.onGeometryChangeCompat(for: CGRect.self) { $0.frame(in: .global) } action: { _, frame in
       frames.withValue { $0[key] = frame }
     }
   }

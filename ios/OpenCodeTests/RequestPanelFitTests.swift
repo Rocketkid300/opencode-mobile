@@ -264,7 +264,7 @@ struct RequestPanelFitTests {
         VStack(spacing: 0) {
           Color.clear.frame(minHeight: 0)
           Color.clear.frame(height: Self.pills)
-            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("screen")).minY } action: { frames.values["pills"] = $0 }
+            .onGeometryChangeCompat(for: CGFloat.self) { $0.frame(in: .named("screen")).minY } action: { _, newValue in frames.values["pills"] = newValue }
           Color.clear.frame(height: Fit.room(measured: keyboard.measured, cap: cap))
             .overlay(alignment: .bottom) {
               RequestPanelCap(cap: cap) {
@@ -277,7 +277,7 @@ struct RequestPanelFitTests {
                   Color.gray.frame(height: 30)
                 }
               }
-              .onGeometryChange(for: CGRect.self) { $0.frame(in: .named("screen")) } action: { frame in
+              .onGeometryChangeCompat(for: CGRect.self) { $0.frame(in: .named("screen")) } action: { _, frame in
                 frames.values["panel"] = frame.minY
                 // As the session takes it: eased only for the panel's own
                 // changes, never for one the cap made.

@@ -57,7 +57,7 @@ struct ServerDetailsAndPairingFixTests {
       var body: some View {
         VStack(spacing: 12) {
           ProblemBanner(mcp: failedMCP, action: {})
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { onBannerWidth($0) }
+            .onGeometryChangeCompat(for: CGFloat.self) { $0.size.width } action: { _, newValue in onBannerWidth(newValue) }
           AdaptiveTilePair(stacksVertically: stacksVertically) {
             VStack(alignment: .leading, spacing: 8) {
               Text("Accounts").lineLimit(1)
@@ -65,7 +65,7 @@ struct ServerDetailsAndPairingFixTests {
             }
             .padding(18)
             .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { onAccountsWidth($0) }
+            .onGeometryChangeCompat(for: CGFloat.self) { $0.size.width } action: { _, newValue in onAccountsWidth(newValue) }
 
             VStack(alignment: .leading, spacing: 8) {
               Text("Skills").lineLimit(1)
@@ -80,7 +80,7 @@ struct ServerDetailsAndPairingFixTests {
             }
             .padding(18)
             .frame(minWidth: 0, maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { onSkillsWidth($0) }
+            .onGeometryChangeCompat(for: CGFloat.self) { $0.size.width } action: { _, newValue in onSkillsWidth(newValue) }
           }
         }
         .frame(width: containerWidth)

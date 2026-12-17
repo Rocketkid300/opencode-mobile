@@ -5,9 +5,15 @@ import SwiftUI
 import Perception
 import UniformTypeIdentifiers
 
-struct ComposerImageTransfer: Transferable {
+/// The `Transferable` conformance is iOS 16+ (CoreTransferable); the
+/// value itself stays usable below 16, where paste/drop lanes that
+/// vend it are absent and picks load through `loadData(from:)`.
+struct ComposerImageTransfer {
   let data: Data
+}
 
+@available(iOS 16.0, *)
+extension ComposerImageTransfer: Transferable {
   static var transferRepresentation: some TransferRepresentation {
     DataRepresentation(importedContentType: .image) { data in
       Self(data: data)
@@ -129,11 +135,21 @@ enum ComposerImageSource {
     }
   }
 
+  /// `loadTransferable` is iOS 16+ (CoreTransferable); below 16 the
+  /// picker's pre-transferable data representation (iOS 14+) carries
+  /// the same image bytes.
+  private static func loadData(from item: PhotosPickerItem) async -> Data? {
+    if #available(iOS 16.0, *) {
+      return try? await item.loadTransferable(type: Data.self)
+    }
+    return try? await item.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier)
+  }
+
   @MainActor
   func load() async -> ComposerItemProviderLoader.Loaded? {
     switch self {
     case let .itemProvider(provider): await ComposerItemProviderLoader.loadPayload(provider)
-    case let .photosPickerItem(item, _): (try? await item.loadTransferable(type: Data.self)).map(ComposerItemProviderLoader.Loaded.raw)
+    case let .photosPickerItem(item, _): (await Self.loadData(from: item)).map(ComposerItemProviderLoader.Loaded.raw)
     case let .data(data): .raw(data)
     case let .transferable(image): .raw(image.data)
     case let .loader(load, _): await load().map(ComposerItemProviderLoader.Loaded.raw)

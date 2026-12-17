@@ -302,13 +302,13 @@ private struct OnboardingPages: View {
       VStack(spacing: 10) {
         Text(wrongCode ? "Couldn’t read that\npairing code" : "Couldn’t connect\nto your server")
           .font(.largeTitle.bold())
-          .contentTransition(.opacity)
+          .contentTransitionCompat(.opacity)
           .entrance(on, 0)
         Text(wrongCode
              ? "Open Settings › Pairing in OpenCode Desktop or run opencode pair --remote, then scan the new code."
              : "Check that OpenCode is running on your computer, then try again.")
           .foregroundStyle(.secondary)
-          .contentTransition(.opacity)
+          .contentTransitionCompat(.opacity)
           .entrance(on, 1)
       }
     } centre: {

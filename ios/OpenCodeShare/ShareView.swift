@@ -235,8 +235,18 @@ struct ShareView: View {
       : ShareMotion.swap(.enter, reduceMotion: reduceMotion).delay(reduceMotion ? 0 : ShareComposition.Roles.contentDelay)
     return HStack(alignment: .bottom, spacing: 2) {
       ZStack(alignment: .bottomLeading) {
-        TextField("Message", text: lockedMessage, axis: .vertical)
-          .lineLimit(1...6)
+        // `TextField(axis:)` is iOS 16+; below it the same field is
+        // single-line (no vertical growth, no 1...6 line range — the
+        // `.lineLimit` below only truncates), so a long message scrolls
+        // horizontally instead of wrapping.
+        Group {
+          if #available(iOS 16.0, *) {
+            TextField("Message", text: lockedMessage, axis: .vertical)
+          } else {
+            TextField("Message", text: lockedMessage)
+          }
+        }
+        .lineLimit(1...6)
           .focused($messageFocused)
           .id(lockRevision)
           // Never `.disabled`: that takes the keyboard, and the sheet would drop.
@@ -694,7 +704,7 @@ private struct ShareItemsPreview: View {
           }
         }
       }
-      .scrollIndicators(.hidden)
+      .scrollIndicatorsCompat(.hidden)
     }
   }
 
@@ -763,7 +773,7 @@ private struct ShareTargetChips: View {
         }
         .padding(.horizontal, 16)
       }
-      .scrollIndicators(.hidden)
+      .scrollIndicatorsCompat(.hidden)
       .allowsHitTesting(!model.isBusy)
       .onAppear { scroll(reader, animated: false) }
       .onChange(of: model.destination) { _, _ in scroll(reader, animated: true) }

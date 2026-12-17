@@ -3,6 +3,7 @@ import Foundation
 import PhotosUI
 import Sharing
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Send Feedback (docs/drawer-and-settings.md#send-feedback): a short form
 /// that posts to the team's inbox. Home keeps one, and presents its sheet
@@ -93,8 +94,15 @@ struct FeedbackFeature {
         return .run { [capture] send in
           var prepared: [Data] = []
           for item in items {
-            guard let data = try? await item.loadTransferable(type: Data.self),
-                  let jpeg = await capture.prepare(data) else { continue }
+            // `loadTransferable` is iOS 16+ (CoreTransferable); below 16
+            // the picker's data representation carries the same bytes.
+            let data: Data?
+            if #available(iOS 16.0, *) {
+              data = try? await item.loadTransferable(type: Data.self)
+            } else {
+              data = try? await item.loadDataRepresentation(forTypeIdentifier: UTType.image.identifier)
+            }
+            guard let data, let jpeg = await capture.prepare(data) else { continue }
             prepared.append(jpeg)
           }
           await send(.photosPrepared(prepared))

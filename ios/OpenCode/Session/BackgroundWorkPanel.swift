@@ -140,7 +140,7 @@ struct BackgroundWorkCounts: View {
     Group {
       if reducedMotion {
         Text(BackgroundWorkPanel.summary(agents: agents, shells: shells, scripts: scripts))
-          .contentTransition(.opacity)
+          .contentTransitionCompat(.opacity)
       } else {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
           group(agents > 0 ? agents : lastAgents, "subagent").opens(agents > 0)

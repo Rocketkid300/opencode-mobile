@@ -425,3 +425,248 @@ public enum CompatScrollBounceBehavior {
   case basedOnSize
   case always
 }
+
+// MARK: - LabeledContent + PasteButton compat (iOS 16.0+)
+
+/// Replaces `LabeledContent` (iOS 16.0+; 29 sites in 13 files). The
+/// initializer set mirrors the native one the sites use — a no-title
+/// `value`/`label` builder pair, title + value builder, and title + `String`
+/// value, in both `LocalizedStringKey` and `StringProtocol` title forms — so
+/// a call site converts by renaming the type alone. On iOS 16+ the builders
+/// forward verbatim to the native view. Below 16 the fallback is a
+/// first-text-baseline `HStack`: primary label, spacer, secondary value,
+/// combined into one accessibility element like the native view. Explicit
+/// styling inside a builder still wins (the local `foregroundStyle` sits
+/// closer to the leaf than the fallback's), and fonts applied outside the
+/// view propagate through the stack as they do through the native one.
+public struct CompatLabeledContent<Label: View, Value: View>: View {
+  private var value: () -> Value
+  private var label: () -> Label
+
+  public init(
+    @ViewBuilder value: @escaping () -> Value,
+    @ViewBuilder label: @escaping () -> Label
+  ) {
+    self.value = value
+    self.label = label
+  }
+
+  @ViewBuilder
+  public var body: some View {
+    if #available(iOS 16.0, *) {
+      LabeledContent {
+        value()
+      } label: {
+        label()
+      }
+    } else {
+      HStack(alignment: .firstTextBaseline) {
+        label()
+          .foregroundStyle(.primary)
+        Spacer()
+        value()
+          .foregroundStyle(.secondary)
+      }
+      .accessibilityElement(children: .combine)
+    }
+  }
+}
+
+public extension CompatLabeledContent where Label == Text {
+  /// Title-key form with a builder value; the label is the localized title.
+  init(_ titleKey: LocalizedStringKey, @ViewBuilder value: @escaping () -> Value) {
+    self.init(value: value, label: { Text(titleKey) })
+  }
+
+  /// `String` title form with a builder value.
+  init<S: StringProtocol>(_ title: S, @ViewBuilder value: @escaping () -> Value) {
+    self.init(value: value, label: { Text(title) })
+  }
+}
+
+public extension CompatLabeledContent where Label == Text, Value == Text {
+  /// Title-key form with a `String` value.
+  init(_ titleKey: LocalizedStringKey, value: String) {
+    self.init(value: { Text(value) }, label: { Text(titleKey) })
+  }
+
+  /// `String` title form with a `String` value.
+  init<S: StringProtocol>(_ title: S, value: String) {
+    self.init(value: { Text(value) }, label: { Text(title) })
+  }
+}
+
+import UIKit
+
+/// Replaces `PasteButton(payloadType:action:)` (iOS 16.0+; 1 site:
+/// DiagnosticsView's tune-page pairing). On iOS 16+ forwards verbatim.
+/// Below 16 a `Button` with the native PasteButton label (clipboard icon +
+/// "Paste", so a site's `.labelStyle(.titleOnly)` drops the icon the same
+/// way) reads the pasteboard's string through the injected-client-free
+/// direct read and reports it as the single-element payload — the site
+/// takes the first string either way. Fidelity notes: the fallback button
+/// is always enabled (the native control dims when nothing pasteable is
+/// present), and a direct read can raise the system paste banner that the
+/// iOS 16 control avoids.
+public struct CompatPasteButton: View {
+  private var action: ([String]) -> Void
+
+  public init(payloadType: String.Type, action: @escaping ([String]) -> Void) {
+    self.action = action
+  }
+
+  @ViewBuilder
+  public var body: some View {
+    if #available(iOS 16.0, *) {
+      PasteButton(payloadType: String.self) { action($0) }
+    } else {
+      Button {
+        if let text = UIPasteboard.general.string { action([text]) } // correct-allow: view-side-effects -- iOS 15 PasteButton fallback inside the compat shim; PasteboardClient is not compiled into the Share target that also builds this file (expires 2027-06-17, approved by Kit)
+      } label: {
+        Label {
+          Text("Paste")
+        } icon: {
+          Image(systemName: "doc.on.clipboard")
+        }
+      }
+    }
+  }
+}
+
+// MARK: - iOS 16 modifier batch (scrollIndicators / contentTransition /
+// symbolRenderingMode / scrollDismissesKeyboard / scrollClipDisabled)
+//
+// Verified minimums at the iOS 15 floor flip (all break at 15.0):
+//   - `.scrollIndicators(_:)`        iOS 16.0 (the `Visibility` type itself
+//     is iOS 15, so its signature can name it directly, as
+//     `presentationDragIndicatorCompat` already does)
+//   - `.contentTransition(_:)`       iOS 16.0; `ContentTransition` type is
+//     also 16.0 and its `.numericText` case is 17.0, so the signature must
+//     use the `CompatContentTransition` mirror below
+//   - `.symbolRenderingMode(_:)`     iOS 16.0; `SymbolRenderingMode` is
+//     likewise 16.0-only, hence the `CompatSymbolRenderingMode` mirror
+//   - `.scrollDismissesKeyboard(_:)` iOS 16.0; `ScrollDismissBehavior` is
+//     16.0-only, hence the `CompatScrollDismissBehavior` mirror
+//   - `.scrollClipDisabled()`        iOS 17.0 (not 16.0): forwarded only
+//     where the native modifier exists, identity below 17
+//
+// Degradation below each native floor is identity (the view renders as if
+// the modifier were absent): scroll indicators fall back to the system
+// default, content swaps without a transition, symbols render in their
+// default rendering mode, keyboard dismissal follows the system default,
+// and scroll views clip at their bounds.
+
+/// Mirror of the iOS 16 `ContentTransition` values this app uses, so call
+/// sites keep their `.opacity` / `.interpolate` / `.identity` spelling
+/// without naming the 16-only type (and the 17-only `.numericText` case
+/// the mixed Reduce-Motion sites need) at the iOS 15 floor.
+public enum CompatContentTransition {
+  case opacity
+  case interpolate
+  case identity
+  case numericText(Double)
+}
+
+/// Mirror of the iOS 16 `SymbolRenderingMode` values this app uses.
+public enum CompatSymbolRenderingMode {
+  case monochrome
+  case hierarchical
+  case palette
+}
+
+/// Mirror of the iOS 16 `ScrollDismissBehavior` values this app uses.
+public enum CompatScrollDismissBehavior {
+  case interactively
+  case immediately
+  case never
+}
+
+extension View {
+  /// Replaces `.scrollIndicators(_:)` (iOS 16.0). Below 16 the system
+  /// default indicators apply.
+  @ViewBuilder
+  public func scrollIndicatorsCompat(_ visibility: Visibility) -> some View {
+    if #available(iOS 16.0, *) {
+      self.scrollIndicators(visibility)
+    } else {
+      self
+    }
+  }
+
+  /// Replaces `.contentTransition(_:)` (iOS 16.0). Below 16 there is no
+  /// transition (content swaps instantly). `.numericText` is 17-only
+  /// natively: on 16 it cross-fades with `.opacity` (the behavior the
+  /// pre-shim numeric helpers already had there), below 16 it is identity
+  /// like every other case.
+  @ViewBuilder
+  public func contentTransitionCompat(_ transition: CompatContentTransition) -> some View {
+    if #available(iOS 16.0, *) {
+      if case .opacity = transition {
+        self.contentTransition(.opacity)
+      } else if case .interpolate = transition {
+        self.contentTransition(.interpolate)
+      } else if case .identity = transition {
+        self.contentTransition(.identity)
+      } else if case let .numericText(value) = transition {
+        if #available(iOS 17.0, *) {
+          self.contentTransition(.numericText(value: value))
+        } else {
+          self.contentTransition(.opacity)
+        }
+      } else {
+        self
+      }
+    } else {
+      self
+    }
+  }
+
+  /// Replaces `.symbolRenderingMode(_:)` (iOS 16.0). Below 16 symbols
+  /// render in their default mode (palette/hierarchical tinting dropped).
+  @ViewBuilder
+  public func symbolRenderingModeCompat(_ mode: CompatSymbolRenderingMode) -> some View {
+    if #available(iOS 16.0, *) {
+      if case .monochrome = mode {
+        self.symbolRenderingMode(.monochrome)
+      } else if case .hierarchical = mode {
+        self.symbolRenderingMode(.hierarchical)
+      } else if case .palette = mode {
+        self.symbolRenderingMode(.palette)
+      } else {
+        self
+      }
+    } else {
+      self
+    }
+  }
+
+  /// Replaces `.scrollDismissesKeyboard(_:)` (iOS 16.0). Below 16 the
+  /// system-default keyboard dismissal applies.
+  @ViewBuilder
+  public func scrollDismissesKeyboardCompat(_ behavior: CompatScrollDismissBehavior) -> some View {
+    if #available(iOS 16.0, *) {
+      if case .interactively = behavior {
+        self.scrollDismissesKeyboard(.interactively)
+      } else if case .immediately = behavior {
+        self.scrollDismissesKeyboard(.immediately)
+      } else if case .never = behavior {
+        self.scrollDismissesKeyboard(.never)
+      } else {
+        self
+      }
+    } else {
+      self
+    }
+  }
+
+  /// Replaces `.scrollClipDisabled()` (iOS 17.0). Below 17 scroll views
+  /// clip at their bounds (the system default).
+  @ViewBuilder
+  public func scrollClipDisabledCompat() -> some View {
+    if #available(iOS 17.0, *) {
+      self.scrollClipDisabled()
+    } else {
+      self
+    }
+  }
+}

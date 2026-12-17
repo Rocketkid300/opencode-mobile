@@ -669,8 +669,8 @@ private struct BigCount: View {
 
   /// `.numericText` is iOS 17+; below it the digits cross-fade (the
   /// Reduce Motion path) instead of rolling.
-  private var numericTransition: ContentTransition {
-    if #available(iOS 17.0, *) { .numericText(value: Double(value)) } else { .opacity }
+  private var numericTransition: CompatContentTransition {
+    .numericText(Double(value))
   }
 
   var body: some View {
@@ -679,7 +679,7 @@ private struct BigCount: View {
       Text("\(value)")
         .font(.system(size: 44, weight: .bold, design: .rounded))
         // Under Reduce Motion the digits cross-fade instead of rolling.
-        .contentTransition(reduceMotion ? .opacity : numericTransition)
+        .contentTransitionCompat(reduceMotion ? .opacity : numericTransition)
       if let total {
         Text("/\(total)")
           .font(.system(size: 24, weight: .semibold, design: .rounded))

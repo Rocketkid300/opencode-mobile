@@ -11,7 +11,7 @@ struct MarkdownBand<Content: View>: View {
     let scroll = ScrollView(.horizontal) {
       content().padding(.horizontal, TranscriptMetrics.contentGutter)
     }
-    .scrollIndicators(.hidden)
+    .scrollIndicatorsCompat(.hidden)
     .scrollBounceBehaviorCompat(.basedOnSize, axes: .horizontal)
     .horizontalOverflowFade(width: 32)
     return VStack(spacing: 0) {
@@ -194,22 +194,51 @@ struct MarkdownTable: View {
   }
 
   private var grid: some View {
-    Grid(
-      alignment: .topLeading,
-      horizontalSpacing: TranscriptMetrics.turn,
-      verticalSpacing: TranscriptMetrics.bubbleVertical
-    ) {
-      GridRow {
-        ForEach(Array(header.enumerated()), id: \.offset) { column, cell in
-          self.cell(cell, isHeader: true).selectableTranscriptText(part: Self.part(row: 0, column: column), selectableAlone: false)
+    Group {
+      if #available(iOS 16.0, *) {
+        Grid(
+          alignment: .topLeading,
+          horizontalSpacing: TranscriptMetrics.turn,
+          verticalSpacing: TranscriptMetrics.bubbleVertical
+        ) {
+          GridRow {
+            ForEach(Array(header.enumerated()), id: \.offset) { column, cell in
+              self.cell(cell, isHeader: true).selectableTranscriptText(part: Self.part(row: 0, column: column), selectableAlone: false)
+            }
+          }
+          ruleSlot(0)
+          ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+            if index > 0 { ruleSlot(index) }
+            GridRow {
+              ForEach(Array(row.enumerated()), id: \.offset) { column, cell in
+                self.cell(cell, isHeader: false).selectableTranscriptText(part: Self.part(row: index + 1, column: column), selectableAlone: false)
+              }
+            }
+          }
         }
-      }
-      ruleSlot(0)
-      ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-        if index > 0 { ruleSlot(index) }
-        GridRow {
-          ForEach(Array(row.enumerated()), id: \.offset) { column, cell in
-            self.cell(cell, isHeader: false).selectableTranscriptText(part: Self.part(row: index + 1, column: column), selectableAlone: false)
+      } else {
+        // iOS 15: no Grid/GridRow. Rows are HStacks at the grid's
+        // spacings and alignment, cells in equal-width frames; column
+        // widths are per-row only, so columns do not line up across
+        // rows the way Grid's shared column widths make them.
+        VStack(alignment: .leading, spacing: TranscriptMetrics.bubbleVertical) {
+          HStack(alignment: .top, spacing: TranscriptMetrics.turn) {
+            ForEach(Array(header.enumerated()), id: \.offset) { column, cell in
+              self.cell(cell, isHeader: true)
+                .selectableTranscriptText(part: Self.part(row: 0, column: column), selectableAlone: false)
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+            }
+          }
+          ruleSlot(0)
+          ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+            if index > 0 { ruleSlot(index) }
+            HStack(alignment: .top, spacing: TranscriptMetrics.turn) {
+              ForEach(Array(row.enumerated()), id: \.offset) { column, cell in
+                self.cell(cell, isHeader: false)
+                  .selectableTranscriptText(part: Self.part(row: index + 1, column: column), selectableAlone: false)
+                  .frame(maxWidth: .infinity, alignment: .topLeading)
+              }
+            }
           }
         }
       }
@@ -218,10 +247,19 @@ struct MarkdownTable: View {
 
   /// Holds a rule's place in the grid. An anchor, not a state update, places
   /// its full-width painted rule in the band's current layout.
+  /// `gridCellUnsizedAxes` is iOS 16+; below it the clear slot takes the
+  /// row's width from the stack itself.
   private func ruleSlot(_ index: Int) -> some View {
-    Color.clear.frame(height: 0.5)
-      .gridCellUnsizedAxes(.horizontal)
-      .anchorPreference(key: TableRuleBounds.self, value: .bounds) { [index: $0] }
+    Group {
+      if #available(iOS 16.0, *) {
+        Color.clear.frame(height: 0.5)
+          .gridCellUnsizedAxes(.horizontal)
+          .anchorPreference(key: TableRuleBounds.self, value: .bounds) { [index: $0] }
+      } else {
+        Color.clear.frame(height: 0.5)
+          .anchorPreference(key: TableRuleBounds.self, value: .bounds) { [index: $0] }
+      }
+    }
   }
 
   /// A cell's leaf in the reply's selection: row 0 is the header.

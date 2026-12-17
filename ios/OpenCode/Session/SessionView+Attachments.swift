@@ -90,7 +90,7 @@ extension SessionView {
       // Room for the remove buttons, which sit over the top trailing corner.
       .padding(.trailing, 8 + inner)
     }
-    .scrollIndicators(.hidden)
+    .scrollIndicatorsCompat(.hidden)
     // Edge to edge in the card, fading where photos run under its edges
     // (Kit: “a fade near the very edge that's edge to edge”).
     .modifier(HorizontalScrollEdgeFade(isEnabled: true))

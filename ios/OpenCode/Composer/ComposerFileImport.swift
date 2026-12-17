@@ -21,9 +21,14 @@ enum ComposerFileSource {
 }
 
 /// Photos hands over movies as a temporary file; copy it before it goes away.
-struct ComposerMovieFile: Transferable {
+/// The `Transferable` conformance is iOS 16+ (CoreTransferable); below 16
+/// `stage(photosItem:)` loads the movie through `NSItemProvider` instead.
+struct ComposerMovieFile {
   let staged: ComposerStagedFile
+}
 
+@available(iOS 16.0, *)
+extension ComposerMovieFile: Transferable {
   static var transferRepresentation: some TransferRepresentation {
     FileRepresentation(importedContentType: .movie) { received in
       Self(staged: try ComposerFileStaging.stage(received.file))
@@ -99,12 +104,28 @@ final class ComposerFileImporter {
     case let .itemProvider(provider):
       return await stage(provider: provider)
     case let .photosPickerItem(item, id):
-      guard var staged = try? await item.loadTransferable(type: ComposerMovieFile.self)?.staged else { return nil }
+      guard var staged = await Self.stage(photosItem: item) else { return nil }
       staged.id = id
       return await ComposerMoviePoster.adding(to: staged)
     case let .libraryVideo(export, id):
       guard let staged = await stage(libraryVideo: export, id: id) else { return nil }
       return await ComposerMoviePoster.adding(to: staged)
+    }
+  }
+
+  /// `loadTransferable` is iOS 16+ (CoreTransferable). Below 16 the same
+  /// movie comes through the picker's `NSItemProvider` file
+  /// representation instead, staged inside the load closure while its
+  /// temporary file is still valid — the copy `FileRepresentation`
+  /// makes on the native lane.
+  private static func stage(photosItem item: PhotosPickerItem) async -> ComposerStagedFile? {
+    if #available(iOS 16.0, *) {
+      return try? await item.loadTransferable(type: ComposerMovieFile.self)?.staged
+    }
+    return await withCheckedContinuation { continuation in
+      _ = item.itemProvider.loadFileRepresentation(forTypeIdentifier: UTType.movie.identifier) { url, _ in
+        continuation.resume(returning: url.flatMap { try? ComposerFileStaging.stage($0) })
+      }
     }
   }
 

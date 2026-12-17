@@ -481,7 +481,7 @@ private struct SharedLocationMap: View {
         }
         Image(systemName: "mappin.circle.fill")
           .font(.title)
-          .symbolRenderingMode(.palette)
+          .symbolRenderingModeCompat(.palette)
           .foregroundStyle(.white, .red)
           .shadow(radius: 2, y: 1)
       }
@@ -586,7 +586,7 @@ struct ComposerLocationAttachment: View {
       } label: {
         Image(systemName: "xmark.circle.fill")
           .font(.body.weight(.semibold))
-          .symbolRenderingMode(.palette)
+          .symbolRenderingModeCompat(.palette)
           .foregroundStyle(.white, .black.opacity(0.65))
           .openCodeTapTarget()
       }
@@ -637,7 +637,7 @@ struct ComposerLocationAttachment: View {
         Color(.tertiarySystemFill)
         Image(systemName: "mappin.circle.fill")
           .font(.title)
-          .symbolRenderingMode(.palette)
+          .symbolRenderingModeCompat(.palette)
           .foregroundStyle(.white, .red)
           .shadow(radius: 2, y: 1)
       }

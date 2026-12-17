@@ -282,7 +282,7 @@ struct ServerDiagnosticsSection: View {
         .padding(.vertical, 2)
 
         ForEach(diagnosis.checks) { check in
-          LabeledContent(check.title) {
+          CompatLabeledContent(check.title) {
             Text(check.detail)
               .foregroundStyle(check.status == .fail ? .red : .secondary)
               .multilineTextAlignment(.trailing)

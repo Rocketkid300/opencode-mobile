@@ -63,7 +63,7 @@ struct VoiceProviderDetailPage: View {
       if active.place == .phone {
         Section {
           accountLink {
-            LabeledContent("API Key", value: store.keyBadgeTitle)
+            CompatLabeledContent("API Key", value: store.keyBadgeTitle)
           }
         }
       }

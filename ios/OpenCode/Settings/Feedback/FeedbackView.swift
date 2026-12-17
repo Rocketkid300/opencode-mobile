@@ -127,7 +127,7 @@ struct FeedbackSheet: View {
       }
     }
     .disabled(sending)
-    .scrollDismissesKeyboard(.interactively)
+    .scrollDismissesKeyboardCompat(.interactively)
     .onChange(of: picked) { _, items in
       guard !items.isEmpty else { return }
       store.send(.photosPicked(items))
@@ -187,7 +187,7 @@ private struct FeedbackPictures: View {
               Button { remove(image.id) } label: {
                 Image(systemName: "xmark.circle.fill")
                   .font(.title3)
-                  .symbolRenderingMode(.palette)
+                  .symbolRenderingModeCompat(.palette)
                   .foregroundStyle(.white, .black.opacity(0.6))
               }
               .buttonStyle(.plain)
@@ -217,8 +217,8 @@ private struct FeedbackPictures: View {
       .padding(.top, 8)
       .padding(.trailing, 8)
     }
-    .scrollIndicators(.hidden)
-    .modifier(FeedbackScrollClipDisabled())
+    .scrollIndicatorsCompat(.hidden)
+    .scrollClipDisabledCompat()
   }
   }
 }
@@ -294,18 +294,5 @@ private struct FeedbackThanks: View {
     .padding(.bottom, 24)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
-  }
-}
-
-/// `.scrollClipDisabled()` (iOS 17+) without naming it below: below 17 the
-/// feedback form's scroll view clips at its bounds (system default).
-private struct FeedbackScrollClipDisabled: ViewModifier {
-  @ViewBuilder
-  func body(content: Content) -> some View {
-    if #available(iOS 17.0, *) {
-      content.scrollClipDisabled()
-    } else {
-      content
-    }
   }
 }

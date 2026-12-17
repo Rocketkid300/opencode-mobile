@@ -695,7 +695,7 @@ struct AdvancedSettingsView: View {
       .accessibilityHint("Tap to edit your \(store.activeProvider.name) API key")
       .accessibilityIdentifier("voice-key-row")
     } else {
-      LabeledContent(store.keyRowTitle, value: store.keyBadgeTitle)
+      CompatLabeledContent(store.keyRowTitle, value: store.keyBadgeTitle)
         .accessibilityIdentifier("voice-key-row")
     }
   }
@@ -744,7 +744,7 @@ struct AdvancedSettingsView: View {
     NavigationLink {
       CallVoicePicker(store: store, send: send)
     } label: {
-      LabeledContent("Voice", value: CallVoicePicker.rowValue(store.callVoice, engine: store.voiceEngine))
+      CompatLabeledContent("Voice", value: CallVoicePicker.rowValue(store.callVoice, engine: store.voiceEngine))
     }
     .accessibilityIdentifier("voice-picker-row")
   }

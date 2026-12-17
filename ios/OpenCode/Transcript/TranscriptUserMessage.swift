@@ -309,7 +309,7 @@ struct TranscriptUserMessageView: View {
         strip
       } else {
         ScrollView(.horizontal) { strip }
-          .scrollIndicators(.hidden)
+          .scrollIndicatorsCompat(.hidden)
           .defaultScrollAnchorCompat(.trailing)
       }
     }

@@ -127,7 +127,7 @@ struct MediaCarouselStrip<Item: Identifiable, Content: View>: View {
         .padding(.horizontal, gutter)
       }
       .id(stripID)
-      .scrollIndicators(.hidden)
+      .scrollIndicatorsCompat(.hidden)
       .modifier(ScrollNotifyWatcher())
     }
     .frame(height: cardHeight)

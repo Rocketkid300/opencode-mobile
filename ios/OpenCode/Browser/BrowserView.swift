@@ -189,7 +189,7 @@ struct BrowserPage: View {
         Image(systemName: isAsking ? "xmark" : "text.bubble")
           .font(.body.weight(.semibold))
           .foregroundStyle(.primary)
-          .contentTransition(.opacity)
+          .contentTransitionCompat(.opacity)
           .openCodeGlassCircle(BrowserMetrics.barHeight)
       }
       .buttonStyle(.plain)

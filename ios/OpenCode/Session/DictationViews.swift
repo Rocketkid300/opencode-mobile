@@ -489,7 +489,7 @@ struct DictationHoldLayer: View {
       Image(systemName: p.lockArmed ? "lock.fill" : "lock.open.fill")
         .font(.subheadline.weight(.semibold))
         .foregroundStyle(p.lockArmed ? Color(.systemBackground) : Color.secondary)
-        .contentTransition(.opacity)
+        .contentTransitionCompat(.opacity)
     }
     .frame(width: DictationBarPose.targetDiameter, height: DictationBarPose.targetDiameter)
     .scaleEffect(p.lockArmed && !p.reducedMotion ? 1.1 : 1)

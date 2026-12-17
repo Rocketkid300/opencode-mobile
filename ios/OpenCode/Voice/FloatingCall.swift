@@ -994,7 +994,7 @@ struct FloatingCallControl: View {
     Button(action: action) {
       Image(systemName: systemImage)
         .font(.system(size: diameter * 0.38, weight: .semibold))
-        .symbolRenderingMode(.monochrome)
+        .symbolRenderingModeCompat(.monochrome)
         .foregroundStyle(isDestructive ? Color.white : isOn ? Color(.systemBackground) : Color.primary)
         .frame(width: diameter, height: diameter)
         .background(isDestructive ? AnyShapeStyle(Color.red) : isOn ? AnyShapeStyle(Color(.label)) : AnyShapeStyle(Color(.tertiarySystemFill)), in: .circle)
@@ -1003,7 +1003,7 @@ struct FloatingCallControl: View {
         .opacity(isPlaceholder || !isEnabled ? 0.35 : 1)
         // Mute turning on, or every control dimming as the call ends, eases
         // rather than flipping.
-        .contentTransition(.opacity)
+        .contentTransitionCompat(.opacity)
         .animation(Motion.swap.animation(reduceMotion: reduceMotion), value: isOn)
         .animation(Motion.swap.animation(reduceMotion: reduceMotion), value: isEnabled)
     }

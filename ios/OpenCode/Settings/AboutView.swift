@@ -13,9 +13,9 @@ struct AboutView: View {
     WithPerceptionTracking {
     List {
       Section {
-        LabeledContent("Version", value: AppVersion.current.version)
+        CompatLabeledContent("Version", value: AppVersion.current.version)
           .accessibilityIdentifier("about-version")
-        LabeledContent("Build", value: AppVersion.current.build)
+        CompatLabeledContent("Build", value: AppVersion.current.build)
           .accessibilityIdentifier("about-build")
       }
       .textSelection(.enabled)

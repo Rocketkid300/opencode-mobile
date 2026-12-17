@@ -31,8 +31,8 @@ struct OnboardingPlaygroundControls: View {
           }
           .padding(.horizontal, 2)
         }
-        .scrollIndicators(.hidden)
-        .scrollClipDisabled()
+        .scrollIndicatorsCompat(.hidden)
+        .scrollClipDisabledCompat()
 
         HStack(spacing: 8) {
           Picker("Reply Latency", selection: Binding(get: { store.latency }, set: { store.send(.latencyChanged($0)) })) {

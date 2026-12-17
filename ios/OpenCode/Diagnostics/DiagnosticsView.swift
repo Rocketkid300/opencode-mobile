@@ -157,7 +157,9 @@ struct DiagnosticsView: View {
 }
 
 /// The displayed timeline, serialized only when the share sheet asks for it.
-nonisolated struct DiagnosticsExport: Transferable, Sendable {
+/// The `Transferable` conformance is iOS 16+ (CoreTransferable), in the
+/// extension below; the value and its serializers stay usable below 16.
+nonisolated struct DiagnosticsExport: Sendable {
   enum Format: Sendable { case text, json }
   var format: Format
   var events: [DiagnosticsEvent]
@@ -188,7 +190,10 @@ nonisolated struct DiagnosticsExport: Transferable, Sendable {
   static func isTouchSafetyLine(_ line: String) -> Bool {
     ["transcript_touch_", "transcript_interaction_", "transcript_handoff_", "drawer_hold_", "drawer_drag_"].contains { line.contains($0) }
   }
+}
 
+@available(iOS 16.0, *)
+nonisolated extension DiagnosticsExport: Transferable {
   static var transferRepresentation: some TransferRepresentation {
     DataRepresentation(exportedContentType: .plainText) { export in
       export.textData()
@@ -213,14 +218,14 @@ struct TuningSettingsSection: View {
   @ViewBuilder
   var body: some View {
     WithPerceptionTracking {
-    LabeledContent("Mac", value: status)
+    CompatLabeledContent("Mac", value: status)
       .accessibilityIdentifier("tuning-mac-status")
     if tuning.link == nil {
       HStack {
         Text("Pair With Mac")
         Spacer()
         // Pastes the tune page's link without the paste prompt.
-        PasteButton(payloadType: String.self) { strings in
+        CompatPasteButton(payloadType: String.self) { strings in
           guard let text = strings.first else { return }
           Task { @MainActor [tuningOverlay] in tuningOverlay.pair(text) }
         }
@@ -253,7 +258,7 @@ struct TeamFeedbackSettingsSection: View {
   @ViewBuilder
   var body: some View {
     WithPerceptionTracking {
-    LabeledContent(
+    CompatLabeledContent(
       "Status",
       value: enrollment.map { "Enrolled as \($0.displayName)" } ?? "Not enrolled"
     )
@@ -261,7 +266,7 @@ struct TeamFeedbackSettingsSection: View {
     .accessibilityIdentifier("team-feedback-status")
 
     if let enrollment {
-      LabeledContent("Destination", value: "\(enrollment.destinationHost) · Team Feedback")
+      CompatLabeledContent("Destination", value: "\(enrollment.destinationHost) · Team Feedback")
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("team-feedback-destination")
 

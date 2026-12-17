@@ -10,7 +10,7 @@ struct SoundEffectsSettingsRows: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: 2) {
-      LabeledContent("Volume", value: percent)
+      CompatLabeledContent("Volume", value: percent)
       Slider(
         value: Binding { volume } set: { send(.soundEffectsVolumeChanged($0)) },
         in: 0...1, step: 0.1

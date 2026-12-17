@@ -347,7 +347,7 @@ private struct ThemeOptionRow: View {
           if isSelected {
             Image(systemName: "checkmark.circle.fill")
               .font(.system(size: 20, weight: .semibold))
-              .symbolRenderingMode(.hierarchical)
+              .symbolRenderingModeCompat(.hierarchical)
               .foregroundStyle(activeVariant.swatchAccent.color)
           } else {
             Circle()

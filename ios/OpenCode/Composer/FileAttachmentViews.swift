@@ -69,7 +69,7 @@ struct TranscriptFileChips: View {
         }
       }
     }
-    .scrollIndicators(.hidden)
+    .scrollIndicatorsCompat(.hidden)
     .defaultScrollAnchorCompat(.trailing)
     .frame(maxWidth: .infinity, alignment: .trailing)
   }
@@ -194,7 +194,7 @@ struct AgentFileCards: View {
         }
       }
     }
-    .scrollIndicators(.hidden)
+    .scrollIndicatorsCompat(.hidden)
     .scrollBounceBehaviorCompat(.basedOnSize, axes: .horizontal)
     .frame(maxWidth: .infinity, alignment: .leading)
   }

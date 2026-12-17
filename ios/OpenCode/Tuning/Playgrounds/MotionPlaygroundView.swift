@@ -138,7 +138,7 @@ struct MotionStageAction: View {
     Button(action: action) {
       Text(title)
         .font(.subheadline.weight(.semibold))
-        .contentTransition(.identity)
+        .contentTransitionCompat(.identity)
         .frame(minWidth: 44, alignment: .trailing)
         .openCodeTapTarget()
     }

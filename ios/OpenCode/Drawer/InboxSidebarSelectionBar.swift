@@ -83,8 +83,8 @@ struct InboxSelectionHeader: View {
   @Environment(\.accessibilityReduceMotion) private var reducedMotion
 
   /// `.numericText` is iOS 17+; below it the count cross-fades instead.
-  private func countTransition(_ count: Int) -> ContentTransition {
-    if #available(iOS 17.0, *) { .numericText(value: Double(count)) } else { .opacity }
+  private func countTransition(_ count: Int) -> CompatContentTransition {
+    .numericText(Double(count))
   }
 
   var body: some View {
@@ -95,7 +95,7 @@ struct InboxSelectionHeader: View {
         .font(DrawerTunables.titleFont.value.font.weight(.bold))
         .lineLimit(1)
         .minimumScaleFactor(0.7)
-        .contentTransition(countTransition(count))
+        .contentTransitionCompat(countTransition(count))
         .animation(Motion.layout.animation(reduceMotion: reducedMotion), value: count)
         .padding(.leading, DrawerMetrics.textInset)
         .frame(maxWidth: .infinity, alignment: .leading)

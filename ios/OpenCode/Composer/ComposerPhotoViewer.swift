@@ -30,7 +30,7 @@ enum ComposerPhotoViewer {
       Image(systemName: "xmark.circle.fill")
         .font(.body.weight(.semibold))
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .symbolRenderingMode(.palette)
+        .symbolRenderingModeCompat(.palette)
         .foregroundStyle(.white, .black.opacity(0.65))
     }
   }

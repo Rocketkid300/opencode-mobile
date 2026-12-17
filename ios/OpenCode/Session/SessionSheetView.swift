@@ -543,7 +543,7 @@ private struct SessionSheetTile: View {
         } else {
           Image(systemName: systemImage)
             .font(.system(size: iconSize))
-            .symbolRenderingMode(.monochrome)
+            .symbolRenderingModeCompat(.monochrome)
         }
       }
       .frame(height: iconSize + 4)

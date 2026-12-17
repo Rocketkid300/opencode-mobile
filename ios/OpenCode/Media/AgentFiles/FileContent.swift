@@ -266,7 +266,7 @@ struct AgentCodeView: View {
             // A short file starts at the top instead of floating centered.
             .frame(minHeight: geometry.size.height, alignment: .top)
           }
-          .scrollIndicators(.automatic)
+          .scrollIndicatorsCompat(.automatic)
           .task(id: document.id) {
             guard let line = document.focusLine else { return }
             await Task.yield()

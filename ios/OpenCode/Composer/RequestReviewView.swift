@@ -37,7 +37,7 @@ struct RequestReviewView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
       }
       .defaultScrollAnchorCompat(.top)
-      .scrollDismissesKeyboard(.interactively)
+      .scrollDismissesKeyboardCompat(.interactively)
       .background(Color(.systemBackground))
       .safeAreaInset(edge: .bottom, spacing: 0) { actions }
       .navigationTitle(form?.title ?? "")

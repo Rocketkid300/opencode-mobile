@@ -76,7 +76,7 @@ struct AppView: View {
             credentialForm
               .id("credential-form-top")
           }
-          .scrollDismissesKeyboard(.interactively)
+          .scrollDismissesKeyboardCompat(.interactively)
           .onChange(of: store.errorContext?.attempt) { _, attempt in
             guard attempt != nil else { return }
             withAnimation(Motion.layout.animation(reduceMotion: reduceMotion)) {

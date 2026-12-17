@@ -97,7 +97,7 @@ private struct MCPServerRow: View {
           .font(.subheadline)
           .foregroundStyle(mcp.status.tint)
           .lineLimit(1)
-          .contentTransition(.interpolate)
+          .contentTransitionCompat(.interpolate)
       }
       .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
       .accessibilityElement(children: .combine)
@@ -179,7 +179,7 @@ struct MCPServerTray: View {
             Text(mcp.status.title)
               .font(.subheadline.weight(.medium))
               .foregroundStyle(mcp.status.tint)
-              .contentTransition(.interpolate)
+              .contentTransitionCompat(.interpolate)
           }
           .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
         }
@@ -210,7 +210,7 @@ struct MCPServerTray: View {
           EmptyView()
         }
 
-        LabeledContent {
+        CompatLabeledContent {
           Text(mcp.name)
             .font(.subheadline.monospaced())
             .multilineTextAlignment(.trailing)

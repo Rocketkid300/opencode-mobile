@@ -77,7 +77,7 @@ struct WhatsNewList: View {
           NavigationLink {
             WhatsNewSmallerList(entries: whatsNew.smallerChanges, store: store)
           } label: {
-            LabeledContent("Smaller Changes") {
+            CompatLabeledContent("Smaller Changes") {
               Text(whatsNew.smallerChanges.count, format: .number)
             }
           }

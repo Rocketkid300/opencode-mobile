@@ -113,24 +113,24 @@ struct DiagnosticsTroubleshootingView: View {
     let stream = events.last(where: { $0.kind == .stream })
 
     return VStack(alignment: .leading, spacing: 8) {
-      LabeledContent("Last session open", value: open?.sessionID ?? "—")
-      LabeledContent("Tap → first frame", value: duration(from: open, to: frame))
-      LabeledContent("Tap → first fresh content", value: duration(from: open, to: fresh))
+      CompatLabeledContent("Last session open", value: open?.sessionID ?? "—")
+      CompatLabeledContent("Tap → first frame", value: duration(from: open, to: frame))
+      CompatLabeledContent("Tap → first fresh content", value: duration(from: open, to: fresh))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("diagnostics-first-fresh-content")
-      LabeledContent("SSE", value: stream?.name ?? "No event recorded")
-      LabeledContent("Address race", value: events.last(where: { $0.name == "link_race" })?.reason ?? "None yet")
-      LabeledContent("Network path", value: events.last(where: { $0.name == "path_change" })?.reason ?? "No change recorded")
-      LabeledContent("Stream watchdog", value: watchdogSummary)
+      CompatLabeledContent("SSE", value: stream?.name ?? "No event recorded")
+      CompatLabeledContent("Address race", value: events.last(where: { $0.name == "link_race" })?.reason ?? "None yet")
+      CompatLabeledContent("Network path", value: events.last(where: { $0.name == "path_change" })?.reason ?? "No change recorded")
+      CompatLabeledContent("Stream watchdog", value: watchdogSummary)
       if diagnostics.isMotionWatchActive() || !motionJumps.isEmpty {
-        LabeledContent("Motion Watch", value: motionJumps.count == 1 ? "1 jump" : "\(motionJumps.count) jumps")
+        CompatLabeledContent("Motion Watch", value: motionJumps.count == 1 ? "1 jump" : "\(motionJumps.count) jumps")
           .accessibilityElement(children: .combine)
           .accessibilityIdentifier("diagnostics-motion-watch-count")
       }
       if !metricKitPayloads.isEmpty {
-        LabeledContent("MetricKit", value: metricKitPayloads.count == 1 ? "1 payload" : "\(metricKitPayloads.count) payloads")
+        CompatLabeledContent("MetricKit", value: metricKitPayloads.count == 1 ? "1 payload" : "\(metricKitPayloads.count) payloads")
       }
-      LabeledContent("Last 60 seconds", value: "\(requestEnds.count) requests · \(formatBytes(wire)) wire → \(formatBytes(decoded)) decoded")
+      CompatLabeledContent("Last 60 seconds", value: "\(requestEnds.count) requests · \(formatBytes(wire)) wire → \(formatBytes(decoded)) decoded")
     }
     .font(.subheadline)
   }

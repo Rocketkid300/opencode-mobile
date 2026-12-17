@@ -644,7 +644,7 @@ struct PlusPhotoSheetContent: View {
           .offset(y: holdsOverscroll && scrollOffset < 0 ? scrollOffset : 0)
         }
         .contentMarginsCompat(.bottom, PlusPhotoSheetFoot.height + PlusPhotoSheetFoot.inset * 2)
-        .scrollIndicators(.hidden)
+        .scrollIndicatorsCompat(.hidden)
         .scrollBounceBehaviorCompat(.always, axes: .vertical)
         .scrollDisabled(!isExpanded)
         .modifier(ScrollOffsetWatcher(offset: $scrollOffset, onOffset: { offset in

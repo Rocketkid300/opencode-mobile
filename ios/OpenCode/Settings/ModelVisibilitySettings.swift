@@ -171,7 +171,7 @@ struct ModelVisibilitySettingsView: View {
           NavigationLink {
             ModelVisibilityProviderView(store: store, providerID: provider.id)
           } label: {
-            LabeledContent {
+            CompatLabeledContent {
               Text(store.state.summary(for: provider))
             } label: {
               Label {

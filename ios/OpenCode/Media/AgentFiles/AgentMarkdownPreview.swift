@@ -248,7 +248,7 @@ private struct AgentMarkdownTable: View {
         .padding(.horizontal, TranscriptMetrics.contentGutter)
         .background { TableScrollMember(group: group) }
       }
-      .scrollIndicators(.hidden)
+      .scrollIndicatorsCompat(.hidden)
       .scrollBounceBehaviorCompat(.basedOnSize, axes: .horizontal)
       .horizontalOverflowFade(width: reduceTransparency || style.contrast == .increased ? 0 : 32)
       .background(TranscriptBandStyle.fill(scheme))

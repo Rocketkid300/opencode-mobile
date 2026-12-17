@@ -180,7 +180,7 @@ struct AttachmentCameraControls: View {
           Button(action: onFlash) {
             Image(systemName: flash.systemImage)
               .foregroundStyle(flash == .off ? Color.white : Color.yellow)
-              .contentTransition(.opacity)
+              .contentTransitionCompat(.opacity)
               .openCodeGlassCircle(tint: .black.opacity(0.3))
           }
           .disabled(!canCapture)
@@ -604,8 +604,18 @@ private struct AttachmentCameraPreview: UIViewRepresentable {
     override func layoutSubviews() {
       super.layoutSubviews()
       capture?.preview.frame = bounds
+      // `effectiveGeometry` is iOS 16+. This reads only its orientation, so
+      // below 16 the scene's own (iOS 13+) `interfaceOrientation` is the
+      // stand-in — except in Stage Manager / Split View, where the
+      // effective geometry's orientation can differ from the scene's.
+      let orientation: UIInterfaceOrientation?
+      if #available(iOS 16.0, *) {
+        orientation = window?.windowScene?.effectiveGeometry.interfaceOrientation
+      } else {
+        orientation = window?.windowScene?.interfaceOrientation
+      }
       let angle: CGFloat
-      switch window?.windowScene?.effectiveGeometry.interfaceOrientation {
+      switch orientation {
       case .landscapeLeft: angle = 180
       case .landscapeRight: angle = 0
       case .portraitUpsideDown: angle = 270

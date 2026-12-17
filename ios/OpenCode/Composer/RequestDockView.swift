@@ -853,7 +853,7 @@ private struct FadingScroll<Content: View>: View {
         }
     }
     .scrollBounceBehaviorCompat(.basedOnSize)
-    .scrollIndicators(.hidden)
+    .scrollIndicatorsCompat(.hidden)
     .modifier(EdgesWatcher(height: height, cap: cap, edges: $edges))
     .mask {
       VStack(spacing: 0) {

@@ -178,7 +178,7 @@ struct ConnectionCard: View {
               .lineLimit(stacked ? 3 : 1)
               .truncationMode(.tail)
               .frame(maxWidth: stacked ? nil : .infinity, alignment: .leading)
-              .contentTransition(.interpolate)
+              .contentTransitionCompat(.interpolate)
             ConnectionStatusLabel(presentation: presentation, style: ConnectionStatusPresentation.Style.current)
               .fixedSize(horizontal: !stacked, vertical: false)
               .layoutPriority(1)
@@ -191,7 +191,7 @@ struct ConnectionCard: View {
               .lineLimit(stacked ? 3 : 1)
               .truncationMode(.tail)
               .frame(maxWidth: stacked ? nil : .infinity, alignment: .leading)
-              .contentTransition(.interpolate)
+              .contentTransitionCompat(.interpolate)
             ConnectionStatusLabel(presentation: presentation, style: ConnectionStatusPresentation.Style.current)
               .fixedSize(horizontal: !stacked, vertical: false)
               .layoutPriority(1)
@@ -352,12 +352,12 @@ private struct ConnectionStatusLabel: View {
     HStack(alignment: .firstTextBaseline, spacing: 5) {
       Image(systemName: presentation.symbol)
         .font(.footnote.weight(.semibold))
-        .contentTransition(.opacity)
+        .contentTransitionCompat(.opacity)
         
         .accessibilityHidden(true)
       if style == .full || presentation.milliseconds == nil {
         Text(presentation.text)
-          .contentTransition(.interpolate)
+          .contentTransitionCompat(.interpolate)
       }
       if let milliseconds = presentation.milliseconds {
         if style == .full {
@@ -458,7 +458,7 @@ struct ServerPage: View {
     List {
       Section {
         Group {
-          LabeledContent("Status") {
+          CompatLabeledContent("Status") {
             HStack(spacing: 5) {
               Image(systemName: presentation.symbol).accessibilityHidden(true)
               if let milliseconds = presentation.milliseconds {
@@ -478,16 +478,16 @@ struct ServerPage: View {
           .accessibilityElement(children: .ignore)
           .accessibilityLabel("Status")
           .accessibilityValue(presentation.spokenStatus)
-          LabeledContent("Address") {
+          CompatLabeledContent("Address") {
             Text(monitor.server.host)
               .font(.body.monospaced())
               .lineLimit(1)
               .truncationMode(.middle)
               .textSelection(.enabled)
           }
-          LabeledContent("Connection", value: monitor.route.rawValue)
+          CompatLabeledContent("Connection", value: monitor.route.rawValue)
           if let version = monitor.version {
-            LabeledContent("Version", value: version)
+            CompatLabeledContent("Version", value: version)
           }
         }
         if presentation.status == .offline {

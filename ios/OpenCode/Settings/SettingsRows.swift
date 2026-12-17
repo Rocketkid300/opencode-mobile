@@ -15,7 +15,7 @@ struct SettingsRow: View {
   }
 
   var body: some View {
-    LabeledContent {
+    CompatLabeledContent {
       if let value { Text(value) }
     } label: {
       label

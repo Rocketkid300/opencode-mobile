@@ -219,7 +219,7 @@ struct VoiceCallReplayView: View {
           Image(systemName: playing ? "pause.fill" : "play.fill")
             .font(.title3)
             .frame(width: 44, height: 44)
-            .contentTransition(.opacity)
+            .contentTransitionCompat(.opacity)
         }
         .accessibilityLabel(playing ? "Pause" : "Play")
 

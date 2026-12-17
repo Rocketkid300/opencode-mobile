@@ -534,7 +534,7 @@ struct DrawerCallButton: View {
     } label: {
       Image(systemName: live ? "phone.badge.waveform.fill" : "phone.fill")
         .foregroundStyle(live ? AnyShapeStyle(.green) : AnyShapeStyle(disconnected ? .tertiary : .primary))
-        .contentTransition(.opacity)
+        .contentTransitionCompat(.opacity)
         .font(.body.weight(.semibold))
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

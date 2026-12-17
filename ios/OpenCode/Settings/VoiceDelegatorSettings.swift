@@ -78,7 +78,7 @@ struct VoiceDelegatorSettingsRow: View {
     NavigationLink {
       VoiceDelegatorSettingsPage(store: store, send: send)
     } label: {
-      LabeledContent("Delegator", value: store.delegatorRowValue)
+      CompatLabeledContent("Delegator", value: store.delegatorRowValue)
     }
     .accessibilityIdentifier("voice-delegator-row")
   }

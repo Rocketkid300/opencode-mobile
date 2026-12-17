@@ -89,9 +89,25 @@ struct ShellElapsedTime: View {
   }
 
   private func label(at date: Date) -> some View {
-    let seconds = max(0, Int(date.timeIntervalSince(since)))
-    let duration = Duration.seconds(seconds)
-    return Text(duration.formatted(.time(pattern: seconds >= 3_600 ? .hourMinuteSecond : .minuteSecond)))
-      .accessibilityLabel(duration.formatted(.units(allowed: [.hours, .minutes, .seconds], width: .wide)))
+    // Manual clock/accessibility formatting from CompatDuration components:
+    // stdlib Duration.FormatStyle (.time/.units) is iOS 16+, and
+    // CompatDuration has no `formatted`. Same `0:42` / `1:02:03` display
+    // (sub-second attoseconds truncate, as the old Int conversion did) and
+    // the same spelled-out accessibility units, at any floor.
+    let duration = CompatDuration.seconds(max(0, Int(date.timeIntervalSince(since))))
+    let totalSeconds = Int(duration.components.seconds)
+    let hours = totalSeconds / 3_600
+    let minutes = (totalSeconds % 3_600) / 60
+    let seconds = totalSeconds % 60
+    func pad2(_ value: Int) -> String { value < 10 ? "0\(value)" : "\(value)" }
+    let clock = hours > 0
+      ? "\(hours):\(pad2(minutes)):\(pad2(seconds))"
+      : "\(minutes):\(pad2(seconds))"
+    var spoken: [String] = []
+    if hours > 0 { spoken.append("\(hours) hour\(hours == 1 ? "" : "s")") }
+    if minutes > 0 { spoken.append("\(minutes) minute\(minutes == 1 ? "" : "s")") }
+    if seconds > 0 || spoken.isEmpty { spoken.append("\(seconds) second\(seconds == 1 ? "" : "s")") }
+    return Text(clock)
+      .accessibilityLabel(spoken.joined(separator: ", "))
   }
 }

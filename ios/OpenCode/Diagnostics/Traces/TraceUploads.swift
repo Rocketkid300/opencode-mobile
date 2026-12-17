@@ -133,7 +133,7 @@ struct TraceUploadsFeature {
     case toast
   }
 
-  static let toastDuration: Duration = .seconds(2.5)
+  static let toastDuration: CompatDuration = .seconds(2.5)
 
   @Dependency(\.uuid) var uuid
   @Dependency(\.date.now) var now
@@ -201,7 +201,7 @@ struct TraceUploadsFeature {
         state.toast = ok ? .sentToSession : .sessionFailed
         haptics.play(ok ? .success : .error)
         return .run { [clock] send in
-          try await clock.sleep(for: Self.toastDuration)
+          try await compatStdlibClock(clock).sleep(for: Self.toastDuration)
           await send(.toastExpired)
         }
         .cancellable(id: CancelID.toast, cancelInFlight: true)

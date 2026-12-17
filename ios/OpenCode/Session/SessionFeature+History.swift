@@ -5,7 +5,7 @@ import Foundation
 /// animation slow motion and the lab's jump slow motion, so it never cuts a
 /// slowed glide short.
 private enum WindowResetDelay {
-  static func wall(_ virtual: Duration) -> Duration {
+  static func wall(_ virtual: CompatDuration) -> CompatDuration {
     let seconds = Double(virtual.components.seconds) + Double(virtual.components.attoseconds) / 1e18
     return .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: seconds * JumpGlide.slowmo))
   }
@@ -286,7 +286,7 @@ extension SessionFeature {
     guard sessionTimers.windowReset, state.visibleLimit > Self.baseVisibleLimit else { return .none }
     let delay = WindowResetDelay.wall(Self.windowResetDelay)
     return .run { send in
-      try await clock.sleep(for: delay)
+      try await compatStdlibClock(clock).sleep(for: delay)
       await send(.renderedWindowSettled)
     }
     .cancellable(id: CancelID.windowReset, cancelInFlight: true)
@@ -323,8 +323,8 @@ extension SessionFeature {
 
   /// A quick read never shows the cue; once shown it holds long enough to
   /// read as one breath rather than a flicker.
-  static let resyncCueDelay: Duration = .milliseconds(350)
-  static let resyncCueMinimum: Duration = .milliseconds(900)
+  static let resyncCueDelay: CompatDuration = .milliseconds(350)
+  static let resyncCueMinimum: CompatDuration = .milliseconds(900)
 
   func beginResync(_ state: inout State, refreshID: Int) -> Effect<Action> {
     guard state.session != nil else { return .none }
@@ -338,7 +338,7 @@ extension SessionFeature {
     }
     state.resync = .init(refreshID: refreshID)
     return .run { send in
-      try await clock.sleep(for: Self.resyncCueDelay)
+      try await compatStdlibClock(clock).sleep(for: Self.resyncCueDelay)
       await send(.resyncDelayElapsed(refreshID: refreshID))
     }
     .cancellable(id: CancelID.resyncDelay, cancelInFlight: true)

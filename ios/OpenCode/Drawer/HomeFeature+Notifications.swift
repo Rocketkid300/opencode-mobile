@@ -182,7 +182,7 @@ extension HomeFeature {
     }
     let id = notice.id, hold = notice.hold
     return .run { send in
-      try await clock.sleep(for: hold)
+      try await compatStdlibClock(clock).sleep(for: hold)
       await send(.inAppNoticeExpired(id: id))
     }
     .cancellable(id: CancelID.inAppNotice, cancelInFlight: true)

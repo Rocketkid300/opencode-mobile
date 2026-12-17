@@ -70,7 +70,7 @@ final class TitleLoadingReplay {
     isLoading = true
     let wall = AnimationTimeScale.shared.wallSeconds(forVirtual: TitleLoadingTunables.replaySeconds.value)
     Task { @MainActor in
-      try? await Task.sleep(for: .seconds(wall))
+      try? await CompatTask.sleep(for: .seconds(wall))
       guard current == self.run else { return }
       self.isLoading = false
     }
@@ -283,7 +283,7 @@ private struct ShippedTitleBreathing: ViewModifier {
       // Stop drawing once a fade has settled; a breath runs until it ends.
       guard isMoving, !(breath.isActive && !breath.reduceMotion) else { return }
       // motion-allow: sleep-visual-timer -- stops the clock once TitleBreath's analytic ease has settled; nothing is timed by it
-      try? await Task.sleep(for: .seconds(TitleBreath.settleSeconds))
+      try? await CompatTask.sleep(for: .seconds(TitleBreath.settleSeconds))
       guard !Task.isCancelled else { return }
       isMoving = false
     }
@@ -338,7 +338,7 @@ private struct TitleBreathing: ViewModifier {
         .task(id: leadInToken) {
           guard leadInToken > 0, isActive, !reducedMotion, leadInDuration > 0 else { return }
           // motion-allow: sleep-visual-timer -- the render-server breath's lead-in leg hands over to its loop
-          try? await Task.sleep(for: .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: leadInDuration)))
+          try? await CompatTask.sleep(for: .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: leadInDuration)))
           guard !Task.isCancelled, isActive, !reducedMotion else { return }
           // motion-allow: bare-system-curve -- the render-server breath: half an AmbientClock breath each way
           withAnimation(.easeInOut(duration: TitleBreath.period / 2).repeatForever(autoreverses: true)) {
@@ -358,7 +358,7 @@ private struct TitleBreathing: ViewModifier {
       .task(id: envelopeBreath) {
         guard shaderMoving, !envelopeBreath.isActive else { return }
         // motion-allow: sleep-visual-timer -- stops the clock once TitleBreath's analytic ease has settled; nothing is timed by it
-        try? await Task.sleep(for: .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: TitleBreath.settleSeconds)))
+        try? await CompatTask.sleep(for: .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: TitleBreath.settleSeconds)))
         guard !Task.isCancelled else { return }
         shaderMoving = false
       }
@@ -604,7 +604,7 @@ struct BreathingTitleHold<Identity: Hashable, Content: View>: View {
         guard let wakeAt = hold?.wakeAt else { return }
         let wait = wakeAt - Date.timeIntervalSinceReferenceDate
         if wait > 0 {
-          try? await Task.sleep(for: .seconds(wait))
+          try? await CompatTask.sleep(for: .seconds(wait))
           guard !Task.isCancelled else { return }
         }
         hold?.settle(now: Date.timeIntervalSinceReferenceDate)

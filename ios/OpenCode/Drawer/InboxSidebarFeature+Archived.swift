@@ -261,7 +261,7 @@ extension InboxSidebarFeature {
     return searchArchived(query, server: state.server, after: HomeFeature.sessionSearchDebounce)
   }
 
-  private func searchArchived(_ query: String, server: OpenCodeServer, after delay: Duration) -> Effect<Action> {
+  private func searchArchived(_ query: String, server: OpenCodeServer, after delay: CompatDuration) -> Effect<Action> {
     let client = openCodeClient
     let clock = clock
     return .run { send in

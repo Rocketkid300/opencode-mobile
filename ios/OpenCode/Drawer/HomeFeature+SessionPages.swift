@@ -60,7 +60,7 @@ extension HomeFeature {
   }
 
   static let sessionPageSize = 50
-  static let sessionSearchDebounce: Duration = .milliseconds(250)
+  static let sessionSearchDebounce: CompatDuration = .milliseconds(250)
 
   func reduceSessionPages(into state: inout State, action: SessionPagesAction) -> Effect<Action> {
     switch action {
@@ -157,11 +157,11 @@ extension HomeFeature {
   }
 
   /// The first page of a search, after `delay`.
-  private func searchSessions(_ query: String, server: OpenCodeServer, after delay: Duration) -> Effect<Action> {
+  private func searchSessions(_ query: String, server: OpenCodeServer, after delay: CompatDuration) -> Effect<Action> {
     let client = openCodeClient
     let clock = clock
     return .run { send in
-      if delay > .zero { try await clock.sleep(for: delay) }
+      if delay > .zero { try await compatStdlibClock(clock).sleep(for: delay) }
       let result: Result<OpenCodeSessionPage, OpenCodeClientError>
       do throws(OpenCodeClientError) {
         result = .success(try await client.sessionPage(server, .search(query), Self.sessionPageSize))

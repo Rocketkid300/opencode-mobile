@@ -108,7 +108,7 @@ enum ShellGlyphPoll {
     shellIDs: [String],
     meter: ShellOutputMeter,
     now: () -> TimeInterval = { Date.timeIntervalSinceReferenceDate },
-    sleep: (Duration) async -> Void = { try? await Task.sleep(for: $0) },
+    sleep: (CompatDuration) async -> Void = { try? await CompatTask.sleep(for: $0) },
     size: (String) async throws -> Int,
     onOutput: () -> Void
   ) async {
@@ -135,10 +135,10 @@ enum ShellGlyphPoll {
 /// outside the reducers; glyphs read it while they draw.
 nonisolated final class ShellOutputMeter: Sendable {
   fileprivate static let shared = ShellOutputMeter()
-  static let probeInterval: Duration = .seconds(1)
+  static let probeInterval: CompatDuration = .seconds(1)
   /// The probe's pace once every shell has sat unchanged for `idleAfter`:
   /// output that starts again shows within this, then it's back to 1 s.
-  static let idleProbeInterval: Duration = .seconds(3)
+  static let idleProbeInterval: CompatDuration = .seconds(3)
   static let idleAfter: TimeInterval = 30
   /// A rate this old no longer describes the shell.
   static let staleAfter: TimeInterval = 2.5
@@ -184,7 +184,7 @@ nonisolated final class ShellOutputMeter: Sendable {
   }
 
   /// How long the probe waits before reading `ids` again.
-  func probeInterval(_ ids: [String], at now: TimeInterval) -> Duration {
+  func probeInterval(_ ids: [String], at now: TimeInterval) -> CompatDuration {
     samples.withLock { samples in
       let idle = ids.allSatisfy { id in samples[id].map { now - $0.changedAt >= Self.idleAfter } ?? false }
       return idle ? Self.idleProbeInterval : Self.probeInterval

@@ -89,7 +89,7 @@ struct ShellOutputView: View {
       .task(id: didCopy) {
         guard didCopy else { return }
         // motion-allow: sleep-visual-timer -- Copied's 1.5 s hold, a dwell
-        try? await Task.sleep(for: .seconds(1.5))
+        try? await CompatTask.sleep(for: .seconds(1.5))
         didCopy = false
       }
       ShareLink(item: store.output, subject: Text(store.shell.title)) {

@@ -33,7 +33,7 @@ struct ControlsAndShortcutsFeature {
   nonisolated enum CancelID: Hashable, Sendable { case sample }
 
   /// How long the sample stays before it ends by itself.
-  static let sampleDuration: Duration = .seconds(60)
+  static let sampleDuration: CompatDuration = .seconds(60)
   static let sampleTitle = "Sample Live Activity"
 
   @Dependency(\.dictationLiveActivity) var liveActivity
@@ -79,7 +79,7 @@ struct ControlsAndShortcutsFeature {
         let clock = clock
         return .merge(
           .run { send in
-            try await clock.sleep(for: Self.sampleDuration)
+            try await compatStdlibClock(clock).sleep(for: Self.sampleDuration)
             await send(.sampleEnded)
           },
           // Its Stop ends it (Home ends the activity, as for any Stop no

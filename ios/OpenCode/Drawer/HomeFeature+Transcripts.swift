@@ -74,7 +74,7 @@ extension HomeFeature {
         policy,
         idempotency: .idempotent,
         label: "GET /api/session/{id} (activeAncestry)",
-        clock: clock,
+        clock: compatStdlibClock(clock),
         operation: { _ throws(OpenCodeClientError) in
           do {
             return try await NetworkRetry.$policy.withValue(.once) {
@@ -104,7 +104,7 @@ extension HomeFeature {
   func refreshCachedTranscript(
     _ state: inout State,
     _ sessionID: String,
-    after delay: Duration = .zero,
+    after delay: CompatDuration = .zero,
     freshFor: TimeInterval? = nil,
     force: Bool = false
   ) -> Effect<Action> {
@@ -130,7 +130,7 @@ extension HomeFeature {
       : nil
     state.backgroundTranscriptReads[sessionID] = delay == .zero ? .fetching(preflight) : .delayed
     return .run { send in
-      if delay > .zero { try await clock.sleep(for: delay) }
+      if delay > .zero { try await compatStdlibClock(clock).sleep(for: delay) }
       guard !Task.isCancelled else { return }
       let items: [OpenCodeTranscriptItem]?
       if let preflight {

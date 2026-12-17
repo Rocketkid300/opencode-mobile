@@ -152,7 +152,7 @@ struct OnboardingPlaygroundFeature {
   @Dependency(\.dismiss) var dismiss
 
   /// How long Replay rests on each page before the next step.
-  static func replayPause(on phase: Phase) -> Duration {
+  static func replayPause(on phase: Phase) -> CompatDuration {
     switch phase {
     case .welcome: .seconds(1.6)
     case .story: .seconds(1.8)
@@ -340,7 +340,7 @@ struct OnboardingPlaygroundFeature {
   private func scheduleReplayStep(after phase: Phase) -> Effect<Action> {
     let pause = Self.replayPause(on: phase)
     return .run { send in
-      try await clock.sleep(for: pause)
+      try await compatStdlibClock(clock).sleep(for: pause)
       await send(.replayStepped)
     }
     .cancellable(id: CancelID.replay, cancelInFlight: true)

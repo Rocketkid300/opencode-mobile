@@ -657,7 +657,7 @@ extension SessionFeature {
   ) -> Effect<Action> {
     let job = Self.deliveryJob(
       to: target, server: server, reconcileFirst: reconcileFirst,
-      client: openCodeClient, clock: clock, networkPath: networkPath, undeliveredPrompts: undeliveredPrompts,
+      client: openCodeClient, clock: compatStdlibClock(clock), networkPath: networkPath, undeliveredPrompts: undeliveredPrompts,
       sessionNotifications: sessionNotifications, pageReader: pageReader
     )
     let destination = switch lane {

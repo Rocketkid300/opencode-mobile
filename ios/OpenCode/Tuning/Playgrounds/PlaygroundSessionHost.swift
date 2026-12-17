@@ -192,20 +192,20 @@ final class PlaygroundSessionHost {
       start: { _, _ in
         AsyncThrowingStream { continuation in
           let task = Task {
-            try? await Task.sleep(for: .milliseconds(350))
+            try? await CompatTask.sleep(for: .milliseconds(350))
             guard !Task.isCancelled else { return }
             continuation.yield(.connected)
-            let start = ContinuousClock.now
+            let start = CompatContinuousClock.now
             var script = VoiceScriptedDemo.script
             while !Task.isCancelled {
-              let elapsed = (ContinuousClock.now - start).seconds
+              let elapsed = (CompatContinuousClock.now - start).seconds
               let levels = VoiceScriptedDemo.levels(at: elapsed.truncatingRemainder(dividingBy: VoiceScriptedDemo.loop))
               VoiceAudioLevels.shared.setLevels(user: levels.user, assistant: levels.agent)
               while let next = script.first, next.time <= elapsed {
                 continuation.yield(next.event)
                 script.removeFirst()
               }
-              try? await Task.sleep(for: .milliseconds(16))
+              try? await CompatTask.sleep(for: .milliseconds(16))
             }
           }
           continuation.onTermination = { _ in
@@ -235,7 +235,7 @@ final class PlaygroundSessionHost {
           let words = "We should have a configurator where I can play with the scale and sizing of the bottom composer".split(separator: " ")
           let task = Task {
             for index in words.indices {
-              try? await Task.sleep(for: .milliseconds(140))
+              try? await CompatTask.sleep(for: .milliseconds(140))
               guard !Task.isCancelled else { return }
               DictationLevels.shared.set(.random(in: 0.3...0.85))
               continuation.yield(words[...index].joined(separator: " "))

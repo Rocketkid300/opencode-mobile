@@ -13,13 +13,13 @@ struct ShellOutputFeature {
   nonisolated static let retainedBytes = 1024 * 1024
   /// Load Earlier can grow the window up to this much, never further.
   nonisolated static let maximumRetainedBytes = 4 * 1024 * 1024
-  nonisolated static let pollInterval: Duration = .seconds(1)
-  nonisolated static let retryInterval: Duration = .seconds(3)
-  nonisolated static let maximumRetryInterval: Duration = .seconds(30)
+  nonisolated static let pollInterval: CompatDuration = .seconds(1)
+  nonisolated static let retryInterval: CompatDuration = .seconds(3)
+  nonisolated static let maximumRetryInterval: CompatDuration = .seconds(30)
 
   /// A server that keeps failing is asked less often: 3, 6, 12, 24, then
   /// every 30 s. Traffic into a dead route can stall a VPN tunnel.
-  nonisolated static func retryDelay(afterFailures failures: Int) -> Duration {
+  nonisolated static func retryDelay(afterFailures failures: Int) -> CompatDuration {
     min(retryInterval * (1 << min(max(failures - 1, 0), 4)), maximumRetryInterval)
   }
   /// Asks the server for the capture's size without reading any of it.
@@ -249,13 +249,13 @@ struct ShellOutputFeature {
           }
           guard isRunning else { return }
           failures = 0
-          try? await clock.sleep(for: Self.pollInterval)
+          try? await compatStdlibClock(clock).sleep(for: Self.pollInterval)
         } catch {
           guard !Task.isCancelled else { return }
           await send(.pollFailed(error))
           if error.statusCode == 404 { return }
           failures += 1
-          try? await clock.sleep(for: Self.retryDelay(afterFailures: failures))
+          try? await compatStdlibClock(clock).sleep(for: Self.retryDelay(afterFailures: failures))
         }
       }
     }

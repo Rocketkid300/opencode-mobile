@@ -43,8 +43,8 @@ extension SessionFeature {
   /// proven content event, active sessions retain the short fallback cadence.
   struct WatchdogSchedule: Equatable, Sendable {
     var sessionID: String
-    var interval: Duration
-    var deadline: AnyClock<Duration>.Instant
+    var interval: CompatDuration
+    var deadline: CompatAnyInstant
   }
 
   func watchdog(_ state: inout State) -> Effect<Action> {
@@ -76,7 +76,7 @@ extension SessionFeature {
     return sleepWatchdog(schedule, generation: state.watchdogGeneration)
   }
 
-  private func watchdogInterval(_ state: State, session: OpenCodeSession) -> Duration {
+  private func watchdogInterval(_ state: State, session: OpenCodeSession) -> CompatDuration {
     let seconds = state.watchdogSeconds
     // Stable per-session jitter avoids synchronized clients while remaining
     // deterministic within one process and friendly to TestClock.
@@ -158,7 +158,7 @@ extension SessionFeature {
     let family = state.familySessions.map(\.id)
     let extraDirectories = Self.activeChildDirectories(in: state, rootDirectory: session.directory)
     // Tests that drive the watchdog's TestClock drive these sleeps too.
-    let clock = watchdogClock ?? AnyClock(ContinuousClock())
+    let clock = watchdogClock ?? CompatAnyClock(CompatContinuousClock())
     let requests = Effect<Action>.run { send in
       while !Task.isCancelled {
         await readPendingRequests(server: server, session: session, family: family, extraDirectories: extraDirectories, send: send)
@@ -320,7 +320,7 @@ extension SessionFeature {
   @concurrent
   nonisolated private static func fetchAuthoritativeRefresh(
     client: OpenCodeClient,
-    clock: any Clock<Duration>,
+    clock: any CompatClock<CompatDuration>,
     server: OpenCodeServer,
     session: OpenCodeSession,
     target: RefreshTarget,
@@ -395,7 +395,7 @@ extension SessionFeature {
       do throws(OpenCodeClientError) {
         guard let refresh = try await Self.fetchAuthoritativeRefresh(
           client: client,
-          clock: clock,
+          clock: compatStdlibClock(clock),
           server: server,
           session: session,
           target: target,

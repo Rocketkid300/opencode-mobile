@@ -100,7 +100,7 @@ struct ServerDetailsFeature {
   }
 
   /// How long a sign-in waits for the page to finish (`auto` mode).
-  static let signInPollInterval: Duration = .seconds(2)
+  static let signInPollInterval: CompatDuration = .seconds(2)
   static let signInPollLimit = 150
 
   @Dependency(\.openCodeClient) private var client
@@ -276,7 +276,7 @@ struct ServerDetailsFeature {
   private func poll(_ server: OpenCodeServer, _ signIn: SignIn) async -> OpenCodeOAuthStatus {
     for _ in 0..<Self.signInPollLimit {
       do {
-        try await clock.sleep(for: Self.signInPollInterval)
+        try await compatStdlibClock(clock).sleep(for: Self.signInPollInterval)
         let status = try await client.integrationOAuthStatus(server, signIn.integrationID, signIn.attempt.attemptID)
         if status != .pending { return status }
       } catch is CancellationError {

@@ -506,7 +506,7 @@ struct SessionTranscriptView: View {
       let now = AnimationTimeScale.shared.referenceNow()
       let remaining = event.duration - (now - scrollEdgeBridge.workingRunTime(token(event.id), now: now))
       if remaining > 0 {
-        try? await Task.sleep(for: .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: remaining)))
+        try? await CompatTask.sleep(for: .seconds(AnimationTimeScale.shared.wallSeconds(forVirtual: remaining)))
       }
       guard !Task.isCancelled else { return }
       store.send(.workingRunElapsed(event.id))

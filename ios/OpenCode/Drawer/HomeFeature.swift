@@ -901,7 +901,7 @@ struct HomeFeature {
   /// so a quick trip elsewhere comes back to what arrived meanwhile.
   static let liveUpdatesAfterLeaving: Double = 30
   /// A cached session's live events, coalesced into one read this late.
-  static let cachedTranscriptRefreshDelay: Duration = .seconds(2)
+  static let cachedTranscriptRefreshDelay: CompatDuration = .seconds(2)
 
   /// Parent links kept beyond those above running sessions.
   static let parentLinkLimit = 512

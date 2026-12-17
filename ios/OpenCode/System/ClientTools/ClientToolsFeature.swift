@@ -81,7 +81,7 @@ struct ClientToolsFeature {
   /// 0.5 s doubling to a minute. A call can last a long time, in the
   /// background too, so a server that stays away isn't redialled every few
   /// seconds; a reroute redials at once instead.
-  static func backoff(after failures: Int) -> Duration {
+  static func backoff(after failures: Int) -> CompatDuration {
     .milliseconds(min(500 * (1 << min(failures, 7)), 60_000))
   }
 
@@ -151,7 +151,7 @@ struct ClientToolsFeature {
           disconnected,
           .run { [clock] send in
             let answered = await withTaskGroup(of: Bool.self) { group in
-              group.addTask { (try? await clock.sleep(for: delay)) == nil }
+              group.addTask { (try? await compatStdlibClock(clock).sleep(for: delay)) == nil }
               if listensForAnswers {
                 group.addTask {
                   await networkPath.serverAnswered(server)

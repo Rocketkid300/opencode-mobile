@@ -138,7 +138,7 @@ private actor LiveSocket {
             VoiceControlSend.recordFailure("live.close", error: error)
           }
         }
-        try? await Task.sleep(for: .milliseconds(50))
+        try? await CompatTask.sleep(for: .milliseconds(50))
         sendTask.cancel()
       } catch {
         VoiceControlSend.recordFailure("live.close_encode", error: error)
@@ -246,16 +246,16 @@ nonisolated final class LiveSocketWarmer: Sendable {
   /// A warm socket older than this is closed rather than used.
   static let maxAge: TimeInterval = 20
   /// How often the connection is re-warmed within a window.
-  static var rewarmEvery: Duration { .seconds(maxAge / 2) }
+  static var rewarmEvery: CompatDuration { .seconds(maxAge / 2) }
   /// How long the connection is kept warm with nobody heading for a call.
-  static let window: Duration = .seconds(60)
+  static let window: CompatDuration = .seconds(60)
   /// A WebRTC warm-up this soon after the last one (another screen, a
   /// nudge, the call itself) is skipped: the connection is still open.
   static let rtcWarmGap: TimeInterval = maxAge / 4
 
   /// Warms now and every `rewarmEvery` until `window` has passed. Returns
   /// early when cancelled; the caller decides whether to cool.
-  static func warmWindow(clock: any Clock<Duration>, warm: @Sendable () -> Void) async {
+  static func warmWindow(clock: any CompatClock<CompatDuration>, warm: @Sendable () -> Void) async {
     let passes = max(1, Int((window / rewarmEvery).rounded(.up)))
     for _ in 0..<passes {
       warm()

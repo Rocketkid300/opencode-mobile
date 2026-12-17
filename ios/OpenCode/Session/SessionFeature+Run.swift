@@ -163,9 +163,9 @@ extension SessionFeature {
   nonisolated static let stopFailedText = "Couldn’t stop session"
   /// Once the server has taken Stop, the session's state is read at these
   /// gaps in case the stream misses the run's end: about 15 s in all.
-  nonisolated static let interruptSettleDelays: [Duration] = [.seconds(1), .seconds(2), .seconds(4), .seconds(8)]
+  nonisolated static let interruptSettleDelays: [CompatDuration] = [.seconds(1), .seconds(2), .seconds(4), .seconds(8)]
   /// How long a run's end waits for the next run before asking the server.
-  nonisolated static let runEndCheckDelay: Duration = .milliseconds(1500)
+  nonisolated static let runEndCheckDelay: CompatDuration = .milliseconds(1500)
 
   /// What the server says a Stop came to: the run ended, or a next run took
   /// the steering messages waiting at Stop; `running` while the run goes on;
@@ -262,7 +262,7 @@ extension SessionFeature {
       // The reads are this loop's retries: each is sent once.
       try await NetworkRetry.$policy.withValue(.once) {
         for delay in (readingAtOnce ? [.zero] : []) + Self.interruptSettleDelays {
-          if delay > .zero { try await clock.sleep(for: delay) }
+          if delay > .zero { try await compatStdlibClock(clock).sleep(for: delay) }
           if case let .settled(action)? = await stopSettlement(sessionID, steering: attempt.steering, generation: generation, server: server) {
             await send(action)
             return
@@ -275,12 +275,12 @@ extension SessionFeature {
   }
 
   /// Reads whether the session runs after `delay`, for this generation.
-  func confirmRunState(_ state: State, after delay: Duration) -> Effect<Action> {
+  func confirmRunState(_ state: State, after delay: CompatDuration) -> Effect<Action> {
     guard sessionTimers.runEndCheck, let sessionID = state.session?.id else { return .none }
     let server = state.server
     let generation = state.runWorkGeneration
     return .run { send in
-      try await clock.sleep(for: delay)
+      try await compatStdlibClock(clock).sleep(for: delay)
       guard let active = try? await openCodeClient.isSessionActive(server, sessionID) else { return }
       await send(.runStateRead(sessionID: sessionID, generation: generation, isActive: active))
     }
@@ -302,7 +302,7 @@ extension SessionFeature {
         return
       }
       await send(.pendingInputsRequested(sessionID: sessionID))
-      try await clock.sleep(for: Self.runEndCheckDelay)
+      try await compatStdlibClock(clock).sleep(for: Self.runEndCheckDelay)
       guard let active = try? await openCodeClient.isSessionActive(server, sessionID) else { return }
       await send(.runStateRead(sessionID: sessionID, generation: generation, isActive: active))
     }

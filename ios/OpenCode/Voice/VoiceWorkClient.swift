@@ -263,9 +263,9 @@ actor VoiceWorkCoordinator {
     sessionID: String,
     promptID: String,
     client: OpenCodeClient,
-    clock: any Clock<Duration>
+    clock: any CompatClock<CompatDuration>
   ) async throws(OpenCodeClientError) -> String? {
-    let delays: [Duration] = [.milliseconds(150), .milliseconds(400)]
+    let delays: [CompatDuration] = [.milliseconds(150), .milliseconds(400)]
     for attempt in 0...delays.count {
       do throws(OpenCodeClientError) {
         return try await client.assistantReply(server, sessionID, promptID)
@@ -375,7 +375,7 @@ nonisolated extension VoiceWorkClient: DependencyKey {
         @Dependency(\.openCodeClient) var client
         @Dependency(\.continuousClock) var clock
         try await coordinator.waitForIdleOrSettlement(server, sessionID: sessionID, client: client)
-        return try await coordinator.fetchReply(server, sessionID: sessionID, promptID: promptID, client: client, clock: clock)
+        return try await coordinator.fetchReply(server, sessionID: sessionID, promptID: promptID, client: client, clock: compatStdlibClock(clock))
       },
       awaitIdle: { server, sessionID throws(OpenCodeClientError) in
         @Dependency(\.openCodeClient) var client
@@ -384,7 +384,7 @@ nonisolated extension VoiceWorkClient: DependencyKey {
       fetchReply: { server, sessionID, promptID throws(OpenCodeClientError) in
         @Dependency(\.openCodeClient) var client
         @Dependency(\.continuousClock) var clock
-        return try await coordinator.fetchReply(server, sessionID: sessionID, promptID: promptID, client: client, clock: clock)
+        return try await coordinator.fetchReply(server, sessionID: sessionID, promptID: promptID, client: client, clock: compatStdlibClock(clock))
       },
       fetchRunReply: { server, sessionID, promptID throws(OpenCodeClientError) in
         @Dependency(\.openCodeClient) var client
@@ -410,7 +410,7 @@ nonisolated extension VoiceWorkClient: DependencyKey {
       relayedBackgroundReply: { server, parentSessionID, childSessionID throws(OpenCodeClientError) in
         @Dependency(\.openCodeClient) var client
         @Dependency(\.continuousClock) var clock
-        let delays: [Duration] = [.milliseconds(150), .milliseconds(400)]
+        let delays: [CompatDuration] = [.milliseconds(150), .milliseconds(400)]
         for attempt in 0...delays.count {
           try await coordinator.waitForIdleOrSettlement(server, sessionID: parentSessionID, client: client)
           var messages: [OpenCodeRunMessage] = []
@@ -430,7 +430,7 @@ nonisolated extension VoiceWorkClient: DependencyKey {
             guard attempt < delays.count, !Task.isCancelled else {
               throw OpenCodeClientError(message: "Waiting for Voice session to relay background work.")
             }
-            try? await clock.sleep(for: delays[attempt])
+            try? await compatStdlibClock(clock).sleep(for: delays[attempt])
           }
         }
         throw OpenCodeClientError(message: "Waiting for Voice session to relay background work.")

@@ -603,7 +603,7 @@ extension SessionFeature {
         resync.isShown = true
         state.resync = resync
         return .run { send in
-          try await clock.sleep(for: Self.resyncCueMinimum)
+          try await compatStdlibClock(clock).sleep(for: Self.resyncCueMinimum)
           await send(.resyncMinimumElapsed)
         }
         .cancellable(id: CancelID.resyncMinimum, cancelInFlight: true)

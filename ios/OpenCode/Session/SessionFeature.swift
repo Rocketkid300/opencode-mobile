@@ -17,7 +17,7 @@ struct SessionFeature {
   static let settledWindowCap = 120
   /// How long after a browsing reader returns to the end the window lets go
   /// of the rows above: after Jump to latest's glide, however far it went.
-  static let windowResetDelay: Duration = .seconds(2)
+  static let windowResetDelay: CompatDuration = .seconds(2)
 
   @ObservableState
   struct State: Equatable, Identifiable {
@@ -99,7 +99,7 @@ struct SessionFeature {
     /// When the watchdog would have read had a cover not paused it (nil: none
     /// was armed); the uncover reads the transcript only once that's passed
     /// (`pollingPauseChanged`).
-    var pausedWatchdogDeadline: AnyClock<Duration>.Instant?
+    var pausedWatchdogDeadline: CompatAnyInstant?
     var watchdogGeneration = 0
     var streamSupportsProjection = false
     /// Raw live text is retained separately from rendered markdown so batches
@@ -910,7 +910,7 @@ struct SessionFeature {
 
   @Dependency(\.openCodeClient) var openCodeClient
   @Dependency(\.continuousClock) var clock
-  let watchdogClock: AnyClock<Duration>?
+  let watchdogClock: CompatAnyClock?
   @Dependency(\.uuid) var uuid
   @Dependency(\.serverID) var serverID
   @Dependency(\.composerPersistence) var composerPersistence
@@ -941,7 +941,7 @@ struct SessionFeature {
     @Dependency(\.sessionTimers) var timers
     if timers.watchdog {
       @Dependency(\.continuousClock) var clock
-      self.watchdogClock = AnyClock(clock)
+      self.watchdogClock = CompatAnyClock(compatStdlibClock(clock))
     } else {
       self.watchdogClock = nil
     }

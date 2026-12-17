@@ -197,7 +197,7 @@ struct TuningFeature {
   }
 
   /// The pause before reconnecting after the `attempt`th failure in a row.
-  static func retryDelay(attempt: Int) -> Duration {
+  static func retryDelay(attempt: Int) -> CompatDuration {
     .seconds(min(15, 1 << min(attempt, 4)))
   }
 
@@ -566,7 +566,7 @@ struct TuningFeature {
         guard !Task.isCancelled else { return }
         if welcomed.value { attempt = 0 }
         await send(.remote(.dropped))
-        try await clock.sleep(for: Self.retryDelay(attempt: attempt))
+        try await compatStdlibClock(clock).sleep(for: Self.retryDelay(attempt: attempt))
         attempt += 1
       }
     }

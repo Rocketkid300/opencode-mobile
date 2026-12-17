@@ -345,7 +345,7 @@ struct SessionView: View {
       guard warmsPhoneConnection, let key = stored?.trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty
       else { return }
       let warmer = liveSocketWarmer
-      await LiveSocketWarmer.warmWindow(clock: ContinuousClock()) { warmer.warm(key) }
+      await LiveSocketWarmer.warmWindow(clock: CompatContinuousClock()) { warmer.warm(key) }
       // The window ran out, the screen left or was covered: let it go cold.
       // Not for a nudge (the next window carries on) or a call (it takes it).
       if warmNudges == nudge, !hasCall { warmer.cool() }

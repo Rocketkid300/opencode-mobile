@@ -49,17 +49,17 @@ extension SessionFeature {
     server: OpenCodeServer,
     reconcileFirst: Bool,
     client openCodeClient: OpenCodeClient,
-    clock: any Clock<Duration>,
+    clock: any CompatClock<CompatDuration>,
     networkPath: NetworkPathClient,
     undeliveredPrompts: UndeliveredPrompts,
     sessionNotifications: SessionNotificationsClient,
     pageReader: PageReaderClient
   ) -> PromptOutbox.Job {
     let deliver: PromptOutbox.Job = { handle in
-      var schedule = RetrySchedule(sendRetryPolicy, clock: compatStdlibClock(clock), environment: networkPath.retryEnvironment)
+      var schedule = RetrySchedule(sendRetryPolicy, clock: clock, environment: networkPath.retryEnvironment)
       let log = AppLog.send
       let sendID = handle.current().messageID
-      let started = ContinuousClock.now
+      let started = CompatContinuousClock.now
       var attempts = 0
       // Watched for the job's life, so one that comes mid-attempt counts.
       let signals = RetrySignals(networkPath: networkPath, server: server.persistenceID)
@@ -76,7 +76,7 @@ extension SessionFeature {
       }
       func failedForGood(_ reason: String) {
         let tries = attempts == 1 ? "1 attempt" : "\(attempts) attempts"
-        log.error("\(sendID) failed after \(tries) in \((ContinuousClock.now - started).logSummary): \(reason)")
+        log.error("\(sendID) failed after \(tries) in \((CompatContinuousClock.now - started).logSummary): \(reason)")
       }
       // After Stop, an attempt that fails isn't tried again. A prompt and a
       // session created with a client ID are idempotent on the server. A
@@ -323,7 +323,7 @@ extension SessionFeature {
         }
         let applied = appliedModel ? pending.model : nil
         guard case let .failure(error) = posted else {
-          log.info("\(sendID) admitted on attempt \(attempts) in \((ContinuousClock.now - started).logSummary)")
+          log.info("\(sendID) admitted on attempt \(attempts) in \((CompatContinuousClock.now - started).logSummary)")
           return await admitted(sessionID, created, appliedModel: applied)
         }
         // The POST may have been accepted even when its response was lost.

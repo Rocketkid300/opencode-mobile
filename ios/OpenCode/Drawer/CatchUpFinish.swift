@@ -267,7 +267,7 @@ struct DrawerCatchUpFinishedLabel: View {
       let remaining = timeline.settlesAt - CatchUpFinishTimeline.elapsed(since: start)
       if remaining > 0 {
         // motion-allow: sleep-visual-timer -- only pauses the row's clock once its timeline has settled; nothing on screen waits on it
-        try? await Task.sleep(for: .seconds(ComposerMorph.wallSeconds(remaining)))
+        try? await CompatTask.sleep(for: .seconds(ComposerMorph.wallSeconds(remaining)))
       }
       guard !Task.isCancelled else { return }
       isSettled = true

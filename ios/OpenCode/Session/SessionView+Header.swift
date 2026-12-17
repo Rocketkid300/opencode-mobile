@@ -73,7 +73,7 @@ extension SessionView {
           attachmentMenuOpened()
           Task { @MainActor in
             // motion-allow: sleep-visual-timer -- lab command: the menu's first frame commits before its Photos row opens the sheet
-            try? await Task.sleep(for: .milliseconds(120))
+            try? await CompatTask.sleep(for: .milliseconds(120))
             guard attachmentMenu == .menu else { return }
             openPhotoSheet()
           }
@@ -113,7 +113,7 @@ extension SessionView {
     case .jumpToLatest:
       scrollEdgeBridge.onScrollUpForJump?()
       Task { @MainActor in
-        try? await Task.sleep(for: .milliseconds(80))
+        try? await CompatTask.sleep(for: .milliseconds(80))
         scrollEdgeBridge.jumpRequest += 1
       }
     case let .pickPhoto(index):

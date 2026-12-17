@@ -284,7 +284,7 @@ extension SessionView {
     // usually locks before then and never shows them.
     holdGuides?.cancel()
     holdGuides = Task {
-      try? await Task.sleep(for: .milliseconds(90))
+      try? await CompatTask.sleep(for: .milliseconds(90))
       guard !Task.isCancelled, let hold = store.dictationHold, !hold.isLocked, !store.isFinishingDictation else { return }
       dictationHoldVisuals.showsGuides = true
     }

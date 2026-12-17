@@ -92,7 +92,7 @@ nonisolated struct InAppNotice: Equatable, Sendable {
   var needsInput: Bool { needsInputCount > 0 }
 
   /// Needs your input holds 6 s, Done 4 s; several hold the longer.
-  var hold: Duration { needsInput || events.count > 1 ? .seconds(6) : .seconds(4) }
+  var hold: CompatDuration { needsInput || events.count > 1 ? .seconds(6) : .seconds(4) }
 
   var target: Target {
     events.count == 1 ? .session(events[0].sessionID) : .drawer

@@ -56,14 +56,14 @@ final class LaunchBloomController {
 
   init() {
     @Dependency(\.continuousClock) var clock
-    self.clock = clock
+    self.clock = compatStdlibClock(clock)
   }
 
   var applicationStateProvider: () -> UIApplication.State = { UIApplication.shared.applicationState }
   var sceneActivationStateProvider: (UIWindow) -> UIScene.ActivationState? = { $0.windowScene?.activationState }
   var hasCompletedColdLaunch = false
   /// The cover's timeout clock, from the clock dependency.
-  var clock: any Clock<Duration>
+  var clock: any CompatClock<CompatDuration>
   private(set) var isRunning = false
   private(set) var isLeaving = false
   /// Content readiness matters until the first attach decides, and while a cover waits on it.

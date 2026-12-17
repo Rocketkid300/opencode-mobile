@@ -269,25 +269,25 @@ struct HomeConnectionFeature {
     state.recoveryFailures = 0
     state.offlineGraceElapsed = false
     let networkPath = networkPath
-    let quiet = Duration.seconds(ServerFlowTunables.grace.value)
-    let pathDown = Duration.seconds(ServerFlowTunables.unsatisfiedOfflineGrace.value)
-    let offline = Duration.seconds(ServerFlowTunables.offlineGrace.value)
+    let quiet = CompatDuration.seconds(ServerFlowTunables.grace.value)
+    let pathDown = CompatDuration.seconds(ServerFlowTunables.unsatisfiedOfflineGrace.value)
+    let offline = CompatDuration.seconds(ServerFlowTunables.offlineGrace.value)
     return .run { send in
-      var elapsed = Duration.zero
+      var elapsed = CompatDuration.zero
       if !visible {
-        try await clock.sleep(for: quiet)
+        try await compatStdlibClock(clock).sleep(for: quiet)
         elapsed = quiet
         await send(.reconnectingGraceElapsed)
       }
       if pathDown > elapsed {
-        try await clock.sleep(for: pathDown - elapsed)
+        try await compatStdlibClock(clock).sleep(for: pathDown - elapsed)
         elapsed = pathDown
       }
       if networkPath.isOffline() {
         await send(.offlineGraceElapsed(pathDown: true))
         return
       }
-      if offline > elapsed { try await clock.sleep(for: offline - elapsed) }
+      if offline > elapsed { try await compatStdlibClock(clock).sleep(for: offline - elapsed) }
       await send(.offlineGraceElapsed(pathDown: networkPath.isOffline()))
     }
     .cancellable(id: CancelID.connectionGrace, cancelInFlight: true)
@@ -324,7 +324,7 @@ struct HomeConnectionFeature {
       var races = server.candidateURLs.count > 1
       var target = link.resolve(server)
       // Read only after an overflow, so a clean stream never reads the clock.
-      var sinceOverflowReconnect: (@Sendable () -> Duration)?
+      var sinceOverflowReconnect: (@Sendable () -> CompatDuration)?
       let operationID = UUID().uuidString
       let log = AppLog.stream
       while !Task.isCancelled {
@@ -347,7 +347,7 @@ struct HomeConnectionFeature {
           }
         }
         if !raceFailed {
-          let opened = ContinuousClock.now
+          let opened = CompatContinuousClock.now
           let stream = NetworkRetry.$streamOperationID.withValue(operationID) { events(target) }
           do {
             for try await event in stream {
@@ -364,7 +364,7 @@ struct HomeConnectionFeature {
           } catch {
             guard !Task.isCancelled else { return }
             overflowed = error is EventStreamOverflow
-            let lasted = (ContinuousClock.now - opened).logSummary
+            let lasted = (CompatContinuousClock.now - opened).logSummary
             if let failure = error as? OpenCodeClientError {
               log.notice("Stream \(connected ? "dropped after \(lasted)" : "failed"): \(failure.statusCode.map { "HTTP \($0)" } ?? failure.transport?.rawValue ?? "stream ended")")
             } else {
@@ -394,7 +394,7 @@ struct HomeConnectionFeature {
           guard let pause = overflowSchedule.next(after: .transient(retryAfter: nil)) else { return }
           log.notice("Reconnecting after overflow: \(pause.kind.logSummary)")
           guard await pause.run() else { return }
-          sinceOverflowReconnect = Self.stopwatch(clock)
+          sinceOverflowReconnect = Self.stopwatch(compatStdlibClock(clock))
           continue
         }
         races = server.candidateURLs.count > 1
@@ -415,9 +415,9 @@ struct HomeConnectionFeature {
 
   /// How long a connection keeps up before its overflow restarts the
   /// overflow backoff from its first, shortest wait.
-  nonisolated static let overflowQuietStretch: Duration = .seconds(30)
+  nonisolated static let overflowQuietStretch: CompatDuration = .seconds(30)
 
-  nonisolated private static func stopwatch<C: Clock<Duration>>(_ clock: C) -> @Sendable () -> Duration {
+  nonisolated private static func stopwatch<C: CompatClock<CompatDuration>>(_ clock: C) -> @Sendable () -> CompatDuration {
     let origin = clock.now
     return { origin.duration(to: clock.now) }
   }

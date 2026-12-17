@@ -269,12 +269,12 @@ final class ShareModel {
 
   /// Executes a `PreparedSend`; on success, returns the session it went to.
   func performSend(_ prepared: PreparedSend) async -> (serverKey: String, sessionID: String, title: String)? {
-    let started = ContinuousClock.now
+    let started = CompatContinuousClock.now
     do throws(ShareSendFailure) {
       let sessionID = try await sender(prepared.server).send(prepared.request)
       // A fast send still shows the spinner for a beat before the checkmark.
-      let remaining = ShareComposition.SendMotion.remainingSending(after: ContinuousClock.now - started)
-      if remaining > .zero { try? await Task.sleep(for: remaining) }
+      let remaining = ShareComposition.SendMotion.remainingSending(after: CompatContinuousClock.now - started)
+      if remaining > .zero { try? await CompatTask.sleep(for: remaining) }
       phase = .sent
       let title = if case .session = prepared.destination {
         prepared.destination.title

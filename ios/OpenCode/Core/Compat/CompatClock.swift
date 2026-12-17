@@ -39,7 +39,7 @@
 ///
 /// Same binary layout as the stdlib type: `(seconds: Int64, attoseconds:
 /// Int64)` with 1 attosecond = 10^-18 s.
-public struct CompatDuration: Sendable, Hashable, Comparable, Codable, CustomStringConvertible {
+public nonisolated struct CompatDuration: Sendable, Hashable, Comparable, Codable, CustomStringConvertible {
 
   // Underscore-prefixed backing: the app extension in VoiceCallSounds.swift
   // (`var seconds: Double` on the rewritten CompatDuration) would collide
@@ -204,7 +204,7 @@ public struct CompatDuration: Sendable, Hashable, Comparable, Codable, CustomStr
 // MARK: - CompatDurationProtocol / CompatClock
 
 /// Backport of `Swift.DurationProtocol` (iOS 16+).
-public protocol CompatDurationProtocol: Hashable, Comparable {
+public nonisolated protocol CompatDurationProtocol: Hashable, Comparable {
   static var zero: Self { get }
   static func seconds(_ value: Int64) -> Self
   static func milliseconds(_ value: Int64) -> Self
@@ -223,7 +223,7 @@ extension CompatDurationProtocol {
 extension CompatDuration: CompatDurationProtocol {}
 
 /// Backport of `Swift.Clock<Duration>` (iOS 16+).
-public protocol CompatClock<Duration>: Sendable {
+public nonisolated protocol CompatClock<Duration>: Sendable {
   associatedtype Duration: CompatDurationProtocol
   associatedtype Instant: CompatInstant<Duration>
   var now: Instant { get }
@@ -242,7 +242,7 @@ extension CompatClock {
 }
 
 /// Backport of `Clock.Instant` requirements.
-public protocol CompatInstant<Duration>: Sendable, Comparable, Hashable {
+public nonisolated protocol CompatInstant<Duration>: Sendable, Comparable, Hashable {
   associatedtype Duration: CompatDurationProtocol
   func advanced(by duration: Duration) -> Self
   func duration(to other: Self) -> Duration
@@ -253,14 +253,17 @@ extension CompatInstant {
   public static func - (l: Self, r: Duration) -> Self { l.advanced(by: -r) }
   public static func += (l: inout Self, r: Duration) { l = l + r }
   public static func -= (l: inout Self, r: Duration) { l = l - r }
+  /// Instant − Instant (stdlib `InstantProtocol` shape; ShareSender's
+  /// deadline arithmetic needs it, run 49858418797).
+  public static func - (l: Self, r: Self) -> Duration { r.duration(to: l) }
 }
 
 /// Backport of `Swift.ContinuousClock` (iOS 16+). Backed by `mach_absolute_time`
 /// (monotonic, suspend-agnostic for sub-second timing needs in this app) via
 /// `DispatchTime.now().uptimeNanoseconds`, which is available and monotonic
 /// since iOS 10.
-public struct CompatContinuousClock: Sendable, CompatClock {
-  public struct Instant: Sendable, Comparable, Hashable, CompatInstant {
+public nonisolated struct CompatContinuousClock: Sendable, CompatClock {
+  public nonisolated struct Instant: Sendable, Comparable, Hashable, CompatInstant {
     public var uptimeNanoseconds: Int64
 
     @inlinable
@@ -349,7 +352,7 @@ extension CompatClock {
 // Remove this section once the B9 forks land.
 
 @available(iOS 16.0, *)
-extension CompatDuration {
+nonisolated extension CompatDuration {
   public init(_ duration: Duration) {
     self.init(seconds: duration.components.seconds, attoseconds: duration.components.attoseconds)
   }
@@ -360,7 +363,7 @@ extension CompatDuration {
 }
 
 @available(iOS 16.0, *)
-public struct CompatStdlibInstant<Base: Clock<Duration>>: CompatInstant<CompatDuration> {
+public nonisolated struct CompatStdlibInstant<Base: Clock<Duration>>: CompatInstant<CompatDuration> {
   public var base: Base.Instant
 
   public func advanced(by duration: CompatDuration) -> Self {
@@ -377,7 +380,7 @@ public struct CompatStdlibInstant<Base: Clock<Duration>>: CompatInstant<CompatDu
 }
 
 @available(iOS 16.0, *)
-public struct CompatStdlibClock<Base: Clock<Duration>>: CompatClock<CompatDuration> {
+public nonisolated struct CompatStdlibClock<Base: Clock<Duration>>: CompatClock<CompatDuration> {
   public var base: Base
 
   public init(_ base: Base) { self.base = base }

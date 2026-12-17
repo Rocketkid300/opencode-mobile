@@ -120,7 +120,7 @@ final class ShareViewController: UIViewController {
         )
         _ = await (donated, notified)
       }
-      try? await Task.sleep(for: ShareComposition.SendMotion.closeDelay)
+      try? await CompatTask.sleep(for: ShareComposition.SendMotion.closeDelay)
       await Self.first(of: followUp, orAfter: .milliseconds(720))
       finish()
     }

@@ -172,6 +172,7 @@ let openCodeWidgets = ExtensionTarget(
         "OpenCode/Core/Compat/CompatConcurrency.swift",
     ],
     packages: [swiftAtomics.product()],
+    sdkFrameworks: [SDKFramework("ActivityKit", weak: true), SDKFramework("AppIntents", weak: true)],
     entitlements: .file(
         "OpenCodeWidgets/OpenCodeWidgets.entitlements",
         asserting: [controlsKeychain.capability]
@@ -207,7 +208,11 @@ var openCode = AppTarget(
         swiftPerception.product(),
         runeKit.product("RuneMermaidKit"),
         runeKit.product("RuneSVGKit"),
-    ] + (appStore ? [] : [scrawlKit.product()]),
+    // ScrawlKit is dropped at the iOS 15 floor (Stage 2): its sources need the
+    // gated import sites excluded too, which the floor flip adds. At 16.1 this
+    // is identical to the old `appStore ? [] : ...` condition.
+    ] + (appStore || platform.deploymentVersion == "15.0" ? [] : [scrawlKit.product()]),
+    sdkFrameworks: [SDKFramework("ActivityKit", weak: true), SDKFramework("AppIntents", weak: true)],
     embed: [openCodeShare, openCodeWidgets, openCodeNotifications],
     entitlements: .file(
         "OpenCode/OpenCode.entitlements",
@@ -410,6 +415,8 @@ let openCodeUITests = UITestTarget(
         "OpenCode/Settings/WhatsNew/WhatsNewEntries.swift",
         "OpenCode/Settings/WhatsNew/Entries",
         "OpenCode/Transcript/MotionAudit.swift",
+        // Clock sweep scripted UITests to Compat* (no app import in this target).
+        "OpenCode/Core/Compat/CompatClock.swift",
     ],
     settings: .swift(.v6) <> nonTestableDebug
 )

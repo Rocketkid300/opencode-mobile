@@ -581,13 +581,28 @@ public enum CompatScrollDismissBehavior {
   case never
 }
 
+/// Mirror of the iOS 16 `ScrollIndicatorVisibility` values this app uses.
+public enum CompatScrollIndicatorVisibility {
+  case automatic
+  case visible
+  case hidden
+}
+
 extension View {
   /// Replaces `.scrollIndicators(_:)` (iOS 16.0). Below 16 the system
-  /// default indicators apply.
+  /// default indicators apply. The parameter is a mirror enum because
+  /// the native `ScrollIndicatorVisibility` type is itself iOS 16+
+  /// and must not appear in a signature at the iOS 15 floor (run
+  /// 50076893632: `Visibility` is a different type than the native
+  /// parameter expects).
   @ViewBuilder
-  public func scrollIndicatorsCompat(_ visibility: Visibility) -> some View {
+  public func scrollIndicatorsCompat(_ visibility: CompatScrollIndicatorVisibility) -> some View {
     if #available(iOS 16.0, *) {
-      self.scrollIndicators(visibility)
+      switch visibility {
+      case .automatic: self.scrollIndicators(.automatic)
+      case .visible: self.scrollIndicators(.visible)
+      case .hidden: self.scrollIndicators(.hidden)
+      }
     } else {
       self
     }

@@ -215,12 +215,12 @@ public nonisolated protocol CompatDurationProtocol: Hashable, Comparable {
   static func - (l: Self, r: Self) -> Self
 }
 
-extension CompatDurationProtocol {
+nonisolated extension CompatDurationProtocol {
   public static func += (l: inout Self, r: Self) { l = l + r }
   public static func -= (l: inout Self, r: Self) { l = l - r }
 }
 
-extension CompatDuration: CompatDurationProtocol {}
+nonisolated extension CompatDuration: CompatDurationProtocol {}
 
 /// Backport of `Swift.Clock<Duration>` (iOS 16+).
 public nonisolated protocol CompatClock<Duration>: Sendable {
@@ -231,7 +231,7 @@ public nonisolated protocol CompatClock<Duration>: Sendable {
   func sleep(until deadline: Instant, tolerance: Duration?) async throws
 }
 
-extension CompatClock {
+nonisolated extension CompatClock {
   public func sleep(until deadline: Instant) async throws {
     try await sleep(until: deadline, tolerance: nil)
   }
@@ -248,7 +248,7 @@ public nonisolated protocol CompatInstant<Duration>: Sendable, Comparable, Hasha
   func duration(to other: Self) -> Duration
 }
 
-extension CompatInstant {
+nonisolated extension CompatInstant {
   public static func + (l: Self, r: Duration) -> Self { l.advanced(by: r) }
   public static func - (l: Self, r: Duration) -> Self { l.advanced(by: -r) }
   public static func += (l: inout Self, r: Duration) { l = l + r }
@@ -335,7 +335,7 @@ public enum CompatTask {
 
 /// `clock.deadline(after:)` helper mirroring `VoiceCallClock`'s API
 /// (`OpenCode/Voice/VoiceCallClient.swift:151`).
-extension CompatClock {
+nonisolated extension CompatClock {
   public func deadline(after duration: Duration) -> Instant {
     now.advanced(by: duration)
   }
@@ -402,4 +402,73 @@ public nonisolated struct CompatStdlibClock<Base: Clock<Duration>>: CompatClock<
 @available(iOS 16.0, *)
 public func compatStdlibClock<Base: Clock<Duration>>(_ base: Base) -> any CompatClock<CompatDuration> {
   CompatStdlibClock(base)
+}
+
+// MARK: - App-owned clock erasure (CompatAnyClock)
+//
+// `AnyClock` (swift-clocks) erases stdlib clocks only, so it cannot hold a
+// `CompatClock`. This erasure fills that gap for stored clock properties
+// (SessionFeature's watchdog). Existentials of `CompatClock`/`CompatInstant`
+// cannot dispatch members involving `Self`/associated types (`sleep(until:)`,
+// `duration(to:)`, `<`, `==`), so those open the existential through a
+// generic helper and cast the other side back to the opened concrete type;
+// an instant from a different clock type than the receiver's cannot convert
+// and is a programming error (the static types forbade mixing them). `==`
+// across types is simply false.
+
+public nonisolated struct CompatAnyClock: CompatClock<CompatDuration> {
+  public typealias Instant = CompatAnyInstant
+  private let base: any CompatClock<CompatDuration>
+
+  public init<Base: CompatClock<CompatDuration>>(_ base: Base) { self.base = base }
+
+  public var now: CompatAnyInstant { .init(base.now) }
+  public var minimumResolution: CompatDuration { base.minimumResolution }
+
+  public func sleep(until deadline: CompatAnyInstant, tolerance: CompatDuration?) async throws {
+    func open<C: CompatClock<CompatDuration>>(_ clock: C) async throws {
+      guard let instant = deadline.base as? C.Instant else {
+        preconditionFailure("CompatAnyClock.sleep(until:) deadline received from a different clock type")
+      }
+      try await clock.sleep(until: instant, tolerance: tolerance)
+    }
+    try await open(base)
+  }
+}
+
+public nonisolated struct CompatAnyInstant: CompatInstant<CompatDuration> {
+  public var base: any CompatInstant<CompatDuration>
+
+  public init<I: CompatInstant<CompatDuration>>(_ base: I) { self.base = base }
+
+  public func advanced(by duration: CompatDuration) -> Self { .init(base.advanced(by: duration)) }
+
+  public func duration(to other: CompatAnyInstant) -> CompatDuration {
+    func open<I: CompatInstant<CompatDuration>>(_ lhs: I) -> CompatDuration? {
+      (other.base as? I).map { lhs.duration(to: $0) }
+    }
+    guard let result = open(base) else {
+      preconditionFailure("CompatAnyInstant.duration(to:) received an instant from a different clock type")
+    }
+    return result
+  }
+
+  public static func < (l: Self, r: Self) -> Bool {
+    func open<I: CompatInstant<CompatDuration>>(_ lhs: I) -> Bool? {
+      (r.base as? I).map { lhs < $0 }
+    }
+    guard let result = open(l.base) else {
+      preconditionFailure("CompatAnyInstant< received an instant from a different clock type")
+    }
+    return result
+  }
+
+  public static func == (l: Self, r: Self) -> Bool {
+    func open<I: CompatInstant<CompatDuration>>(_ lhs: I) -> Bool? {
+      (r.base as? I).map { lhs == $0 }
+    }
+    return open(l.base) ?? false
+  }
+
+  public func hash(into hasher: inout Hasher) { base.hash(into: &hasher) }
 }

@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// A session's last activity as the drawer's time reveal shows it: the time
 /// today, then Yesterday, the weekday within the week, and a short date.

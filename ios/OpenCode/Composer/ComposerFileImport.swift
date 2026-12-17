@@ -2,6 +2,7 @@ import AVFoundation
 import CoreTransferable
 import PhotosUI
 import SwiftUI
+import Perception
 import UniformTypeIdentifiers
 
 /// Where a composer file comes from. Every source ends as a private staged

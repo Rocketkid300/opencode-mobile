@@ -47,7 +47,10 @@ nonisolated enum MermaidSyntax {
       if hashes.count >= 128 { hashes.removeAll(keepingCapacity: true) }
       hashes[source] = hash
     }
-    hashRuns.add(1, ordering: .relaxed)
+    var current = hashRuns.load(ordering: .relaxed)
+    while hashRuns.exchange(current &+ 1, ordering: .relaxed) != current {
+      current = hashRuns.load(ordering: .relaxed)
+    }
     return hash
   }
 

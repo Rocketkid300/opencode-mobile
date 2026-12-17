@@ -60,8 +60,15 @@ private final class CatchUpProgressCircleView: UIView {
       widthAnchor.constraint(equalToConstant: Self.diameter),
       heightAnchor.constraint(equalToConstant: Self.diameter),
     ])
-    registerForTraitChangesCompat([UITraitUserInterfaceStyle.self]) { (self: Self, _) in
-      self.refreshColors()
+    let traits: [Any.Type] = {
+      if #available(iOS 17.0, *) {
+        [UITraitUserInterfaceStyle.self]
+      } else {
+        []
+      }
+    }()
+    registerForTraitChangesCompat(traits) { (view: CatchUpProgressCircleView, _) in
+      view.refreshColors()
     }
     refreshColors()
   }

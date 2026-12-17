@@ -156,11 +156,11 @@ private struct InlineToolGroupHeaderLabel: View {
 
   var body: some View {
     if dynamicTypeSize.isAccessibilitySize {
-      let title = Text(verbatim: header.title).foregroundStyle(.secondary)
+      let title = Text(verbatim: header.title).foregroundColor(.secondary)
       let fact: Text? = header.failed > 0
-        ? Text(verbatim: " · \(header.failed) failed").foregroundStyle(.red)
+        ? Text(verbatim: " · \(header.failed) failed").foregroundColor(.red)
         : nil
-      let cue = header.cue.map { Text(verbatim: " · \($0)").foregroundStyle(.secondary) }
+      let cue = header.cue.map { Text(verbatim: " · \($0)").foregroundColor(.secondary) }
       // No empty text: it would be an accessibility element with no frame.
       let tail = [fact, cue].compactMap { $0 }.reduce(nil as Text?) { joined, next in joined.map { Text("\($0)\(next)") } ?? next }
       Group {

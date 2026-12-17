@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 
 /// The server the drawer shows, as the swap's motion needs it.
 nonisolated struct ServerSwapTarget: Equatable, Sendable {

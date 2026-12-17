@@ -708,7 +708,10 @@ private struct NativeMermaidCardLayout: Layout {
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let width = proposal.width ?? 320
-    return CGSize(width: width, height: sizing.height(forWidth: width))
+    // `NativeMermaidCardSizing` is MainActor-isolated (module default) and
+    // `Layout` is not; SwiftUI calls `sizeThatFits` on the main thread.
+    let height = MainActor.assumeIsolated { sizing.height(forWidth: width) }
+    return CGSize(width: width, height: height)
   }
 
   func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {

@@ -98,9 +98,32 @@ final class TranscriptReplySelectionView: UIView, UITextInput, UITextSelectionDi
   private var dragPoint: CGPoint?
   /// The end a drag last moved, where the menu goes when the selection fills the screen.
   private var movedEnd: End = .end
-  private var loupe: UITextLoupeSession?
+  /// The loupe session on iOS 17+ (`UITextLoupeSession` is iOS 17+ and a
+  /// stored property cannot be availability-gated, so it is held erased);
+  /// nil below 17, where the loupe never shows.
+  private var loupe: AnyObject?
   private var bandObservations: [ObjectIdentifier: NSKeyValueObservation] = [:]
-  private lazy var display = UITextSelectionDisplayInteraction(textInput: self, delegate: self)
+  private lazy var display: AnyObject? = {
+    if #available(iOS 17.0, *) {
+      UITextSelectionDisplayInteraction(textInput: self, delegate: self) as AnyObject
+    } else {
+      nil
+    }
+  }()
+
+  /// The selection display interaction on iOS 17+; nil below (no display
+  /// interaction exists to activate or update).
+  private func setDisplayActivated(_ activated: Bool) {
+    if #available(iOS 17.0, *), let interaction = display as? UITextSelectionDisplayInteraction {
+      interaction.isActivated = activated
+    }
+  }
+
+  private func setDisplayNeedsUpdate() {
+    if #available(iOS 17.0, *), let interaction = display as? UITextSelectionDisplayInteraction {
+      interaction.setNeedsSelectionUpdate()
+    }
+  }
   private lazy var editMenu = UIEditMenuInteraction(delegate: self)
   private lazy var handleRecognizer: UILongPressGestureRecognizer = {
     let recognizer = UILongPressGestureRecognizer(target: self, action: #selector(handleDragged(_:)))
@@ -121,7 +144,11 @@ final class TranscriptReplySelectionView: UIView, UITextInput, UITextSelectionDi
     isHidden = true
     isAccessibilityElement = false
     accessibilityIdentifier = "transcript-reply-selection"
-    addInteraction(display)
+    if let display {
+      // `display` is a `UITextSelectionDisplayInteraction` on iOS 17+ and
+      // nil below, where it was never created.
+      addInteraction(display as! UIInteraction)
+    }
     addInteraction(editMenu)
     addGestureRecognizer(handleRecognizer)
   }
@@ -196,19 +223,19 @@ final class TranscriptReplySelectionView: UIView, UITextInput, UITextSelectionDi
   private func activeChanged() {
     isHidden = !hasSelection
     belowText.isHidden = !hasSelection
-    display.isActivated = hasSelection
+    setDisplayActivated(hasSelection)
     onActiveChanged(hasSelection)
   }
 
   private func selectionChanged() {
     inputDelegate?.selectionDidChange(self)
-    display.setNeedsSelectionUpdate()
+    setDisplayNeedsUpdate()
   }
 
   /// The list moved its rows or a leaf re-laid out: redraw where the selection is.
   func setNeedsSelectionUpdate() {
     guard hasSelection else { return }
-    display.setNeedsSelectionUpdate()
+    setDisplayNeedsUpdate()
   }
 
   // MARK: Gestures from the list
@@ -323,18 +350,21 @@ final class TranscriptReplySelectionView: UIView, UITextInput, UITextSelectionDi
   // MARK: Loupe and menu
 
   private func beginLoupe(at point: CGPoint) {
+    guard #available(iOS 17.0, *) else { return }
     endLoupe()
     loupe = UITextLoupeSession.begin(at: point, fromSelectionWidgetView: nil, in: self)
   }
 
   private func moveLoupe(to point: CGPoint, caret offset: Int) {
-    guard let loupe else { return }
+    guard #available(iOS 17.0, *), let session = loupe as? UITextLoupeSession else { return }
     let caret = caretRect(offset: offset) ?? CGRect(origin: point, size: .zero)
-    loupe.move(to: point, withCaretRect: caret, trackingCaret: true)
+    session.move(to: point, withCaretRect: caret, trackingCaret: true)
   }
 
   private func endLoupe() {
-    loupe?.invalidate()
+    if #available(iOS 17.0, *), let session = loupe as? UITextLoupeSession {
+      session.invalidate()
+    }
     loupe = nil
   }
 
@@ -507,6 +537,7 @@ final class TranscriptReplySelectionView: UIView, UITextInput, UITextSelectionDi
 
   // MARK: UITextSelectionDisplayInteractionDelegate
 
+  @available(iOS 17.0, *)
   func selectionContainerViewBelowText(for interaction: UITextSelectionDisplayInteraction) -> UIView {
     belowText
   }

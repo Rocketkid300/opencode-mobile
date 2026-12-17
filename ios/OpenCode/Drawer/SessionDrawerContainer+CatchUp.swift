@@ -155,7 +155,7 @@ extension SessionDrawerViewController {
       setDrawerAvailable(true)
     }
     cardView.locksSafeAreaInsets = catchingUp
-    contentHost.safeAreaRegions = catchingUp ? .keyboard : (DrawerKeyboardHold.excludesKeyboard ? .container : .all)
+    if #available(iOS 16.4, *) { contentHost.safeAreaRegions = catchingUp ? .keyboard : (DrawerKeyboardHold.excludesKeyboard ? .container : .all) }
     let radius = catchUpCornerRadius
     let display = displayCornerRadius
     stack.cornerRadius = radius
@@ -449,7 +449,7 @@ extension SessionDrawerViewController {
     NSLayoutConstraint.deactivate(insetCardConstraints)
     NSLayoutConstraint.activate(fullCardConstraints)
     cardView.locksSafeAreaInsets = false
-    contentHost.safeAreaRegions = DrawerKeyboardHold.excludesKeyboard ? .container : .all
+    if #available(iOS 16.4, *) { contentHost.safeAreaRegions = DrawerKeyboardHold.excludesKeyboard ? .container : .all }
     stack.cornerRadius = catchUpCornerRadius
     applyCardBorder()
     chromeHost.view.isHidden = true

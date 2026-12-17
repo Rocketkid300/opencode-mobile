@@ -154,6 +154,10 @@ nonisolated enum MotionRollDirection: Sendable {
 }
 
 /// Draws `inserted` before a view arrives and `removed` once it has left.
+/// `Transition`'s phase-based body is iOS 17+; below 17
+/// `motionPose(in:on:out:on:reduceMotion:)` degrades to opacity fades
+/// (see there), so this type is only declared for the gated lane.
+@available(iOS 17.0, *)
 struct MotionPoseTransition: Transition {
   var inserted: MotionPose
   var removed: MotionPose
@@ -190,11 +194,24 @@ extension AnyTransition {
     guard !reduceMotion else {
       return AnyTransition.opacity.animation(MotionRole.reduced.animation(reduceMotion: true))
     }
+    if #available(iOS 17.0, *) {
+      return .asymmetric(
+        insertion: AnyTransition(MotionPoseTransition(inserted: inserted, removed: .identity))
+          .animation(insertRole.animation(insertPhase, reduceMotion: false)),
+        removal: AnyTransition(MotionPoseTransition(inserted: .identity, removed: removed))
+          .animation(removeRole.animation(removePhase, reduceMotion: false))
+      )
+    }
+    // Below iOS 17 there is no phase-based custom `Transition` to replay
+    // the pose through (the pre-17 `Transition` body has no phase, and
+    // the only public custom-transition hook is an `AnimatableModifier`
+    // this codebase does not use): degrade to the same timing as plain
+    // opacity fades. The pose's scale/blur/offset travel (a roll's rise,
+    // a microIn's 0.85 scale) is lost below 17; the fade and its spring
+    // are not.
     return .asymmetric(
-      insertion: AnyTransition(MotionPoseTransition(inserted: inserted, removed: .identity))
-        .animation(insertRole.animation(insertPhase, reduceMotion: false)),
-      removal: AnyTransition(MotionPoseTransition(inserted: .identity, removed: removed))
-        .animation(removeRole.animation(removePhase, reduceMotion: false))
+      insertion: AnyTransition.opacity.animation(insertRole.animation(insertPhase, reduceMotion: false)),
+      removal: AnyTransition.opacity.animation(removeRole.animation(removePhase, reduceMotion: false))
     )
   }
 }

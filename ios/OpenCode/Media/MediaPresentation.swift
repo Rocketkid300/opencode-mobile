@@ -446,7 +446,15 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
       modalTransitionStyle = .crossDissolve
       modalPresentationCapturesStatusBarAppearance = true
     case .zoom:
-      preferredTransition = .zoom { [weak state] _ in MediaZoomSources.shared.view(for: state?.sourceID) }
+      // The zoom transition is iOS 18+; below, the viewer cross-dissolves
+      // in like `.fade` (the zoom source view is unused on that lane).
+      if #available(iOS 18.0, *) {
+        preferredTransition = .zoom { [weak state] _ in MediaZoomSources.shared.view(for: state?.sourceID) }
+      } else {
+        modalPresentationStyle = .overFullScreen
+        modalTransitionStyle = .crossDissolve
+        modalPresentationCapturesStatusBarAppearance = true
+      }
     }
   }
 
@@ -488,9 +496,13 @@ final class MediaViewerController: UIViewController, UIGestureRecognizerDelegate
     host.didMove(toParent: self)
 
     view.accessibilityViewIsModal = true
-    view.accessibilityPerformEscapeBlock = { [weak self] in
-      self?.close()
-      return true
+    // `accessibilityPerformEscapeBlock` is iOS 17+; below, VoiceOver
+    // users dismiss with the close control (no escape action exists).
+    if #available(iOS 17.0, *) {
+      view.accessibilityPerformEscapeBlock = { [weak self] in
+        self?.close()
+        return true
+      }
     }
     if style != .zoom {
       dismissPan.delegate = self

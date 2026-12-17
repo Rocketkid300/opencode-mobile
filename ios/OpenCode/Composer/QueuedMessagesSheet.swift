@@ -78,8 +78,20 @@ struct QueuedMessagesSheet: View {
       .navigationBarTitleDisplayMode(.inline)
       .toolbar {
         ToolbarItem(placement: .topBarTrailing) {
-          Button(role: .close, action: onClose)
+          // `Button(role:)`/`role: .close` are iOS 26+ (the role supplies
+          // the × glyph and its close styling). Below 26 the same tap
+          // target carries an explicit ×mark, which is what the role
+          // renders there.
+          if #available(iOS 26.0, *) {
+            Button(role: .close, action: onClose)
+              .accessibilityIdentifier("queued-messages-close")
+          } else {
+            Button(action: onClose) {
+              Image(systemName: "xmark")
+            }
+            .accessibilityLabel("Close")
             .accessibilityIdentifier("queued-messages-close")
+          }
         }
       }
     }

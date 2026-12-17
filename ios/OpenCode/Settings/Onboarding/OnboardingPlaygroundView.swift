@@ -7,7 +7,7 @@ import Perception
 /// with a hideable control bar for the variant, every phase, the simulated
 /// server's latency and failures, and Replay.
 struct OnboardingPlaygroundView: View {
-  @Bindable var store: StoreOf<OnboardingPlaygroundFeature>
+  @Perception.Bindable var store: StoreOf<OnboardingPlaygroundFeature>
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   /// The shared centre slot (the camera aperture) in screen points.
   @State private var aperture = CGRect(x: 0, y: 0, width: 240, height: 240)

@@ -8,7 +8,7 @@ import Perception
 /// sheet and deep link alert over it all. Only this file reads
 /// `AppFeature.State.resonanceScreen` and sends `ResonanceFeature` actions.
 struct ResonanceView: View {
-  @Bindable var store: StoreOf<AppFeature>
+  @Perception.Bindable var store: StoreOf<AppFeature>
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.colorSchemeContrast) private var colorSchemeContrast

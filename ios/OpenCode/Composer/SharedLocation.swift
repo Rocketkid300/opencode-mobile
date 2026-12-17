@@ -193,35 +193,75 @@ private enum LiveLocation {
   static let timeout: CompatDuration = .seconds(15)
 
   static func current() async throws -> SharedLocation {
-    // Asks for When In Use the first time; a session keeps it for this use.
-    let session = CLServiceSession(authorization: .whenInUse)
-    defer { session.invalidate() }
-    let fix = try await bestFix()
+    let fix: CLLocation
+    if #available(iOS 18.0, *) {
+      // Asks for When In Use the first time; a session keeps it for this use.
+      // (`CLServiceSession` is iOS 18+; below it `bestFixLegacy` asks on
+      // its own through the manager's authorization request.)
+      let session = CLServiceSession(authorization: .whenInUse)
+      defer { session.invalidate() }
+      fix = try await bestFix()
+    } else {
+      fix = try await bestFixLegacy()
+    }
     var location = SharedLocation(
       latitude: fix.coordinate.latitude,
       longitude: fix.coordinate.longitude,
       accuracy: fix.horizontalAccuracy >= 0 ? fix.horizontalAccuracy : nil,
       capturedAt: fix.timestamp
     )
-    if let request = MKReverseGeocodingRequest(location: fix),
-       let item = try? await request.mapItems.first {
-      let address = item.addressRepresentations?.fullAddress(includingRegion: false, singleLine: true)
-        ?? item.address?.fullAddress
-      location.address = address
-      // "Apple Park, 1 Apple Park Way, …": the place as the title, the
-      // street address under it. A bare street address stays as is.
-      if let name = item.name, !name.isEmpty {
-        if let address, address.hasPrefix(name + ", ") {
-          location.place = name
-          location.address = String(address.dropFirst(name.count + 2))
-        } else if !(address ?? "").hasPrefix(name) {
-          location.place = name
+    if #available(iOS 26.0, *) {
+      if let request = MKReverseGeocodingRequest(location: fix),
+         let item = try? await request.mapItems.first {
+        let address = item.addressRepresentations?.fullAddress(includingRegion: false, singleLine: true)
+          ?? item.address?.fullAddress
+        location.address = address
+        // "Apple Park, 1 Apple Park Way, …": the place as the title, the
+        // street address under it. A bare street address stays as is.
+        if let name = item.name, !name.isEmpty {
+          if let address, address.hasPrefix(name + ", ") {
+            location.place = name
+            location.address = String(address.dropFirst(name.count + 2))
+          } else if !(address ?? "").hasPrefix(name) {
+            location.place = name
+          }
         }
       }
+    } else {
+      // Pre-26: `CLGeocoder` names the same fix from its placemark
+      // components (no single-line formatted address to reuse).
+      let named = await legacyNamedAddress(for: fix)
+      location.place = named.place
+      location.address = named.address
     }
     return location
   }
 
+  /// The nearest place name and one-line address for `fix` pre-iOS 26,
+  /// built from placemark components the way `MKReverseGeocodingRequest`'s
+  /// formatted address reads: street, city, region + postcode, country.
+  private static func legacyNamedAddress(for fix: CLLocation) async -> (place: String?, address: String?) {
+    let placemarks = try? await CLGeocoder().reverseGeocodeLocation(fix)
+    guard let placemark = placemarks?.first else { return (nil, nil) }
+    let street = [placemark.subThoroughfare, placemark.thoroughfare]
+      .compactMap { $0 }.joined(separator: " ")
+    let region = [placemark.administrativeArea, placemark.postalCode]
+      .compactMap { $0 }.joined(separator: " ")
+    let address = [street.isEmpty ? nil : street, placemark.locality, region.isEmpty ? nil : region, placemark.country]
+      .compactMap { $0 }.joined(separator: ", ")
+    guard !address.isEmpty else { return (nil, nil) }
+    if let name = placemark.name, !name.isEmpty {
+      if address.hasPrefix(name + ", ") {
+        return (name, String(address.dropFirst(name.count + 2)))
+      }
+      if !address.hasPrefix(name) {
+        return (name, address)
+      }
+    }
+    return (nil, address)
+  }
+
+  @available(iOS 18.0, *)
   private static func bestFix() async throws -> CLLocation {
     let started = CompatContinuousClock.now
     var best: CLLocation?
@@ -239,6 +279,112 @@ private enum LiveLocation {
     }
     if let best { return best }
     throw LocationClientError.unavailable
+  }
+
+  /// Pre-18 `bestFix`: one `CLLocationManager` request instead of the
+  /// `CLLocationUpdate` stream (iOS 17+) and its authorization-denied
+  /// cases (iOS 18+). Same settled meaning — the first fix at
+  /// `wantedAccuracy`, else the best fix after `settle`, else
+  /// unavailable at `timeout`, denied when authorization is refused —
+  /// approximated from the manager's callbacks.
+  private static func bestFixLegacy() async throws -> CLLocation {
+    let locator = LegacyLocator()
+    return try await locator.locate()
+  }
+}
+
+/// One-shot `CLLocationManager` for `bestFixLegacy` (`LiveLocation`'s
+/// pre-18 lane): asks for When In Use if undetermined, takes the first
+/// good fix, and settles for the best fix seen after `settle` seconds.
+@MainActor
+private final class LegacyLocator: NSObject, CLLocationManagerDelegate {
+  private let manager = CLLocationManager()
+  private var continuation: CheckedContinuation<CLLocation, Error>?
+  private var best: CLLocation?
+
+  func locate() async throws -> CLLocation {
+    manager.delegate = self
+    manager.desiredAccuracy = LiveLocation.wantedAccuracy
+    return try await withCheckedContinuation { continuation in
+      self.continuation = continuation
+      switch CLLocationManager.authorizationStatus() {
+      case .denied, .restricted:
+        self.resume(throwing: LocationClientError.denied)
+      case .notDetermined:
+        self.manager.requestWhenInUseAuthorization()
+      case .authorizedAlways, .authorizedWhenInUse:
+        self.manager.requestLocation()
+      @unknown default:
+        self.manager.requestLocation()
+      }
+      // The settle/timeout ladder `bestFix` checks per update: after
+      // `settle`, the best fix so far is good enough; at `timeout`,
+      // whatever stands (or unavailable).
+      Task { @MainActor [weak self] in
+        try? await CompatTask.sleep(for: LiveLocation.settle)
+        guard let self, self.continuation != nil else { return }
+        if let best = self.best {
+          self.resume(returning: best)
+          return
+        }
+        try? await CompatTask.sleep(for: LiveLocation.timeout - LiveLocation.settle)
+        guard let self, self.continuation != nil else { return }
+        if let best = self.best {
+          self.resume(returning: best)
+        } else {
+          self.resume(throwing: LocationClientError.unavailable)
+        }
+      }
+    }
+  }
+
+  private func resume(returning fix: CLLocation) {
+    guard let continuation else { return }
+    self.continuation = nil
+    manager.stopUpdatingLocation()
+    manager.delegate = nil
+    continuation.resume(returning: fix)
+  }
+
+  private func resume(throwing error: Error) {
+    guard let continuation else { return }
+    self.continuation = nil
+    manager.stopUpdatingLocation()
+    manager.delegate = nil
+    continuation.resume(throwing: error)
+  }
+
+  func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+    for fix in locations where fix.horizontalAccuracy >= 0 {
+      if best == nil || fix.horizontalAccuracy < best!.horizontalAccuracy { best = fix }
+    }
+    if let best, best.horizontalAccuracy <= LiveLocation.wantedAccuracy {
+      resume(returning: best)
+      return
+    }
+    // A poorer fix keeps streaming until the settle task above takes it.
+    manager.requestLocation()
+  }
+
+  func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+    if let best {
+      resume(returning: best)
+    } else if (error as NSError).domain == CLError.errorDomain, (error as NSError).code == CLError.Code.denied.rawValue {
+      resume(throwing: LocationClientError.denied)
+    } else {
+      resume(throwing: LocationClientError.unavailable)
+    }
+  }
+
+  func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+    switch CLLocationManager.authorizationStatus() {
+    case .authorizedAlways, .authorizedWhenInUse:
+      manager.requestLocation()
+    case .denied, .restricted:
+      resume(throwing: LocationClientError.denied)
+    default:
+      break
+    }
   }
 }
 

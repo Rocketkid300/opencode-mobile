@@ -421,14 +421,25 @@ private struct ArrivalTransactionKey: TransactionKey {
 }
 
 extension Transaction {
+  // The `Transaction[key]` subscript is iOS 17+; below, these read false
+  // and writes are dropped (disclosure/arrival transactions are then
+  // indistinguishable, so entry views fade with the default transaction).
   var isDisclosure: Bool {
-    get { self[DisclosureTransactionKey.self] }
-    set { self[DisclosureTransactionKey.self] = newValue }
+    get {
+      if #available(iOS 17.0, *) { self[DisclosureTransactionKey.self] } else { false }
+    }
+    set {
+      if #available(iOS 17.0, *) { self[DisclosureTransactionKey.self] = newValue }
+    }
   }
 
   var isArrival: Bool {
-    get { self[ArrivalTransactionKey.self] }
-    set { self[ArrivalTransactionKey.self] = newValue }
+    get {
+      if #available(iOS 17.0, *) { self[ArrivalTransactionKey.self] } else { false }
+    }
+    set {
+      if #available(iOS 17.0, *) { self[ArrivalTransactionKey.self] = newValue }
+    }
   }
 }
 

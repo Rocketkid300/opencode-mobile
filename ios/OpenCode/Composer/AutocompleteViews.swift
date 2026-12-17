@@ -564,7 +564,14 @@ final class AutocompleteChipView: UIControl {
     accessibilityIdentifier = "composer-chip-\(chip.item.id)"
 
     addTarget(self, action: #selector(handleTap), for: .touchUpInside)
-    registerForTraitChangesCompat([UITraitUserInterfaceStyle.self, UITraitPreferredContentSizeCategory.self]) { (self: Self, _) in
+    // Both trait metatypes are iOS 17+ types (below 17 the registration
+    // is dormant, so the list is then empty); the handler annotates the concrete class.
+    let traits: [Any.Type] = if #available(iOS 17.0, *) {
+      [UITraitUserInterfaceStyle.self, UITraitPreferredContentSizeCategory.self]
+    } else {
+      []
+    }
+    registerForTraitChangesCompat(traits) { (self: AutocompleteChipView, _) in
       self.titleLabel.font = AutocompleteChipMetrics.scaledFont(for: self.traitCollection)
       self.updateColors()
       self.setNeedsLayout()

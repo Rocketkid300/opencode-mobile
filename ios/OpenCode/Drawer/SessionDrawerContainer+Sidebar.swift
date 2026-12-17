@@ -14,7 +14,7 @@ extension SessionDrawerViewController {
     sidebarShown = shown
     // A return to the drawer still landing hands over to the sidebar.
     finishModeTransition()
-    drawerHost.safeAreaRegions = recedes ? [] : .container
+    if #available(iOS 16.4, *) { drawerHost.safeAreaRegions = recedes ? [] : .container }
     if shown != nil {
       keyboardHold.letGo()
       // The drawer becomes the sidebar: anything open or moving rests shut.

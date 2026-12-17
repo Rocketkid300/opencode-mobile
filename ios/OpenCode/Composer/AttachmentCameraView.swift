@@ -1,5 +1,6 @@
 import AVFoundation
 import SwiftUI
+import Perception
 import UIKit
 
 /// A still camera presented full screen; the preview fills the display while
@@ -669,7 +670,10 @@ nonisolated private final class AttachmentCaptureSession: NSObject, @unchecked S
   private let queue = DispatchQueue(label: "ai.opencode.attachment-camera")
   private let onEvent: @Sendable (UUID, Event) -> Void
   private var input: AVCaptureDeviceInput?
-  private var rotation: AVCaptureDevice.RotationCoordinator?
+  // Held untyped: `RotationCoordinator` is iOS 17+ and a stored property
+  // cannot be availability-gated. On <17 there is no coordinator and
+  // `horizonLevelAngle` falls back to the preview angle.
+  private var rotationCoordinator: AnyObject?
   private var generation: UUID?
   private var pendingID: Int64?
   private var pendingData: Data?
@@ -730,7 +734,7 @@ nonisolated private final class AttachmentCaptureSession: NSObject, @unchecked S
           self.session.addInput(input)
           self.session.addOutput(self.output)
           self.input = input
-          self.rotation = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: nil)
+          self.updateRotationCoordinator(device: device)
           self.session.commitConfiguration()
           self.prepare(device)
           self.observeSession()
@@ -766,15 +770,45 @@ nonisolated private final class AttachmentCaptureSession: NSObject, @unchecked S
     }
   }
 
+  private func updateRotationCoordinator(device: AVCaptureDevice) {
+    if #available(iOS 17.0, *) {
+      rotationCoordinator = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: nil)
+    }
+  }
+
+  /// The horizon-level capture angle on iOS 17+; the preview angle before it
+  /// (no rotation coordinator exists there, so photos keep the preview's
+  /// rotation and their EXIF orientation, as the parent decodes them).
+  private func horizonLevelAngle() -> CGFloat {
+    if #available(iOS 17.0, *) {
+      (rotationCoordinator as? AVCaptureDevice.RotationCoordinator)?.videoRotationAngleForHorizonLevelCapture ?? previewAngle
+    } else {
+      previewAngle
+    }
+  }
+
+  /// Applies a rotation angle to a connection: `videoRotationAngle` on iOS 17+,
+  /// the legacy `videoOrientation` before it.
+  private static func applyRotationAngle(_ angle: CGFloat, to connection: AVCaptureConnection) {
+    if #available(iOS 17.0, *) {
+      if connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
+    } else if connection.isVideoOrientationSupported {
+      connection.videoOrientation = switch angle {
+      case 180: .landscapeLeft
+      case 0: .landscapeRight
+      case 270: .portraitUpsideDown
+      default: .portrait
+      }
+    }
+  }
+
   private func updatePreview() {
     let angle = previewAngle
     let isFront = input?.device.position == .front
     let preview = self.preview
     DispatchQueue.main.async {
       guard let connection = preview.connection else { return }
-      if connection.isVideoRotationAngleSupported(angle) {
-        connection.videoRotationAngle = angle
-      }
+      Self.applyRotationAngle(angle, to: connection)
       if connection.isVideoMirroringSupported {
         connection.automaticallyAdjustsVideoMirroring = false
         connection.isVideoMirrored = isFront
@@ -791,8 +825,8 @@ nonisolated private final class AttachmentCaptureSession: NSObject, @unchecked S
         self.emit(.failure("Camera is temporarily unavailable.", retry: true))
         return
       }
-      let angle = self.rotation?.videoRotationAngleForHorizonLevelCapture ?? self.previewAngle
-      if connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
+      let angle = self.horizonLevelAngle()
+      Self.applyRotationAngle(angle, to: connection)
       // Keep the camera's EXIF orientation in fileDataRepresentation; the parent
       // decodes and resizes the image. Front photos are unmirrored, like Camera.
       if connection.isVideoMirroringSupported {
@@ -828,7 +862,7 @@ nonisolated private final class AttachmentCaptureSession: NSObject, @unchecked S
       if self.session.canAddInput(replacement) {
         self.session.addInput(replacement)
         self.input = replacement
-        self.rotation = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: nil)
+        self.updateRotationCoordinator(device: device)
       } else {
         self.session.addInput(previous)
       }

@@ -152,7 +152,7 @@ struct DrawerSearchPill: View {
     // rather than morphing.
     .openCodeGlass(in: .capsule, interactive: true)
     .glassEffectIDCompat("search", in: glassNamespace)
-    .glassEffectTransition(reducedMotion ? .materialize : .matchedGeometry)
+    .modifier(SearchPillGlassTransition(materialize: reducedMotion))
     .openCodeTapTarget(minSize: Self.size)
     // The button at rest; opened, the magnifier and the field's padding
     // focus the field.
@@ -185,7 +185,7 @@ struct DrawerSearchPill: View {
         .frame(width: Self.size, height: Self.size)
         .openCodeGlass(in: .circle, interactive: true)
         .glassEffectIDCompat("cancel", in: glassNamespace)
-        .glassEffectTransition(reducedMotion ? .materialize : .matchedGeometry)
+        .modifier(SearchPillGlassTransition(materialize: reducedMotion))
         .openCodeTapTarget(minSize: Self.size)
     }
     .buttonStyle(.plain)
@@ -199,7 +199,7 @@ struct DrawerSearchPill: View {
 
 /// The search field: the one view that reads the query.
 private struct DrawerSearchField: View {
-  @Bindable var store: StoreOf<HomeFeature>
+  @Perception.Bindable var store: StoreOf<HomeFeature>
   let isFocused: FocusState<Bool>.Binding
   let onEscape: () -> Void
 
@@ -279,13 +279,14 @@ struct DrawerSearchFocusHitTesting: ViewModifier {
   }
 }
 
-/// `.onKeyPress(.escape)` (iOS 17+) behind an availability check; pre-17 the
-/// hardware Escape key arrives via `.onExitCommand` instead (Escape is the
-/// only key this handler needs, and the search field is focused while
-/// searching, which is what both APIs key on).
+/// `.onKeyPress(.escape)` (iOS 17+) behind an availability check. Pre-17
+/// there is no SwiftUI hardware-Escape channel on iOS (`.onExitCommand` is
+/// macOS-only), so the search field simply has no Escape dismissal below 17;
+/// the Cancel button still ends the search.
 private struct EscapeKeyHandler: ViewModifier {
   let onEscape: () -> Void
 
+  @ViewBuilder
   func body(content: Content) -> some View {
     if #available(iOS 17.0, *) {
       content.onKeyPress(.escape) {
@@ -293,7 +294,23 @@ private struct EscapeKeyHandler: ViewModifier {
         return .handled
       }
     } else {
-      content.onExitCommand { onEscape() }
+      content
+    }
+  }
+}
+
+/// `glassEffectTransition` (iOS 26+) without naming it below: below 26
+/// `CompatGlass` has no materialize/matched-geometry transition to replay,
+/// so the pill's glass appears and removes with its identity morph.
+private struct SearchPillGlassTransition: ViewModifier {
+  let materialize: Bool
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 26.0, *) {
+      content.glassEffectTransition(materialize ? .materialize : .matchedGeometry)
+    } else {
+      content
     }
   }
 }

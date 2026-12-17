@@ -185,7 +185,7 @@ struct ResonanceManualSheet: View {
         cancelButton
         Text("Add Server")
           .resonanceText(.navTitle)
-          .foregroundStyle(palette.fg)
+          .foregroundColor(palette.fg)
           .accessibilityAddTraits(.isHeader)
       }
       .padding(.horizontal, 4)
@@ -199,7 +199,7 @@ struct ResonanceManualSheet: View {
     Button(action: onCancel) {
       Text("Cancel")
         .resonanceText(.sheetButton)
-        .foregroundStyle(palette.fg)
+        .foregroundColor(palette.fg)
         .openCodeTapTarget()
     }
     .openCodePressStyle()
@@ -209,7 +209,7 @@ struct ResonanceManualSheet: View {
     ZStack {
       Text("Add Server")
         .resonanceText(.navTitle)
-        .foregroundStyle(palette.fg)
+        .foregroundColor(palette.fg)
       HStack(spacing: 0) {
         cancelButton
         Spacer(minLength: 0)
@@ -223,7 +223,7 @@ struct ResonanceManualSheet: View {
   private func head(_ title: String) -> some View {
     Text(title)
       .resonanceText(.groupHead)
-      .foregroundStyle(palette.fg3)
+      .foregroundColor(palette.fg3)
       .padding(.leading, 16)
       .frame(maxWidth: .infinity, minHeight: 22, alignment: .leading)
   }
@@ -232,10 +232,10 @@ struct ResonanceManualSheet: View {
     HStack(spacing: 8) {
       TextField(
         "Pairing link", text: $link,
-        prompt: Text("https://…/auth/connect/…").foregroundStyle(palette.fg3)
+        prompt: Text("https://…/auth/connect/…").foregroundColor(palette.fg3)
       )
       .resonanceText(.fieldMono)
-      .foregroundStyle(palette.fg)
+      .foregroundColor(palette.fg)
       .keyboardType(.URL)
       .textInputAutocapitalization(.never)
       .autocorrectionDisabled()
@@ -255,7 +255,7 @@ struct ResonanceManualSheet: View {
     Button(action: onPaste) {
       Text(screen.linkPasted ? "Pasted" : "Paste")
         .resonanceText(.pasteButton)
-        .foregroundStyle(palette.fg)
+        .foregroundColor(palette.fg)
         .padding(.horizontal, 12)
         .frame(minHeight: 30)
         .background(palette.track, in: Capsule())
@@ -268,10 +268,10 @@ struct ResonanceManualSheet: View {
     Group {
       if let problem = screen.manualProblem {
         Text(problem)
-          .foregroundStyle(palette.problem)
+          .foregroundColor(palette.problem)
       } else {
         Text(hintCopy)
-          .foregroundStyle(palette.fg3)
+          .foregroundColor(palette.fg3)
       }
     }
     .resonanceText(.groupHint)
@@ -297,10 +297,10 @@ struct ResonanceManualSheet: View {
   private var nameRow: some View {
     TextField(
       "Server name", text: $name,
-      prompt: Text(screen.namePrompt).foregroundStyle(palette.fg3)
+      prompt: Text(screen.namePrompt).foregroundColor(palette.fg3)
     )
     .resonanceText(.field)
-    .foregroundStyle(palette.fg)
+    .foregroundColor(palette.fg)
     .textInputAutocapitalization(.words)
     .accessibilityLabel("Server name")
     .frame(minHeight: 40)
@@ -364,13 +364,13 @@ struct ResonanceDeepLinkAlert: View {
     VStack(alignment: .leading, spacing: 0) {
       Text(deepLink.title)
         .resonanceText(.alertTitle)
-        .foregroundStyle(palette.fg)
+        .foregroundColor(palette.fg)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityAddTraits(.isHeader)
         .padding(.horizontal, 8)
       Text(deepLink.message)
         .resonanceText(.alertBody)
-        .foregroundStyle(palette.fg2)
+        .foregroundColor(palette.fg2)
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 8)
         .padding(.top, 5)
@@ -403,7 +403,7 @@ struct ResonanceDeepLinkAlert: View {
     Button(action: action) {
       Text(title)
         .resonanceText(style)
-        .foregroundStyle(ink)
+        .foregroundColor(ink)
         .frame(maxWidth: .infinity)
         .frame(height: 46)
         .background(fill, in: Capsule())

@@ -790,7 +790,7 @@ struct FullscreenViewerFeature {
 /// to zoom, single-tap to toggle controls, drag down to put them back.
 struct FullscreenViewer: View {
   let viewer: MediaViewerState
-  @Bindable private var store: StoreOf<FullscreenViewerFeature>
+  @Perception.Bindable private var store: StoreOf<FullscreenViewerFeature>
   @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Shared(.experimental(.mediaCarousel)) private var mediaCarouselExperiment
@@ -959,7 +959,7 @@ struct FullscreenViewer: View {
       if controlsVisible {
         close(isFile: store.selectedPage.map { !store.allowsRemove && $0.id == $0.file?.reference.zoomSourceID } ?? false)
           .buttonStyleGlassCompat()
-          .buttonBorderShape(.circle)
+          .modifier(CircleButtonBorderShapeCompat())
           .controlSize(.large)
           .padding(.leading, 16)
           .padding(.top, 8)
@@ -985,9 +985,9 @@ struct FullscreenViewer: View {
       if controlsVisible, store.allowsRemove {
         Button("Remove", systemImage: "trash", role: .destructive) { store.send(.removeTapped) }
           .labelStyle(.iconOnly)
-          .foregroundStyle(.red)
+          .foregroundColor(.red)
           .buttonStyleGlassCompat()
-          .buttonBorderShape(.circle)
+          .modifier(CircleButtonBorderShapeCompat())
           .controlSize(.large)
           .disabled(store.isDiscarded)
           .accessibilityIdentifier("image-gallery-remove")
@@ -1085,5 +1085,18 @@ struct FullscreenViewer: View {
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     .accessibilityLabel(label)
     .accessibilityShowsLargeContentViewer { Label(label, systemImage: symbol) }
+  }
+}
+
+/// `.buttonBorderShape(.circle)` (iOS 17+) without naming it below: below
+/// 17 the glass button keeps its default (rectangular) border shape.
+private struct CircleButtonBorderShapeCompat: ViewModifier {
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 17.0, *) {
+      content.buttonBorderShape(.circle)
+    } else {
+      content
+    }
   }
 }

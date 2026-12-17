@@ -279,7 +279,7 @@ final class MermaidRenderer: NSObject, WKNavigationDelegate {
     webView.navigationDelegate = self
     webView.isUserInteractionEnabled = false
     webView.accessibilityElementsHidden = true
-    webView.isInspectable = false
+    if #available(iOS 16.4, *) { webView.isInspectable = false }
     // In a window but off screen: a web view in no window can have its web
     // content process suspended mid-render.
     if let window = Self.hostWindow() {

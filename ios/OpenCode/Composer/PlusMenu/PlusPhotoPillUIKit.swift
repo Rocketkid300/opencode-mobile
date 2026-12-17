@@ -170,13 +170,19 @@ final class PhotoPillView: UIView, UIContextMenuInteractionDelegate {
   override init(frame: CGRect) {
     super.init(frame: frame)
     backgroundColor = .clear
-    glass.cornerConfiguration = .capsule()
+    // `cornerConfiguration` is iOS 26+. Below it `layoutPill` rounds
+    // both layers to a capsule (`layer.cornerRadius` = height/2).
+    if #available(iOS 26.0, *) {
+      glass.cornerConfiguration = .capsule()
+    }
     glass.effect = Self.glassEffect(tint: nil)
     addSubview(glass)
 
     tintView.isUserInteractionEnabled = false
     tintView.backgroundColor = .tintColor
-    tintView.cornerConfiguration = .capsule()
+    if #available(iOS 26.0, *) {
+      tintView.cornerConfiguration = .capsule()
+    }
     tintView.alpha = 0
     glass.contentView.addSubview(tintView)
 
@@ -204,7 +210,14 @@ final class PhotoPillView: UIView, UIContextMenuInteractionDelegate {
     glass.onActivate = { [weak self] in self?.onTap() }
     glass.showsLargeContentViewer = true
     glass.addInteraction(UILargeContentViewerInteraction())
-    registerForTraitChangesCompat([UITraitPreferredContentSizeCategory.self]) { (self: PhotoPillView, _) in
+    // The trait metatype is an iOS 17+ type; below 17 the compat
+    // registration is dormant anyway, so the list is empty there.
+    let traits: [Any.Type] = if #available(iOS 17.0, *) {
+      [UITraitPreferredContentSizeCategory.self]
+    } else {
+      []
+    }
+    registerForTraitChangesCompat(traits) { (self: PhotoPillView, _) in
       self.measure()
       self.layoutPill()
     }
@@ -318,6 +331,17 @@ final class PhotoPillView: UIView, UIContextMenuInteractionDelegate {
     let width = pillWidth(for: max(count, 0))
     glass.frame = CGRect(x: bounds.maxX - width, y: (bounds.height - height) / 2, width: width, height: height)
     tintView.frame = CGRect(x: 0, y: 0, width: width, height: height)
+    if #available(iOS 26.0, *) {
+      // Native capsule `cornerConfiguration` (set in `init`).
+    } else {
+      // Pre-26 capsule: round the layers themselves. The pill's
+      // height is fixed (`PlusPhotoSheetFoot.height`), so height/2
+      // is the capsule radius `cornerConfiguration` would give.
+      glass.layer.cornerRadius = height / 2
+      glass.layer.masksToBounds = true
+      tintView.layer.cornerRadius = height / 2
+      tintView.layer.masksToBounds = true
+    }
     tintView.alpha = systemTint || count <= 0 ? 0 : PhotoPillTunables.tintOpacity.value
     if #available(iOS 26.0, *) {
       if systemTint { glass.effect = Self.glassEffect(tint: count > 0 ? .tintColor : nil) }

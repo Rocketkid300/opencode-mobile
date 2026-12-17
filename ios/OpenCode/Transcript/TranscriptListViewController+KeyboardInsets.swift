@@ -597,7 +597,12 @@ extension TranscriptListViewController {
   /// Keeps the top-edge pocket aligned with `collectionView.bounds.minY` and
   /// visible whenever the keyboard's move places content under the header.
   func syncTopEdgePocketForKeyboardMove() {
-    guard let move = keyboardMove, !collectionView.topEdgeEffect.isHidden else { return }
+    guard let move = keyboardMove else { return }
+    // Below iOS 26 there is no edge-effect pocket to keep aligned.
+    let edgeEffectVisible = {
+      if #available(iOS 26.0, *) { !collectionView.topEdgeEffect.isHidden } else { false }
+    }()
+    guard edgeEffectVisible else { return }
     let planned = collectionView.contentOffset.y + (move.landsOnArrival ? move.totalShift : 0)
     let visual = max(planned, drawnOffset)
     CATransaction.begin()

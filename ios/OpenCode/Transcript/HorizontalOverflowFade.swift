@@ -37,14 +37,14 @@ private struct HorizontalOverflowFade: ViewModifier {
 /// `.onScrollGeometryChange` (iOS 18+) behind an availability check; pre-18
 /// the fade mask rests fully open.
 private struct OverflowWatcher: ViewModifier {
-  @Binding var overflow: Overflow
+  @Binding var overflow: HorizontalOverflowFade.Overflow
 
   func body(content: Content) -> some View {
     if #available(iOS 18.0, *) {
-      content.onScrollGeometryChange(for: Overflow.self) { geometry in
+      content.onScrollGeometryChange(for: HorizontalOverflowFade.Overflow.self) { geometry in
         let offset = geometry.contentOffset.x + geometry.contentInsets.leading
         let hidden = geometry.contentSize.width - geometry.containerSize.width
-        return Overflow(leading: offset > 1, trailing: hidden - offset > 1)
+        return HorizontalOverflowFade.Overflow(leading: offset > 1, trailing: hidden - offset > 1)
       } action: { _, new in
         overflow = new
       }

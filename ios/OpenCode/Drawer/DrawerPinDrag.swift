@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 /// Drives continuous 60–120 Hz spring motion across Pinned and Recents while a

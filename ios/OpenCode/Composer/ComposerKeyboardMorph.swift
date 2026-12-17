@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 nonisolated extension ComposerTunables {
@@ -197,7 +198,9 @@ struct ComposerKeyboardReveal: ViewModifier {
     // the reveal is.
     let mounted = pose.expanded || progress > 0 || keyboard.isAnimating || leaving
     Group { if mounted { content } }
-      .animation(fading) { $0.opacity(recording ? 0 : 1) }
+      // `animation(_:body:)` is iOS 17+; `animation(_:value:)` is its pre-17 form.
+      .opacity(recording ? 0 : 1)
+      .animation(fading, value: recording)
       .modifier(Effect(progress: pose.reducedMotion ? (reducedShown ? 1 : 0) : progress, reducedMotion: pose.reducedMotion))
       .allowsHitTesting(pose.expanded && progress > 0.95 && !recording)
       .accessibilityHidden(!pose.expanded || progress <= 0.95 || recording)
@@ -208,10 +211,19 @@ struct ComposerKeyboardReveal: ViewModifier {
         generation += 1
         let token = generation
         leaving = !expanded
-        withAnimation(Motion.reduced.animation(reduceMotion: true), completionCriteria: .removed) {
-          reducedShown = expanded
-        } completion: {
-          if token == generation { leaving = false }
+        if #available(iOS 17.0, *) {
+          withAnimation(Motion.reduced.animation(reduceMotion: true), completionCriteria: .removed) {
+            reducedShown = expanded
+          } completion: {
+            if token == generation { leaving = false }
+          }
+        } else {
+          // Pre-17 has no animation-completion callback; land a duration later,
+          // still token-guarded so a reversal holds the mount.
+          withAnimation(Motion.reduced.animation(reduceMotion: true)) { reducedShown = expanded }
+          DispatchQueue.main.asyncAfter(deadline: .now() + Motion.reducedDuration.value) { // motion-allow: sleep-visual-timer -- pre-17 lane has no animation-completion callback; token-guarded landing after the curve
+            if token == generation { leaving = false }
+          }
         }
       }
   }
@@ -282,11 +294,23 @@ final class ComposerKeyboardProgress {
         animations += 1
         let animationID = animations
         isAnimating = true
-        withAnimation(animation, completionCriteria: .removed) {
-          progress = target
-        } completion: { [weak self] in
-          guard let self, animations == animationID else { return }
-          isAnimating = false
+        if #available(iOS 17.0, *) {
+          withAnimation(animation, completionCriteria: .removed) {
+            progress = target
+          } completion: { [weak self] in
+            guard let self, animations == animationID else { return }
+            isAnimating = false
+          }
+        } else {
+          // Pre-17 has no animation-completion callback; `duration` is UIKit's
+          // for this same change, so land then, still token-guarded.
+          withAnimation(animation) { progress = target }
+          DispatchQueue.main.asyncAfter(deadline: .now() + duration) { [weak self] in // motion-allow: sleep-visual-timer -- pre-17 lane has no animation-completion callback; `duration` is UIKit's for this change
+            MainActor.assumeIsolated {
+              guard let self, animations == animationID else { return }
+              isAnimating = false
+            }
+          }
         }
       }
     }

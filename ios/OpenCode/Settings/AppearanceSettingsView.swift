@@ -198,7 +198,7 @@ struct ThemesSettingsView: View {
     .listSectionSpacingCompat(.compact)
     .contentMarginsCompat(.top, 4)
     .scrollContentBackground(.hidden)
-    .scrollEdgeEffectHidden(true, for: .top)
+    .modifier(AppearanceScrollEdgeHiddenTop())
     .background(surface.groupedCanvas.ignoresSafeArea())
     .safeAreaInset(edge: .top, spacing: 0) {
       pinnedPreviewHeader
@@ -517,5 +517,18 @@ private extension SettingsThemeSurface {
     case .dark: true
     }
     self.init(theme: theme, isDark: isDark, highContrast: contrast == .increased)
+  }
+}
+
+/// `scrollEdgeEffectHidden(_:for:)` (iOS 26+) without naming it below:
+/// below 26 the top edge keeps the system list edge treatment.
+private struct AppearanceScrollEdgeHiddenTop: ViewModifier {
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 26.0, *) {
+      content.scrollEdgeEffectHidden(true, for: .top)
+    } else {
+      content
+    }
   }
 }

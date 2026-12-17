@@ -132,7 +132,7 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
     collectionView.delegate = self
     collectionView.accessibilityIdentifier = "drawer-list"
     // The title band draws its own edge (`DrawerHeaderBackdrop`).
-    collectionView.topEdgeEffect.isHidden = true
+    if #available(iOS 26.0, *) { collectionView.topEdgeEffect.isHidden = true }
     view.addSubview(collectionView)
     self.collectionView = collectionView
 
@@ -158,7 +158,14 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
     configureDataSource()
     serverSwap.onFrame = { [weak self] in self?.placeSwapRows() }
     pinDrag.prepareCollectionViewIfNeeded(near: collectionView)
-    registerForTraitChangesCompat([UITraitPreferredContentSizeCategory.self, UITraitLegibilityWeight.self]) { (controller: Self, _) in
+    let traits: [Any.Type] = {
+      if #available(iOS 17.0, *) {
+        [UITraitPreferredContentSizeCategory.self, UITraitLegibilityWeight.self]
+      } else {
+        []
+      }
+    }()
+    registerForTraitChangesCompat(traits) { (controller: DrawerListController, _) in
       controller.reconfigureAll()
     }
     NotificationCenter.default.addObserver(self, selector: #selector(drawerDidUnhide(_:)), name: Self.drawerWillShow, object: nil)
@@ -238,9 +245,13 @@ final class DrawerListController: UIViewController, UICollectionViewDelegate {
   }
 
   private func applyEdgeStyle() {
-    let bottom = collectionView.bottomEdgeEffect
-    bottom.isHidden = inputs.customBottom
-    bottom.style = inputs.hardBottomEdge ? .hard : .soft
+    // Below iOS 26 there is no scroll edge effect to style (the SwiftUI
+    // bottom edge carries the same hard/soft choice on those versions).
+    if #available(iOS 26.0, *) {
+      let bottom = collectionView.bottomEdgeEffect
+      bottom.isHidden = inputs.customBottom
+      bottom.style = inputs.hardBottomEdge ? .hard : .soft
+    }
   }
 
   override func viewWillLayoutSubviews() {

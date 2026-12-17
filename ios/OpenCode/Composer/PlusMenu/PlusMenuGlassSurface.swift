@@ -202,7 +202,10 @@ struct KeyboardBandBridge: UIViewRepresentable {
         // start here on the same changes as the app's copy.
         guard let keyboard = current else { return }
         let host = UIHostingController(rootView: AnyView(EmptyView()))
-        host.safeAreaRegions = []
+        // `safeAreaRegions` is iOS 16.4+. Below it the host keeps the
+        // default (all regions); the keyboard window has no safe area
+        // of its own to inset by, so the drawn band is unchanged.
+        if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
         host.view.backgroundColor = .clear
         // Over the keys, clipped to them by its own bounds rather than a
         // SwiftUI mask, which drew the whole morph offscreen each frame. It
@@ -448,7 +451,8 @@ struct PlusMenuWindowBridge: UIViewRepresentable {
       let created = host == nil
       if host == nil {
         let host = Host(rootView: AnyView(EmptyView()))
-        host.safeAreaRegions = []
+        // iOS 16.4+ only, as above (the keyboard-window host).
+        if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
         host.view.backgroundColor = .clear
         self.host = host
         // Back from the photo sheet: take over its fold already open rather
@@ -505,6 +509,21 @@ struct PlusMenuWindowBridge: UIViewRepresentable {
       window?.rootViewController = nil
       host = nil
       window = nil
+    }
+  }
+}
+
+/// `glassEffectTransition(.materialize)` (iOS 26+) without naming it
+/// below: removing the effect dematerializes the glass on the fold's
+/// spring. Below 26 `CompatGlass` has no materialize transition, so
+/// the glass appears/removes with its container instead.
+private struct PlusMenuGlassMaterializeTransition: ViewModifier {
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 26.0, *) {
+      content.glassEffectTransition(.materialize)
+    } else {
+      content
     }
   }
 }
@@ -572,7 +591,7 @@ private struct PlusMenuWindowContent: View {
           if glassShown {
             Color.clear
               .glassCompat(.regular, in: .rect(cornerRadius: radius))
-              .glassEffectTransition(.materialize)
+              .modifier(PlusMenuGlassMaterializeTransition())
           }
         }
         PlusMenuRowsHost(
@@ -634,28 +653,79 @@ private struct PlusMenuWindowContent: View {
     ComposerMorphTrace.begin("plus-menu", phase: "close")
     #endif
     let closing = generation
+    if #available(iOS 17.0, *) {
+      if reduceMotion {
+        withAnimation(AttachmentMenuMotion.close(reduceMotion: true), completionCriteria: .removed) {
+          expanded = false
+          folding = true
+          glassGone = true
+        } completion: { retire(closing) }
+        return
+      }
+      // A spring's tail would park the disc on the + for a beat: the glass
+      // leaves once the fold has logically arrived, not when its tail settles.
+      withAnimation(AttachmentMenuMotion.close(reduceMotion: false), completionCriteria: .logicallyComplete) {
+        expanded = false
+        folding = true
+        glassGone = false
+      } completion: {
+        guard closing == generation else { return }
+        #if DEBUG
+        ComposerMorphTrace.mark("plus-menu", "glass-out")
+        #endif
+        withAnimation(ComposerMorph.scaled(Motion.microOut.animation(reduceMotion: false)), completionCriteria: .removed) {
+          glassGone = true
+        } completion: { retire(closing) }
+      }
+      return
+    }
+    // Below iOS 17 `withAnimation` has no completion criteria. The same
+    // two phases run on wall-scaled timers at the curves' own durations
+    // (panelClose to logical completion, then microOut to removed);
+    // `retire`'s generation guard drops a stale landing if the menu
+    // reopened meanwhile, exactly as the native completions did. Only
+    // the landing instants are approximated.
     if reduceMotion {
-      withAnimation(AttachmentMenuMotion.close(reduceMotion: true), completionCriteria: .removed) {
+      withAnimation(AttachmentMenuMotion.close(reduceMotion: true)) {
         expanded = false
         folding = true
         glassGone = true
-      } completion: { retire(closing) }
+      }
+      scheduleCloseCompletion(
+        after: Motion.panelClose.curve(reduceMotion: true).duration, generation: closing
+      ) { retire(closing) }
       return
     }
-    // A spring's tail would park the disc on the + for a beat: the glass
-    // leaves once the fold has logically arrived, not when its tail settles.
-    withAnimation(AttachmentMenuMotion.close(reduceMotion: false), completionCriteria: .logicallyComplete) {
+    withAnimation(AttachmentMenuMotion.close(reduceMotion: false)) {
       expanded = false
       folding = true
       glassGone = false
-    } completion: {
-      guard closing == generation else { return }
+    }
+    scheduleCloseCompletion(
+      after: Motion.panelClose.curve(reduceMotion: false).duration, generation: closing
+    ) {
       #if DEBUG
       ComposerMorphTrace.mark("plus-menu", "glass-out")
       #endif
-      withAnimation(ComposerMorph.scaled(Motion.microOut.animation(reduceMotion: false)), completionCriteria: .removed) {
+      withAnimation(ComposerMorph.scaled(Motion.microOut.animation(reduceMotion: false))) {
         glassGone = true
-      } completion: { retire(closing) }
+      }
+      scheduleCloseCompletion(
+        after: Motion.microOut.curve(reduceMotion: false).duration, generation: closing
+      ) { retire(closing) }
+    }
+  }
+
+  /// Pre-17 stand-in for a `withAnimation` completion: `work` after
+  /// `seconds` of animation time (wall-scaled), unless a newer
+  /// generation started meanwhile.
+  private func scheduleCloseCompletion(
+    after seconds: Double, generation closing: Int, work: @escaping @MainActor () -> Void
+  ) {
+    Task { @MainActor in
+      try? await CompatTask.sleep(for: .seconds(ComposerMorph.wallSeconds(seconds)))
+      guard generation == closing else { return }
+      work()
     }
   }
 

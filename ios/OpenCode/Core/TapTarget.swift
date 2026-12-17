@@ -30,9 +30,38 @@ extension View {
     let shape = Rectangle().offset(y: lowered)
     let target = frame(minWidth: minimum, minHeight: minimum).contentShape(.interaction, shape)
     if accessibility {
-      target.contentShape(.accessibility, shape)
+      target.openCodeAccessibilityContentShape(shape)
     } else {
       target
+    }
+  }
+
+  /// `.contentShape(.accessibility, shape)` (iOS 17+) without naming the
+  /// kind below: pre-17 there is no separate VoiceOver shape kind, so the
+  /// interaction shape is the VoiceOver shape (the same rectangle in every
+  /// current use, so nothing moves).
+  @ViewBuilder
+  func openCodeAccessibilityContentShape<S: Shape>(_ shape: S) -> some View {
+    if #available(iOS 17.0, *) {
+      contentShape(.accessibility, shape)
+    } else {
+      contentShape(shape)
+    }
+  }
+
+  /// `.animation(_:) { $0.opacity(...) }` (iOS 17+) for the case this app
+  /// uses it: opacity pinned to a condition. The native transform runs on
+  /// iOS 17+; below, the opacity is set directly and keyed on the same
+  /// condition, which animates the same change.
+  @ViewBuilder
+  func openCodeConditionalOpacity(
+    _ animation: Animation?, value: Bool, trueValue: Double, falseValue: Double
+  ) -> some View {
+    if #available(iOS 17.0, *) {
+      self.animation(animation) { $0.opacity(value ? trueValue : falseValue) }
+    } else {
+      opacity(value ? trueValue : falseValue)
+        .animation(animation, value: value)
     }
   }
 
@@ -40,7 +69,7 @@ extension View {
   /// `openCodeTapTarget(accessibility: false, lowered:)`: the button's own
   /// rectangle, lowered with its target.
   func openCodeAccessibilityTarget(lowered: CGFloat = 0) -> some View {
-    contentShape(.accessibility, Rectangle().offset(y: lowered))
+    openCodeAccessibilityContentShape(Rectangle().offset(y: lowered))
   }
 
   /// A glass circle control's face: the label centred in a `size` square on

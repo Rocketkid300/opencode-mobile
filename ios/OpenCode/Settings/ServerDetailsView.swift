@@ -728,7 +728,7 @@ struct TrailingFadeClip<Content: View>: View {
         }
       } else {
         ZStack(alignment: .leading) {
-          content.fixedSize(horizontal: true)
+          content.fixedSize(horizontal: true, vertical: false)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .clipped()

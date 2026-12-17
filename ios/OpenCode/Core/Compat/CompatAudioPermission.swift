@@ -9,8 +9,13 @@
 
 import AVFoundation
 
-enum CompatAudioPermission {
-  enum Status {
+// `nonisolated` (the CompatClock pattern): under the target's default
+// MainActor isolation these statics would otherwise be MainActor-isolated
+// and unreadable from Sendable closures (`DictationClient:375`). The
+// underlying `AVAudioSession`/`AVAudioApplication` queries are thread-safe.
+// API unchanged.
+nonisolated enum CompatAudioPermission {
+  nonisolated enum Status {
     case granted
     case denied
     case undetermined

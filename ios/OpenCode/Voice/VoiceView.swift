@@ -278,7 +278,7 @@ struct ComposerSurface<Panel: View>: ViewModifier {
             .allowsHitTesting(panelShown && panelReveal > 0)
             // No height of its own: it stands up from the bar's top edge.
             .frame(height: 0, alignment: .bottom)
-            .accessibilityHidden(true, isEnabled: panelHidden)
+            .accessibilityHidden(panelHidden)
         }
     }
     .overlay {
@@ -402,9 +402,9 @@ struct ComposerSurface<Panel: View>: ViewModifier {
           ZStack {
             Color.clear.openCodeGlass(in: .rect(cornerRadius: cornerRadius), interactive: interactive) // tap-target: ok the composer's surface glass, not a control: its controls own their targets
               .padding(.top, extent)
-              .animation(Motion.reduced.animation(reduceMotion: true)) { $0.opacity(isExpanded ? 0 : 1) }
+              .openCodeConditionalOpacity(Motion.reduced.animation(reduceMotion: true), value: isExpanded, trueValue: 0, falseValue: 1)
             Color.clear.openCodeGlass(in: .rect(cornerRadius: cornerRadius))
-              .animation(Motion.reduced.animation(reduceMotion: true)) { $0.opacity(isExpanded ? 1 : 0) }
+              .openCodeConditionalOpacity(Motion.reduced.animation(reduceMotion: true), value: isExpanded, trueValue: 1, falseValue: 0)
           }
         }
       }
@@ -458,9 +458,10 @@ private struct HiddenUnderFloatingCall: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .animation(HiddenUnderComposerPanel.animation(hiding: isHidden, reduceMotion: reduceMotion)) {
-        $0.opacity(isHidden ? 0 : 1)
-      }
+      .openCodeConditionalOpacity(
+        HiddenUnderComposerPanel.animation(hiding: isHidden, reduceMotion: reduceMotion),
+        value: isHidden, trueValue: 0, falseValue: 1
+      )
       .allowsHitTesting(!isHidden)
   }
 }
@@ -477,7 +478,7 @@ private struct HiddenUnderComposerPanel: ViewModifier {
 
   func body(content: Content) -> some View {
     content
-      .animation(Self.animation(hiding: isHidden, reduceMotion: reduceMotion)) { $0.opacity(isHidden ? 0 : 1) }
+      .openCodeConditionalOpacity(Self.animation(hiding: isHidden, reduceMotion: reduceMotion), value: isHidden, trueValue: 0, falseValue: 1)
       .allowsHitTesting(!isHidden)
       .accessibilityHidden(isHidden)
   }

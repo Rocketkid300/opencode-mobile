@@ -10,12 +10,23 @@ struct VideoPage: View {
   @State private var fillsPage = false
 
   var body: some View {
-    AgentFilePlayer(player: player, isAudio: false, name: "", isClear: true,
+    let playerView = AgentFilePlayer(player: player, isAudio: false, name: "", isClear: true,
                     videoGravity: fillsPage ? .resizeAspectFill : .resizeAspect)
-      .simultaneousGesture(MagnifyGesture().onChanged { pinch in
-        if pinch.magnification > 1.05 { fillsPage = true }
-        else if pinch.magnification < 0.95 { fillsPage = false }
-      })
+    Group {
+      // `MagnifyGesture` is iOS 17+; below, `MagnificationGesture` (the
+      // same pinch, deprecated in favor of the former) drives the fit.
+      if #available(iOS 17.0, *) {
+        playerView.simultaneousGesture(MagnifyGesture().onChanged { pinch in
+          if pinch.magnification > 1.05 { fillsPage = true }
+          else if pinch.magnification < 0.95 { fillsPage = false }
+        })
+      } else {
+        playerView.simultaneousGesture(MagnificationGesture().onChanged { pinch in
+          if pinch.magnification > 1.05 { fillsPage = true }
+          else if pinch.magnification < 0.95 { fillsPage = false }
+        })
+      }
+    }
       .simultaneousGesture(TapGesture(count: 2).onEnded { fillsPage.toggle() })
       .onChange(of: fillsPage) { _, fills in onZoomChange(fills) }
       .onChange(of: player) { _, _ in fillsPage = false }

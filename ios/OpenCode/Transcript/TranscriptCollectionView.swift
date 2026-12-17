@@ -28,6 +28,7 @@ final class TranscriptCollectionView: UICollectionView {
     return super.hitTest(point, with: event)
   }
 
+  @available(iOS 18.0, *)
   override func accessibilityHitTest(_ point: CGPoint, event: UIEvent?) -> Any? {
     if point.y - bounds.minY < coveredTop() { return nil }
     return super.accessibilityHitTest(point, event: event)

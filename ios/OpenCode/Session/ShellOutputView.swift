@@ -6,7 +6,7 @@ import UIKit
 /// A shell's live output: tails while running, follows the bottom unless the
 /// reader scrolls up, and ends with the command's exit status.
 struct ShellOutputView: View {
-  @Bindable var store: StoreOf<ShellOutputFeature>
+  @Perception.Bindable var store: StoreOf<ShellOutputFeature>
   @Environment(\.dismiss) private var dismiss
   @Environment(\.scenePhase) private var scenePhase
   @State private var isFollowing = true

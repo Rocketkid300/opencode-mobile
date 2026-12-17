@@ -272,22 +272,24 @@ struct HomeConnectionFeature {
     let quiet = CompatDuration.seconds(ServerFlowTunables.grace.value)
     let pathDown = CompatDuration.seconds(ServerFlowTunables.unsatisfiedOfflineGrace.value)
     let offline = CompatDuration.seconds(ServerFlowTunables.offlineGrace.value)
+    let clock = clock
+    let compatClock = compatStdlibClock(clock)
     return .run { send in
       var elapsed = CompatDuration.zero
       if !visible {
-        try await compatStdlibClock(clock).sleep(for: quiet)
+        try await compatClock.sleep(for: quiet)
         elapsed = quiet
         await send(.reconnectingGraceElapsed)
       }
       if pathDown > elapsed {
-        try await compatStdlibClock(clock).sleep(for: pathDown - elapsed)
+        try await compatClock.sleep(for: pathDown - elapsed)
         elapsed = pathDown
       }
       if networkPath.isOffline() {
         await send(.offlineGraceElapsed(pathDown: true))
         return
       }
-      if offline > elapsed { try await compatStdlibClock(clock).sleep(for: offline - elapsed) }
+      if offline > elapsed { try await compatClock.sleep(for: offline - elapsed) }
       await send(.offlineGraceElapsed(pathDown: networkPath.isOffline()))
     }
     .cancellable(id: CancelID.connectionGrace, cancelInFlight: true)
@@ -315,9 +317,11 @@ struct HomeConnectionFeature {
     let events = openCodeClient.events
     let networkPath = networkPath
     let link = serverLink
-    return .run { [clock] send in
-      var schedule = RetrySchedule(.stream, clock: compatStdlibClock(clock), environment: networkPath.retryEnvironment)
-      var overflowSchedule = RetrySchedule(.streamOverflow, clock: compatStdlibClock(clock), environment: networkPath.retryEnvironment)
+    let clock = clock
+    let compatClock = compatStdlibClock(clock)
+    return .run { [compatClock] send in
+      var schedule = RetrySchedule(.stream, clock: compatClock, environment: networkPath.retryEnvironment)
+      var overflowSchedule = RetrySchedule(.streamOverflow, clock: compatClock, environment: networkPath.retryEnvironment)
       // Every fresh start races the addresses: the one that answered last
       // may be on a network the phone just left. An overflow reconnects to
       // the same address.
@@ -394,7 +398,7 @@ struct HomeConnectionFeature {
           guard let pause = overflowSchedule.next(after: .transient(retryAfter: nil)) else { return }
           log.notice("Reconnecting after overflow: \(pause.kind.logSummary)")
           guard await pause.run() else { return }
-          sinceOverflowReconnect = Self.stopwatch(compatStdlibClock(clock))
+          sinceOverflowReconnect = Self.stopwatch(compatClock)
           continue
         }
         races = server.candidateURLs.count > 1

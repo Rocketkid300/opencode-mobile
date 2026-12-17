@@ -2,6 +2,7 @@ import AVFoundation
 import Combine
 import Dependencies
 import SwiftUI
+import Perception
 
 /// A file target, resolved against the document or session that opened it.
 nonisolated struct ViewerFile: Equatable, Sendable {

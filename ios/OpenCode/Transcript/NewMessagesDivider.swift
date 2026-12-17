@@ -14,12 +14,14 @@ struct NewMessagesDivider: View {
   var glowStart: Date?
 
   var body: some View {
-    if #available(iOS 17.0, *) {
-      glowRule
-    } else {
-      // iOS 15/16: keyframeAnimator is iOS 17+; the divider renders in its
-      // resting state (no glow pass).
-      restingRule
+    Group {
+      if #available(iOS 17.0, *) {
+        glowRule
+      } else {
+        // iOS 15/16: keyframeAnimator is iOS 17+; the divider renders in its
+        // resting state (no glow pass).
+        restingRule
+      }
     }
     .padding(.vertical, TranscriptMetrics.sectionHalf)
     .accessibilityElement(children: .ignore)

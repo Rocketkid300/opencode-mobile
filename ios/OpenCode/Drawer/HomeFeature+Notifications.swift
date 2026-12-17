@@ -181,8 +181,10 @@ extension HomeFeature {
       accessibilityAnnouncer.announce(notice.announcement, urgent)
     }
     let id = notice.id, hold = notice.hold
+    let clock = clock
+    let compatClock = compatStdlibClock(clock)
     return .run { send in
-      try await compatStdlibClock(clock).sleep(for: hold)
+      try await compatClock.sleep(for: hold)
       await send(.inAppNoticeExpired(id: id))
     }
     .cancellable(id: CancelID.inAppNotice, cancelInFlight: true)

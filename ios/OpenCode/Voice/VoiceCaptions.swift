@@ -96,13 +96,19 @@ struct CaptionWordReveal: TextAttribute {
   var at: TimeInterval
 }
 
+/// The caption words' reveal duration, shared by the renderer and its
+/// callers (the renderer itself is iOS 17+; the duration is not).
+enum CaptionWordTiming {
+  static let duration: TimeInterval = 0.42
+}
+
 /// Each word fades in where it lies, out of a light blur.
-/// Below iOS 16 `captionWordReveal(now:reduceMotion:)` renders the same
+/// Below iOS 18 `captionWordReveal(now:reduceMotion:)` renders the same
 /// words plain: they show at rest as they are revealed, without the fade
 /// or blur; their layout and text are unchanged.
-@available(iOS 16.0, *)
+@available(iOS 17.0, *)
 struct CaptionWordRenderer: TextRenderer {
-  static let duration: TimeInterval = 0.42
+  static let duration: TimeInterval = CaptionWordTiming.duration
   var now: TimeInterval
   var reduceMotion: Bool
 
@@ -138,7 +144,7 @@ extension View {
   @ViewBuilder
   func captionWordReveal(now: TimeInterval, reduceMotion: Bool) -> some View {
     Group {
-      if #available(iOS 16.0, *) {
+      if #available(iOS 18.0, *) {
         textRenderer(CaptionWordRenderer(now: now, reduceMotion: reduceMotion))
       } else {
         self
@@ -158,8 +164,12 @@ struct CaptionLine: View, Equatable {
     // A line is laid out as its words appear, so the column glides when it wraps.
     CaptionWordFlow(spaceWidth: spaceWidth) {
       ForEach(line.revealedAt.indices, id: \.self) { index in
-        Text(verbatim: line.words[index])
-          .customAttribute(CaptionWordReveal(at: line.revealedAt[index]))
+        if #available(iOS 17.0, *) {
+          Text(verbatim: line.words[index])
+            .customAttribute(CaptionWordReveal(at: line.revealedAt[index]))
+        } else {
+          Text(verbatim: line.words[index])
+        }
       }
     }
     .font(.body)

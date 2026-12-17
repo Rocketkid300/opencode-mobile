@@ -158,7 +158,7 @@ struct ImageDrawingFeature {
 /// A separate full-screen presentation, so the gallery's paging, zoom and
 /// dismiss gestures stay out of drawing.
 struct ImageDrawingEditor: View {
-  @Bindable var store: StoreOf<ImageDrawingFeature>
+  @Perception.Bindable var store: StoreOf<ImageDrawingFeature>
 
   var body: some View {
     WithPerceptionTracking {

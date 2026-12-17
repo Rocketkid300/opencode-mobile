@@ -1,3 +1,4 @@
+import Perception
 import SwiftUI
 
 /// The camera viewfinder opened from the photo sheet's camera button:
@@ -89,9 +90,7 @@ struct PlusCameraSurface: View {
           .offset(x: clip.minX, y: clip.minY)
       }
       .opacity(active ? Double(sheet.content) : 0)
-      .transaction(value: sheet.isOpen) { transaction in
-        if !sheet.isOpen, !presentation.expanded { transaction.animation = nil }
-      }
+      .modifier(CameraCloseTransaction(isOpen: sheet.isOpen, expanded: presentation.expanded))
       .animation(Motion.panelOpen.animation(presentation.expanded ? .enter : .exit, reduceMotion: reduceMotion), value: presentation.expanded)
       .allowsHitTesting(active)
       .accessibilityHidden(!active)
@@ -106,6 +105,30 @@ struct PlusCameraSurface: View {
   private func close() {
     withAnimation(Motion.panelClose.animation(reduceMotion: reduceMotion)) {
       presentation.expanded = false
+    }
+  }
+}
+
+/// `transaction(value:)` (iOS 17+) without naming it below: when the
+/// sheet closes unexpanded, the camera's teardown must not animate —
+/// it is already invisible (`active` is false once the sheet leaves
+/// `.open`), so below 17 the unconditional `transaction` transform
+/// gated on the same condition lands in the same place: it only ever
+/// applies while the camera is closing-and-hidden.
+private struct CameraCloseTransaction: ViewModifier {
+  let isOpen: Bool
+  let expanded: Bool
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 17.0, *) {
+      content.transaction(value: isOpen) { transaction in
+        if !isOpen, !expanded { transaction.animation = nil }
+      }
+    } else {
+      content.transaction { transaction in
+        if !isOpen, !expanded { transaction.animation = nil }
+      }
     }
   }
 }

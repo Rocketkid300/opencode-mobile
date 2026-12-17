@@ -231,12 +231,34 @@ struct ServerFlowUnderline: View {
   let fill: CGFloat
   let reducedMotion: Bool
 
+  /// `UnitCurve.bezier(startControlPoint:endControlPoint:).value(at:)`
+  /// (iOS 17+) without naming it below: below 17 the same cubic is solved
+  /// directly (bisection on x(t), then y(t)).
+  private static func bezierValue(at x: Double) -> Double {
+    let x1 = 0.4, y1 = 0.0, x2 = 0.2, y2 = 1.0
+    func axis(_ t: Double, _ c1: Double, _ c2: Double) -> Double {
+      let u = 1 - t
+      return 3 * u * u * t * c1 + 3 * u * t * t * c2 + t * t * t
+    }
+    var low = 0.0, high = 1.0
+    for _ in 0..<40 {
+      let mid = (low + high) / 2
+      if axis(mid, x1, x2) < x { low = mid } else { high = mid }
+    }
+    return axis((low + high) / 2, y1, y2)
+  }
+
   var body: some View {
     if presence > 0.001 {
       AmbientTimelineView(isActive: fill < 1) { sample in
         GeometryReader { proxy in
           let width = proxy.size.width
-          let eased = UnitCurve.bezier(startControlPoint: UnitPoint(x: 0.4, y: 0), endControlPoint: UnitPoint(x: 0.2, y: 1)).value(at: sample.sweep)
+          let eased: Double
+          if #available(iOS 17.0, *) {
+            eased = UnitCurve.bezier(startControlPoint: UnitPoint(x: 0.4, y: 0), endControlPoint: UnitPoint(x: 0.2, y: 1)).value(at: sample.sweep)
+          } else {
+            eased = Self.bezierValue(at: sample.sweep)
+          }
           ZStack(alignment: .leading) {
             Capsule().fill(.quaternary)
             if !reducedMotion, !sample.isSettled {

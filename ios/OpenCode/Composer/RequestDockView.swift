@@ -11,7 +11,7 @@ import Perception
 /// Allow Once beside Always Allow (R-177, `RequestTunables`). Deny sits
 /// in the bar beside “Tell it what to do instead”, so a reason costs no step.
 struct RequestDockView: View {
-  @Bindable var store: StoreOf<SessionFeature>
+  @Perception.Bindable var store: StoreOf<SessionFeature>
   /// The bar has the keyboard: the question and choices take less height.
   var isKeyboardUp: Bool
   /// The fold's drag, shared with the session's glass (`RequestPanelGesture`).
@@ -132,9 +132,7 @@ struct RequestDockView: View {
           .offset(y: reducedMotion || showing ? 0 : live == nil ? Self.rise / 2 : Self.rise)
           // Arriving it grows in on `panelOpen`; leaving brings its own
           // transaction on `microOut` (`leave`).
-          .transaction(value: showing) { transaction in
-            if showing { transaction.animation = Motion.panelOpen.animation(reduceMotion: reducedMotion) }
-          }
+          .modifier(ArrivingPanelTransaction(showing: showing, reduceMotion: reducedMotion))
           .allowsHitTesting(live != nil)
           .accessibilityHidden(live == nil)
           .transition(.identity)
@@ -213,9 +211,24 @@ struct RequestDockView: View {
   /// again rises again).
   private func leave() {
     guard let leaving = lastShown else { return }
-    withAnimation(Motion.microOut.animation(reduceMotion: reducedMotion), completionCriteria: .removed) {
+    if #available(iOS 17.0, *) {
+      withAnimation(Motion.microOut.animation(reduceMotion: reducedMotion), completionCriteria: .removed) {
+        arrivedID = nil
+      } completion: {
+        if live == nil, lastShown?.id == leaving.id { lastShown = nil }
+      }
+      return
+    }
+    // Below iOS 17 there is no `.removed` completion: drop the leaving
+    // panel after the microOut duration instead (wall-scaled). The
+    // guards are the completion's own, so a request that docked
+    // meanwhile still keeps its panel.
+    withAnimation(Motion.microOut.animation(reduceMotion: reducedMotion)) {
       arrivedID = nil
-    } completion: {
+    }
+    let delay = ComposerMorph.wallSeconds(Motion.microOut.curve(reduceMotion: reducedMotion).duration)
+    Task { @MainActor in
+      try? await CompatTask.sleep(for: .seconds(delay))
       if live == nil, lastShown?.id == leaving.id { lastShown = nil }
     }
   }
@@ -301,7 +314,11 @@ struct RequestDockView: View {
         .foregroundStyle(.secondary)
         .frame(width: Self.closeSize, height: Self.closeSize)
         // The panel's container shape is the glass's (`requestPanel`).
-        .background(Color(.tertiarySystemFill), in: ConcentricRectangle(corners: .concentric, isUniform: true))
+        // `ConcentricRectangle` (iOS 26+) would take its corner from
+        // the panel's; pre-26 the × is a circle on the panel's corner
+        // arc (see `closeSize`), so a capsule of half its size is the
+        // concentric stand-in at every floor.
+        .background(Color(.tertiarySystemFill), in: RoundedRectangle(cornerRadius: Self.closeSize / 2, style: .continuous))
         .frame(width: 44, height: 44)
         .contentShape(.rect)
     }
@@ -851,24 +868,48 @@ private struct FadingScroll<Content: View>: View {
   }
 }
 
-/// A choice: its mark on the title's baseline, the title 12 pt after it.
+/// `transaction(value:)` (iOS 17+) without naming it below: arriving
+/// changes run on `panelOpen`. Below 17 the value-keyed `.animation`
+/// on `showing` is the equivalent — the leaving flip back to false
+/// passes through it too, but `leave`'s explicit
+/// `withAnimation(microOut)` transaction takes precedence for the
+/// `arrivedID` change that drives it, as the native transaction did.
+private struct ArrivingPanelTransaction: ViewModifier {
+  let showing: Bool
+  let reduceMotion: Bool
 
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 17.0, *) {
+      content.transaction(value: showing) { transaction in
+        if showing { transaction.animation = Motion.panelOpen.animation(reduceMotion: reduceMotion) }
+      }
+    } else {
+      content.animation(Motion.panelOpen.animation(reduceMotion: reduceMotion), value: showing)
+    }
+  }
+}
+
+/// A choice: its mark on the title's baseline, the title 12 pt after it.
+///
 /// `.onScrollGeometryChange` (iOS 18+) behind an availability check; pre-18
-/// the fade mask rests fully open.
+/// the fade mask rests fully open. `Edges` is `FadingScroll`'s nested
+/// type, so it is qualified here (this file-scope watcher is outside
+/// `FadingScroll`'s scope — bare `Edges` did not resolve).
 private struct EdgesWatcher: ViewModifier {
   let height: CGFloat
   let cap: CGFloat
-  @Binding var edges: Edges
+  @Binding var edges: FadingScroll.Edges
 
   func body(content: Content) -> some View {
     if #available(iOS 18.0, *) {
-      content.onScrollGeometryChange(for: Edges.self) { geometry in
+      content.onScrollGeometryChange(for: FadingScroll.Edges.self) { geometry in
         let offset = geometry.contentOffset.y + geometry.contentInsets.top
         let range = geometry.contentSize.height - geometry.containerSize.height
-        return Edges(top: offset > 1, bottom: range - offset > 1, scrolls: range > 1)
+        return FadingScroll.Edges(top: offset > 1, bottom: range - offset > 1, scrolls: range > 1)
       } action: { _, edges in
         // A question that fits never fades, even mid-transition.
-        self.edges = height <= cap && !edges.scrolls ? Edges() : edges
+        self.edges = height <= cap && !edges.scrolls ? FadingScroll.Edges() : edges
       }
     } else {
       content

@@ -5,7 +5,7 @@ import Perception
 /// The fallback for a form too large for the dock (several fields, or an
 /// external step). Questions and permissions answer in the dock.
 struct RequestReviewView: View {
-  @Bindable var store: StoreOf<SessionFeature>
+  @Perception.Bindable var store: StoreOf<SessionFeature>
   @State private var detent: PresentationDetent = .medium
   @FocusState private var answerFocused: Bool
   /// Numeric answers exactly as typed, keyed by form and field. Showing the
@@ -59,8 +59,8 @@ struct RequestReviewView: View {
     }
     .font(.body)
     .presentationDetents([.medium, .large], selection: $detent)
-    .presentationBackground(Color(.systemBackground))
-    .presentationContentInteraction(.scrolls)
+    .presentationBackgroundCompat(Color(.systemBackground))
+    .modifier(RequestReviewContentInteraction())
     .presentationDragIndicator(.visible)
   }
   }
@@ -209,6 +209,21 @@ struct RequestReviewView: View {
       .padding(.horizontal, 20)
       .padding(.vertical, 12)
       .background(Color(.systemBackground))
+    }
+  }
+}
+
+/// `presentationContentInteraction(.scrolls)` (iOS 16.4+) without
+/// naming it below: below 16.4 the sheet's content interaction is
+/// the system default, so the review sheet scrolls/zones as it did
+/// pre-16.4 and nothing else changes.
+private struct RequestReviewContentInteraction: ViewModifier {
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 16.4, *) {
+      content.presentationContentInteraction(.scrolls)
+    } else {
+      content
     }
   }
 }

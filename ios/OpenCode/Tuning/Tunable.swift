@@ -58,8 +58,13 @@ nonisolated struct TunableSpring: Sendable {
     self.bounce = Tunable("\(key).bounce", "\(label) bounce", default: bounce, in: -0.5...0.9, step: 0.01)
   }
 
+  @available(iOS 17.0, *)
   var spring: Spring { Spring(duration: duration.value, bounce: bounce.value) }
-  var animation: Animation { .spring(duration: duration.value, bounce: bounce.value) }
+
+  var animation: Animation {
+    // motion-allow: raw-spring -- this IS the pre-17 implementation of spring(duration:bounce:); response/dampingFraction is its only formulation (the same approximation CompatModifiers' shadow makes, written directly so this nonisolated value needs no actor hop)
+    .spring(response: duration.value, dampingFraction: max(0.15, min(1, 1 - bounce.value)))
+  }
 }
 
 /// Turns a camelCase identifier segment into Title Case words:

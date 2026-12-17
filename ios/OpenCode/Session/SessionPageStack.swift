@@ -187,7 +187,14 @@ final class SessionPageStack: NSObject {
     cardScrim.isUserInteractionEnabled = false
     cardScrim.isAccessibilityElement = false
     cardScrim.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-    _ = card.registerForTraitChangesCompat([UITraitUserInterfaceStyle.self]) { [weak self] (_: UIView, _) in
+    let traits: [Any.Type] = {
+      if #available(iOS 17.0, *) {
+        [UITraitUserInterfaceStyle.self]
+      } else {
+        []
+      }
+    }()
+    _ = card.registerForTraitChangesCompat(traits) { [weak self] (_: UIView, _) in
       guard let self, self.dim.superview != nil else { return }
       self.layoutPages()
     }

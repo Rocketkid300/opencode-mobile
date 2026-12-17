@@ -11,7 +11,7 @@ import UniformTypeIdentifiers
 @HotReloadable
 #endif
 struct SessionView: View {
-  @Bindable var store: StoreOf<SessionFeature>
+  @Perception.Bindable var store: StoreOf<SessionFeature>
   let onOpenSessions: () -> Void
   /// The drawer button's label (In-App Notices) was tapped.
   var onNoticeTapped: (InAppNotice.Target) -> Void = { _ in }
@@ -759,6 +759,42 @@ extension FullscreenViewer {
     MediaPresenter.present(sourceID: store.selectedID, isMedia: store.selectedPage?.file?.reference.kind.isMedia ?? true,
                            reducesMotion: reducesMotion, flightAccessories: flightAccessories, onDismiss: onDismiss) {
       FullscreenViewer(store: store, viewer: $0)
+    }
+  }
+}
+
+/// The composer's lane of `View.transaction(value:_:)` (iOS 17+): sets the
+/// transaction's animation when `value` changes and lands
+/// `onAnimationComplete` when that animation is removed. Pre-17 the
+/// animation is applied with `animation(_:value:)`, and the completion —
+/// generation-guarded here, and token-guarded by its handlers — lands
+/// after the curve's duration. (In `SessionView.swift` not `+Composer`:
+/// that file is at its length ceiling.)
+struct ComposerTransactionCompat<Value: Equatable>: ViewModifier {
+  var value: Value
+  var animation: Animation?
+  var completionDelay: TimeInterval = 0
+  var onAnimationComplete: (() -> Void)? = nil
+  @State private var generation = 0
+
+  func body(content: Content) -> some View {
+    if #available(iOS 17.0, *) {
+      content.transaction(value: value) { transaction in
+        transaction.animation = animation
+        if let onAnimationComplete { transaction.addAnimationCompletion(onAnimationComplete) }
+      }
+    } else {
+      content
+        .animation(animation, value: value)
+        .onChange(of: value) { _, _ in
+          generation &+= 1
+          let token = generation
+          guard let onAnimationComplete else { return }
+          DispatchQueue.main.asyncAfter(deadline: .now() + completionDelay) { // motion-allow: sleep-visual-timer -- pre-17 lane has no animation-completion callback; token-guarded landing after the curve
+            guard token == generation else { return }
+            onAnimationComplete()
+          }
+        }
     }
   }
 }

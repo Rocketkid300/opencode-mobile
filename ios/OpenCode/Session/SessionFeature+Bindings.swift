@@ -291,6 +291,7 @@ extension SessionFeature {
   /// transcribing rather than letting the next volatile result clobber what
   /// the user typed. Return's newline alone is a send, not a new answer.
   private func draftEdited(_ state: inout State) -> Effect<Action> {
+    let clock = clock
     if !state.isOnlyReturn(state.draft) { state.applyBarEdit() }
     if state.dictationError != nil { state.dictationError = nil }
     state.clearEditedUndoDraft()
@@ -310,6 +311,7 @@ extension SessionFeature {
   }
 
   private func reduceAutocomplete(_ action: ComposerAutocompleteAction, _ state: inout State) -> Effect<Action> {
+    let clock = clock
     ComposerAutocompleteReducer.reduce(
       action,
       in: &state,

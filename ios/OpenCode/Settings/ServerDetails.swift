@@ -274,9 +274,11 @@ struct ServerDetailsFeature {
   }
 
   private func poll(_ server: OpenCodeServer, _ signIn: SignIn) async -> OpenCodeOAuthStatus {
+    let clock = clock
+    let compatClock = compatStdlibClock(clock)
     for _ in 0..<Self.signInPollLimit {
       do {
-        try await compatStdlibClock(clock).sleep(for: Self.signInPollInterval)
+        try await compatClock.sleep(for: Self.signInPollInterval)
         let status = try await client.integrationOAuthStatus(server, signIn.integrationID, signIn.attempt.attemptID)
         if status != .pending { return status }
       } catch is CancellationError {

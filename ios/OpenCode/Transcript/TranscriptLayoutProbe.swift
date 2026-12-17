@@ -76,7 +76,14 @@ final class TranscriptHostingCell: UICollectionViewCell {
   override init(frame: CGRect) {
     super.init(frame: frame)
     // Text size or weight changing re-lays out the hosted row by itself.
-    registerForTraitChangesCompat([UITraitPreferredContentSizeCategory.self, UITraitLegibilityWeight.self]) { (cell: TranscriptHostingCell, _) in
+    let traits: [Any.Type] = {
+      if #available(iOS 17.0, *) {
+        [UITraitPreferredContentSizeCategory.self, UITraitLegibilityWeight.self]
+      } else {
+        []
+      }
+    }()
+    registerForTraitChangesCompat(traits) { (cell: TranscriptHostingCell, _) in
       cell.invalidateMeasurement()
     }
   }

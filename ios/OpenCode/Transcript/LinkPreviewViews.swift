@@ -1,5 +1,6 @@
 import ComposableArchitecture
 import SwiftUI
+import UIKit
 import Perception
 
 /// Every link under a finished reply, in reading order, as one compact line
@@ -124,7 +125,7 @@ struct LinkPreviewMoreButton: View {
           .rotationEffect(.degrees(!reducedMotion && open ? 180 : 0))
       }
       .font(.footnote)
-      .foregroundStyle(.secondary)
+      .foregroundColor(.secondary)
       .frame(minWidth: 28, alignment: .trailing)
       .padding(.leading, 12)
       .rowHitTarget(top: TranscriptMetrics.flowHalf, bottom: ReplyCopyGlyph.targetBottom)
@@ -279,7 +280,7 @@ struct LinkPreviewSummary {
   private static func gitHubFacts(_ details: GitHubPreview) -> Text? {
     var parts: [Text] = []
     if let state = details.state {
-      parts.append(Text(verbatim: state.rawValue).fontWeight(.semibold).foregroundStyle(stateColor(state)))
+      parts.append(Text(verbatim: state.rawValue).fontWeight(.semibold).foregroundColor(stateColor(state)))
     }
     switch details.kind {
     case .pullRequest, .commit:
@@ -303,7 +304,7 @@ struct LinkPreviewSummary {
 
   private static func joined(_ parts: [Text]) -> Text? {
     guard let first = parts.first else { return nil }
-    let separator = Text(verbatim: " · ").foregroundStyle(.tertiary)
+    let separator = Text(verbatim: " · ").foregroundColor(.tertiary)
     var pieces = [first]
     pieces.reserveCapacity(parts.count * 2 - 1)
     for part in parts.dropFirst() {
@@ -336,7 +337,7 @@ private struct LinkPreviewSiteLine: View {
       Text(summary.site).lineLimit(1).truncationMode(.middle)
     }
     .font(.footnote)
-    .foregroundStyle(.secondary)
+    .foregroundColor(.secondary)
   }
   }
 }
@@ -382,7 +383,7 @@ struct LinkPreviewEntry: View {
           progress: progress, alignment: .topTrailing
         )
           .font(.footnote)
-          .foregroundStyle(.secondary)
+          .foregroundColor(.secondary)
           .monospacedDigit()
           .lineLimit(1)
           .truncationMode(.middle)
@@ -392,7 +393,7 @@ struct LinkPreviewEntry: View {
     }
     .padding(.vertical, 6)
     .frame(minHeight: 44)
-    .foregroundStyle(.primary)
+    .foregroundColor(.primary)
     .contentShape(.rect)
   }
   }
@@ -405,16 +406,16 @@ struct LinkPreviewEntry: View {
     if summary.isPending {
       // What the URL says it is: `acme/widget #1240`, `@handle`, YouTube.
       if case let .github(link)? = preview.richSource, link.kind == .repository {
-        return Text(verbatim: link.repository).foregroundStyle(.tertiary)
+        return Text(verbatim: link.repository).foregroundColor(.tertiary)
       }
       let name = [summary.site, summary.reference].compactMap { $0 }.joined(separator: " ")
-      return Text(verbatim: name.isEmpty ? (summary.title ?? "") : name).foregroundStyle(.tertiary)
+      return Text(verbatim: name.isEmpty ? (summary.title ?? "") : name).foregroundColor(.tertiary)
     }
     if let text = summary.text {
-      return Text("\(Text(verbatim: summary.name ?? summary.site).fontWeight(.semibold)) \(Text(verbatim: text).foregroundStyle(.secondary))")
+      return Text("\(Text(verbatim: summary.name ?? summary.site).fontWeight(.semibold)) \(Text(verbatim: text).foregroundColor(.secondary))")
     }
     let title = Text(verbatim: summary.title ?? summary.site)
-    return summary.isPlain ? title.foregroundStyle(.secondary) : title.fontWeight(.medium)
+    return summary.isPlain ? title.foregroundColor(.secondary) : title.fontWeight(.medium)
   }
 
   /// One quiet fact: GitHub's state in its colour, a commit's diff, a
@@ -426,7 +427,7 @@ struct LinkPreviewEntry: View {
       return summary.title.map { Text(verbatim: $0) }
     case let .github(_, details, _):
       if let state = details.state {
-        return Text(verbatim: state.rawValue).fontWeight(.semibold).foregroundStyle(LinkPreviewSummary.stateColor(state))
+        return Text(verbatim: state.rawValue).fontWeight(.semibold).foregroundColor(LinkPreviewSummary.stateColor(state))
       }
       switch details.kind {
       case .commit:
@@ -469,13 +470,13 @@ private struct LinkPreviewDetail: View {
         } else if let title = summary.title {
           Text(title)
             .font(summary.isPending || summary.isPlain ? .subheadline : .subheadline.weight(.semibold))
-            .foregroundStyle(summary.isPending ? .tertiary : summary.isPlain ? .secondary : .primary)
+            .foregroundColor(summary.isPending ? .tertiary : summary.isPlain ? .secondary : .primary)
             .lineLimit(large ? 3 : 2)
         }
         if let facts = summary.facts {
           facts
             .font(.footnote)
-            .foregroundStyle(.secondary)
+            .foregroundColor(.secondary)
             .lineLimit(large ? 2 : 1)
         }
       }
@@ -483,7 +484,7 @@ private struct LinkPreviewDetail: View {
     }
     .padding(.horizontal, TranscriptMetrics.standard)
     .padding(.vertical, 14)
-    .foregroundStyle(.primary)
+    .foregroundColor(.primary)
   }
   }
 
@@ -491,7 +492,7 @@ private struct LinkPreviewDetail: View {
   private func siteLine(_ summary: LinkPreviewSummary) -> some View {
     HStack(spacing: 4) {
       if let name = summary.name {
-        Text(name).fontWeight(.semibold).foregroundStyle(.primary).lineLimit(1).layoutPriority(1)
+        Text(name).fontWeight(.semibold).foregroundColor(.primary).lineLimit(1).layoutPriority(1)
       }
       if !summary.site.isEmpty {
         Text(summary.site).lineLimit(1).truncationMode(.middle)
@@ -501,13 +502,13 @@ private struct LinkPreviewDetail: View {
         // changes face, and it keeps the caption's size.
         Text(reference)
           .fontDesignCompat(summary.referenceIsCode ? .monospaced : nil)
-          .foregroundStyle(.tertiary)
+          .foregroundColor(.tertiary)
           .lineLimit(1)
           .fixedSize()
       }
     }
     .font(.caption)
-    .foregroundStyle(.secondary)
+    .foregroundColor(.secondary)
   }
 }
 
@@ -525,11 +526,11 @@ private struct LinkPreviewFavicon: View {
       if let mark = Self.gitHubMark(preview) {
         Image(systemName: mark.symbol)
           .font(.system(size: side * 0.85, weight: .medium))
-          .foregroundStyle(markColor(mark.color))
+          .foregroundColor(markColor(mark.color))
       } else if preview.isXPost {
         Text(verbatim: "𝕏")
           .font(.system(size: side * 0.8, weight: .bold))
-          .foregroundStyle(.primary)
+          .foregroundColor(.primary)
       } else {
         SiteIconSlot(icon: preview.icon, side: side, scales: false)
           .opacity(iconOpacity)
@@ -562,10 +563,33 @@ private struct LinkPreviewFavicon: View {
     for layer in previous {
       let amount = layer.opacity * (1 - progress)
       guard amount > 0 else { continue }
-      color = color.mix(with: Self.gitHubMark(layer.preview)?.color ?? .secondary, by: amount / (weight + amount))
+      color = Self.mixed(color, with: Self.gitHubMark(layer.preview)?.color ?? .secondary, by: amount / (weight + amount))
       weight += amount
     }
     return color
+  }
+
+  /// `Color.mix(with:by:in:)` (iOS 18+) without naming it below: components
+  /// are mixed in sRGB (the native default space) via `UIColor`.
+  private static func mixed(_ color: Color, with other: Color, by fraction: Double) -> Color {
+    if #available(iOS 18.0, *) {
+      return color.mix(with: other, by: fraction)
+    }
+    let traits = UITraitCollection.current
+    func components(_ color: Color) -> (r: CGFloat, g: CGFloat, b: CGFloat, a: CGFloat) {
+      var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+      UIColor(color).resolvedColor(with: traits).getRed(&r, green: &g, blue: &b, alpha: &a)
+      return (r, g, b, a)
+    }
+    let from = components(color)
+    let to = components(other)
+    let t = min(max(fraction, 0), 1)
+    return Color(
+      red: Double(from.r + (to.r - from.r) * CGFloat(t)),
+      green: Double(from.g + (to.g - from.g) * CGFloat(t)),
+      blue: Double(from.b + (to.b - from.b) * CGFloat(t)),
+      opacity: Double(from.a + (to.a - from.a) * CGFloat(t))
+    )
   }
 
   private static func gitHubMark(_ preview: LinkPreview) -> (symbol: String, color: Color)? {
@@ -614,7 +638,7 @@ struct LinkPreviewCard: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .foregroundStyle(.primary)
+    .foregroundColor(.primary)
     .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
     .clipShape(.rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
   }
@@ -631,7 +655,7 @@ struct LinkPreviewCard: View {
         if summary.isVideo {
           Image(systemName: "play.fill")
             .font(.title3)
-            .foregroundStyle(.white)
+            .foregroundColor(.white)
             .padding(14)
             .background(.black.opacity(0.4), in: .circle)
         }
@@ -704,7 +728,7 @@ struct SiteIconSlot: View {
           .background(plate(for: icon.tone))
           .clipShape(.rect(cornerRadius: side * 0.225, style: .continuous))
       } else {
-        Image(systemName: "globe").resizable().scaledToFit().foregroundStyle(.secondary)
+        Image(systemName: "globe").resizable().scaledToFit().foregroundColor(.secondary)
       }
     }
     .frame(width: side, height: side)

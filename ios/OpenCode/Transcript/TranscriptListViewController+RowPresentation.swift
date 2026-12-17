@@ -39,7 +39,7 @@ extension TranscriptListViewController {
           loadingSince: start
         )
       })
-      host.safeAreaRegions = []
+      if #available(iOS 16.4, *) { host.safeAreaRegions = [] }
       host.sizingOptions = []
       host.view.backgroundColor = .clear
       host.view.clipsToBounds = false

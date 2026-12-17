@@ -138,7 +138,10 @@ extension AVCaptureVideoPreviewLayer {
     case .portraitUpsideDown: 270
     default: 90
     }
-    guard let connection, connection.isVideoRotationAngleSupported(angle) else { return }
-    connection.videoRotationAngle = angle
+    // `videoRotationAngle` is iOS 17+; below, the preview keeps its
+    // default orientation (portrait on phones, the common QR case).
+    if #available(iOS 17.0, *), let connection, connection.isVideoRotationAngleSupported(angle) {
+      connection.videoRotationAngle = angle
+    }
   }
 }

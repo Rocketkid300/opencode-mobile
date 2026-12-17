@@ -184,7 +184,13 @@ struct OpenCodeApp: App {
     .commands {
       SessionNavigationCommands()
     }
-    .onChange(of: scenePhase) { _, phase in
+    // The CompatModifiers `onChange(of:initial:_:)` shadow is a `View`
+    // extension, so it cannot resolve here: this modifier is applied to
+    // the `Scene` (the WindowGroup), whose two-parameter `onChange` is
+    // iOS 17+. The scene's one-parameter `perform` form (iOS 14+, as the
+    // shadow itself uses internally) has the same semantics for this use
+    // — fire on change, never initially.
+    .onChange(of: scenePhase) { phase in
       guard phase == .background else { return }
       let voiceCallLog = voiceCallLog
       Task { await voiceCallLog.persistOpenCalls() }

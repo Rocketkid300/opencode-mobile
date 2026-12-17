@@ -23,7 +23,14 @@ final class DrawerListHeaderCell: UICollectionViewCell {
     contentView.addSubview(hairline)
     isAccessibilityElement = true
     accessibilityTraits = .header
-    registerForTraitChangesCompat([UITraitPreferredContentSizeCategory.self, UITraitLegibilityWeight.self]) { (cell: DrawerListHeaderCell, _) in
+    let traits: [Any.Type] = {
+      if #available(iOS 17.0, *) {
+        [UITraitPreferredContentSizeCategory.self, UITraitLegibilityWeight.self]
+      } else {
+        []
+      }
+    }()
+    registerForTraitChangesCompat(traits) { (cell: DrawerListHeaderCell, _) in
       cell.applyFont()
     }
   }

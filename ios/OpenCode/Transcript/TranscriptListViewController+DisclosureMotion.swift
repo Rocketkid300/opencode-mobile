@@ -179,7 +179,7 @@ extension TranscriptListViewController {
     stopBottomSpring()
     // The disclosure moves the row's edge from here; it measures afresh.
     visit.growths[item] = nil
-    collectionView.stopScrollingAndZooming()
+    stopScrollingAndZoomingCompat()
     // Stopping a deceleration settles nothing: space held under it goes here.
     releaseHeldSpace()
     let animated = !reduceMotion

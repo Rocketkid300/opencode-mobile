@@ -109,7 +109,7 @@ extension SessionView {
         // Hidden until a recording starts: then it fades in as the ×. The
         // fade sits outside the fold, so it runs on the remounted button.
         .composerHidden(!recording && settledRecording == false, fadesOnReveal: false)
-        .animation(xFade) { $0.opacity(recording ? 1 : 0) }
+        .openCodeConditionalOpacity(xFade, value: recording, trueValue: 1, falseValue: 0)
         .allowsHitTesting(recording)
       if case let .answer(multiple, _, _, isCustom) = bar {
         Button {
@@ -126,7 +126,7 @@ extension SessionView {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .animation(fading) { $0.opacity(recording ? 0 : 1) }
+        .openCodeConditionalOpacity(fading, value: recording, trueValue: 0, falseValue: 1)
         .allowsHitTesting(!recording)
         .accessibilityHidden(recording)
         .accessibilityLabel("Your own answer")
@@ -167,7 +167,7 @@ extension SessionView {
           .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .buttonStyle(.plain)
-        .contentShape(.accessibility, .rect)
+        .openCodeAccessibilityContentShape(.rect)
         .padding(.trailing, 5)
         .accessibilityLabel(verb.rawValue)
         .accessibilityHint(store.draftShape.isEmpty ? "" : "Tells the agent what to do instead")
@@ -196,7 +196,7 @@ extension SessionView {
           )
         }
         .buttonStyle(.plain)
-        .contentShape(.accessibility, .rect)
+        .openCodeAccessibilityContentShape(.rect)
         .disabled(!ready || responding || settled)
         .accessibilityLabel(retries ? "Retry" : bar.isLast ? "Send" : "Next")
         .accessibilityHint(ready ? "" : "Choose an answer or type your own")
@@ -370,7 +370,7 @@ extension SessionView {
     // Pins its accessibility frame to this 44 pt slot, so VoiceOver's focus
     // on it never covers the mic beside it. The request bar's Send, Next and
     // Deny do the same beside its mic.
-    .contentShape(.accessibility, .rect)
+    .openCodeAccessibilityContentShape(.rect)
     .accessibilityIdentifier(control.accessibilityLabel)
     .accessibilityLabel(
       store.isWaitingForUploads ? "Sending after uploads finish"

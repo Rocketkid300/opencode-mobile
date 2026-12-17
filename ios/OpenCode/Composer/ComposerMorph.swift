@@ -224,12 +224,35 @@ final class ComposerMorph {
     }
     // The generation the close takes if it starts one (`beginClose`).
     let closing = generation + 1
-    withAnimation(Self.scaled(animation), completionCriteria: .removed) {
-      drag = 0
-      beginClose(movesEdge: edge == nil)
-    } completion: { [weak self] in
-      self?.finishClose(closing)
-      completion()
+    if #available(iOS 17.0, *) {
+      withAnimation(Self.scaled(animation), completionCriteria: .removed) {
+        drag = 0
+        beginClose(movesEdge: edge == nil)
+      } completion: { [weak self] in
+        self?.finishClose(closing)
+        completion()
+      }
+    } else {
+      // Pre-17 `withAnimation` has no completion criteria: start the
+      // same fold, then report it landed after the fold's own duration
+      // (`Motion.panelClose`'s — every `fold` caller passes that
+      // animation), wall-scaled for slow motion as elsewhere
+      // (`PlusPhotoSheet`'s post-open settle). `finishClose` and the
+      // caller's `completion` keep their generation guards, so a
+      // reopen meanwhile still drops the close exactly as the
+      // `.removed` completion did; only the landing instant is
+      // approximated (the spring's tail may still be settling).
+      withAnimation(Self.scaled(animation)) {
+        drag = 0
+        beginClose(movesEdge: edge == nil)
+      }
+      let delay = Self.wallSeconds(Motion.panelClose.curve(reduceMotion: reduceMotion).duration)
+      Task { @MainActor [weak self] in
+        try? await CompatTask.sleep(for: .seconds(delay))
+        guard let self else { return }
+        self.finishClose(closing)
+        completion()
+      }
     }
     if let edge, phase == .closing { withAnimation(edge) { bottomOpen = false } }
   }
@@ -269,10 +292,24 @@ final class ComposerMorph {
   /// at once.
   func close(reduceMotion: Bool, movesEdge: Bool = true) {
     let closing = generation + 1
-    withAnimation(Self.scaled(Motion.panelClose.animation(reduceMotion: reduceMotion)), completionCriteria: .removed) {
-      beginClose(movesEdge: movesEdge)
-    } completion: { [weak self] in
-      self?.finishClose(closing)
+    if #available(iOS 17.0, *) {
+      withAnimation(Self.scaled(Motion.panelClose.animation(reduceMotion: reduceMotion)), completionCriteria: .removed) {
+        beginClose(movesEdge: movesEdge)
+      } completion: { [weak self] in
+        self?.finishClose(closing)
+      }
+    } else {
+      // Pre-17: no `.removed` completion — land the close after the
+      // panelClose duration instead (see `fold` above). `finishClose`'s
+      // generation guard drops it if the morph reopened meanwhile.
+      withAnimation(Self.scaled(Motion.panelClose.animation(reduceMotion: reduceMotion))) {
+        beginClose(movesEdge: movesEdge)
+      }
+      let delay = Self.wallSeconds(Motion.panelClose.curve(reduceMotion: reduceMotion).duration)
+      Task { @MainActor [weak self] in
+        try? await CompatTask.sleep(for: .seconds(delay))
+        self?.finishClose(closing)
+      }
     }
   }
 
@@ -719,6 +756,22 @@ struct ComposerMorphBackdrop: View, Animatable {
   }
 }
 
+/// `glassEffectTransition(.materialize)` (iOS 26+) without naming it below:
+/// dematerialize on the way out so a fading glass leaves on its spring
+/// instead of parking a disc. Below 26 `CompatGlass` has no materialize
+/// transition to replay, so the glass simply appears/removes with its
+/// container (the fold's content fade still carries the departure).
+private struct GlassMaterializeTransition: ViewModifier {
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 26.0, *) {
+      content.glassEffectTransition(.materialize)
+    } else {
+      content
+    }
+  }
+}
+
 /// The glass and its content, placed from one progress. The content is laid
 /// out once where the sheet rests and revealed by the glass's own shape, so
 /// nothing inside reflows as it grows; it arrives out of a blur.
@@ -871,7 +924,7 @@ private struct MorphBody<Content: View>: View, Animatable {
               .fill(.clear)
               .frame(width: stretchedRect.width, height: stretchedRect.height)
               .glassCompat(.regular, in: shape)
-              .glassEffectTransition(.materialize)
+              .modifier(GlassMaterializeTransition())
           }
         }
         let contentFade = dismissesDown ? fade : MorphReveal.glassFade(progress, reduceMotion: reduceMotion)

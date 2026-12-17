@@ -100,7 +100,11 @@ nonisolated enum NativeMermaidCache {
   /// Allocates a unique non-zero `streamID` for a mounted streaming `NativeMermaidCard`.
   static func nextStreamID() -> UInt64 {
     _ = memoryWarning
-    return nextID.wrappingAdd(1, ordering: .relaxed).oldValue
+    var current = nextID.load(ordering: .relaxed)
+    while nextID.exchange(current &+ 1, ordering: .relaxed) != current {
+      current = nextID.load(ordering: .relaxed)
+    }
+    return current
   }
 
   /// Quantizes available widths to 4 pt buckets so minor layout rounding hits the cache.

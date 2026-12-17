@@ -1,5 +1,6 @@
 import PhotosUI
 import SwiftUI
+import Perception
 import UniformTypeIdentifiers
 
 /// The inline photo picker's continuous selection, mirrored onto composer

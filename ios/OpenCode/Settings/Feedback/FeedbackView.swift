@@ -218,7 +218,7 @@ private struct FeedbackPictures: View {
       .padding(.trailing, 8)
     }
     .scrollIndicators(.hidden)
-    .scrollClipDisabled()
+    .modifier(FeedbackScrollClipDisabled())
   }
   }
 }
@@ -294,5 +294,18 @@ private struct FeedbackThanks: View {
     .padding(.bottom, 24)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
   }
+  }
+}
+
+/// `.scrollClipDisabled()` (iOS 17+) without naming it below: below 17 the
+/// feedback form's scroll view clips at its bounds (system default).
+private struct FeedbackScrollClipDisabled: ViewModifier {
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 17.0, *) {
+      content.scrollClipDisabled()
+    } else {
+      content
+    }
   }
 }

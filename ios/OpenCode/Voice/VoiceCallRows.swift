@@ -92,7 +92,7 @@ struct VoiceCallRowIconButton: View {
       )
     }
     .buttonStyle(.plain)
-    .contentShape(.accessibility, .rect)
+    .openCodeAccessibilityContentShape(.rect)
     .accessibilityLabel(label)
   }
   }
@@ -121,7 +121,7 @@ struct VoiceCallRowPrimaryButton: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
     .buttonStyle(.plain)
-    .contentShape(.accessibility, .rect)
+    .openCodeAccessibilityContentShape(.rect)
   }
   }
 }

@@ -576,7 +576,7 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
     NotificationCenter.default.addObserver(
       self, selector: #selector(sceneDidActivate(_:)), name: UIScene.didActivateNotification, object: nil
     )
-    registerForTraitChangesCompat([ScreenCoveredTrait.self]) { (self: Self, _) in self.listVisibilityChanged() }
+    registerForTraitChangesCompat([ScreenCoveredTrait.self]) { (controller: TranscriptListViewController, _) in controller.listVisibilityChanged() }
     installDisclosureMotion()
     installLinkPreviewArrivals()
     scrollEdgeBridge.onToggleSampleDisclosure = { [weak self] in self?.toggleSampleDisclosure() }
@@ -596,6 +596,17 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
     applySnapshot(from: configuration, previousConfiguration: nil, isInitial: true)
     perfRenderPending = perfRows != nil
     reportRenderedSnapshot()
+  }
+
+  /// `UIScrollView.stopScrollingAndZooming()` (iOS 17.4+) without naming
+  /// it below: pre-17.4 the layer animations are removed, which stops the
+  /// deceleration (the list never zooms, so nothing else is lost).
+  func stopScrollingAndZoomingCompat() {
+    if #available(iOS 17.4, *) {
+      collectionView.stopScrollingAndZooming()
+    } else {
+      collectionView.layer.removeAllAnimations()
+    }
   }
 
   override func viewWillAppear(_ animated: Bool) {
@@ -837,7 +848,7 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
     }
     topGapGeneration &+= 1
     TouchProbe.transcriptPageChanged(reason: "session_changed")
-    collectionView.stopScrollingAndZooming()
+    stopScrollingAndZoomingCompat()
     let topY = -collectionView.adjustedContentInset.top
     if abs(collectionView.contentOffset.y - topY) > 0.01 {
       scrollTrace?.expectOffsetChange("session-change")
@@ -895,15 +906,19 @@ final class TranscriptListViewController: UIViewController, UICollectionViewDele
       // that gives a negative inset.
       additionalSafeAreaInsets.top = edge.pocket
       collectionView.contentInset.top = top.contentTop - edge.pocket
-      collectionView.topEdgeEffect.style = edge.isHard ? .hard : .soft
-      collectionView.topEdgeEffect.isHidden = false
+      if #available(iOS 26.0, *) {
+        collectionView.topEdgeEffect.style = edge.isHard ? .hard : .soft
+        collectionView.topEdgeEffect.isHidden = false
+      }
     } else {
       additionalSafeAreaInsets.top = 0
       collectionView.contentInset.top = top.contentTop
-      collectionView.topEdgeEffect.isHidden = true
+      if #available(iOS 26.0, *) { collectionView.topEdgeEffect.isHidden = true }
     }
     // iOS 26 draws its bottom edge as a gray slab under the floating composer.
-    if #unavailable(iOS 27) { collectionView.bottomEdgeEffect.isHidden = true }
+    if #available(iOS 26.0, *) {
+      if #unavailable(iOS 27) { collectionView.bottomEdgeEffect.isHidden = true }
+    }
     collectionView.verticalScrollIndicatorInsets.top = collectionView.contentInset.top
     syncEmptyCellHeightIfNeeded()
   }

@@ -1,6 +1,7 @@
 import Foundation
 
 import SwiftUI
+import Perception
 
 /// Tool calls and output chunks seen so far; a glyph reacts to the difference.
 nonisolated struct AgentActivityCounts: Equatable, Sendable {

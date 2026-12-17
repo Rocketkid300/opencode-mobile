@@ -357,7 +357,7 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
     _ = (drawerTouchRecovery, catchUpTouchRecovery, drawerPanTouchRecovery)
     view.backgroundColor = ThemePalette.uiCanvas
 #if DEBUG
-    if OpenCodeLab.increasesContrast {
+    if #available(iOS 17.0, *), OpenCodeLab.increasesContrast {
       traitOverrides.accessibilityContrast = .high
     }
 #endif
@@ -371,7 +371,7 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
     // puts search's keyboard away.
     // Home passes fixed container insets from its unscaled GeometryReader.
     // A phone drawer's scale must not feed new safe areas into its layout.
-    drawerHost.safeAreaRegions = recedes ? [] : .container
+    if #available(iOS 16.4, *) { drawerHost.safeAreaRegions = recedes ? [] : .container }
     drawerHost.view.isHidden = !isPresented
     drawerHost.view.isUserInteractionEnabled = isPresented
     view.addSubview(drawerHost.view)
@@ -404,7 +404,7 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
     previewHost.view.insetsLayoutMarginsFromSafeArea = false
     // An inset card owns its layout; rotation must not turn its intersection
     // with the screen's safe area into growing composer/header padding.
-    previewHost.safeAreaRegions = .keyboard
+    if #available(iOS 16.4, *) { previewHost.safeAreaRegions = .keyboard }
     previewCard.addSubview(previewHost.view)
     previewHost.didMove(toParent: self)
 
@@ -508,7 +508,7 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
     }
     keyboardHold.excludeKeyboard = { [weak self] excluded in
       guard let self else { return }
-      contentHost.safeAreaRegions = excluded ? .container : catchUp != nil ? .keyboard : .all
+      if #available(iOS 16.4, *) { contentHost.safeAreaRegions = excluded ? .container : catchUp != nil ? .keyboard : .all }
       // Laid out now, before the keyboard's notifications, so the change
       // never rides the keyboard's animation.
       if excluded {
@@ -518,14 +518,21 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
     }
     keyboardHold.connect(drawer: drawerHost.view, card: cardView)
 
-    registerForTraitChangesCompat([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (self: Self, _) in
-      self.applyCardBorder()
-      self.apply(offset: self.cardView.transform.tx)
+    let traits: [Any.Type] = {
+      if #available(iOS 17.0, *) {
+        [UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]
+      } else {
+        []
+      }
+    }()
+    registerForTraitChangesCompat(traits) { (controller: SessionDrawerViewController<Content, Drawer, Chrome, Behind>, _) in
+      controller.applyCardBorder()
+      controller.apply(offset: controller.cardView.transform.tx)
     }
     apply(offset: isPresented ? drawerWidth : 0)
     contentHost.view.isUserInteractionEnabled = !isPresented
     isContentSuspended = isPresented
-    contentHost.safeAreaRegions = DrawerKeyboardHold.excludesKeyboard ? .container : .all
+    if #available(iOS 16.4, *) { contentHost.safeAreaRegions = DrawerKeyboardHold.excludesKeyboard ? .container : .all }
     if sidebarShown != nil { layoutSidebar(animated: false) }
   }
 
@@ -547,7 +554,7 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
       }
       pendingTopPinnedScroll = preShiftTopRestingTranscript()
       cardView.locksSafeAreaInsets = false
-      contentHost.safeAreaRegions = DrawerKeyboardHold.excludesKeyboard ? .container : .all
+      if #available(iOS 16.4, *) { contentHost.safeAreaRegions = DrawerKeyboardHold.excludesKeyboard ? .container : .all }
     }
     contentHost.rootView = content
     // Skip diffing the drawer's List while Catch Up owns the screen or is
@@ -1005,11 +1012,13 @@ final class SessionDrawerViewController<Content: View, Drawer: View, Chrome: Vie
     for page in pageStack.allViews {
       page.isUserInteractionEnabled = enabled || keyboardHold.isHolding(in: page)
     }
-    let regions: SafeAreaRegions = DrawerKeyboardHold.excludesKeyboard
-      ? .container
-      : catchUp != nil ? .keyboard : .all
-    if contentHost.safeAreaRegions != regions {
-      contentHost.safeAreaRegions = regions
+    if #available(iOS 16.4, *) {
+      let regions: SafeAreaRegions = DrawerKeyboardHold.excludesKeyboard
+        ? .container
+        : catchUp != nil ? .keyboard : .all
+      if contentHost.safeAreaRegions != regions {
+        contentHost.safeAreaRegions = regions
+      }
     }
   }
 

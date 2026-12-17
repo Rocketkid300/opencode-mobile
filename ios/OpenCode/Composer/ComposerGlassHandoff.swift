@@ -46,9 +46,15 @@ private struct HandsGlassOver: ViewModifier {
       let open = morph.isOpen
       // Back as the fold lands on it: most of the way through `panelClose`.
       let delay = open || returnsImmediately ? 0 : closeDelay ?? Motion.panelClose.curve().duration * 0.62
-      content.animation(Motion.swap.animation(open ? .exit : .enter, reduceMotion: reduceMotion, delay: delay)) {
-        $0.opacity(open ? 0 : 1)
-      }
+      // `animation(_:body:)` (which animated every change inside the
+      // closure) is iOS 17+; the only change this closure makes is the
+      // opacity, so the value-keyed form on `open` is its pre-17
+      // equivalent. Degradation: interior animatable changes of
+      // `content` that the closure form would also have swept into
+      // this animation now keep their own.
+      content
+        .opacity(open ? 0 : 1) // tap-target: ok the handed-over source hides itself from VoiceOver (below); an accessibility modifier here stretched the composer's frame
+        .animation(Motion.swap.animation(open ? .exit : .enter, reduceMotion: reduceMotion, delay: delay), value: open)
       // Handed over, the source is invisible: the composer hides itself from
       // VoiceOver under the sheet (SessionView+Composer). Any accessibility
       // modifier here spans its backgrounds and stretched the composer's frame.

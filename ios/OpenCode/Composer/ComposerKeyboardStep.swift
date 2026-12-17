@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 /// The composer through a docked keyboard's unanimated height change (a menu

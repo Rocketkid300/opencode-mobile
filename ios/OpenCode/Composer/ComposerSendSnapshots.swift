@@ -30,8 +30,11 @@ extension ComposerSendTransition {
     completion: @escaping () -> Void = {}
   ) {
     let scale = max(0.2, min(1, pill.height / max(snapshot.frame.height, 1) * heightScale))
+    // Pre-17 form of `animate(springDuration:bounce:…)`: bounce 0 is
+    // critically damped, i.e. dampingRatio 1 (no overshoot), the same
+    // ζ = 1 − bounce `SpringSolver` and the Compat shadow use.
     // motion-allow: raw-spring -- the Send signature's own duration (`Motion.flight`'s, or the transcript's `sendPillDuration`)
-    UIView.animate(springDuration: duration, bounce: 0, options: options) {
+    UIView.animate(withDuration: duration, delay: 0, usingSpringWithDamping: 1, initialSpringVelocity: 0, options: options) {
       snapshot.center = CGPoint(x: pill.midX, y: pill.midY)
       snapshot.transform = CGAffineTransform(scaleX: scale, y: scale)
       snapshot.alpha = 0

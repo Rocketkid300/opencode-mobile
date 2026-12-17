@@ -3,6 +3,7 @@ import Combine
 import Dependencies
 import Foundation
 import SwiftUI
+import Perception
 import UIKit
 
 // MARK: - Playback backend

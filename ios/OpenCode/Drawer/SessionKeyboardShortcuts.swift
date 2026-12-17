@@ -246,7 +246,10 @@ struct SessionKeyboardShortcutsScene: Equatable {
 }
 
 extension FocusedValues {
-  private struct SessionKeyboardShortcutsEnvironmentKey: EnvironmentKey {
+  // A focused value, not an environment value: this key is only ever read
+  // and written through `FocusedValues` (`.focusedSceneValue` below), whose
+  // subscript requires `FocusedValueKey`.
+  private struct SessionKeyboardShortcutsEnvironmentKey: FocusedValueKey {
     static var defaultValue: SessionKeyboardShortcutsScene? { nil }
   }
 

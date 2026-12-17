@@ -76,8 +76,7 @@ extension HomeView {
         .padding(.top, -drawerControlsReach)
     }
     // Reduce Transparency and Increase Contrast get the opaque, crisp edge.
-    .scrollEdgeEffectStyle(hardBottomEdge ? .hard : .soft, for: .bottom)
-    .scrollEdgeEffectHidden(customBottom, for: .bottom)
+    .modifier(DrawerScrollEdgeCompat(hard: hardBottomEdge, hidden: customBottom))
     // Another server's Home arriving in place cross-fades the header and list.
     .animation(Motion.swap.animation(reduceMotion: reducedMotion), value: store.server.persistenceID)
     .frame(width: width)
@@ -454,7 +453,7 @@ private struct DrawerFooterTrailing: View {
             .openCodeTapTarget()
             // tap-target: ok the button fills its half (`contentShape(.rect)`).
             .glassCompat(.regular.interactive(), in: .capsule)
-            .glassEffectUnion(id: "footer", namespace: glass)
+            .modifier(GlassEffectUnionCompat(id: "footer", namespace: glass))
             .transition(.opacity)
         }
         settingsButton
@@ -462,7 +461,7 @@ private struct DrawerFooterTrailing: View {
           .openCodeTapTarget()
           // tap-target: ok the button fills its square (`contentShape(.rect)`).
           .glassCompat(.regular.interactive(), in: .capsule)
-          .glassEffectUnion(id: "footer", namespace: glass)
+          .modifier(GlassEffectUnionCompat(id: "footer", namespace: glass))
           // The call's half stands left of Settings: the orb breaks out of
           // it, and a call ending with the drawer open lands there.
           .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { settings in
@@ -658,5 +657,40 @@ enum DrawerTuningRegistration {
     DrawerTunables.register(in: store)
     CatchUpTunables.register(in: store)
     ServerFlowTunables.register(in: store)
+  }
+}
+
+/// `scrollEdgeEffectStyle/Hidden` (iOS 26+) without naming them below:
+/// below 26 the list's own edge treatment is the system default (the
+/// SwiftUI call site keeps its hard/soft choice for iOS 26 only).
+private struct DrawerScrollEdgeCompat: ViewModifier {
+  let hard: Bool
+  let hidden: Bool
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 26.0, *) {
+      content
+        .scrollEdgeEffectStyle(hard ? .hard : .soft, for: .bottom)
+        .scrollEdgeEffectHidden(hidden, for: .bottom)
+    } else {
+      content
+    }
+  }
+}
+
+/// `glassEffectUnion` (iOS 26+) without naming it below: below 26 each
+/// button's `CompatGlass` material stands alone (no union morph).
+private struct GlassEffectUnionCompat: ViewModifier {
+  let id: String
+  let namespace: Namespace.ID
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 26.0, *) {
+      content.glassEffectUnion(id: id, namespace: namespace)
+    } else {
+      content
+    }
   }
 }

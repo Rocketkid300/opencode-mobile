@@ -1,4 +1,5 @@
 import ComposableArchitecture
+import Perception
 import SwiftUI
 import UIKit
 
@@ -13,7 +14,7 @@ import UIKit
 /// pushed-over root disappears for UIKit and SwiftUI, which would end and
 /// restart the session's tasks (a call's start, its refresh) on the way back.
 struct SettingsPresentation: ViewModifier {
-  @Bindable var store: StoreOf<HomeFeature>
+  @Perception.Bindable var store: StoreOf<HomeFeature>
   /// Opened from the drawer's Manage Servers…: Settings arrives showing the
   /// server page.
   var focusesServers = false
@@ -160,7 +161,7 @@ struct SettingsPresentation: ViewModifier {
   /// Pushes (or fades) Settings fully open; Home counts as covered once it lands.
   private func open() {
     let move = cover.moving()
-    withAnimation(Motion.surface.animation(reduceMotion: reducedMotion), completionCriteria: .logicallyComplete) {
+    withAnimationCompletionCompat(Motion.surface.animation(reduceMotion: reducedMotion), duration: Motion.surface.curve(reduceMotion: reducedMotion).duration) {
       progress = 1
     } completion: {
       if store.isSettingsShown { cover.landedOpen(move) }
@@ -172,7 +173,7 @@ struct SettingsPresentation: ViewModifier {
     guard isMounted, !isSwipeClosing else { return }
     // A swipe's spring back must not drag progress back up meanwhile.
     swipeSpring.stop()
-    withAnimation(Motion.surface.animation(.exit, reduceMotion: reducedMotion), completionCriteria: .removed) {
+    withAnimationCompletionCompat(Motion.surface.animation(.exit, reduceMotion: reducedMotion), duration: Motion.surface.curve(.exit, reduceMotion: reducedMotion).duration, removed: true) {
       progress = 0
     } completion: {
       if !store.isSettingsShown { isMounted = false }
@@ -211,7 +212,7 @@ struct SettingsPresentation: ViewModifier {
       isSwipeClosing = true
       store.isSettingsShown = false
       guard !reducedMotion else {
-        withAnimation(Motion.release.animation(.exit, reduceMotion: true), completionCriteria: .removed) {
+        withAnimationCompletionCompat(Motion.release.animation(.exit, reduceMotion: true), duration: Motion.release.curve(.exit, reduceMotion: true).duration, removed: true) {
           progress = 0
         } completion: {
           finishClose()
@@ -224,7 +225,7 @@ struct SettingsPresentation: ViewModifier {
       let move = cover.moving()
       let opened = { if store.isSettingsShown { cover.landedOpen(move) } }
       guard !reducedMotion else {
-        withAnimation(Motion.release.animation(reduceMotion: true), completionCriteria: .logicallyComplete) {
+        withAnimationCompletionCompat(Motion.release.animation(reduceMotion: true), duration: Motion.release.curve(reduceMotion: true).duration) {
           progress = 1
         } completion: {
           opened()
@@ -296,10 +297,15 @@ final class SettingsNavigator: NSObject {
 
   private func installSwipe() {
     guard let navigationController else { return }
-    let systemRecognizers = [
-      navigationController.interactiveContentPopGestureRecognizer,
-      navigationController.interactivePopGestureRecognizer,
-    ].compactMap { $0 }
+    // The content pop recognizer is iOS 26+; below, only the edge pop
+    // recognizer gates the custom swipe (mid-screen pops are then ungated
+    // by the system's own recognizer, as pre-26).
+    var recognizers: [UIGestureRecognizer?] = []
+    if #available(iOS 26.0, *) {
+      recognizers.append(navigationController.interactiveContentPopGestureRecognizer)
+    }
+    recognizers.append(navigationController.interactivePopGestureRecognizer)
+    let systemRecognizers = recognizers.compactMap { $0 }
     for recognizer in systemRecognizers {
       if let gate = SystemBackSwipeGate.install(on: recognizer), !gates.contains(where: { $0 === gate }) { gates.append(gate) }
     }
@@ -392,3 +398,23 @@ enum SettingsLabTrigger: String, CaseIterable {
   static let bridge: Void = LabDarwinNotifications.forward(allCases.map(\.rawValue)) { Notification.Name("OpenCodeLab." + $0) }
 }
 #endif
+
+/// `withAnimation(_:completionCriteria:_:completion:)` (iOS 17+) without
+/// naming it below floor: iOS 17+ forwards natively; below, the completion
+/// is scheduled at the animation's duration. Every caller already re-checks
+/// its generation/state in the completion, which the `.removed` contract
+/// requires regardless, so a late fire is a re-check, not a state change.
+private func withAnimationCompletionCompat(
+  _ animation: Animation, duration: TimeInterval, removed: Bool = false,
+  _ body: @escaping () -> Void, completion: @escaping () -> Void
+) {
+  if #available(iOS 17.0, *) {
+    withAnimation(animation, completionCriteria: removed ? .removed : .logicallyComplete, body, completion: completion)
+  } else {
+    withAnimation(animation, body)
+    Task {
+      try? await CompatTask.sleep(for: CompatDuration.seconds(duration))
+      completion()
+    }
+  }
+}

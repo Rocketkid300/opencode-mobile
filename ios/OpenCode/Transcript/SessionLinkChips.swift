@@ -106,7 +106,11 @@ enum SessionChipText {
       if cursor < range.lowerBound { parts.append(rest(AttributedString(attributed[cursor..<range.lowerBound]))) }
       let piece = AttributedString(attributed[range])
       let drawn = !piece.runs.contains { $0.foregroundColor == .clear }
-      parts.append(drawn ? Text(piece).customAttribute(SessionChipTag(chip: chip)) : Text(piece))
+      if drawn, #available(iOS 17.0, *) {
+        parts.append(Text(piece).customAttribute(SessionChipTag(chip: chip)))
+      } else {
+        parts.append(Text(piece))
+      }
       cursor = range.upperBound
     }
     guard found else { return nil }
@@ -122,10 +126,10 @@ enum SessionChipText {
 /// Draws each tagged chip's rounded rect under its text, and its glyph over
 /// the leading end. Layout is the text's own, so taps, holds and selection
 /// (`LinkHitLayout`) land where the chip shows.
-/// Below iOS 16 `sessionChips(drawn:)` renders the same text plain: the pill
+/// Below iOS 18 `sessionChips(drawn:)` renders the same text plain: the pill
 /// and glyph are lost, its content and link taps are not (this renderer draws
 /// over the text's own layout and never moves a glyph).
-@available(iOS 16.0, *)
+@available(iOS 17.0, *)
 nonisolated struct SessionChipRenderer: TextRenderer {
   var fill: Double
 
@@ -213,7 +217,7 @@ extension View {
   func sessionChips(drawn: Bool) -> some View {
     if drawn {
       Group {
-        if #available(iOS 16.0, *) {
+        if #available(iOS 18.0, *) {
           textRenderer(SessionChipRenderer(fill: SessionLinkTunables.fill.value))
         } else {
           self

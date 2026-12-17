@@ -136,7 +136,7 @@ struct ArchivedSessionsPage: View {
       placement: .navigationBarDrawer(displayMode: .always),
       prompt: "Search Archived"
     )
-    .searchFocused($isSearchFocused)
+    .modifier(ArchivedSearchFocused(focused: $isSearchFocused))
     // Its keyboard belongs to the drawer, never the peeking session card.
     .onChange(of: isSearchFocused) { _, focused in DrawerKeyboardHold.setDrawerSearching(focused) }
     .onDisappear { if isSearchFocused { DrawerKeyboardHold.setDrawerSearching(false) } }
@@ -256,5 +256,21 @@ extension HomeFeature.State {
     guard archived.trimmedQuery.isEmpty else { return nil }
     if archived.page.failed { return .failed }
     return archived.page.next != nil ? .loading : nil
+  }
+}
+
+/// `.searchFocused(_:)` (iOS 18+) without naming it below: below 18 the
+/// archived search does not take focus on open (tapping the field still
+/// works, and focus changes still report through `isSearchFocused`).
+private struct ArchivedSearchFocused: ViewModifier {
+  let focused: Binding<Bool>
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 18.0, *) {
+      content.searchFocused(focused)
+    } else {
+      content
+    }
   }
 }

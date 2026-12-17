@@ -172,7 +172,7 @@ enum WindowSnapshot {
 // MARK: Sheet
 
 struct ProblemReportSheet: View {
-  @Bindable var store: StoreOf<TraceUploadsFeature>
+  @Perception.Bindable var store: StoreOf<TraceUploadsFeature>
   @State private var contentHeight: CGFloat = 320
 
   var body: some View {
@@ -343,7 +343,7 @@ extension View {
 }
 
 private struct TraceUploadsModifier: ViewModifier {
-  @Bindable var store: StoreOf<TraceUploadsFeature>
+  @Perception.Bindable var store: StoreOf<TraceUploadsFeature>
 
   func body(content: Content) -> some View {
     content
@@ -421,7 +421,7 @@ struct ProblemReportToastView: View {
 // MARK: Team Feedback Sheet
 
 struct TeamFeedbackSheet: View {
-  @Bindable var store: StoreOf<TraceUploadsFeature>
+  @Perception.Bindable var store: StoreOf<TraceUploadsFeature>
   private let scrawl = Scrawl.shared
   @State private var contentHeight: CGFloat = 520
   @State private var practiceTapCount = 0

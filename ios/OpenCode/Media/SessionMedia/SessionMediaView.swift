@@ -11,7 +11,7 @@ import UIKit
 /// file opens in the file viewer; a link closes the sheet and opens as a
 /// reply's link does.
 struct SessionMediaView: View {
-  @Bindable var store: StoreOf<SessionMediaFeature>
+  @Perception.Bindable var store: StoreOf<SessionMediaFeature>
   /// The session's media, newest first, and the one tapped.
   let onOpenMedia: (_ items: [SessionMediaItem], _ startID: String) -> Void
   let onOpenFile: (AgentFileReference) -> Void
@@ -32,8 +32,14 @@ struct SessionMediaView: View {
             ToolbarItem(placement: .topBarLeading) { layoutToggle }
           }
           ToolbarItem(placement: .topBarTrailing) {
-            Button(role: .close) { dismiss() }
-              .accessibilityIdentifier("session-media-close")
+            Group {
+              if #available(iOS 26.0, *) {
+                Button(role: .close) { dismiss() }
+              } else {
+                Button("Close") { dismiss() }
+              }
+            }
+            .accessibilityIdentifier("session-media-close")
           }
         }
     }
@@ -293,7 +299,12 @@ private struct SessionMediaList: UIViewRepresentable {
       let cell = UICollectionView.CellRegistration<UICollectionViewListCell, String> { [weak self] cell, _, id in
         guard let self, let item = self.itemsByID[id], let server = self.server else { return }
         let directory = self.directory
-        var background = UIBackgroundConfiguration.listCell()
+        var background: UIBackgroundConfiguration
+        if #available(iOS 18.0, *) {
+          background = .listCell()
+        } else {
+          background = .clear()
+        }
         background.backgroundColor = .clear
         cell.backgroundConfiguration = background
         cell.contentConfiguration = UIHostingConfiguration {
@@ -306,7 +317,12 @@ private struct SessionMediaList: UIViewRepresentable {
       let footer = UICollectionView.SupplementaryRegistration<UICollectionViewListCell>(
         elementKind: UICollectionView.elementKindSectionFooter
       ) { [weak self] view, _, _ in
-        var content = UIListContentConfiguration.footer()
+        var content: UIListContentConfiguration
+        if #available(iOS 18.0, *) {
+          content = .footer()
+        } else {
+          content = .cell()
+        }
         content.text = self?.footer
         content.textProperties.alignment = .center
         view.contentConfiguration = content

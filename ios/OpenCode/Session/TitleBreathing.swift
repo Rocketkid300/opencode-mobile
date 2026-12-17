@@ -375,11 +375,12 @@ private struct TitleBreathing: ViewModifier {
     // would give it a new identity as the look starts and stops.
     let k = Double(min(1, max(0, intensity)))
     let t = Double(elapsed)
-    // Below iOS 16 there is no TextRenderer: a wave title draws as shimmer
-    // (the `.shimmer` case below); every other style is unchanged.
+    // Below iOS 18 there is no wave text renderer (`.textRenderer` is
+    // iOS 18+): a wave title draws as shimmer (the `.shimmer` case below);
+    // every other style is unchanged.
     let effectiveStyle: TitleLoadingStyle = {
       if style == .wave {
-        if #available(iOS 16.0, *) { return .wave }
+        if #available(iOS 18.0, *) { return .wave }
         return .shimmer
       }
       return style
@@ -437,9 +438,9 @@ private struct TitleBreathing: ViewModifier {
     case .wave:
       // A travelling wave across the title's letters: each lifts and
       // brightens as a crest passes, left to right, drawn by the title's
-      // own text renderer. Unreachable below iOS 16, where the dispatch
+      // own text renderer. Unreachable below iOS 18, where the dispatch
       // above maps `.wave` to `.shimmer`.
-      if #available(iOS 16.0, *) {
+      if #available(iOS 18.0, *) {
         content.textRenderer(TitleWaveRenderer(
           time: t * 1.45 / TitleLoadingTunables.sweepPeriod.value,
           intensity: k
@@ -501,7 +502,7 @@ private struct TitleBreathing: ViewModifier {
 
 /// D-54 Letter Wave: each glyph's opacity and height follow a cosine wave
 /// travelling left to right.
-@available(iOS 16.0, *)
+@available(iOS 17.0, *)
 nonisolated struct TitleWaveRenderer: TextRenderer {
   var time: Double
   var intensity: Double
@@ -628,6 +629,11 @@ extension AnyTransition {
   static func titleRoll(reduceMotion: Bool) -> AnyTransition {
     guard !reduceMotion else { return .opacity }
     let distance = Motion.rollDistance.value
-    return AnyTransition(MotionPoseTransition(inserted: .roll(distance), removed: .roll(-distance)))
+    // `AnyTransition(_:)` for a custom transition is iOS 17+; below, the
+    // roll degrades to the same cross-fade Reduce Motion gets.
+    if #available(iOS 17.0, *) {
+      return AnyTransition(MotionPoseTransition(inserted: .roll(distance), removed: .roll(-distance)))
+    }
+    return .opacity
   }
 }

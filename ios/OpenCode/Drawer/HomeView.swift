@@ -9,7 +9,7 @@ import Perception
 @HotReloadable
 #endif
 struct HomeView: View {
-  @Bindable var store: StoreOf<HomeFeature>
+  @Perception.Bindable var store: StoreOf<HomeFeature>
   @Environment(\.scenePhase) var scenePhase
   @Environment(\.accessibilityReduceMotion) var reducedMotion
   @Environment(\.isTuningPlayground) private var isTuningPlayground

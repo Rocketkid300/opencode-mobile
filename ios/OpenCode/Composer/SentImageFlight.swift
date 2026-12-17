@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 /// Window-space copies owned by one send, independent of cell reuse and server

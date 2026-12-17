@@ -36,8 +36,14 @@ private struct CloseButton: ToolbarContent {
 
   var body: some ToolbarContent {
     ToolbarItem(placement: .topBarTrailing) {
-      Button(role: .close) { dismiss() }
-        .accessibilityIdentifier("server-details-tray-close")
+      Group {
+        if #available(iOS 26.0, *) {
+          Button(role: .close) { dismiss() }
+        } else {
+          Button("Close") { dismiss() }
+        }
+      }
+      .accessibilityIdentifier("server-details-tray-close")
     }
   }
 }

@@ -449,7 +449,7 @@ private struct StreamSweepOverlay<Styled: View>: View {
     TimelineView(.animation) { context in
       let now = AnimationTimeScale.shared.referenceNow(at: context.date.timeIntervalSinceReferenceDate)
       Group {
-        if #available(iOS 16.0, *) {
+        if #available(iOS 18.0, *) {
           styled(text).textRenderer(StreamSweepRenderer(
             progress: chunks.map { min(1, max(0, (now - $0.time) / max(0.01, $0.duration))) },
             focus: style == .focus,
@@ -486,7 +486,11 @@ private struct StreamSweepOverlay<Styled: View>: View {
     guard let first = chunks.first else { return Text("") }
     var parts = [render(first.prefix)]
     for (index, chunk) in chunks.enumerated() {
-      parts.append(render(chunk.characters).customAttribute(StreamChunkTag(index: index)))
+      if #available(iOS 17.0, *) {
+        parts.append(render(chunk.characters).customAttribute(StreamChunkTag(index: index)))
+      } else {
+        parts.append(render(chunk.characters))
+      }
     }
     if let suffix { parts.append(Text(suffix)) }
     return Text.concatenated(parts)
@@ -499,10 +503,10 @@ nonisolated struct StreamChunkTag: TextAttribute {
 
 /// Draws each tagged chunk's glyphs with the sweep's opacity for their place
 /// in the chunk's reading order; untagged text (already shown by the base) is skipped.
-/// Below iOS 16 `StreamSweepOverlay` fades each chunk as one layer on the
-/// same clock (see its call site): the feathered sweep, focus blur and
+/// Below iOS 18 the sweep fades each chunk as one layer on the same
+/// clock (see its call site): the feathered sweep, focus blur and
 /// phosphor lift are lost, the chunk's arrival fade is not.
-@available(iOS 16.0, *)
+@available(iOS 17.0, *)
 nonisolated struct StreamSweepRenderer: TextRenderer {
   var progress: [Double]
   var focus: Bool

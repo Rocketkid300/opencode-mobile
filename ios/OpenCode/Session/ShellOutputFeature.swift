@@ -20,7 +20,7 @@ struct ShellOutputFeature {
   /// A server that keeps failing is asked less often: 3, 6, 12, 24, then
   /// every 30 s. Traffic into a dead route can stall a VPN tunnel.
   nonisolated static func retryDelay(afterFailures failures: Int) -> CompatDuration {
-    min(retryInterval * (1 << min(max(failures - 1, 0), 4)), maximumRetryInterval)
+    min(retryInterval * Double(1 << min(max(failures - 1, 0), 4)), maximumRetryInterval)
   }
   /// Asks the server for the capture's size without reading any of it.
   nonisolated static let endOfCapture = 9_007_199_254_740_991
@@ -220,6 +220,8 @@ struct ShellOutputFeature {
     let initialCursor = state.endCursor
     let wasRunning = state.shell.status == .running
     let shellOutputMeter = shellOutputMeter
+    let clock = clock
+    let compatClock = compatStdlibClock(clock)
     return .run { send in
       var cursor = initialCursor
       var isRunning = wasRunning
@@ -249,13 +251,13 @@ struct ShellOutputFeature {
           }
           guard isRunning else { return }
           failures = 0
-          try? await compatStdlibClock(clock).sleep(for: Self.pollInterval)
+          try? await compatClock.sleep(for: Self.pollInterval)
         } catch {
           guard !Task.isCancelled else { return }
           await send(.pollFailed(error))
           if error.statusCode == 404 { return }
           failures += 1
-          try? await compatStdlibClock(clock).sleep(for: Self.retryDelay(afterFailures: failures))
+          try? await compatClock.sleep(for: Self.retryDelay(afterFailures: failures))
         }
       }
     }

@@ -35,7 +35,14 @@ final class DrawerListGhostCell: UICollectionViewCell {
     contentView.addSubview(bar)
     isAccessibilityElement = false
     accessibilityElementsHidden = true
-    registerForTraitChangesCompat([UITraitUserInterfaceStyle.self]) { (cell: DrawerListGhostCell, _) in
+    let traits: [Any.Type] = {
+      if #available(iOS 17.0, *) {
+        [UITraitUserInterfaceStyle.self]
+      } else {
+        []
+      }
+    }()
+    registerForTraitChangesCompat(traits) { (cell: DrawerListGhostCell, _) in
       cell.applyColors()
     }
   }

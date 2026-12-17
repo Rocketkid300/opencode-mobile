@@ -655,6 +655,7 @@ extension SessionFeature {
     backgroundKey: String? = nil,
     newSessionID: String? = nil
   ) -> Effect<Action> {
+    let clock = clock
     let job = Self.deliveryJob(
       to: target, server: server, reconcileFirst: reconcileFirst,
       client: openCodeClient, clock: compatStdlibClock(clock), networkPath: networkPath, undeliveredPrompts: undeliveredPrompts,

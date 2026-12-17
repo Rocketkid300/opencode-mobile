@@ -252,9 +252,13 @@ nonisolated struct AccessibilityAnnouncer: Sendable {
 
 nonisolated extension AccessibilityAnnouncer: DependencyKey {
   static let liveValue = Self { text, urgent in
-    let string = NSAttributedString(string: text, attributes: [
-      .accessibilitySpeechAnnouncementPriority: urgent ? UIAccessibilityPriority.high : UIAccessibilityPriority.default,
-    ])
+    // The priority key is iOS 17+; below, the announcement carries no
+    // priority (the system default), which is the non-urgent behavior.
+    var attributes: [NSAttributedString.Key: Any] = [:]
+    if #available(iOS 17.0, *) {
+      attributes[.accessibilitySpeechAnnouncementPriority] = urgent ? UIAccessibilityPriority.high : UIAccessibilityPriority.default
+    }
+    let string = NSAttributedString(string: text, attributes: attributes)
     UIAccessibility.post(notification: .announcement, argument: string)
   }
   static let testValue = Self { _, _ in }

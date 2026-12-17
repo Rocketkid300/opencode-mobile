@@ -157,7 +157,10 @@ extension SessionFeature {
       server: state.server,
       reconcileFirst: true,
       client: openCodeClient,
-      clock: clock,
+      // `clock` here is the stdlib `any Clock<Duration>` the reducer
+      // resolved; `deliveryJob` takes a `CompatClock` — bridge it the
+      // same way every other SessionFeature site does.
+      clock: compatStdlibClock(clock),
       networkPath: networkPath,
       undeliveredPrompts: undeliveredPrompts,
       sessionNotifications: sessionNotifications,

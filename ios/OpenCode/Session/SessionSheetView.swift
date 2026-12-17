@@ -51,7 +51,7 @@ struct SessionSheetView: View {
 
 private struct SessionSheetContent: View {
   let store: StoreOf<SessionFeature>
-  @Bindable var sheet: StoreOf<SessionSheetFeature>
+  @Perception.Bindable var sheet: StoreOf<SessionSheetFeature>
   let context: SessionListContext
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.colorScheme) private var colorScheme
@@ -659,7 +659,7 @@ struct ActivitySharePresenter: UIViewControllerRepresentable {
 /// Rename, failure, delete confirmation, and export sharing for the Session
 /// sheet's actions, wherever they were started: the sheet or the header menu.
 struct SessionActionPresentations: ViewModifier {
-  @Bindable var sheet: StoreOf<SessionSheetFeature>
+  @Perception.Bindable var sheet: StoreOf<SessionSheetFeature>
   let title: String?
 
   func body(content: Content) -> some View {

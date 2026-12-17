@@ -71,7 +71,14 @@ final class DrawerListActivityRing: UIView {
     gradient.mask = arc
     layer.addSublayer(gradient)
     updateColors()
-    registerForTraitChangesCompat([UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]) { (view: Self, _) in
+    let traits: [Any.Type] = {
+      if #available(iOS 17.0, *) {
+        [UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]
+      } else {
+        []
+      }
+    }()
+    registerForTraitChangesCompat(traits) { (view: DrawerListActivityRing, _) in
       view.updateColors()
     }
   }
@@ -165,7 +172,14 @@ final class DrawerListProjectTile: UIView {
     ring.cornerCurve = .continuous
     ring.masksToBounds = false
     layer.addSublayer(ring)
-    registerForTraitChangesCompat([UITraitUserInterfaceStyle.self, UITraitDisplayScale.self]) { (view: Self, _) in view.render() }
+    let traits: [Any.Type] = {
+      if #available(iOS 17.0, *) {
+        [UITraitUserInterfaceStyle.self, UITraitDisplayScale.self]
+      } else {
+        []
+      }
+    }()
+    registerForTraitChangesCompat(traits) { (view: DrawerListProjectTile, _) in view.render() }
     NotificationCenter.default.addObserver(self, selector: #selector(reduceTransparencyChanged), name: UIAccessibility.reduceTransparencyStatusDidChangeNotification, object: nil)
   }
 

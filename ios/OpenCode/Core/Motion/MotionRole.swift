@@ -78,10 +78,19 @@ nonisolated enum MotionCurve: Equatable, Sendable {
     SpringSolver.parameters(duration: duration, bounce: bounce)
   }
 
-  /// SwiftUI: `.spring(duration:bounce:)`, `.easeOut` or `.easeInOut`.
+  /// SwiftUI: a spring in the `(duration, bounce)` role vocabulary,
+  /// `.easeOut` or `.easeInOut`.
   var animation: Animation {
     switch self {
-    case let .spring(duration, bounce): .spring(duration: duration, bounce: bounce)
+    case let .spring(duration, bounce):
+      // Pre-17 form of `spring(duration:bounce:)` — the CompatModifiers
+      // shadow's formula (response ≈ duration, dampingFraction =
+      // 1 − bounce clamped to ≥ 0.15), written directly because this
+      // nonisolated enum cannot call the shadow under default MainActor
+      // isolation (MotionRole:84 isolation error) and the classic
+      // response/damping form is the only pre-17 formulation.
+      // motion-allow: raw-spring -- this IS the pre-17 implementation of spring(duration:bounce:); response/dampingFraction is its only formulation
+      .spring(response: duration, dampingFraction: max(0.15, min(1, 1 - bounce)))
     case let .easeOut(duration): .easeOut(duration: duration)
     case let .easeInOut(duration): .easeInOut(duration: duration)
     }
@@ -92,7 +101,19 @@ nonisolated enum MotionCurve: Equatable, Sendable {
   /// ignore it.
   func animation(initialVelocity: Double) -> Animation {
     guard case let .spring(duration, bounce) = self, initialVelocity != 0 else { return animation }
-    return .interpolatingSpring(Spring(duration: duration, bounce: bounce), initialVelocity: initialVelocity)
+    // Pre-17 form of `interpolatingSpring(Spring(duration:bounce:),
+    // initialVelocity:)`: mass 1 with stiffness ω² and damping 2ζω from
+    // `SpringSolver`'s canonical (duration, bounce) → (ω, ζ) mapping
+    // (ζ = 1 − bounce), the same conversion the solver and the Compat
+    // shadow already use. `initialVelocity` keeps its relative meaning.
+    let params = SpringSolver.parameters(duration: duration, bounce: bounce)
+    let omega = Double(params.omega)
+    return .interpolatingSpring(
+      mass: 1,
+      stiffness: omega * omega,
+      damping: 2 * Double(params.zeta) * omega,
+      initialVelocity: initialVelocity
+    )
   }
 
   /// The Core Animation timing function for an ease (springs have none).
@@ -172,11 +193,12 @@ nonisolated extension MotionRole {
     animation(phase, reduceMotion: reduceMotion, delay: Self.staggerDelay(index: index))
   }
 
-  /// The role's `Spring` (an ease's critically damped stand-in), for custom
-  /// `Animatable` math.
-  var spring: Spring {
-    let curve = curve()
-    return Spring(duration: curve.duration, bounce: curve.bounce)
+  /// The role's animation (an ease's critically damped stand-in spring),
+  /// for custom `Animatable` math. Was `Spring` (iOS 17+); no call site
+  /// used the `Spring` value itself, so it now returns the `Animation`
+  /// that `curve().animation` already reduces to at every floor.
+  var springAnimation: Animation {
+    curve().animation
   }
 }
 
@@ -211,7 +233,15 @@ extension MotionRole {
   func timingParameters(_ phase: MotionPhase = .enter, reduceMotion: Bool, initialVelocity: CGVector = .zero) -> any UITimingCurveProvider {
     switch curve(phase, reduceMotion: reduceMotion) {
     case let .spring(duration, bounce):
-      UISpringTimingParameters(duration: duration, bounce: bounce, initialVelocity: reduceMotion ? .zero : initialVelocity)
+      // Pre-17 form of `UISpringTimingParameters(duration:bounce:…)`:
+      // response ≈ duration (as in the Compat shadow) and dampingRatio ζ
+      // from `SpringSolver`'s canonical mapping (ζ = 1 − bounce; bounce 0
+      // is critically damped, dampingRatio 1).
+      UISpringTimingParameters(
+        response: duration,
+        dampingRatio: CGFloat(SpringSolver.parameters(duration: duration, bounce: bounce).zeta),
+        initialVelocity: reduceMotion ? .zero : initialVelocity
+      )
     case .easeOut:
       UICubicTimingParameters(animationCurve: .easeOut)
     case .easeInOut:
@@ -268,11 +298,17 @@ private extension MotionCurve {
     let options = options.union([.beginFromCurrentState, .allowUserInteraction])
     switch self {
     case let .spring(duration, bounce):
+      // Pre-17 form of `animate(springDuration:bounce:…)`: the classic
+      // damping-ratio spring, dampingRatio ζ from `SpringSolver`'s
+      // canonical mapping (ζ = 1 − bounce, so bounce 0 is critically
+      // damped at 1.0 — the same ζ the Compat shadow and `SpringSolver`
+      // already use; 1/(1+bounce) would be a different, uncalibrated
+      // curve for this codebase's roles).
       UIView.animate(
-        springDuration: duration,
-        bounce: bounce,
-        initialSpringVelocity: reduceMotion ? 0 : velocity,
+        withDuration: duration,
         delay: delay,
+        usingSpringWithDamping: CGFloat(SpringSolver.parameters(duration: duration, bounce: bounce).zeta),
+        initialSpringVelocity: reduceMotion ? 0 : velocity,
         options: options,
         animations: animations,
         completion: completion
@@ -288,9 +324,9 @@ private extension MotionCurve {
 // MARK: - Core Animation
 
 extension MotionRole {
-  /// A layer animation on the role: `CASpringAnimation(perceptualDuration:bounce:)`
-  /// running to its settling time for springs, or a `CABasicAnimation` with an
-  /// explicit timing function (never Core Animation's linear default).
+  /// A layer animation on the role: a spring `CASpringAnimation` running
+  /// to its settling time, or a `CABasicAnimation` with an explicit timing
+  /// function (never Core Animation's linear default).
   /// `initialVelocity` is relative. Under Reduce Motion, pass an opacity key
   /// path (`caFade`): the curve is `Motion.reduced`, but moving a layer is
   /// still the caller's to drop.
@@ -306,7 +342,15 @@ extension MotionRole {
     let animation: CABasicAnimation
     switch curve {
     case let .spring(duration, bounce):
-      let spring = CASpringAnimation(perceptualDuration: duration, bounce: bounce)
+      // Pre-17 form of `CASpringAnimation(perceptualDuration:bounce:)`:
+      // mass 1, stiffness ω², damping 2ζω from `SpringSolver`'s canonical
+      // mapping (ω = 2π/duration, ζ = 1 − bounce).
+      let spring = CASpringAnimation()
+      let params = SpringSolver.parameters(duration: duration, bounce: bounce)
+      let omega = Double(params.omega)
+      spring.mass = 1
+      spring.stiffness = omega * omega
+      spring.damping = 2 * Double(params.zeta) * omega
       spring.initialVelocity = reduceMotion ? 0 : initialVelocity
       spring.duration = spring.settlingDuration
       animation = spring

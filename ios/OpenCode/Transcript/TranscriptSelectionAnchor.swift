@@ -87,14 +87,22 @@ private struct SelectableTranscriptText: ViewModifier {
           if armed { TranscriptSelectionAnchor(key: key, layout: nil) }
         }
       case .text:
-        content.backgroundPreferenceValue(Text.LayoutKey.self) { layouts in
-          if armed {
-            GeometryReader { proxy in
-              TranscriptSelectionAnchor(
-                key: key,
-                layout: layouts.first.map { TranscriptSelectionAnchorView.DrawnLayout(origin: proxy[$0.origin], layout: $0.layout) }
-              )
+        if #available(iOS 17.0, *) {
+          content.backgroundPreferenceValue(Text.LayoutKey.self) { layouts in
+            if armed {
+              GeometryReader { proxy in
+                TranscriptSelectionAnchor(
+                  key: key,
+                  layout: layouts.first.map { TranscriptSelectionAnchorView.DrawnLayout(origin: proxy[$0.origin], layout: $0.layout) }
+                )
+              }
             }
+          }
+        } else {
+          // No `Text.Layout` below iOS 17: the leaf registers with no drawn
+          // layout (its bounds box), as an image leaf does.
+          content.background {
+            if armed { TranscriptSelectionAnchor(key: key, layout: nil) }
           }
         }
       case nil:
@@ -131,7 +139,26 @@ private struct TranscriptSelectionAnchor: UIViewRepresentable {
 final class TranscriptSelectionAnchorView: UIView {
   struct DrawnLayout: Equatable {
     var origin: CGPoint
-    var layout: Text.Layout
+    /// The leaf's `Text.Layout` on iOS 17+, stored erased (the type is
+    /// iOS 17+ and a stored property cannot be availability-gated); nil
+    /// below 17, where no drawn layout is ever handed in.
+    var layout: Any?
+
+    @available(iOS 17.0, *)
+    init(origin: CGPoint, layout: Text.Layout) {
+      self.origin = origin
+      self.layout = layout
+    }
+
+    static func == (lhs: DrawnLayout, rhs: DrawnLayout) -> Bool {
+      guard lhs.origin == rhs.origin else { return false }
+      if #available(iOS 17.0, *) {
+        let left = lhs.layout as? Text.Layout
+        let right = rhs.layout as? Text.Layout
+        return left == right
+      }
+      return lhs.layout == nil && rhs.layout == nil
+    }
   }
 
   struct Line {
@@ -212,12 +239,12 @@ final class TranscriptSelectionAnchorView: UIView {
     var lines: [Line] = []
     var glyphs: [Glyph] = []
     var paragraphOf: [Int] = []
-    if let drawnLayout {
+    if let drawnLayout, #available(iOS 17.0, *), let textLayout = drawnLayout.layout as? Text.Layout {
       let origin = drawnLayout.origin
       let paragraphs = self.paragraphs.isEmpty ? [0..<Int.max] : self.paragraphs
       var paragraph = 0
       var previousMax: Int?
-      for line in drawnLayout.layout {
+      for line in textLayout {
         let start = glyphs.count
         let lineBounds = line.typographicBounds.rect.offsetBy(dx: origin.x, dy: origin.y)
         var local: [(low: Int, high: Int, rect: CGRect)] = []
@@ -280,6 +307,7 @@ final class TranscriptSelectionAnchorView: UIView {
   /// into the glyph's paragraph, which it doesn't expose (a frozen layout
   /// can't change; `glyphBoxesSitOnTheDrawnInk` pins the meaning). Were it ever
   /// another size, offsets read 0 and selection degrades rather than crashes.
+  @available(iOS 17.0, *)
   private static func offset(_ index: Text.Layout.CharacterIndex) -> Int {
     guard MemoryLayout<Text.Layout.CharacterIndex>.size == MemoryLayout<Int>.size else { return 0 }
     return withUnsafeBytes(of: index) { $0.load(as: Int.self) }

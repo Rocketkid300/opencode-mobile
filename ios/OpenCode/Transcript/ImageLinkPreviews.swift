@@ -1,5 +1,6 @@
 import Dependencies
 import SwiftUI
+import Perception
 
 extension MarkdownBlocksView {
   /// A block an image's growth can start in: only these are ever clipped.

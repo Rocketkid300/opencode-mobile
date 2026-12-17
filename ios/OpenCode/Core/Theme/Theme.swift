@@ -290,9 +290,24 @@ nonisolated struct AppThemeTrait: UITraitDefinition {
 }
 
 extension UITraitCollection {
-  nonisolated var appTheme: AppTheme { self[AppThemeTrait.self] }
+  /// Custom-trait subscript reads are iOS 17+; below 17 the trait is never
+  /// set on any window (see `applyToWindows`), so fall back to the stored
+  /// selection — below 17 there is only one window-wide theme anyway, and
+  /// dynamic `UIColor` providers keep resolving the chosen theme.
+  nonisolated var appTheme: AppTheme {
+    if #available(iOS 17.0, *) {
+      self[AppThemeTrait.self]
+    } else {
+      ThemePalette.currentTheme
+    }
+  }
 }
 
+// The writable UIMutableTraits side of this trait is iOS 17+ (custom trait
+// overrides do not exist before it); `applyToWindows` sets the trait through
+// `traitOverrides` on iOS 17+ only, and below 17 the stored selection above
+// is the theme. iOS 15/16 backport, mirroring `ScreenCoveredTrait`.
+@available(iOS 17.0, *)
 extension UIMutableTraits {
   nonisolated var appTheme: AppTheme {
     get { self[AppThemeTrait.self] }
@@ -300,7 +315,18 @@ extension UIMutableTraits {
   }
 }
 
-private struct AppThemeEnvironmentKey: UITraitBridgedEnvironmentKey {
+/// Plain environment key for below iOS 17, where `UITraitBridgedEnvironmentKey`
+/// does not exist: `AppAppearanceModifier` writes the stored theme into the
+/// root environment directly (the bridged key below does that via traits on
+/// iOS 17+). The two keys are never both live — the accessor branches on the
+/// OS version — so hosted cells keep the native trait bridge on iOS 17+ and
+/// read the root-written plain value below it.
+private struct AppThemeEnvironmentKey: EnvironmentKey {
+  static let defaultValue: AppTheme = ThemePalette.launchThemeOverride ?? .system
+}
+
+@available(iOS 17.0, *)
+private struct AppThemeBridgedEnvironmentKey: UITraitBridgedEnvironmentKey {
   static let defaultValue: AppTheme = ThemePalette.launchThemeOverride ?? .system
 
   static func read(from traitCollection: UITraitCollection) -> AppTheme {
@@ -314,8 +340,20 @@ private struct AppThemeEnvironmentKey: UITraitBridgedEnvironmentKey {
 
 extension EnvironmentValues {
   var appTheme: AppTheme {
-    get { self[AppThemeEnvironmentKey.self] }
-    set { self[AppThemeEnvironmentKey.self] = newValue }
+    get {
+      if #available(iOS 17.0, *) {
+        self[AppThemeBridgedEnvironmentKey.self]
+      } else {
+        self[AppThemeEnvironmentKey.self]
+      }
+    }
+    set {
+      if #available(iOS 17.0, *) {
+        self[AppThemeBridgedEnvironmentKey.self] = newValue
+      } else {
+        self[AppThemeEnvironmentKey.self] = newValue
+      }
+    }
   }
 }
 
@@ -672,14 +710,24 @@ nonisolated enum ThemePalette {
     for scene in UIApplication.shared.connectedScenes {
       guard let windowScene = scene as? UIWindowScene else { continue }
       for window in windowScene.windows {
-        let hasOverride = window.traitOverrides.contains(AppThemeTrait.self)
-        let themeChanged = !hasOverride || window.traitOverrides.appTheme != theme || window.traitCollection.appTheme != theme
+        // `traitOverrides` (and custom-trait writes) are iOS 17+; below 17
+        // only the interface style is applied here and the theme reaches
+        // SwiftUI through the root environment value (AppAppearanceModifier)
+        // and UIKit through the stored-selection fallback in
+        // `UITraitCollection.appTheme`.
+        var themeChanged = false
+        if #available(iOS 17.0, *) {
+          let hasOverride = window.traitOverrides.contains(AppThemeTrait.self)
+          themeChanged = !hasOverride || window.traitOverrides.appTheme != theme || window.traitCollection.appTheme != theme
+        }
         let styleChanged = window.overrideUserInterfaceStyle != style
         guard themeChanged || styleChanged else { continue }
         let apply = {
-          window.traitOverrides.appTheme = theme
           window.overrideUserInterfaceStyle = style
-          window.updateTraitsIfNeeded()
+          if #available(iOS 17.0, *) {
+            window.traitOverrides.appTheme = theme
+            window.updateTraitsIfNeeded()
+          }
         }
         if animated {
           UIView.transition(
@@ -770,6 +818,11 @@ private struct AppAppearanceModifier: ViewModifier {
     content
       .preferredColorScheme(effectiveScheme.colorScheme)
       .environment(\.colorScheme, resolvedColorScheme)
+      // Below iOS 17 there is no trait bridge to carry the theme into
+      // SwiftUI, so write the stored selection at the root; on iOS 17+ this
+      // writes the bridged key with the same value `applyToWindows` puts on
+      // the windows' traits.
+      .environment(\.appTheme, effectiveTheme)
       .onAppear {
         let theme = effectiveTheme
         let scheme = effectiveScheme

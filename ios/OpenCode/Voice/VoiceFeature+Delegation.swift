@@ -344,9 +344,11 @@ extension VoiceFeature {
       case let .cancelWireAnnouncements(promptIDs):
         tcaEffects.append(.run { _ in await voiceCall.cancelPendingAnnouncements(promptIDs) })
       case let .expireDeferral(key, after):
+        let clock = clock
+        let compatClock = compatStdlibClock(clock)
         tcaEffects.append(
           .run { send in
-            try await clock.sleep(for: after)
+            try await compatClock.sleep(for: after)
             await send(.replyWatch(.deferralExpired(key: key)))
           }
           .cancellable(id: CancelID.replyDeferral(key), cancelInFlight: true)
@@ -578,8 +580,10 @@ extension VoiceFeature {
 
   func beginEndingAfterGoodbye(_ state: inout State, timeout: CompatDuration) -> Effect<Action> {
     state.phase = .endingAfterGoodbye(spoken: false)
+    let clock = clock
+    let compatClock = compatStdlibClock(clock)
     return .run { send in
-      try await clock.sleep(for: timeout)
+      try await compatClock.sleep(for: timeout)
       await send(.endTapped)
     }
     .cancellable(id: CancelID.goodbye, cancelInFlight: true)

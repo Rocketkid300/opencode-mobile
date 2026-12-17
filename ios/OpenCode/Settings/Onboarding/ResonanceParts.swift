@@ -382,7 +382,16 @@ struct ResonanceSegmentedControl: View {
   /// the page's near-white in the light), so `--thumb-sh`'s two shadows pick
   /// themselves.
   private var isDark: Bool {
-    palette.canvas.resolve(in: EnvironmentValues()).linearRed < 0.5
+    if #available(iOS 17.0, *) {
+      palette.canvas.resolve(in: EnvironmentValues()).linearRed < 0.5
+    } else {
+      // `Color.resolve(in:)` is iOS 17+; the palette canvas is a static
+      // color (black in the dark set, near-white in the light), so its
+      // sRGB luma separates the two sets the same way linearRed does.
+      var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+      UIColor(palette.canvas).getRed(&r, green: &g, blue: &b, alpha: &a)
+      return 0.2126 * Double(r) + 0.7152 * Double(g) + 0.0722 * Double(b) < 0.5
+    }
   }
 
   private var thumbEdge: Color {

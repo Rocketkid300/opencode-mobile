@@ -33,12 +33,18 @@ struct ComposerKeyboardDismissal: UIViewRepresentable {
     }
     override func layoutSubviews() {
       super.layoutSubviews()
-      if (input() as? ImagePasteTextView)?.isReachable(ignoringFade: false) == true {
+      // `keyboardDismissPadding` is iOS 17+. Below 17 the keyboard
+      // layout guide has no dismiss padding to set: a transcript drag
+      // meets the keyboard (not the composer) when the keys go down.
+      if #available(iOS 17.0, *), (input() as? ImagePasteTextView)?.isReachable(ignoringFade: false) == true {
         owner?.keyboardLayoutGuide.keyboardDismissPadding = bounds.height
       }
     }
     func detach() {
-      owner?.keyboardLayoutGuide.keyboardDismissPadding = 0
+      // iOS 17+ only, as in `layoutSubviews` above.
+      if #available(iOS 17.0, *) {
+        owner?.keyboardLayoutGuide.keyboardDismissPadding = 0
+      }
       owner = nil
     }
   }

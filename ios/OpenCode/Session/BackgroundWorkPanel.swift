@@ -172,7 +172,7 @@ struct BackgroundWorkCounts: View {
     }
     // Moves as one, its digit included: a view whose content transitions
     // otherwise draws at its new place at once.
-    .geometryGroup()
+    .modifier(CountGeometryGroupCompat())
   }
 }
 
@@ -185,9 +185,7 @@ private struct Opening: ViewModifier {
   func body(content: Content) -> some View {
     content
       .fixedSize()
-      .animation(Motion.swap.animation(isOpen ? .enter : .exit, reduceMotion: false)) {
-        $0.blur(radius: isOpen ? 0 : 3).opacity(isOpen ? 1 : 0)
-      }
+      .modifier(OpeningTransformCompat(isOpen: isOpen))
       .frame(width: isOpen ? nil : 0, alignment: .leading)
       // Only the width clips, never the line's blur or descenders, and on
       // the move its edge is soft; at rest, open, nothing fades.
@@ -250,7 +248,7 @@ struct BackgroundWorkGlyph: View {
 }
 
 private struct BackgroundWorkPresentation: ViewModifier {
-  @Bindable var store: StoreOf<SessionFeature>
+  @Perception.Bindable var store: StoreOf<SessionFeature>
   @Binding var isPresented: Bool
   let isCovered: Bool
   let transcript: SessionScrollEdgeBridge?
@@ -560,7 +558,7 @@ private struct BackgroundWorkPresentation: ViewModifier {
       .glassCompat(.regular.interactive(), in: shape)
       .glassEffectIDCompat("background-work", in: glassNamespace)
       // Arriving or leaving with the work, it materializes in place.
-      .glassEffectTransition(reducedMotion || !hasWork ? .materialize : .matchedGeometry)
+      .modifier(BackgroundWorkGlassTransition(materialize: reducedMotion || !hasWork))
       .padding(.vertical, BackgroundWorkMotion.capsuleInset)
       // Touches only: a VoiceOver shape here left the capsule unhittable
       // once a call's captions closed over it.
@@ -621,7 +619,7 @@ private struct BackgroundWorkPresentation: ViewModifier {
       .glassCompat(.regular, in: shape)
       .glassEffectIDCompat("background-work", in: glassNamespace)
       // With no capsule left to land in, the panel's glass leaves in place.
-      .glassEffectTransition(reducedMotion || !store.hasBackgroundWork || isCovered ? .materialize : .matchedGeometry)
+      .modifier(BackgroundWorkGlassTransition(materialize: reducedMotion || !store.hasBackgroundWork || isCovered))
       .contentShape(shape)
       // High priority when not scrolling so a drag that starts on a row
       // never also opens it; simultaneous when scrollable so a scrolled list
@@ -738,7 +736,7 @@ private struct BackgroundWorkPresentation: ViewModifier {
     settled = false
     scrollOffset = 0
     dragController.reset()
-    withAnimation(BackgroundWorkMotion.morph(opening: true, reduceMotion: reducedMotion), completionCriteria: .logicallyComplete) {
+    withAnimationCompletionCompat(BackgroundWorkMotion.morph(opening: true, reduceMotion: reducedMotion), duration: Motion.panelOpen.curve(reduceMotion: reducedMotion).duration) {
       stage = .panel
     } completion: {
       guard current == motion, isPresented, stage == .panel else { return }
@@ -791,7 +789,7 @@ private struct BackgroundWorkPresentation: ViewModifier {
   private func dismissCapsule() {
     motion += 1
     let current = motion
-    withAnimation(Motion.microOut.animation(reduceMotion: reducedMotion), completionCriteria: .removed) {
+    withAnimationCompletionCompat(Motion.microOut.animation(reduceMotion: reducedMotion), duration: Motion.microOut.curve(reduceMotion: reducedMotion).duration, removed: true) {
       capsuleShown = false
     } completion: {
       guard current == motion, !store.hasBackgroundWork else { return }
@@ -816,7 +814,7 @@ private struct BackgroundWorkPresentation: ViewModifier {
       // The panel's frame and rows are kept (stage `.capsule`) until its
       // glass has left. Logically complete, not removed: the glyphs keep
       // running in the leaving views, which can hold off their removal.
-      withAnimation(Motion.microOut.animation(reduceMotion: reducedMotion), completionCriteria: .logicallyComplete) {
+      withAnimationCompletionCompat(Motion.microOut.animation(reduceMotion: reducedMotion), duration: Motion.microOut.curve(reduceMotion: reducedMotion).duration) {
         stage = .capsule
         capsuleShown = false
       } completion: {
@@ -835,7 +833,7 @@ private struct BackgroundWorkPresentation: ViewModifier {
       remainingDistance: remainingDistance,
       reduceMotion: reducedMotion
     )
-    withAnimation(animation, completionCriteria: .logicallyComplete) {
+    withAnimationCompletionCompat(animation, duration: Motion.panelClose.curve(reduceMotion: reducedMotion).duration) {
       stage = .capsule
       if isCovered { capsuleShown = false }
     } completion: {
@@ -1114,3 +1112,70 @@ private struct StopAction: ViewModifier {
   }
 }
 
+/// `withAnimation(_:completionCriteria:_:completion:)` (iOS 17+) without
+/// naming it below floor: iOS 17+ forwards natively; below, the completion
+/// is scheduled at the animation's duration. Every caller already re-checks
+/// its generation/state in the completion, which the `.removed` contract
+/// requires regardless, so a late fire is a re-check, not a state change.
+private func withAnimationCompletionCompat(
+  _ animation: Animation, duration: TimeInterval, removed: Bool = false,
+  _ body: @escaping () -> Void, completion: @escaping () -> Void
+) {
+  if #available(iOS 17.0, *) {
+    withAnimation(animation, completionCriteria: removed ? .removed : .logicallyComplete, body, completion: completion)
+  } else {
+    withAnimation(animation, body)
+    Task {
+      try? await CompatTask.sleep(for: CompatDuration.seconds(duration))
+      completion()
+    }
+  }
+}
+
+/// `geometryGroup()` (iOS 17+) without naming it below: grouping only
+/// affects how the content composites during animation; below 17 the
+/// count draws ungrouped (its cross-fade is unchanged).
+private struct CountGeometryGroupCompat: ViewModifier {
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 17.0, *) {
+      content.geometryGroup()
+    } else {
+      content
+    }
+  }
+}
+
+/// The `.animation(_:) { transform }` (iOS 17+) of `Opening` without naming
+/// it below: below 17 the blur/opacity are set directly and keyed on
+/// `isOpen`, which animates the same word in and out.
+private struct OpeningTransformCompat: ViewModifier {
+  let isOpen: Bool
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    let animation = Motion.swap.animation(isOpen ? .enter : .exit, reduceMotion: false)
+    if #available(iOS 17.0, *) {
+      content.animation(animation) { $0.blur(radius: isOpen ? 0 : 3).opacity(isOpen ? 1 : 0) }
+    } else {
+      content
+        .blur(radius: isOpen ? 0 : 3).opacity(isOpen ? 1 : 0)
+        .animation(animation, value: isOpen)
+    }
+  }
+}
+
+/// `glassEffectTransition` (iOS 26+) without naming it below: below 26 the
+/// capsule/panel glass appears and removes with its container instead.
+private struct BackgroundWorkGlassTransition: ViewModifier {
+  let materialize: Bool
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 26.0, *) {
+      content.glassEffectTransition(materialize ? .materialize : .matchedGeometry)
+    } else {
+      content
+    }
+  }
+}

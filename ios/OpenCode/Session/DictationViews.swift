@@ -577,7 +577,7 @@ struct DictationBarPresence: ViewModifier {
     guard leaving || faded else { return }
     generation &+= 1
     let token = generation
-    withAnimation(Motion.microIn.animation(leaving ? .exit : .enter, reduceMotion: reducedMotion), completionCriteria: .removed) {
+    withAnimationCompletionCompat(Motion.microIn.animation(leaving ? .exit : .enter, reduceMotion: reducedMotion), duration: Motion.microIn.curve(leaving ? .exit : .enter, reduceMotion: reducedMotion).duration, removed: true) {
       faded = leaving
     } completion: {
       guard token == generation, leaving else { return }
@@ -594,5 +594,25 @@ private extension EnvironmentValues {
   var dictationBarIsLeaving: Bool {
     get { self[DictationBarIsLeavingEnvironmentKey.self] }
     set { self[DictationBarIsLeavingEnvironmentKey.self] = newValue }
+  }
+}
+
+/// `withAnimation(_:completionCriteria:_:completion:)` (iOS 17+) without
+/// naming it below floor: iOS 17+ forwards natively; below, the completion
+/// is scheduled at the animation's duration. Every caller already re-checks
+/// its generation/state in the completion, which the `.removed` contract
+/// requires regardless, so a late fire is a re-check, not a state change.
+private func withAnimationCompletionCompat(
+  _ animation: Animation, duration: TimeInterval, removed: Bool = false,
+  _ body: @escaping () -> Void, completion: @escaping () -> Void
+) {
+  if #available(iOS 17.0, *) {
+    withAnimation(animation, completionCriteria: removed ? .removed : .logicallyComplete, body, completion: completion)
+  } else {
+    withAnimation(animation, body)
+    Task {
+      try? await CompatTask.sleep(for: CompatDuration.seconds(duration))
+      completion()
+    }
   }
 }

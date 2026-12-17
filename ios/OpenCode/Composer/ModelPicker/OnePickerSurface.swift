@@ -102,7 +102,7 @@ struct OnePickerGlassBackdrop: View {
 /// - Native `UIButton` + `UIMenu` (`showsMenuAsPrimaryAction = true`) per adjustable row
 /// - Bottom search bar right under the thumb, riding the keyboard with zero jump
 struct OnePickerSurface: View {
-  @Bindable var store: StoreOf<SessionFeature>
+  @Perception.Bindable var store: StoreOf<SessionFeature>
   let controller: OnePickerController
   var ceiling: CGFloat
   var liveComposer: CGRect
@@ -317,7 +317,7 @@ private struct OnePickerPanelMorphReader<Content: View>: View {
 // MARK: - Sheet Fallback Host (When Composer Is Covered by a Call or Request)
 
 struct OnePickerSheetHost: View {
-  @Bindable var store: StoreOf<SessionFeature>
+  @Perception.Bindable var store: StoreOf<SessionFeature>
   @State private var fallbackController = OnePickerController()
 
   var body: some View {
@@ -601,7 +601,7 @@ final class OnePickerPanelCallbacks {
 }
 
 struct OnePickerPanelContent: View, Equatable {
-  @Bindable var store: StoreOf<SessionFeature>
+  @Perception.Bindable var store: StoreOf<SessionFeature>
   let controller: OnePickerController
   var isSheetFallback: Bool
   var onHideKeyboard: () -> Void

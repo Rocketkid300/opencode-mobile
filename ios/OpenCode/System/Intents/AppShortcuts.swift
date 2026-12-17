@@ -25,7 +25,8 @@ nonisolated enum DeliveryOption: String, AppEnum {
 struct AskOpenCodeIntent: AppIntent {
   static let title: LocalizedStringResource = "Ask OpenCode"
   static let description = IntentDescription("Sends a message to an OpenCode session without opening the app.")
-  static let supportedModes: IntentModes = .background
+  @available(iOS 26.0, *)
+  static var supportedModes: IntentModes { .background }
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
   @Parameter(title: "Message", inputOptions: .init(multiline: true), requestValueDialog: "What should OpenCode do?")

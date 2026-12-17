@@ -6,7 +6,7 @@ import Perception
 /// The playground's control bar: system controls on glass, nothing behind
 /// them. Every button interrupts whatever is running.
 struct OnboardingPlaygroundControls: View {
-  @Bindable var store: StoreOf<OnboardingPlaygroundFeature>
+  @Perception.Bindable var store: StoreOf<OnboardingPlaygroundFeature>
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   typealias Feature = OnboardingPlaygroundFeature

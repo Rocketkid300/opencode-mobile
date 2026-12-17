@@ -1,4 +1,5 @@
 import Foundation
+import Perception
 import SwiftUI
 
 // Split from MediaReferenceClient.swift (audit 2026-12-16): the

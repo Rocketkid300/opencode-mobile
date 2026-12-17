@@ -75,7 +75,14 @@ final class FloatingCallAnchorView: UIView {
   override init(frame: CGRect) {
     super.init(frame: frame)
     isUserInteractionEnabled = false
-    registerForTraitChangesCompat([UITraitUserInterfaceStyle.self, AppThemeTrait.self]) { (view: FloatingCallAnchorView, _) in
+    let traits: [Any.Type] = {
+      if #available(iOS 17.0, *) {
+        [UITraitUserInterfaceStyle.self, AppThemeTrait.self]
+      } else {
+        []
+      }
+    }()
+    registerForTraitChangesCompat(traits) { (view: FloatingCallAnchorView, _) in
       view.syncTraits()
     }
   }
@@ -144,7 +151,11 @@ final class FloatingCallAnchorView: UIView {
   private func syncTraits() {
     guard let floating else { return }
     floating.overrideUserInterfaceStyle = traitCollection.userInterfaceStyle
-    floating.traitOverrides.appTheme = traitCollection.appTheme
+    // `traitOverrides` is iOS 17+; below, both windows read the stored
+    // theme through `UITraitCollection.appTheme`'s fallback.
+    if #available(iOS 17.0, *) {
+      floating.traitOverrides.appTheme = traitCollection.appTheme
+    }
   }
 }
 

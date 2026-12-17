@@ -327,7 +327,11 @@ struct RollingNumber: View {
     var resolved: [Character: GraphicsContext.ResolvedText] = [:]
     func glyph(_ character: Character) -> GraphicsContext.ResolvedText {
       if let cached = resolved[character] { return cached }
-      let item = context.resolve(Text(String(character)).font(font).foregroundStyle(.foreground))
+      // `.foregroundColor(.primary)` is the pre-17 form of
+      // `.foregroundStyle(.foreground)`: the glyphs always draw in the
+      // primary (label) color, which is what `.foreground` resolves to
+      // here (no caller tints a RollingNumber through the environment).
+      let item = context.resolve(Text(String(character)).font(font).foregroundColor(.primary))
       resolved[character] = item
       return item
     }

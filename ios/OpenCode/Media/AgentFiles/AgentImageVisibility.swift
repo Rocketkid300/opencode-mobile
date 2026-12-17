@@ -1,4 +1,5 @@
 import SwiftUI
+import Perception
 import UIKit
 
 /// A scrolling view image previews live in (the transcript list): what part

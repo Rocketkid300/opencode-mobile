@@ -209,9 +209,10 @@ nonisolated enum ComposerTunables {
 /// Three stable children: input, leading controls, trailing control. Only their
 /// placement changes, so keyboard focus doesn't move to a replacement field.
 ///
-/// The `Layout` conformance is the gated extension below (iOS 16+); the
-/// stored values, constants and <16 geometry stay ungated here.
-struct ComposerLayout {
+/// The `Layout` conformance is on the primary declaration (floor 16.1 ≥
+/// iOS 16; an `@available` extension conformance fails `Sendable` here);
+/// the methods live in the extension below.
+struct ComposerLayout: Layout {
   var progress: CGFloat
   var expanded: Bool { progress > 0 }
   init(expanded: Bool, inline: Inline? = nil) {
@@ -297,8 +298,7 @@ struct ComposerLayout {
   }
 }
 
-@available(iOS 16.0, *)
-extension ComposerLayout: Layout {
+extension ComposerLayout {
   var animatableData: CGFloat {
     get { progress }
     set { progress = newValue }
@@ -463,10 +463,9 @@ struct ComposerLayoutFallback<Input: View, Leading: View, Trailing: View>: View 
 /// edge to pass over. A one-line live preview would be one more subview that
 /// stays.
 ///
-/// The `Layout` conformance is the gated extension below (iOS 16+); the
-/// values and the pure `frames`/`attachmentRevealProgress` math stay
-/// ungated, for the <16 lane (`ComposerFoldFallbackLayout`) and its tests.
-struct ComposerFoldLayout {
+/// The `Layout` conformance sits on the primary declaration, as above;
+/// the pure math below serves the <16 lane and its tests.
+struct ComposerFoldLayout: Layout, Animatable {
   /// 0 unfolded … 1 folded. Animated, so the column's height (and with it
   /// the glass, the clip, and everything stacked above the composer) passes
   /// through every height in between instead of landing on the folded one
@@ -537,8 +536,7 @@ struct ComposerFoldLayout {
   }
 }
 
-@available(iOS 16.0, *)
-extension ComposerFoldLayout: Layout, Animatable {
+extension ComposerFoldLayout {
   var animatableData: AnimatablePair<CGFloat, CGFloat> {
     get { AnimatablePair(attachmentRevealProgress, foldProgress) }
     set {
@@ -1076,10 +1074,17 @@ struct JumpToLatestPill: View {
     }
     motion += 1
     let current = motion
-    withAnimation(Motion.microIn.animation(shown ? .enter : .exit, reduceMotion: reducedMotion)) {
-      presented = shown
-    } completion: {
-      if current == motion, !wantsShown { mounted = false }
+    if #available(iOS 17.0, *) {
+      withAnimation(Motion.microIn.animation(shown ? .enter : .exit, reduceMotion: reducedMotion)) {
+        presented = shown
+      } completion: {
+        if current == motion, !wantsShown { mounted = false }
+      }
+    } else {
+      // Pre-17: no completion callback; land a curve later, generation-guarded.
+      withAnimation(Motion.microIn.animation(shown ? .enter : .exit, reduceMotion: reducedMotion)) { presented = shown }
+      let delay = Motion.microIn.curve(shown ? .enter : .exit, reduceMotion: reducedMotion).duration
+      DispatchQueue.main.asyncAfter(deadline: .now() + delay) { if current == motion, !wantsShown { mounted = false } } // motion-allow: sleep-visual-timer -- pre-17 lane has no animation-completion callback; generation-guarded
     }
   }
 }
@@ -1176,15 +1181,15 @@ struct HorizontalScrollEdgeFade: ViewModifier {
 /// the fade mask rests fully open.
 private struct OverflowWatcher: ViewModifier {
   let reduceMotion: Bool
-  @Binding var overflow: Overflow
+  @Binding var overflow: HorizontalScrollEdgeFade.Overflow
 
   func body(content: Content) -> some View {
     if #available(iOS 18.0, *) {
-      content.onScrollGeometryChange(for: Overflow.self) { geometry in
+      content.onScrollGeometryChange(for: HorizontalScrollEdgeFade.Overflow.self) { geometry in
         let offset = geometry.contentOffset.x + geometry.contentInsets.leading
         let hidden = geometry.contentSize.width + geometry.contentInsets.leading + geometry.contentInsets.trailing
           - geometry.containerSize.width - offset
-        return Overflow(leading: offset > 1, trailing: hidden > 1)
+        return HorizontalScrollEdgeFade.Overflow(leading: offset > 1, trailing: hidden > 1)
       } action: { _, now in
         withAnimation(Motion.swap.animation(reduceMotion: reduceMotion)) { overflow = now }
       }

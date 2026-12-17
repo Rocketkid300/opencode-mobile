@@ -145,7 +145,7 @@ extension SessionView {
   private func animateLocationGate(to open: Bool) {
     let animation = Motion.layout.animation(open ? .enter : .exit, reduceMotion: reducedMotion)
     var generation: Int?
-    withAnimation(animation, completionCriteria: .removed) {
+    withAnimationCompletionCompat(animation, duration: Motion.layout.curve(open ? .enter : .exit, reduceMotion: reducedMotion).duration, removed: true) {
       generation = locationGate.beginAnimation(to: open)
     } completion: {
       if let generation {
@@ -734,6 +734,26 @@ extension SessionView {
       closeAttachmentMenu()
     case .paste:
       break
+    }
+  }
+}
+
+/// `withAnimation(_:completionCriteria:_:completion:)` (iOS 17+) without
+/// naming it below floor: iOS 17+ forwards natively; below, the completion
+/// is scheduled at the animation's duration. Every caller already re-checks
+/// its generation/state in the completion, which the `.removed` contract
+/// requires regardless, so a late fire is a re-check, not a state change.
+private func withAnimationCompletionCompat(
+  _ animation: Animation, duration: TimeInterval, removed: Bool = false,
+  _ body: @escaping () -> Void, completion: @escaping () -> Void
+) {
+  if #available(iOS 17.0, *) {
+    withAnimation(animation, completionCriteria: removed ? .removed : .logicallyComplete, body, completion: completion)
+  } else {
+    withAnimation(animation, body)
+    Task {
+      try? await CompatTask.sleep(for: CompatDuration.seconds(duration))
+      completion()
     }
   }
 }

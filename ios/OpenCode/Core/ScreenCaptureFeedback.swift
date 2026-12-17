@@ -98,7 +98,11 @@ final class LiveScreenCaptureFeedback {
     if let scene = Self.foreground(captured) ?? Self.flashScene(),
        let style = ScreenFlashStyle.resolve(
          reduceMotion: UIAccessibility.isReduceMotionEnabled,
-         dimFlashingLights: MADimFlashingLightsEnabled()
+         // `MADimFlashingLightsEnabled` is iOS 16.4+; below, flashing
+         // lights never dim the flash (pre-16.4 has no such signal).
+         dimFlashingLights: {
+           if #available(iOS 16.4, *) { MADimFlashingLightsEnabled() } else { false }
+         }()
        ) {
       flash.play(style, in: scene)
     }

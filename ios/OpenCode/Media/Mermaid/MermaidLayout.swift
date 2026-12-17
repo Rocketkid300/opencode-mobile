@@ -89,7 +89,12 @@ nonisolated enum MermaidLayout {
     guard let context = readyContext(), let render = context.objectForKeyedSubscript("__renderPele") else {
       return .failure(.unavailable)
     }
-    runs.add(1, ordering: .relaxed)
+    // `Atomic.add` lives in CompatConcurrency's MainActor-isolated
+    // AtomicInteger extension; `exchange`/`load` on the type itself are not.
+    var current = runs.load(ordering: .relaxed)
+    while runs.exchange(current &+ 1, ordering: .relaxed) != current {
+      current = runs.load(ordering: .relaxed)
+    }
     context.exception = nil
     let value = render.call(withArguments: [source])
     guard context.exception == nil,

@@ -355,7 +355,7 @@ private struct FolderRouteLink<Label: View, Destination: View>: View {
 /// every project, the chosen one checked. One navigation stack throughout,
 /// so nothing swaps under it while it slides away.
 struct ProjectPickerSheet: View {
-  @Bindable var store: StoreOf<SessionFeature>
+  @Perception.Bindable var store: StoreOf<SessionFeature>
 
   var body: some View {
     WithPerceptionTracking {

@@ -26,12 +26,12 @@ struct VoiceCallLogList: View {
             VStack(spacing: 12) {
               Image(systemName: "waveform")
                 .font(.largeTitle)
-                .foregroundStyle(.secondary)
+                .foregroundColor(.secondary)
               Text("No Voice Calls Yet")
                 .font(.headline)
               Text("Calls are saved here, on this iPhone, so you can replay them.")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
@@ -48,7 +48,7 @@ struct VoiceCallLogList: View {
             Text(log.title).lineLimit(1)
             Text("\(log.startedAt.formatted(date: .abbreviated, time: .shortened)) · \(Self.duration(log.duration))")
               .font(.footnote)
-              .foregroundStyle(.secondary)
+              .foregroundColor(.secondary)
           }
         }
         .accessibilityIdentifier("voice-call-log-\(log.id.uuidString)")
@@ -110,7 +110,7 @@ struct VoiceCallReplayView: View {
   @State private var speed: Double = 1
   /// Where playback last (re)started: wall clock and call time.
   @State private var anchor: (date: Date, time: Double)?
-  // The iOS 17 ScrollPosition playhead lives in NativePlayheadScroll below;
+  // The iOS 18 ScrollPosition playhead lives in NativePlayheadScroll below;
   // this view's own scrollPosition state was orphaned by that gating.
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -141,7 +141,7 @@ struct VoiceCallReplayView: View {
           ForEach(VoiceCallLog.Track.allCases, id: \.self) { track in
             HStack(spacing: 6) {
               Circle().fill(Self.color(track)).frame(width: 7, height: 7)
-              Text(Self.name(track)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+              Text(Self.name(track)).font(.caption).foregroundColor(.secondary).lineLimit(1)
             }
             .frame(height: Self.rowHeight, alignment: .leading)
           }
@@ -194,7 +194,7 @@ struct VoiceCallReplayView: View {
         var played = full
         played.size.width = max(4, min(full.width, Self.x(now - span.start)))
         canvas.fill(Path(roundedRect: played, cornerRadius: 5), with: .color(span.failed ? .red : color))
-        let label = canvas.resolve(Text(span.label).font(.caption2.weight(.medium)).foregroundStyle(.white))
+        let label = canvas.resolve(Text(span.label).font(.caption2.weight(.medium)).foregroundColor(.white))
         canvas.drawLayer { layer in
           layer.clip(to: Path(played.insetBy(dx: 5, dy: 0)))
           layer.draw(label, at: CGPoint(x: played.minX + 5, y: played.midY), anchor: .leading)
@@ -228,7 +228,7 @@ struct VoiceCallReplayView: View {
 
         Text(VoiceCallLogList.duration(now))
           .font(.footnote.monospacedDigit())
-          .foregroundStyle(.secondary)
+          .foregroundColor(.secondary)
           .frame(width: 52, alignment: .trailing)
 
         Menu {
@@ -292,8 +292,8 @@ struct VoiceCallReplayView: View {
           Button { seek(to: event.t) } label: {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
               Text(String(format: "%.1fs", event.t))
-                .font(.caption.monospacedDigit()).foregroundStyle(.secondary).frame(width: 44, alignment: .leading)
-              Text(event.who).font(.caption.weight(.semibold)).foregroundStyle(event.color).frame(width: 78, alignment: .leading)
+                .font(.caption.monospacedDigit()).foregroundColor(.secondary).frame(width: 44, alignment: .leading)
+              Text(event.who).font(.caption.weight(.semibold)).foregroundColor(event.color).frame(width: 78, alignment: .leading)
               if event.block {
                 Text(event.text)
                   .font(.caption.monospaced())
@@ -319,7 +319,7 @@ struct VoiceCallReplayView: View {
         }
         .overlay {
           if shown.isEmpty {
-            Text("Press play to replay the call.").font(.footnote).foregroundStyle(.secondary)
+            Text("Press play to replay the call.").font(.footnote).foregroundColor(.secondary)
           }
         }
       }
@@ -379,15 +379,15 @@ struct VoiceCallReplayView: View {
 }
 
 /// Keeps the playhead in view while playback runs (`.scrollPosition` +
-/// `ScrollPosition` are iOS 17+). Pre-17 the timeline scrolls manually via
-/// `ScrollViewReader` to the sentinel overlayed on the canvas.
+/// `ScrollPosition` are iOS 18+). Below 18 the timeline scrolls manually
+/// via `ScrollViewReader` to the sentinel overlayed on the canvas.
 private struct PlayheadScroll: ViewModifier {
   let playing: Bool
   let now: Double
   let x: (Double) -> CGFloat
 
   func body(content: Content) -> some View {
-    if #available(iOS 17.0, *) {
+    if #available(iOS 18.0, *) {
       content.modifier(NativePlayheadScroll(playing: playing, now: now, x: x))
     } else {
       // Scrolls the sentinel (leading edge at x(now) − 120) to the leading
@@ -402,7 +402,7 @@ private struct PlayheadScroll: ViewModifier {
   }
 }
 
-@available(iOS 17.0, *)
+@available(iOS 18.0, *)
 private struct NativePlayheadScroll: ViewModifier {
   let playing: Bool
   let now: Double
@@ -413,7 +413,7 @@ private struct NativePlayheadScroll: ViewModifier {
     content
       .scrollPosition($scrollPosition)
       .onChange(of: Int(now * 4)) {
-        _, _ in // Keep the playhead in view while playing.
+        _ in // Keep the playhead in view while playing.
         guard playing else { return }
         scrollPosition.scrollTo(x: max(0, x(now) - 120))
       }

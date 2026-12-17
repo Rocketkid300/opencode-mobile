@@ -151,7 +151,14 @@ private struct WindowControlsProbe: UIViewRepresentable {
       marker.translatesAutoresizingMaskIntoConstraints = false
       marker.isHidden = true
       addSubview(marker)
-      let adapted = layoutGuide(for: .safeArea(cornerAdaptation: .horizontal))
+      // Corner-adapted safe area is iOS 26+; below it the plain safe-area
+      // guide is the leading edge (no corner inset on window controls).
+      let adapted: UILayoutGuide
+      if #available(iOS 26.0, *) {
+        adapted = layoutGuide(for: .safeArea(cornerAdaptation: .horizontal))
+      } else {
+        adapted = safeAreaLayoutGuide
+      }
       NSLayoutConstraint.activate([
         marker.leadingAnchor.constraint(equalTo: adapted.leadingAnchor),
         marker.topAnchor.constraint(equalTo: topAnchor),

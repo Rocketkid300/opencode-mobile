@@ -146,6 +146,13 @@ nonisolated struct DeferredRetries<Payload> {
   private var order: [String] = []
   private var retries: [String: Int] = [:]
 
+  // Explicit because the private storage above makes the memberwise init
+  // private; `LinkPreviewStore` in this file constructs retainers.
+  init(limit: Int, retryLimit: Int) {
+    self.limit = limit
+    self.retryLimit = retryLimit
+  }
+
   /// A snapshot, safe to walk while retrying.
   var all: [String: Entry] { entries }
 

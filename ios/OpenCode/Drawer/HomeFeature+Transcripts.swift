@@ -129,8 +129,10 @@ extension HomeFeature {
       ? openCodeClient.beginTranscript(server, sessionID, SessionFeature.initialFetchLimit, false)
       : nil
     state.backgroundTranscriptReads[sessionID] = delay == .zero ? .fetching(preflight) : .delayed
+    let clock = clock
+    let compatClock = compatStdlibClock(clock)
     return .run { send in
-      if delay > .zero { try await compatStdlibClock(clock).sleep(for: delay) }
+      if delay > .zero { try await compatClock.sleep(for: delay) }
       guard !Task.isCancelled else { return }
       let items: [OpenCodeTranscriptItem]?
       if let preflight {

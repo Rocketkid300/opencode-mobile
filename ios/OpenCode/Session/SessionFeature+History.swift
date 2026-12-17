@@ -285,8 +285,10 @@ extension SessionFeature {
   func scheduleWindowReset(_ state: State) -> Effect<Action> {
     guard sessionTimers.windowReset, state.visibleLimit > Self.baseVisibleLimit else { return .none }
     let delay = WindowResetDelay.wall(Self.windowResetDelay)
+    let clock = clock
+    let compatClock = compatStdlibClock(clock)
     return .run { send in
-      try await compatStdlibClock(clock).sleep(for: delay)
+      try await compatClock.sleep(for: delay)
       await send(.renderedWindowSettled)
     }
     .cancellable(id: CancelID.windowReset, cancelInFlight: true)
@@ -337,8 +339,10 @@ extension SessionFeature {
       return .none
     }
     state.resync = .init(refreshID: refreshID)
+    let clock = clock
+    let compatClock = compatStdlibClock(clock)
     return .run { send in
-      try await compatStdlibClock(clock).sleep(for: Self.resyncCueDelay)
+      try await compatClock.sleep(for: Self.resyncCueDelay)
       await send(.resyncDelayElapsed(refreshID: refreshID))
     }
     .cancellable(id: CancelID.resyncDelay, cancelInFlight: true)

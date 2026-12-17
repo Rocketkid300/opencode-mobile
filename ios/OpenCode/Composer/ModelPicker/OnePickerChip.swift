@@ -14,7 +14,7 @@ import Perception
 /// - When the model changes, the new model rolls in on the exact frame the old
 ///   one leaves, with container width leading the roll.
 struct OnePickerChip: View {
-  @Bindable var store: StoreOf<SessionFeature>
+  @Perception.Bindable var store: StoreOf<SessionFeature>
   let controller: OnePickerController
   var isEnabled = true
   var onOpen: () -> Void
@@ -77,7 +77,7 @@ struct OnePickerChip: View {
           chipFallback(key: key, scale: scale, levelLabel: levelLabel, showWord: showWord)
         }
       }
-      .geometryGroup()
+      .modifier(GeometryGroupCompat())
       .animation(chipAnim, value: key)
       .animation(chipAnim, value: levelLabel)
       .animation(chipAnim, value: "\(key.id)|\(levelLabel ?? "")")
@@ -265,6 +265,21 @@ struct OnePickerChip: View {
   /// rolls away (`motionRoll`); under Reduce Motion, a cross-fade.
   private var chipRollTransition: AnyTransition {
     controller.isShown ? .identity : .motionRoll(.up, reduceMotion: reduceMotion)
+  }
+}
+
+/// `geometryGroup()` (iOS 17+) without naming it below: it groups the
+/// chip's subviews so the roll's geometry reads as one unit. Below 17
+/// the grouping is identity — the chip's layout and rolls are
+/// unchanged, only the grouped-geometry read is lost.
+private struct GeometryGroupCompat: ViewModifier {
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 17.0, *) {
+      content.geometryGroup()
+    } else {
+      content
+    }
   }
 }
 

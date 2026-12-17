@@ -2,6 +2,7 @@ import AVFoundation
 import CoreTransferable
 import PhotosUI
 import SwiftUI
+import Perception
 import UniformTypeIdentifiers
 
 struct ComposerImageTransfer: Transferable {

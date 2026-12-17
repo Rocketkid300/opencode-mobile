@@ -666,7 +666,7 @@ struct AdvancedSettingsView: View {
     if store.keySource.isPhoneKey {
       Button {
         withAnimation(Motion.layout.animation(reduceMotion: reducedMotion)) {
-          store.send(.keyRowTapped)
+          _ = store.send(.keyRowTapped)
         }
       } label: {
         Group {
@@ -753,7 +753,7 @@ struct AdvancedSettingsView: View {
 /// Settings → Voice → Voice: the voices the selected model offers, each with a
 /// preview button that speaks a short cached TTS sample.
 struct CallVoicePicker: View {
-  @Bindable var store: StoreOf<VoiceSettingsFeature>
+  @Perception.Bindable var store: StoreOf<VoiceSettingsFeature>
   var send: (HomeFeature.SettingsAction) -> Void = { _ in }
 
   init(

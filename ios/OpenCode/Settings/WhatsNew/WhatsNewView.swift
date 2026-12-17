@@ -167,7 +167,7 @@ struct WhatsNewDetail: View {
         }
         .padding(.horizontal, 26)
         .padding(.top, 22)
-        .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView).maxY < 0 } action: { showsTitle = $0 }
+        .modifier(WhatsNewTitleVisibility(showsTitle: $showsTitle))
 
         if !entry.details.isEmpty {
           VStack(alignment: .leading, spacing: 0) {
@@ -583,5 +583,21 @@ struct WhatsNewButton: View {
     .accessibilityAction(named: "Hide", onHide)
     .accessibilityIdentifier("drawer-whats-new")
   }
+  }
+}
+
+/// The page title's scroll-away test (`frame(in: .scrollView)` is iOS 17+)
+/// without naming it below: below 17 the toolbar title never fades in and
+/// the entry's own heading carries the page.
+private struct WhatsNewTitleVisibility: ViewModifier {
+  @Binding var showsTitle: Bool
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 17.0, *) {
+      content.onGeometryChangeCompat(for: Bool.self) { $0.frame(in: .scrollView).maxY < 0 } action: { showsTitle = $0 }
+    } else {
+      content
+    }
   }
 }

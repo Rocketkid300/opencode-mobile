@@ -125,7 +125,7 @@ where Value.AtomicRepresentation.Value == Value {
   }
 }
 
-extension Atomic where Value: AtomicInteger {
+nonisolated extension Atomic where Value: AtomicInteger {
   /// stdlib-shaped fetch-add: `(oldValue:, newValue:)` like
   /// `Synchronization.Atomic.wrappingAdd`. Backed by
   /// `ManagedAtomic.loadThenWrappingIncrement`, which returns the original.

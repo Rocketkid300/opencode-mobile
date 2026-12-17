@@ -68,7 +68,7 @@ extension SessionDrawerViewController {
       screenCoveredFallback = covered
       if covered { notifyDrawerWillHide() }
     }
-    updateTraitsIfNeeded()
+    if #available(iOS 17.0, *) { updateTraitsIfNeeded() }
   }
 }
 

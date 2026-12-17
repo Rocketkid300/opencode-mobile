@@ -10,7 +10,7 @@ import Perception
 @HotReloadable
 #endif
 struct AppView: View {
-  @Bindable var store: StoreOf<AppFeature>
+  @Perception.Bindable var store: StoreOf<AppFeature>
 #if !APP_STORE
   @Environment(\.tuningOverlay) private var tuningOverlay
   private var tuning: StoreOf<TuningFeature> { tuningOverlay.store }
@@ -706,7 +706,8 @@ struct AppView: View {
   }
 
   private func placeholder(_ text: String) -> Text {
-    Text(text).foregroundStyle(Color(.placeholderText))
+    // `Text.foregroundStyle` is iOS 17+; `foregroundColor` is the pre-17 form.
+    Text(text).foregroundColor(Color(.placeholderText))
   }
 }
 

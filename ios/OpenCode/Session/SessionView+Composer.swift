@@ -482,12 +482,13 @@ extension SessionView {
     // The glass grows and folds on the panel's springs. A leaving request's
     // room is released once its fold has landed (`requestPanelFolded`): the
     // fold's own completion, so slow motion and a retargeted fold hold it.
-    .transaction(value: docksRequest) { [fold = requestPanelFold] transaction in
-      transaction.animation = RequestPanelReveal.animation(opening: docksRequest, reducedMotion: reducedMotion)
-      guard !docksRequest else { return }
-      // `requestPanelLeft` counts this leave once the change lands.
-      transaction.addAnimationCompletion { requestPanelFolded(fold: fold &+ 1) }
-    }
+    // `requestPanelLeft` counts the leave in the handler, as the completion did.
+    .modifier(ComposerTransactionCompat(
+      value: docksRequest,
+      animation: RequestPanelReveal.animation(opening: docksRequest, reducedMotion: reducedMotion),
+      completionDelay: Motion.panelOpen.curve(docksRequest ? .enter : .exit, reduceMotion: reducedMotion).duration,
+      onAnimationComplete: docksRequest ? nil : { [fold = requestPanelFold] in requestPanelFolded(fold: fold &+ 1) }
+    ))
     .onAppear {
       if docksRequest {
         requestPanelIdentity = store.taskIdentity
@@ -803,7 +804,8 @@ extension SessionView {
           // motion-allow: literal-timing -- a zero-length removal, not a duration
           ? .opacity.animation(.linear(duration: 0))
           : AttachmentRemoval.transition(reduceMotion: reducedMotion)))
-        .animation(rowFade) { $0.opacity(recording ? 0 : 1) }
+        .opacity(recording ? 0 : 1)
+        .animation(rowFade, value: recording)
         .allowsHitTesting(!recording && !scrollEdgeBridge.sendTransition.images.isSending)
         .accessibilityHidden(recording || scrollEdgeBridge.sendTransition.images.isSending)
     }
@@ -898,7 +900,8 @@ extension SessionView {
       #if DEBUG
       .background { if ComposerExpandTrace.isEnabled { ComposerExpandProbeView(role: .input) } }
       #endif
-      .animation(rowFade) { $0.opacity(recording ? 0 : 1) }
+      .opacity(recording ? 0 : 1) // tap-target: ok the hidden field keeps focus while recording; taps are refused by `composerTapped`
+      .animation(rowFade, value: recording)
       .accessibilityHidden(recording)
       // In a leaf of its own: only it observes every keystroke.
       .modifier(ComposerDraftWatch(store: store) { old, new in
@@ -960,7 +963,8 @@ extension SessionView {
           .transition(RequestBarSwap.transition(reducedMotion: reducedMotion))
         }
       }
-      .animation(rowFade) { $0.opacity(recording ? 0 : 1) }
+      .opacity(recording ? 0 : 1) // tap-target: ok controls stay mounted for the fade; recording refuses their actions
+      .animation(rowFade, value: recording)
       // The bar replaces these, the run's Stop included, so its own ■
       // (Stop recording) is the only Stop while dictating.
       .accessibilityHidden(recording)
@@ -1032,10 +1036,12 @@ extension SessionView {
     .clipShape(.rect(cornerRadius: ComposerTunables.cornerRadius.value))
     // Controls the row hides leave once the fold has landed (`settledRecording`):
     // the fold's own completion, so slow motion and a reversal mid-fold hold it.
-    .transaction(value: recording) { transaction in
-      transaction.animation = dictationFoldAnimation(recording: recording)
-      transaction.addAnimationCompletion { dictationFoldLanded(recording: recording) }
-    }
+    .modifier(ComposerTransactionCompat(
+      value: recording,
+      animation: dictationFoldAnimation(recording: recording),
+      completionDelay: Motion.layout.curve(recording ? .exit : .enter, reduceMotion: reducedMotion).duration,
+      onAnimationComplete: { dictationFoldLanded(recording: recording) }
+    ))
     .onChange(of: DictationFoldKey(identity: store.taskIdentity, recording: recording), initial: true) { old, id in
       // First drawn, or another screen's composer: nothing is folding.
       if old == id || old.identity != id.identity {
@@ -1111,7 +1117,8 @@ extension SessionView {
     // VoiceOver too, and hiding it here while its glass turned to `.identity`
     // left Send's accessibility frame stretched over the whole composer once
     // the list closed, so VoiceOver and XCTest lost Send after every pick.
-    .accessibilityHidden(true, isEnabled: floatingCallCovers)
+    // Pre-18 form of `accessibilityHidden(true, isEnabled: floatingCallCovers)`.
+    .accessibilityHidden(floatingCallCovers)
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("session-composer")
     // Answering, escape from the bar's controls dismisses as the panel's

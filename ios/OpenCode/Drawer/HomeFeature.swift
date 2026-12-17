@@ -497,8 +497,9 @@ struct HomeFeature {
         return true
       }
       if let refresh = topDetail?.refresh {
-        return [.open, .resume, .reconnect].contains(refresh.reason)
-          || refresh.followup.map([.open, .resume, .reconnect].contains) == true
+        let reasons: [SessionFeature.RefreshReason] = [.open, .resume, .reconnect]
+        return reasons.contains(refresh.reason)
+          || refresh.followup.map { reasons.contains($0) } == true
       }
       return false
     }

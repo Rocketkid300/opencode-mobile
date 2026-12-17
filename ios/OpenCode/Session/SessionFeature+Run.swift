@@ -200,11 +200,12 @@ extension SessionFeature {
     let environment = networkPath.retryEnvironment
     let answered = networkPath.serverAnswered
     let clock = clock
+    let compatClock = compatStdlibClock(clock)
     return .run { send in
       let endBackgroundTask = await backgroundTask.begin("Stop session")
       defer { endBackgroundTask() }
       await NetworkRetry.$policy.withValue(.once) {
-        var schedule = RetrySchedule(.request, clock: compatStdlibClock(clock), environment: environment)
+        var schedule = RetrySchedule(.request, clock: compatClock, environment: environment)
         // Waits out the pause before the next try; false to stop trying.
         func waitToRetry(_ error: OpenCodeClientError) async -> Bool {
           guard let pause = schedule.next(after: error.retryVerdict(.idempotent)) else { return false }
@@ -279,8 +280,10 @@ extension SessionFeature {
     guard sessionTimers.runEndCheck, let sessionID = state.session?.id else { return .none }
     let server = state.server
     let generation = state.runWorkGeneration
+    let clock = clock
+    let compatClock = compatStdlibClock(clock)
     return .run { send in
-      try await compatStdlibClock(clock).sleep(for: delay)
+      try await compatClock.sleep(for: delay)
       guard let active = try? await openCodeClient.isSessionActive(server, sessionID) else { return }
       await send(.runStateRead(sessionID: sessionID, generation: generation, isActive: active))
     }
@@ -293,7 +296,9 @@ extension SessionFeature {
   func sendStrandedSteer(
     _ id: String, sessionID: String, generation: Int, fromQueue: Bool = false, server: OpenCodeServer
   ) -> Effect<Action> {
-    .run { send in
+    let clock = clock
+    let compatClock = compatStdlibClock(clock)
+    return .run { send in
       do throws(OpenCodeClientError) {
         if !fromQueue { try await openCodeClient.setPendingInputDelivery(server, sessionID, id, .queue) }
         try await openCodeClient.setPendingInputDelivery(server, sessionID, id, .steer)
@@ -302,7 +307,7 @@ extension SessionFeature {
         return
       }
       await send(.pendingInputsRequested(sessionID: sessionID))
-      try await compatStdlibClock(clock).sleep(for: Self.runEndCheckDelay)
+      try await compatClock.sleep(for: Self.runEndCheckDelay)
       guard let active = try? await openCodeClient.isSessionActive(server, sessionID) else { return }
       await send(.runStateRead(sessionID: sessionID, generation: generation, isActive: active))
     }

@@ -145,10 +145,6 @@ actor VoiceAudioEngine {
   /// Other apps' audio during a call: dip it only while someone is speaking,
   /// and only a little, instead of voice processing's default deep duck for
   /// the whole call.
-  nonisolated static let otherAudioDucking = AVAudioVoiceProcessingOtherAudioDuckingConfiguration(
-    enableAdvancedDucking: true,
-    duckingLevel: .min
-  )
   /// CompatDuration of the playback gain ramp when moving receiver → speaker.
   nonisolated static let speakerRampDuration: CompatDuration = .milliseconds(280)
   /// Initial playback gain at the start of a receiver → speaker transition.
@@ -440,7 +436,14 @@ actor VoiceAudioEngine {
       try AudioEngineGuard.perform("Enabling voice processing") {
         try engine.inputNode.setVoiceProcessingEnabled(true)
       }
-      engine.inputNode.voiceProcessingOtherAudioDuckingConfiguration = Self.otherAudioDucking
+      // The advanced-ducking configuration is iOS 17+; below, voice
+      // processing keeps its default ducking for the whole call.
+      if #available(iOS 17.0, *) {
+        engine.inputNode.voiceProcessingOtherAudioDuckingConfiguration = AVAudioVoiceProcessingOtherAudioDuckingConfiguration(
+          enableAdvancedDucking: true,
+          duckingLevel: .min
+        )
+      }
     }
 
     let hardwareFormat = engine.inputNode.outputFormat(forBus: 0)
@@ -801,7 +804,7 @@ actor VoiceAudioEngine {
     let ms = Int((Self.speakerRampDuration.seconds * 1_000).rounded())
     note(.audio, "Ramping speaker gain (\(ms) ms)")
     let steps = Self.speakerRampSteps
-    let stepDuration = Self.speakerRampDuration / steps
+    let stepDuration = Self.speakerRampDuration * (1.0 / Double(steps))
     let clock = clock
     rampTask = Task { [weak self] in
       for step in 1...steps {

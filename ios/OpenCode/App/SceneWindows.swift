@@ -208,7 +208,12 @@ enum SceneWindows {
   static func open(_ target: SessionWindowTarget) {
     guard isSupported else { return }
     let options = UIWindowScene.ActivationRequestOptions()
-    options.placement = UIWindowSceneStandardPlacement()
+    // `placement`/`UIWindowSceneStandardPlacement` are iOS 17+. Below 17
+    // the placement stays the system default (automatic), which is the
+    // standard placement this scene asked for explicitly.
+    if #available(iOS 17.0, *) {
+      options.placement = UIWindowSceneStandardPlacement()
+    }
     UIApplication.shared.requestSceneSessionActivation(nil, userActivity: target.userActivity, options: options) { error in
       AppLog.app.error("Couldn’t open a window: \(OpenCodeClient.logDescription(error))")
     }

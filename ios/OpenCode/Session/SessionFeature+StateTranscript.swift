@@ -8,7 +8,15 @@ nonisolated struct TranscriptItemsRevision: Equatable, Sendable {
   private static let minted = Atomic<UInt64>(0)
   let value: UInt64
 
-  init() { value = Self.minted.add(1, ordering: .relaxed).newValue }
+  init() {
+    // `Atomic.add` lives in CompatConcurrency's MainActor-isolated
+    // AtomicInteger extension; `exchange`/`load` on the type itself are not.
+    var current = Self.minted.load(ordering: .relaxed)
+    while Self.minted.exchange(current &+ 1, ordering: .relaxed) != current {
+      current = Self.minted.load(ordering: .relaxed)
+    }
+    value = current &+ 1
+  }
 
   /// Bookkeeping, not state: two states with the same rows are equal
   /// whichever revisions they carry.

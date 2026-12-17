@@ -304,7 +304,7 @@ struct LinkPreviewSummary {
 
   private static func joined(_ parts: [Text]) -> Text? {
     guard let first = parts.first else { return nil }
-    let separator = Text(verbatim: " · ").foregroundColor(.tertiary)
+    let separator = Text(verbatim: " · ").foregroundColor(Color(.tertiaryLabel))
     var pieces = [first]
     pieces.reserveCapacity(parts.count * 2 - 1)
     for part in parts.dropFirst() {
@@ -406,10 +406,10 @@ struct LinkPreviewEntry: View {
     if summary.isPending {
       // What the URL says it is: `acme/widget #1240`, `@handle`, YouTube.
       if case let .github(link)? = preview.richSource, link.kind == .repository {
-        return Text(verbatim: link.repository).foregroundColor(.tertiary)
+        return Text(verbatim: link.repository).foregroundColor(Color(.tertiaryLabel))
       }
       let name = [summary.site, summary.reference].compactMap { $0 }.joined(separator: " ")
-      return Text(verbatim: name.isEmpty ? (summary.title ?? "") : name).foregroundColor(.tertiary)
+      return Text(verbatim: name.isEmpty ? (summary.title ?? "") : name).foregroundColor(Color(.tertiaryLabel))
     }
     if let text = summary.text {
       return Text("\(Text(verbatim: summary.name ?? summary.site).fontWeight(.semibold)) \(Text(verbatim: text).foregroundColor(.secondary))")
@@ -470,7 +470,7 @@ private struct LinkPreviewDetail: View {
         } else if let title = summary.title {
           Text(title)
             .font(summary.isPending || summary.isPlain ? .subheadline : .subheadline.weight(.semibold))
-            .foregroundColor(summary.isPending ? .tertiary : summary.isPlain ? .secondary : .primary)
+            .foregroundColor(summary.isPending ? Color(.tertiaryLabel) : summary.isPlain ? .secondary : .primary)
             .lineLimit(large ? 3 : 2)
         }
         if let facts = summary.facts {
@@ -502,7 +502,7 @@ private struct LinkPreviewDetail: View {
         // changes face, and it keeps the caption's size.
         Text(reference)
           .fontDesignCompat(summary.referenceIsCode ? .monospaced : nil)
-          .foregroundColor(.tertiary)
+          .foregroundColor(Color(.tertiaryLabel))
           .lineLimit(1)
           .fixedSize()
       }

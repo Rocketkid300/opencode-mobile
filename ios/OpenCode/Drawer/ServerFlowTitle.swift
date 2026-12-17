@@ -248,17 +248,24 @@ struct ServerFlowUnderline: View {
     return axis((low + high) / 2, y1, y2)
   }
 
+  /// The sweep's eased value: `UnitCurve`'s bezier on iOS 17+, the same
+  /// cubic solved directly below it. Outside any view builder: an
+  /// assignment-only `if`/`else` inside `GeometryReader`'s builder reads
+  /// as conditional view content (`()` cannot conform to `View`).
+  private static func easedSweep(at sweep: Double) -> Double {
+    if #available(iOS 17.0, *) {
+      UnitCurve.bezier(startControlPoint: UnitPoint(x: 0.4, y: 0), endControlPoint: UnitPoint(x: 0.2, y: 1)).value(at: sweep)
+    } else {
+      bezierValue(at: sweep)
+    }
+  }
+
   var body: some View {
     if presence > 0.001 {
       AmbientTimelineView(isActive: fill < 1) { sample in
         GeometryReader { proxy in
           let width = proxy.size.width
-          let eased: Double
-          if #available(iOS 17.0, *) {
-            eased = UnitCurve.bezier(startControlPoint: UnitPoint(x: 0.4, y: 0), endControlPoint: UnitPoint(x: 0.2, y: 1)).value(at: sample.sweep)
-          } else {
-            eased = Self.bezierValue(at: sample.sweep)
-          }
+          let eased = Self.easedSweep(at: sample.sweep)
           ZStack(alignment: .leading) {
             Capsule().fill(.quaternary)
             if !reducedMotion, !sample.isSettled {

@@ -305,7 +305,7 @@ private final class LegacyLocator: NSObject, CLLocationManagerDelegate {
   func locate() async throws -> CLLocation {
     manager.delegate = self
     manager.desiredAccuracy = LiveLocation.wantedAccuracy
-    return try await withCheckedContinuation { continuation in
+    return try await withCheckedThrowingContinuation { continuation in
       self.continuation = continuation
       switch CLLocationManager.authorizationStatus() {
       case .denied, .restricted:

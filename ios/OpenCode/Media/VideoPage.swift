@@ -12,27 +12,35 @@ struct VideoPage: View {
   var body: some View {
     let playerView = AgentFilePlayer(player: player, isAudio: false, name: "", isClear: true,
                     videoGravity: fillsPage ? .resizeAspectFill : .resizeAspect)
-    Group {
-      // `MagnifyGesture` is iOS 17+; below, `MagnificationGesture` (the
-      // same pinch, deprecated in favor of the former) drives the fit.
-      if #available(iOS 17.0, *) {
-        playerView.simultaneousGesture(MagnifyGesture().onChanged { pinch in
-          if pinch.magnification > 1.05 { fillsPage = true }
-          else if pinch.magnification < 0.95 { fillsPage = false }
-        })
-      } else {
-        playerView.simultaneousGesture(MagnificationGesture().onChanged { pinch in
-          if pinch.magnification > 1.05 { fillsPage = true }
-          else if pinch.magnification < 0.95 { fillsPage = false }
-        })
-      }
-    }
+    pinchPlayer(playerView)
       .simultaneousGesture(TapGesture(count: 2).onEnded { fillsPage.toggle() })
       .onChange(of: fillsPage) { _, fills in onZoomChange(fills) }
       .onChange(of: player) { _, _ in fillsPage = false }
       .onDisappear {
         if fillsPage { fillsPage = false; onZoomChange(false) }
       }
+  }
+
+  // `MagnifyGesture` is iOS 17+; below, `MagnificationGesture` (the
+  // same pinch, deprecated in favor of the former) drives the fit.
+  // Keeping the availability branch in its own builder (instead of a
+  // `Group` in `body`) lets each gesture's value type infer on its own.
+  @ViewBuilder
+  private func pinchPlayer(_ playerView: AgentFilePlayer) -> some View {
+    if #available(iOS 17.0, *) {
+      playerView.simultaneousGesture(MagnifyGesture().onChanged { (pinch: MagnifyGesture.Value) in
+        updatePinch(pinch.magnification)
+      })
+    } else {
+      playerView.simultaneousGesture(MagnificationGesture().onChanged { (pinch: MagnificationGesture.Value) in
+        updatePinch(pinch.magnification)
+      })
+    }
+  }
+
+  private func updatePinch(_ magnification: CGFloat) {
+    if magnification > 1.05 { fillsPage = true }
+    else if magnification < 0.95 { fillsPage = false }
   }
 }
 

@@ -76,6 +76,15 @@ struct ArchivedSessionsPage: View {
   let select: (String) -> Void
   @FocusState private var isSearchFocused: Bool
 
+  /// The search field's text, bound to the archived query in the store.
+  /// Named here so the body's modifier chain stays shallow to type-check.
+  private var searchText: Binding<String> {
+    Binding(
+      get: { store.inboxSidebarStatus.archived.query },
+      set: { store.send(.inboxSidebar(.archived(.searchChanged($0)))) }
+    )
+  }
+
   var body: some View {
     WithPerceptionTracking {
     let rows = store.state.inboxSidebarArchivedRows()
@@ -129,10 +138,7 @@ struct ArchivedSessionsPage: View {
     .navigationTitle("Archived")
     .navigationBarTitleDisplayMode(.inline)
     .searchable(
-      text: Binding(
-        get: { store.inboxSidebarStatus.archived.query },
-        set: { store.send(.inboxSidebar(.archived(.searchChanged($0)))) }
-      ),
+      text: searchText,
       placement: .navigationBarDrawer(displayMode: .always),
       prompt: "Search Archived"
     )
@@ -263,7 +269,7 @@ extension HomeFeature.State {
 /// archived search does not take focus on open (tapping the field still
 /// works, and focus changes still report through `isSearchFocused`).
 private struct ArchivedSearchFocused: ViewModifier {
-  let focused: Binding<Bool>
+  let focused: FocusState<Bool>.Binding
 
   @ViewBuilder
   func body(content: Content) -> some View {

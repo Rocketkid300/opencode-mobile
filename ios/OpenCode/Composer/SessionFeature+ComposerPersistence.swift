@@ -152,14 +152,17 @@ extension SessionFeature {
     } else {
       .newSession(directory: entry.directory ?? state.draftProject?.directory ?? "")
     }
+    // Snapshot the stdlib `any Clock<Duration>` into a local first, as
+    // every other SessionFeature site does: `compatStdlibClock` opens the
+    // existential from a local, but passing the `@Dependency` property
+    // straight through does not open it (`any Clock<Duration>` cannot
+    // conform to `Clock`).
+    let clock = clock
     return Self.deliveryJob(
       to: target,
       server: state.server,
       reconcileFirst: true,
       client: openCodeClient,
-      // `clock` here is the stdlib `any Clock<Duration>` the reducer
-      // resolved; `deliveryJob` takes a `CompatClock` — bridge it the
-      // same way every other SessionFeature site does.
       clock: compatStdlibClock(clock),
       networkPath: networkPath,
       undeliveredPrompts: undeliveredPrompts,

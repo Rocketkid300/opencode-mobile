@@ -250,11 +250,14 @@ extension FocusedValues {
   // and written through `FocusedValues` (`.focusedSceneValue` below), whose
   // subscript requires `FocusedValueKey`.
   private struct SessionKeyboardShortcutsEnvironmentKey: FocusedValueKey {
-    static var defaultValue: SessionKeyboardShortcutsScene? { nil }
+    typealias Value = SessionKeyboardShortcutsScene?
+    static var defaultValue: SessionKeyboardShortcutsScene? = nil
   }
 
   var sessionKeyboardShortcuts: SessionKeyboardShortcutsScene? {
-    get { self[SessionKeyboardShortcutsEnvironmentKey.self] }
+    // The `FocusedValues` subscript returns `Value?` (`Scene??` here);
+    // flatten the outer optional to the public `Scene?`.
+    get { self[SessionKeyboardShortcutsEnvironmentKey.self] ?? nil }
     set { self[SessionKeyboardShortcutsEnvironmentKey.self] = newValue }
   }
 }

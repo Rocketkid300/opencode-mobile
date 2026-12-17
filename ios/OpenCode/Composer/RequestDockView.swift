@@ -813,6 +813,18 @@ struct RequestDockView: View {
   }
 }
 
+/// Whether a `FadingScroll`'s content runs past its top/bottom (and whether
+/// it scrolls at all). File-scoped rather than nested in the generic
+/// `FadingScroll<Content>`: a nested type would need a `Content` argument
+/// at every naming site (`FadingScroll.Edges` alone does not resolve), and
+/// the watcher below and `FadingScroll` itself must share one type.
+private struct Edges: Equatable {
+  var top = false
+  var bottom = false
+  /// Its content is taller than it shows (it may be squeezed below `cap`).
+  var scrolls = false
+}
+
 /// Scrolls what's taller than `cap`, sized to what it holds; its edges fade
 /// only where there's more, so nothing slides under a hard edge. In a panel
 /// short of room (`RequestPanelCap`) it gives up height, down to `floor`, in
@@ -827,13 +839,6 @@ private struct FadingScroll<Content: View>: View {
   @State private var edges = Edges()
   /// Inside the panel's scrolling fallback: shown whole, the panel scrolls.
   @Environment(\.requestPanelScrolls) private var panelScrolls
-
-  struct Edges: Equatable {
-    var top = false
-    var bottom = false
-    /// Its content is taller than it shows (it may be squeezed below `cap`).
-    var scrolls = false
-  }
 
   var body: some View {
     WithPerceptionTracking {
@@ -893,23 +898,21 @@ private struct ArrivingPanelTransaction: ViewModifier {
 /// A choice: its mark on the title's baseline, the title 12 pt after it.
 ///
 /// `.onScrollGeometryChange` (iOS 18+) behind an availability check; pre-18
-/// the fade mask rests fully open. `Edges` is `FadingScroll`'s nested
-/// type, so it is qualified here (this file-scope watcher is outside
-/// `FadingScroll`'s scope — bare `Edges` did not resolve).
+/// the fade mask rests fully open.
 private struct EdgesWatcher: ViewModifier {
   let height: CGFloat
   let cap: CGFloat
-  @Binding var edges: FadingScroll.Edges
+  @Binding var edges: Edges
 
   func body(content: Content) -> some View {
     if #available(iOS 18.0, *) {
-      content.onScrollGeometryChange(for: FadingScroll.Edges.self) { geometry in
+      content.onScrollGeometryChange(for: Edges.self) { geometry in
         let offset = geometry.contentOffset.y + geometry.contentInsets.top
         let range = geometry.contentSize.height - geometry.containerSize.height
-        return FadingScroll.Edges(top: offset > 1, bottom: range - offset > 1, scrolls: range > 1)
+        return Edges(top: offset > 1, bottom: range - offset > 1, scrolls: range > 1)
       } action: { _, edges in
         // A question that fits never fades, even mid-transition.
-        self.edges = height <= cap && !edges.scrolls ? FadingScroll.Edges() : edges
+        self.edges = height <= cap && !edges.scrolls ? Edges() : edges
       }
     } else {
       content

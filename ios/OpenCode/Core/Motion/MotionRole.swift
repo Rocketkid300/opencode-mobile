@@ -233,19 +233,22 @@ extension MotionRole {
   func timingParameters(_ phase: MotionPhase = .enter, reduceMotion: Bool, initialVelocity: CGVector = .zero) -> any UITimingCurveProvider {
     switch curve(phase, reduceMotion: reduceMotion) {
     case let .spring(duration, bounce):
-      // Pre-17 form of `UISpringTimingParameters(duration:bounce:…)`:
-      // response ≈ duration (as in the Compat shadow) and dampingRatio ζ
-      // from `SpringSolver`'s canonical mapping (ζ = 1 − bounce; bounce 0
-      // is critically damped, dampingRatio 1).
-      UISpringTimingParameters(
-        response: duration,
-        dampingRatio: CGFloat(SpringSolver.parameters(duration: duration, bounce: bounce).zeta),
+      // Pre-17 form of `UISpringTimingParameters(duration:bounce:…)` (the
+      // `response:` initializer is iOS 17+): unit mass, stiffness ω² and
+      // damping 2ζω encode response ≈ duration and dampingRatio ζ exactly,
+      // with ω and ζ from `SpringSolver`'s canonical mapping (ω = 2π/duration,
+      // ζ = 1 − bounce; bounce 0 is critically damped, dampingRatio 1).
+      let spring = SpringSolver.parameters(duration: duration, bounce: bounce)
+      return UISpringTimingParameters(
+        mass: 1,
+        stiffness: spring.omega * spring.omega,
+        damping: 2 * spring.zeta * spring.omega,
         initialVelocity: reduceMotion ? .zero : initialVelocity
       )
     case .easeOut:
-      UICubicTimingParameters(animationCurve: .easeOut)
+      return UICubicTimingParameters(animationCurve: .easeOut)
     case .easeInOut:
-      UICubicTimingParameters(animationCurve: .easeInOut)
+      return UICubicTimingParameters(animationCurve: .easeInOut)
     }
   }
 

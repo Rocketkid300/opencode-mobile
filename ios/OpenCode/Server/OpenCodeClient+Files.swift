@@ -50,7 +50,7 @@ nonisolated extension OpenCodeClient {
     let contact = server.persistenceID
     @Dependency(\.openCodeTransport) var transport
     let reachable: (@Sendable () async -> Void)? = isServerRead
-      ? { await ServerContact.shared.next(from: contact) }
+      ? { @Sendable in await ServerContact.shared.next(from: contact) }
       : nil
     guard let data = try? await NetworkRetry.run(
       idempotency: .idempotent,

@@ -111,7 +111,7 @@ struct FloatingCallStageContent: View {
 
 /// The call so far, you and the agent, newest at the bottom: the column is
 /// anchored to the bottom and older lines rise out under a fade. The
-/// agent's words arrive one by one as they stream (`CaptionWordRenderer`).
+/// agent's words arrive one by one as they stream (`captionWordReveal`).
 /// It never scrolls, so a vertical drag anywhere moves the sheet.
 struct FloatingCallTranscript: View {
   let store: StoreOf<VoiceFeature>
@@ -130,7 +130,7 @@ struct FloatingCallTranscript: View {
     _reveal = State(initialValue: reveal)
   }
 
-  private var animationEnd: TimeInterval { reveal.lastReveal + CaptionWordRenderer.duration }
+  private var animationEnd: TimeInterval { reveal.lastReveal + CaptionWordTiming.duration }
 
   var body: some View {
     WithPerceptionTracking {
@@ -190,14 +190,8 @@ struct FloatingCallTranscript: View {
               .foregroundStyle(.tertiary)
               .accessibilityHidden(true)
           }
-          Group {
-            if #available(iOS 18.0, *) {
-              CaptionLine(line: line).equatable()
-                .textRenderer(CaptionWordRenderer(now: isRevealing ? now : .infinity, reduceMotion: reduceMotion))
-            } else {
-              CaptionLine(line: line).equatable()
-            }
-          }
+          CaptionLine(line: line).equatable()
+            .captionWordReveal(now: isRevealing ? now : .infinity, reduceMotion: reduceMotion)
         }
       }
     }

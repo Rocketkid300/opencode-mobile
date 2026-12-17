@@ -307,8 +307,8 @@ final class ComposerKeyboardProgress {
           withAnimation(animation) { progress = target }
           DispatchQueue.main.asyncAfter(deadline: .now() + duration) { [weak self] in // motion-allow: sleep-visual-timer -- pre-17 lane has no animation-completion callback; `duration` is UIKit's for this change
             MainActor.assumeIsolated {
-              guard let self, animations == animationID else { return }
-              isAnimating = false
+              guard let self, self.animations == animationID else { return }
+              self.isAnimating = false
             }
           }
         }

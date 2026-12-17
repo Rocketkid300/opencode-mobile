@@ -155,7 +155,10 @@ extension View {
     if #available(iOS 16.4, *) {
       switch interaction {
       case .scrolls: self.presentationContentInteraction(.scrolls)
-      case .resize: self.presentationContentInteraction(.resize)
+      // This SDK's native `PresentationContentInteraction` has no
+      // `.resize` member; resizing is the system-default interaction
+      // (the pre-16.4 behavior below), so `.resize` is a no-op here.
+      case .resize: self
       }
     } else {
       self

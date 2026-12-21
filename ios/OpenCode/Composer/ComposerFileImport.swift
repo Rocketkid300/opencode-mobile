@@ -21,9 +21,9 @@ enum ComposerFileSource {
 }
 
 /// Photos hands over movies as a temporary file; copy it before it goes away.
-/// The `Transferable` conformance is iOS 16+ (CoreTransferable) — the floor
-/// is 16.1, and `PhotosPickerItem` has no public `NSItemProvider` lane, so
-/// `stage(photosItem:)` loads through `loadTransferable` unconditionally.
+/// The `Transferable` conformance is iOS 16+ (CoreTransferable). On 16+ the
+/// PhotosPicker path loads through `loadTransferable`; on <16 PhotosPicker is
+/// unavailable so this type is never loaded via Transferable.
 nonisolated struct ComposerMovieFile {
   let staged: ComposerStagedFile
 }
@@ -114,12 +114,14 @@ final class ComposerFileImporter {
     }
   }
 
-  /// `loadTransferable` is iOS 16+ — always true at the 16.1 floor, and
-  /// the only public lane on `PhotosPickerItem` (it exposes no
-  /// `itemProvider`; that is `PHPickerResult`'s). `FileRepresentation`
-  /// copies the temporary file inside the load, before it goes away.
+  /// `loadTransferable` is iOS 16+ (the only public lane on
+  /// `PhotosPickerItem`; it exposes no `itemProvider`, that is
+  /// `PHPickerResult`'s). `FileRepresentation` copies the temporary file
+  /// inside the load, before it goes away. Unreachable on <16 because
+  /// PhotosPicker can't produce a `PhotosPickerItem` there.
   private static func stage(photosItem item: PhotosPickerItem) async -> ComposerStagedFile? {
-    try? await item.loadTransferable(type: ComposerMovieFile.self)?.staged
+    guard #available(iOS 16.0, *) else { return nil }
+    return try? await item.loadTransferable(type: ComposerMovieFile.self)?.staged
   }
 
   /// The movie is written into a folder of its own in the staging

@@ -30,7 +30,7 @@ final class ShareDictationEngine {
   /// Floor while streaming: below this, capture stops cleanly and finalizes what was heard.
   nonisolated static let streamingFloorBytes = 12 * 1_048_576
   /// If `AVAudioEngine` produces no buffers within this window, fall back to WebKit capture.
-  fileprivate static let directAudioWatchdog: Duration = .milliseconds(750)
+  fileprivate static let directAudioWatchdog: CompatDuration = .milliseconds(750)
 
   private weak var hostView: UIView?
   private var activeRun: Run?
@@ -262,7 +262,7 @@ private final class Run {
       // Extensions over host media apps can occasionally open an AVAudioEngine tap that
       // delivers zero frames; switch to WebKit getUserMedia if no audio arrives promptly.
       watchdogTask = Task { [weak self] in
-        try? await Task.sleep(for: ShareDictationEngine.directAudioWatchdog)
+        try? await CompatTask.sleep(for: ShareDictationEngine.directAudioWatchdog)
         guard !Task.isCancelled, let self, !self.sawAudio, !self.stopping, !self.finished,
               self.hostView != nil else { return }
         if let stalled = self.directCapture {
@@ -426,13 +426,13 @@ private final class Run {
     let words = script.split(separator: " ").map(String.init)
     labTask = Task { [weak self] in
       for index in words.indices {
-        try? await Task.sleep(for: .milliseconds(index == 0 ? 220 : 120))
+        try? await CompatTask.sleep(for: .milliseconds(index == 0 ? 220 : 120))
         guard !Task.isCancelled, let self, !self.finished else { return }
         let syntheticLevel: Float = 0.35 + Float((index * 37) % 45) / 100
         self.continuation.yield(.level(syntheticLevel))
         self.continuation.yield(.transcript(words[...index].joined(separator: " ")))
       }
-      try? await Task.sleep(for: .milliseconds(160))
+      try? await CompatTask.sleep(for: .milliseconds(160))
       guard !Task.isCancelled, let self, !self.finished else { return }
       self.continuation.yield(.level(0.08))
     }

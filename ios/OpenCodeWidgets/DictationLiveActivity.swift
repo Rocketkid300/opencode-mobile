@@ -79,6 +79,7 @@ struct RecordingDisplay {
   var keyline: Color { isSample ? .blue : isRecording ? Self.red : .white }
 }
 
+@available(iOS 16.1, *)
 private struct DictationRow: View {
   var recording: RecordingDisplay
   var glyphSize: CGFloat
@@ -142,6 +143,7 @@ private struct DictationRow: View {
 }
 
 /// The mic, red while recording; the sample's neutral sparkles in blue.
+@available(iOS 16.1, *)
 private struct ActivityGlyph: View {
   var size: CGFloat
   var recording: RecordingDisplay

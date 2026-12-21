@@ -137,7 +137,7 @@ struct InlineRowPulse: ViewModifier {
         content.opacity(0.45 + 0.55 * Self.level(at: context.date))
       }
       .id(idleRevision)
-      .onChange(of: paused) { _, _ in idleRevision &+= 1 }
+      .onChange(of: paused) { _ in idleRevision &+= 1 }
     } else {
       content
     }

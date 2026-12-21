@@ -611,9 +611,9 @@ private struct TranscriptUserBubble: View {
           .background { AgentImageRowAnchor.Placement(anchor: row) }
       }
     }
-    .onChange(of: itemID) { _, _ in isSelecting = false }
-    .onChange(of: fold.isExpanded) {
-      _, _ in if !fold.isExpanded { isSelecting = false }
+    .onChange(of: itemID) { _ in isSelecting = false }
+    .onChange(of: fold.isExpanded) { _ in
+      if !fold.isExpanded { isSelecting = false }
     }
   }
 

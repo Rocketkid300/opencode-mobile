@@ -1,4 +1,4 @@
-#if !APP_STORE
+#if canImport(ScrawlKit)
 import ScrawlKit
 #endif
 import Sharing
@@ -12,9 +12,7 @@ extension View {
     modifier(VisibleScreenTag(name: name))
   }
 
-#if APP_STORE
-  func screenContext(_ key: String, _ value: String?) -> some View { self }
-#else
+#if canImport(ScrawlKit)
   func screenContext(_ key: String, _ value: String?) -> some View {
     modifier(ScrawlContextTag(key: key, value: value))
   }
@@ -22,18 +20,20 @@ extension View {
   func scrawlAppContext() -> some View {
     modifier(ScrawlAppContext())
   }
+#else
+  func screenContext(_ key: String, _ value: String?) -> some View { self }
 #endif
 }
 
 private struct VisibleScreenTag: ViewModifier {
   let name: String
-#if !APP_STORE
+#if canImport(ScrawlKit)
   @Environment(\.isTuningPlayground) private var isTuningPlayground
 #endif
   @State private var token = UUID()
 
   func body(content: Content) -> some View {
-#if !APP_STORE
+#if canImport(ScrawlKit)
     if isTuningPlayground {
       content
     } else {
@@ -75,7 +75,7 @@ enum VisibleScreen {
   }
 }
 
-#if !APP_STORE
+#if canImport(ScrawlKit)
 private struct ScrawlContextTag: ViewModifier {
   let key: String
   let value: String?

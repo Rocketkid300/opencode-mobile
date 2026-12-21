@@ -128,10 +128,10 @@ final class ShareViewController: UIViewController {
 
   /// Returns when `task` ends or `limit` passes, whichever is first; the
   /// task carries on either way.
-  private static func first(of task: Task<Void, Never>, orAfter limit: Duration) async {
+  private static func first(of task: Task<Void, Never>, orAfter limit: CompatDuration) async {
     let (ended, continuation) = AsyncStream<Void>.makeStream()
     let waiter = Task { await task.value; continuation.finish() }
-    let timer = Task { try? await Task.sleep(for: limit); continuation.finish() }
+    let timer = Task { try? await CompatTask.sleep(for: limit); continuation.finish() }
     for await _ in ended {}
     waiter.cancel()
     timer.cancel()

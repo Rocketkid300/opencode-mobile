@@ -1,4 +1,4 @@
-#if !APP_STORE
+#if !APP_STORE && canImport(ScrawlKit)
 import ScrawlKit
 import SwiftUI
 

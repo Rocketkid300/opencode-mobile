@@ -280,7 +280,7 @@ final class ShareWebAudioCapture: NSObject, WKNavigationDelegate, WKUIDelegate, 
           }
         }
         Task { @MainActor [weak self] in
-          try? await Task.sleep(for: .milliseconds(240))
+          try? await CompatTask.sleep(for: .milliseconds(240))
           self?.resumeStopWaiter()
         }
       }

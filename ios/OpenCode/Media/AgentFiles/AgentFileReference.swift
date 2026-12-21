@@ -171,18 +171,26 @@ nonisolated struct AgentFileReference: Equatable, Hashable, Codable, Identifiabl
   }
 
   private static func trailingGitHubLine(_ text: String) -> (prefix: Substring, line: Int)? {
-    guard let match = text.firstMatch(of: /#[Ll](\d+)(?:[Cc]\d+)?(?:-[Ll]?\d+(?:[Cc]\d+)?)?$/),
-          let line = Int(match.1) else { return nil }
-    return (text[..<match.range.lowerBound], line)
+    let pattern = #"#L(\d+)(?:C\d+)?(?:-L?\d+(?:C\d+)?)?$"#
+    guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]),
+          let match = regex.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)),
+          let wholeRange = Range(match.range(at: 0), in: text),
+          let lineRange = Range(match.range(at: 1), in: text),
+          let line = Int(text[lineRange]) else { return nil }
+    return (text[..<wholeRange.lowerBound], line)
   }
 
   /// Splits a trailing `:line`, `:line:col`, `:line-end`, or `#L42` / `#L42C4` off a path.
   static func withLocation(_ raw: String) -> AgentFileReference? {
     var path = raw
     var line: Int?
-    if let match = path.firstMatch(of: /:(\d+)(?::\d+)?(?:-\d+(?::\d+)?)?$/) {
-      line = Int(match.1)
-      path = String(path[..<match.range.lowerBound])
+    let suffixPattern = #":(\d+)(?::\d+)?(?:-\d+(?::\d+)?)?$"#
+    if let regex = try? NSRegularExpression(pattern: suffixPattern),
+       let match = regex.firstMatch(in: path, range: NSRange(path.startIndex..., in: path)),
+       let wholeRange = Range(match.range(at: 0), in: path),
+       let lineRange = Range(match.range(at: 1), in: path) {
+      line = Int(path[lineRange])
+      path = String(path[..<wholeRange.lowerBound])
     } else if let anchor = trailingGitHubLine(path) {
       line = anchor.line
       path = String(anchor.prefix)

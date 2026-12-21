@@ -416,7 +416,7 @@ struct ShareDictationBarPresence: ViewModifier {
     if leaving {
       Task { @MainActor in
         // motion-allow: sleep-visual-timer -- lands onLeft when the exit fade ends, the removed-criteria completion's pre-17 stand-in
-        try? await Task.sleep(for: .seconds(ShareMotion.microInDuration(phase, reduceMotion: reducedMotion)))
+        try? await CompatTask.sleep(for: .seconds(ShareMotion.microInDuration(phase, reduceMotion: reducedMotion)))
         guard token == generation, leaving else { return }
         onLeft()
       }

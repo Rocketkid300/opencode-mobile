@@ -1,5 +1,5 @@
 import ComposableArchitecture
-#if !APP_STORE
+#if canImport(ScrawlKit)
 import ScrawlKit
 #endif
 import SwiftUI
@@ -355,6 +355,7 @@ private struct TraceUploadsModifier: ViewModifier {
       ) {
         ProblemReportSheet(store: store)
       }
+#if canImport(ScrawlKit)
       .sheet(
         isPresented: Binding(
           get: { store.teamSheet != nil },
@@ -363,8 +364,10 @@ private struct TraceUploadsModifier: ViewModifier {
       ) {
         TeamFeedbackSheet(store: store)
       }
+#endif
       // Over Home, above the sheet's top edge while it's up.
       .overlay(alignment: .top) { ProblemReportToastView(toast: store.toast) }
+#if canImport(ScrawlKit)
       .onOpenURL { url in
         if let invite = TeamFeedbackInvite(url: url) {
           store.send(.teamInviteOpened(invite))
@@ -376,6 +379,7 @@ private struct TraceUploadsModifier: ViewModifier {
       .onReceive(NotificationCenter.default.publisher(for: TeamFeedbackRuntime.leaveRequestedNotification)) { _ in
         store.send(.teamLeaveTapped)
       }
+#endif
       .task {
         store.send(.task)
       }
@@ -418,6 +422,7 @@ struct ProblemReportToastView: View {
   }
 }
 
+#if canImport(ScrawlKit)
 // MARK: Team Feedback Sheet
 
 struct TeamFeedbackSheet: View {
@@ -773,4 +778,5 @@ struct TeamFeedbackSheet: View {
     .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: 16))
   }
 }
+#endif
 #endif

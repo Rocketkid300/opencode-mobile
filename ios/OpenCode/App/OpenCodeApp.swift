@@ -3,7 +3,7 @@ import ComposableArchitecture
 import HotReloadUI
 #endif
 import Metal
-#if !APP_STORE
+#if canImport(ScrawlKit)
 import ScrawlKit
 #endif
 import Sharing
@@ -19,7 +19,7 @@ struct OpenCodeApp: App {
   static let store: StoreOf<AppFeature> = {
     LabMarks.mark("app_launch")
     PerfTimeline.appLaunched()
-#if !APP_STORE
+#if canImport(ScrawlKit)
     Scrawl.shared.microphoneFailureObserver = { failure in
       AppLog.app.error("Scrawl microphone operation=\(failure.operation) code=\(failure.code)")
     }
@@ -170,7 +170,7 @@ struct OpenCodeApp: App {
 #endif
       }
       .labResettableWindow()
-#if !APP_STORE
+#if canImport(ScrawlKit)
       // Inert until paired; also handles its own `opencode-ios://scrawl?…` setup links.
       .scrawl()
       .scrawlAppContext()

@@ -1,4 +1,4 @@
-#if !APP_STORE
+#if !APP_STORE && canImport(ScrawlKit)
 import Dependencies
 import Foundation
 import ScrawlKit

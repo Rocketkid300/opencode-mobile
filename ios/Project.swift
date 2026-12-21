@@ -38,13 +38,27 @@ let notifyKeychain = KeychainGroup("ai.opencode.mobilecode.notification-keys")
 
 let tca = PackageRef(
     "ComposableArchitecture",
-    // iOS 15 backport: our fork of tag 1.26.2 with the platform floor lowered
-    // to .iOS(.v15) (commit 1ca47ee; observation machinery keeps its
-    // PerceptionRegistrar fallback below iOS 17). Pinned by immutable
-    // revision. Upstream: pointfreeco/swift-composable-architecture.
+    // iOS 15 backport (B9): our fork of tag 1.26.2 with the platform floor lowered
+    // to .iOS(.v15) (parent 1ca47ee) plus clocks/deps repoint and
+    // CompatContinuousClock in TestStore. Pinned by immutable revision.
+    // Upstream: pointfreeco/swift-composable-architecture.
     url: "https://github.com/Rocketkid300/swift-composable-architecture",
-    .revision("1ca47eef79d3ac494481b6805f5bd8652212065b"),
+    .revision("c09889df228e2c7b1a6ebef5a5b1a561bec8c92d"),
     traits: ["ComposableArchitecture2Deprecations"]
+)
+// B9: explicit pins for TCA's repointed fork deps. TCA's Package.swift already
+// resolves these revisions transitively; declared here to keep the manifest
+// self-documenting. No direct product wiring needed (app imports Dependencies
+// transitively via TCA; no app code imports Clocks).
+let swiftClocks = PackageRef(
+    "swift-clocks",
+    url: "https://github.com/Rocketkid300/swift-clocks",
+    .revision("b690cb0a0429f4fd2bff762f5b609f30f7c42ba6")
+)
+let swiftDependencies = PackageRef(
+    "swift-dependencies",
+    url: "https://github.com/Rocketkid300/swift-dependencies",
+    .revision("99fa90cb9d41580ea50fbcd21e1a3f407e0ca52c")
 )
 let webRTC = PackageRef("WebRTC", url: "https://github.com/stasel/WebRTC", .exact("154.0.0"))
 let swiftMath = PackageRef("SwiftMath", url: "https://github.com/mgriebling/SwiftMath", .exact("1.7.3"))

@@ -44,7 +44,7 @@ struct ArrivalFade<Content: View>: View, Equatable {
     content()
       .opacity(opacity)
       .onAppear { startFadeIfNeeded() }
-      .onChange(of: time) { _, _ in startFadeIfNeeded() }
+      .onChange(of: time) { _ in startFadeIfNeeded() }
   }
 
   private func startFadeIfNeeded() {

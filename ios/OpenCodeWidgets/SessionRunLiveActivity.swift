@@ -115,6 +115,7 @@ struct SessionRunDisplay {
   }
 }
 
+@available(iOS 16.1, *)
 private struct SessionRunRow: View {
   var run: SessionRunDisplay
   var glyphSize: CGFloat
@@ -154,6 +155,7 @@ private struct SessionRunRow: View {
   }
 }
 
+@available(iOS 16.1, *)
 private struct SessionRunGlyph: View {
   var run: SessionRunDisplay
   var size: CGFloat

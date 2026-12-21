@@ -93,10 +93,11 @@ struct FeedbackFeature {
         return .run { [capture] send in
           var prepared: [Data] = []
           for item in items {
-            // `loadTransferable` is iOS 16+ — always true at the 16.1
-            // floor, and the only public lane on `PhotosPickerItem`,
-            // which has no `loadDataRepresentation` method (that is
-            // `NSItemProvider`'s).
+            // `loadTransferable` is iOS 16+ (the only public lane on
+            // `PhotosPickerItem`; it has no `loadDataRepresentation`,
+            // that is `NSItemProvider`'s). Unreachable on <16 because
+            // PhotosPicker can't produce a `PhotosPickerItem` there.
+            guard #available(iOS 16.0, *) else { continue }
             let data = try? await item.loadTransferable(type: Data.self)
             guard let data, let jpeg = await capture.prepare(data) else { continue }
             prepared.append(jpeg)

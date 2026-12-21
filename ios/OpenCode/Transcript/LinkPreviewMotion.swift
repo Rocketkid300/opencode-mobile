@@ -88,7 +88,7 @@ private struct LinkPreviewMaterialisation: View {
     TimelineView(.animation(paused: finished)) { _ in
       let p = change.progress
       LinkPreviewEntry(preview: change.preview, change: change, progress: p)
-        .onChange(of: p >= 1, initial: true) { _, done in finished = done }
+        .onChange(of: p >= 1) { done in finished = done }
     }
     // A new change wakes the timeline; idle cells retain their resting pixels.
     .id(change.started)

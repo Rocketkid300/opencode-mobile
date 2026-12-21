@@ -160,7 +160,7 @@ struct ShareView: View {
         : ShareMotion.layoutDuration(reduceMotion: reduceMotion)
       Task { @MainActor in
         // motion-allow: sleep-visual-timer -- lands foldDidLand when the fold animation ends, addAnimationCompletion's pre-17 stand-in
-        try? await Task.sleep(for: .seconds(duration))
+        try? await CompatTask.sleep(for: .seconds(duration))
         foldDidLand(recording: folding, generation: generation)
       }
     }
@@ -453,7 +453,7 @@ struct ShareView: View {
     model.beginDictationPress()
     holdGuides?.cancel()
     holdGuides = Task {
-      try? await Task.sleep(for: .milliseconds(90))
+      try? await CompatTask.sleep(for: .milliseconds(90))
       guard !Task.isCancelled, let hold = model.dictation.hold, !hold.isLocked, !model.dictation.phase.isFinishing else { return }
       showsHoldGuides = true
     }

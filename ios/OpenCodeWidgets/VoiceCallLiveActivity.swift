@@ -67,6 +67,7 @@ struct CallDisplay {
 }
 
 /// The mark, the timer or where the call is, then Mute and End.
+@available(iOS 16.1, *)
 private struct CallRow: View {
   var call: CallDisplay
   var markHeight: CGFloat
@@ -85,6 +86,7 @@ private struct CallRow: View {
 }
 
 /// The timer while the call is live; otherwise a quiet word about where it is.
+@available(iOS 16.1, *)
 private struct CallStatus: View {
   var call: CallDisplay
 
@@ -104,6 +106,7 @@ private struct CallStatus: View {
   }
 }
 
+@available(iOS 16.1, *)
 private struct CompactTrailing: View {
   var call: CallDisplay
 
@@ -130,6 +133,7 @@ private struct CompactTrailing: View {
   }
 }
 
+@available(iOS 16.1, *)
 private struct CallControls: View {
   var call: CallDisplay
 
@@ -189,6 +193,7 @@ private struct CallControls: View {
 }
 
 /// OpenCode's mark, drawn in the foreground color.
+@available(iOS 16.1, *)
 private struct OpenCodeMark: View {
   var height: CGFloat
 

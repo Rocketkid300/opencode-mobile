@@ -210,10 +210,15 @@ nonisolated extension OpenCodeClient: DependencyKey, TestDependencyKey {
     },
     uploadFile: uploadFile,
     waitForIdle: { server, sessionID throws(OpenCodeClientError) in
-      @Dependency(\.continuousClock) var clock
-      // `clock` is an existential stdlib clock; bridge it to `CompatClock`
-      // (`compatStdlibClock` is main-actor isolated, hence the hop).
-      let compatClock = await MainActor.run { compatStdlibClock(clock) }
+      let compatClock: any CompatClock<CompatDuration>
+      if #available(iOS 16.0, *) {
+        @Dependency(\.continuousClock) var clock
+        // `clock` is an existential stdlib clock; bridge it to `CompatClock`
+        // (`compatStdlibClock` is main-actor isolated, hence the hop).
+        compatClock = await MainActor.run { compatStdlibClock(clock) }
+      } else {
+        compatClock = CompatContinuousClock()
+      }
       try await requestWaitForIdle(server, sessionID: sessionID, clock: compatClock)
     },
     isSessionActive: requestIsSessionActive,

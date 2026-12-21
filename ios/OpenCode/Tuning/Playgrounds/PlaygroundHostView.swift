@@ -2,7 +2,9 @@
 import ComposableArchitecture
 import Dependencies
 import Sharing
+#if canImport(ScrawlKit)
 import ScrawlKit
+#endif
 import SwiftUI
 import Perception
 import UIKit

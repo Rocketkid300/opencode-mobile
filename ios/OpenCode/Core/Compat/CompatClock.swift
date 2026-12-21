@@ -494,7 +494,7 @@ import Clocks
 
 #endif
 
-#if canImport(Dependencies)
+#if !OPENCODE_SHARE && canImport(Dependencies)
 import Dependencies
 
 // MARK: - Dependency key (B9 interim: app-owned compat clock)

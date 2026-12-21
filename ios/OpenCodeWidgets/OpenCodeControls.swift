@@ -19,7 +19,7 @@ struct StartCallControl: ControlWidget {
   var body: some ControlWidgetConfiguration {
     AppIntentControlConfiguration(kind: info.id, provider: SessionControlProvider()) { value in
       ControlWidgetButton(action: StartCallControlIntent(target: value.targetID)) {
-        Label(String(localized: info.title), systemImage: info.symbol)
+        Label(info.title, systemImage: info.symbol)
         Text(value.title)
       }
     }
@@ -52,7 +52,7 @@ struct NewSessionControl: ControlWidget {
   var body: some ControlWidgetConfiguration {
     StaticControlConfiguration(kind: info.id) {
       ControlWidgetButton(action: NewSessionControlIntent()) {
-        Label(String(localized: info.title), systemImage: info.symbol)
+        Label(info.title, systemImage: info.symbol)
       }
     }
     .displayName(LocalizedStringResource(stringLiteral: info.title))

@@ -475,7 +475,7 @@ public nonisolated struct CompatAnyInstant: CompatInstant<CompatDuration> {
 
 /// A `CompatClock` whose sleeps complete immediately. Suitable as a default
 /// test clock when no time control is needed.
-public nonisolated struct ImmediateCompatClock: CompatClock<CompatDuration> {
+public nonisolated struct ImmediateCompatClock: CompatClock {
   public typealias Instant = CompatContinuousClock.Instant
   public typealias Duration = CompatDuration
 
@@ -496,7 +496,7 @@ import Clocks
 /// Tests can advance time via `base` (the underlying `TestClock`) while
 /// production code observes it through the compat clock interface.
 @available(iOS 16.0, *)
-public nonisolated struct CompatTestClock: CompatClock<CompatDuration> {
+public nonisolated struct CompatTestClock: CompatClock {
   public typealias Instant = CompatAnyInstant
   public typealias Duration = CompatDuration
 

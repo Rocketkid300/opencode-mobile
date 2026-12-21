@@ -23,8 +23,8 @@ struct StartCallControl: ControlWidget {
         Text(value.title)
       }
     }
-    .displayName(info.title)
-    .description(info.summary)
+    .displayName(LocalizedStringResource(stringLiteral: info.title))
+    .description(LocalizedStringResource(stringLiteral: info.summary))
   }
 }
 
@@ -39,8 +39,8 @@ struct OpenSessionControl: ControlWidget {
         if let detail = value.detail { Text(detail) }
       }
     }
-    .displayName(info.title)
-    .description(info.summary)
+    .displayName(LocalizedStringResource(stringLiteral: info.title))
+    .description(LocalizedStringResource(stringLiteral: info.summary))
     .promptsForUserConfiguration()
   }
 }
@@ -55,8 +55,8 @@ struct NewSessionControl: ControlWidget {
         Label(String(localized: info.title), systemImage: info.symbol)
       }
     }
-    .displayName(info.title)
-    .description(info.summary)
+    .displayName(LocalizedStringResource(stringLiteral: info.title))
+    .description(LocalizedStringResource(stringLiteral: info.summary))
   }
 }
 

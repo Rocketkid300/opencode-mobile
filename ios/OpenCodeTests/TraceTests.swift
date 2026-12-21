@@ -1,6 +1,8 @@
 import ComposableArchitecture
 import Foundation
+#if canImport(ScrawlKit)
 import ScrawlKit
+#endif
 import Testing
 import UIKit
 @testable import OpenCode
@@ -903,7 +905,7 @@ struct TraceUploadsTests {
     #expect(JSONSerialization.isValidJSONObject(body))
   }
 }
-
+#if canImport(ScrawlKit)
 @MainActor
 struct TeamFeedbackTests {
   private let invite = TeamFeedbackInvite(
@@ -922,7 +924,6 @@ struct TeamFeedbackTests {
     #expect(parsed.displayName == "Alex M")
     #expect(parsed.token == "pbcap_testtoken123456")
     #expect(parsed.ingestURL == TeamFeedbackInvite.defaultIngestURL)
-
     let customBase = try #require(TeamFeedbackInvite(
       url: URL(string: "opencode-ios://team/join?member=ryan&token=pbcap_ryantoken999&url=https%3A%2F%2Fproblems.kitlangton.com")!
     ))
@@ -948,7 +949,6 @@ struct TeamFeedbackTests {
     ] {
       #expect(TeamFeedbackInvite(url: URL(string: invalid)!) == nil, "Expected nil for \(invalid)")
     }
-
     let workerHost = try #require(TeamFeedbackInvite(
       url: URL(string: "opencode://team/join?member=alex&t=pbcap_testtoken123456&url=https%3A%2F%2Fopencode-team-board.anomalyco.workers.dev")!
     ))
@@ -959,7 +959,6 @@ struct TeamFeedbackTests {
     #expect(TeamFeedbackInvite.resolveIngestURL("https://problems.kitlangton.com@evil") == nil)
     #expect(TeamFeedbackInvite.resolveIngestURL("https://problems.kitlangton.com:8443/api/scrawl/opencode-ios") == nil)
   }
-
   @Test func notNowDismissesInviteWithoutTouchingDeveloperModeOrKeychain() async {
     @Shared(.developerMode) var developerMode = false
     defer { $developerMode.withLock { $0 = false } }
@@ -967,7 +966,6 @@ struct TeamFeedbackTests {
     let activations = LockIsolated<[(TeamFeedbackEnrollment, Bool)]>([])
     let haptics = LockIsolated<[String]>([])
     let diagnosticsTurnedOn = LockIsolated<[Bool]>([])
-
     let store = TestStore(initialState: TraceUploadsFeature.State()) {
       TraceUploadsFeature()
     } withDependencies: {
@@ -990,7 +988,6 @@ struct TeamFeedbackTests {
     #expect(diagnosticsTurnedOn.value.isEmpty)
     #expect(haptics.value == ["cancel"])
   }
-
   @Test func acceptEnrollsTurnsOnDeveloperModeWalksTutorialOnTestLaneAndSwitchesToTeamLaneOnGotIt() async {
     @Shared(.developerMode) var developerMode = false
     defer { $developerMode.withLock { $0 = false } }
@@ -1450,3 +1447,5 @@ struct TeamFeedbackTests {
     await store.send(.task)
   }
 }
+#endif
+#endif

@@ -1,5 +1,12 @@
 # Handoff — iOS 15 Backport (for the coding agent with filesystem/terminal access)
 
+> **Status 2026-12-21 (OpenCode continuation):** B9 interim
+> `compatContinuousClock` key landed (prod + tests migrated). B5 clock rewrite
+> done (22 files). CI run is in progress for Stage 1 G0. Floor remains **16.1**
+> (ActivityKit) until the B10 flip to 15.0. Next: watch the Stage 1 G0 CI run
+> and triage diagnostics; then Stage 2 (15.0 floor + remaining clock/Live
+> Activity/NavigationStack gating per audit).
+>
 > **Status 2026-12-16 (OpenCode continuation):** the DeepAI session's work
 > below is done through the glass/perception/manual-gating stages and pushed
 > to the fork. A full audit (`docs/IOS15_AUDIT_2026-12-16.md`) found that no

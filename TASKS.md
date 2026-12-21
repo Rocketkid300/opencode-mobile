@@ -1,21 +1,22 @@
 # TASKS — OpenCode iOS 15 Backport (authoritative continuation ledger)
 
-Updated: 2026-12-16 (OpenCode agent continuation). Read this first; it
+Updated: 2026-12-21 (OpenCode agent continuation). Read this first; it
 supersedes older status claims in `docs/IOS15_HANDOFF.md` (kept as history).
 Deep history: `docs/IOS15_AUDIT_2026-12-16.md`. Method: `docs/OPENBOT_PORTING_LEARNINGS.md`.
 
-## State comparison (live, 2026-12-16)
+## State comparison (live, 2026-12-21)
 
 | Area | Current actual state | Evidence | Next action |
 |---|---|---|---|
-| Branch/HEAD | `ios15-backport` @ `a481f5c` (+ trait-gate fix), clean tree, pushed to fork | `git log` | — |
+| Branch/HEAD | `ios15-backport` @ `8b49a9e`, pushed to fork (recent: a2f4478, c4a0582, 90a50aa, 8b49a9e) | `git log` | — |
 | DeepAI export | Done | `~/deepai-chat-exporter/exports/deepai-code-scratch-2026-12-15-continuation-master-p/…20261216T012237Z.md` | — |
-| Project generation (Keel) | **Green** since `6b0b6e9` | CI runs 49698504929+ | keep green |
-| Simulator build (16.1) | **In progress** — error count collapsed 21→10→1→3→1 per round | run ledger below | fix last diagnostics, rerun |
-| Generic device build + IPA | Not reached (needs sim leg) | workflow `needs:` | after sim green |
-| Unit tests | Never run (arm64 leg never acquired) | annotation "not acquired" ×3 | retry when pool frees |
+| Project generation (Keel) | **Green** since `6b0b6e9` (historical) | CI runs 49698504929+ | keep green |
+| Simulator build (16.1) | **Unknown (no new completed result in this update)** — latest CI run 50771626010 is `in_progress` for `90a50aa`; `8b49a9e` pushed after that run started | CI run 50771626010 (in_progress) | wait for run result / rerun on HEAD if needed |
+| Generic device build + IPA | Not reached by this update (depends on CI) | workflow `needs:` / no new artifact evidence | after green compile leg |
+| Unit tests | No new run recorded in this update | no new run evidence | retry when CI reaches tests |
 | Deployment target | **16.1** (`ios/Project.swift` `platform`) | Project.swift:17 | Stage 2 → 15.0 |
-| iOS 15.0 readiness | Shims/wiring mostly in; clock/nav/Layout/TextRenderer/ViewThatFits untouched | censuses below | Stage-2 batches |
+| iOS 15.0 readiness | B0/B1/B2/B5/B7/B9 interim/B9c progress landed (see below); floor flip still blocked on remaining B3/C3 + B10 + CI green | commits + code audit notes | continue Stage-2 blockers |
+| correct-check | **Green** (942 Swift files passed) | local `correct-check` run (user-reported) | keep green |
 | Physical device | Profiled only: iPhone 7 Plus, iOS 15.8.3, `root@192.168.1.2`, legacy ssh-rsa (`8f72bf5`) | `scripts/ios15-deploy/` | SSH key auth (user, device-side), then Stage-2 IPA only |
 
 ## Stage 1 — iOS 16.1 compile baseline
@@ -23,8 +24,8 @@ Deep history: `docs/IOS15_AUDIT_2026-12-16.md`. Method: `docs/OPENBOT_PORTING_LE
 - [x] Export DeepAI chat; audit branch vs `a959482`
 - [x] Rewrite CI to a runner that can work (macos-26-intel compile + macos-26 tests; Xcode 26 hard-fail; Metal Toolchain download; booted-sim `SIM_UDID/SIM_DD`)
 - [x] Keel `packages:` before `entitlements:` (all extensions)
-- [x]correct-check green (941 files; `dev` baseline also green — all violations were backport-introduced and fixed)
-- [ ] Simulator (Debug, generic) build green — **current blocker set**: trait-subscript gate (fix ready), then rerun
+- [x] correct-check green (942 files; `dev` baseline also green — all violations were backport-introduced and fixed)
+- [ ] Simulator (Debug, generic) build green — **no new completed CI result recorded** (latest run 50771626010 in_progress for 90a50aa; 8b49a9e pushed after)
 - [ ] Generic iOS device build (Release, `APP_STORE=1`) green
 - [ ] IPA packaging + `verify-artifact` (checksum, bundle, appex count)
 - [ ] Unit tests (smoke tier) green on arm64 simulator
@@ -33,11 +34,11 @@ Deep history: `docs/IOS15_AUDIT_2026-12-16.md`. Method: `docs/OPENBOT_PORTING_LE
 ## Stage 2 — iOS 15.0 migration (small compile-verified batches)
 
 Inventory first (subagent/read-only audits running 2026-12-16; fold results in):
-- [ ] **Duration/Clock**: 273 refs/80 files + 191 clock refs/44 files; `CompatDuration` usage 0. Rewrite via `ios/scripts/ios15-compat-rewrite.py --stage clock`, close `CompatClock.swift` member surface at compile. Re-register TCA `continuousClock` against compat clock.
-- [ ] **NavigationStack**: 19 hits/17 files. Fix `CompatNavigation.swift` depth>1 (currently head-only) before wiring.
-- [ ] **Layout**: 20 files/25 conformances (iOS 16 protocol) — manual per-file rewrites, no backport.
-- [ ] **TextRenderer**: 4 files (`TitleBreathing`, `ArrivingText`, `SessionLinkChips`, `VoiceCaptions`) — manual rewrites.
-- [ ] **ViewThatFits**: 10 files/12 hits — replace with availability branches / GeometryReader sizing.
+- [~] **Duration/Clock**: 273 refs/80 files + 191 clock refs/44 files; `CompatDuration` usage 0. B0 shim gaps audited as satisfied at HEAD (components property, BinaryInteger factories, Instant +=, _seconds backing, protocol defaults, CompatTask.sleep present). B1 rewrite-script gaps fixed in `a2f4478` (comma-safe `until:`, `Swift.Duration` guard, `Task.sleep(for:)` rule present, UITests in targets). B5 clock rewrite landed in `c4a0582` (22 files / ~28 sites); `PlaygroundSessionHost` kept on B9 key (see B9). Remaining: full TCA clock decision/cleanup beyond interim, stale `Package.resolved` vs fork pins, and any remaining unscripted sites.
+- [~] **NavigationStack**: 19 hits/17 files. B2 shim fix landed in `c4a0582` (depth-safe chain verified; `.id(path[level])` mid-path replacement fix). Remaining: full Stage-2 nav wiring/batch work per graph (N2-N7) and Share membership/wiring as needed.
+- [~] **Layout**: 20 files/25 conformances (iOS 16 protocol) — manual per-file rewrites, no backport. B7 progress in `c4a0582` (partial): see B7 note; HIGH-risk layouts still remain.
+- [~] **TextRenderer**: 4 files (`TitleBreathing`, `ArrivingText`, `SessionLinkChips`, `VoiceCaptions`) — degraded for 15.0 compatibility in `c4a0582` (B7). Review quality/behavior at floor flip.
+- [~] **ViewThatFits**: 10 files/12 hits — 11/12 gated for 15.0 in `c4a0582`; `ImageLinkThumbnail` + `PictureBand` + `HomeView` VTF fixed. Remaining HIGH/risky at floor flip: `ComposerLayout`/`ComposerFoldLayout`/`CaptionWordFlow`/`ResonanceBalancedLines` etc.
 - [ ] **Presentation/system**: presentationDetents shim exists; Live Activities gate/exclude for 15.0 (`OpenCode/System/LiveActivity/*`, `OpenCodeWidgets/*`); ScrawlKit excluded at 15.0 (already out under `APP_STORE`); SpeechAnalyzer → unavailable below 26 (SFSpeechRecognizer port = later batch).
 - [ ] **Deployment sweep**: Project.swift platform 15.0 in ONE commit; every target + local packages (`RuneKit` 15 ✓, `ScrawlKit` 16 → exclude/fix) + extension Info.plists; verify IPA `MinimumOSVersion` = 15.0.
 - [x] Shims landed Stage-1-side: Mutex/Atomic, Perception/`@Entry` rewrite, glass, scrollBounce/contentMargins/zoom/smooth/onGeometryChange2, onChange shadow, trait-registration compat, mic-permission compat, UIGestureRecognizerRepresentable hosts.
@@ -89,6 +90,18 @@ slices ios-arm64 + ios-arm64-simulator only), ScrawlKit iOS 16 (exclude at
 `Package.resolved` stale (upstream 1.26.2 + swift-clocks 1.1.1 listed);
 WebRTC 154.0.0, SwiftMath 1.7.3, atomics 1.2.0, Perception 2.0.12.
 
+### Stage-2 progress snapshot (2026-12-21, evidence-based)
+
+- [x] **B0 (audit/gaps)**: clock shim gaps already satisfied at HEAD per audit (`.components`, BinaryInteger factories, `Instant +=`, `_seconds` backing, protocol defaults, `CompatTask.sleep` present). No new shim-gap fix claimed beyond audit.
+- [x] **B1**: rewrite-script gaps fixed in `a2f4478` (comma-safe `until:`, `Swift.Duration` guard, `Task.sleep(for:)` rule present, UITests in targets).
+- [x] **B2**: navigation shim depth-safe chain verified; `.id(path[level])` mid-path replacement fix landed in `c4a0582`.
+- [~] **B5**: clock rewrite landed in `c4a0582` (22 files / ~28 sites). `PlaygroundSessionHost` kept on B9 key (see B9).
+- [~] **B7**: 4 TextRenderers degraded, 11/12 `ViewThatFits` gated, `ImageLinkThumbnail` + `PictureBand` + `HomeView` VTF fixed in `c4a0582`. Remaining HIGH at floor flip: `ComposerLayout`/`ComposerFoldLayout`/`CaptionWordFlow`/`ResonanceBalancedLines` etc.
+- [~] **B9 interim**: `compatContinuousClock` dependency key added, 27 prod sites migrated, 120 test files migrated to compat clock overrides in `8b49a9e`. `Package.resolved` still stale vs fork pins.
+- [x] **B9c (partial shim)**: `Atomic.add` already present; `OSAllocatedUnfairLock` shim added to `CompatConcurrency` in `a2f4478`. No in-app `OSAllocatedUnfairLock` sites (only ScrawlKit).
+- [~] **B3 / ActivityKit**: C1/C2 already landed; C3 (weak-link + otool) remains for B10.
+- [ ] **CI evidence**: latest run `50771626010` is `in_progress` for `90a50aa`; `8b49a9e` was pushed after that run started. Prior runs cancelled by concurrency (GitHub Actions concurrency behavior).
+
 ### Stage-2 implementation dependency graph (coordinator, 2026-12-16, from Wave-1 audits)
 
 Gate G0: Stage-1 green (sim+device+IPA+tests at 16.1). **Nothing below starts
@@ -107,19 +120,23 @@ B0  Clock (design DONE Wave-2, adjudicated): REAL gaps = .components   ∥ B1
     compatContinuousClock key) + amend TCA fork (2 sites); app file →
     ~45-line typealiases. Interim fallback: complete in-app shim.
     External forks F1-F3 are prerequisites (Rocketkid300, rev-pinned).
-B1  Rewrite-script fixes (scripts/ios15-compat-rewrite.py ONLY:
+    STATUS (2026-12-21): shim gaps audited satisfied at HEAD; see B1/B5/B9.
+B1  Rewrite-script fixes (scripts/ios15-compat-rewrite.py ONLY:      [DONE a2f4478]
     Task.sleep(for:) rule, comma-safe until:, (?<!Swift\.) guard, UITests)
-B2  Navigation shim depth fix (CompatNavigation.swift ONLY)         ∥ B0,B1
+B2  Navigation shim depth fix (CompatNavigation.swift ONLY)         ∥ B0,B1 [DONE c4a0582: depth-safe chain + .id(path[level]) mid-path replacement]
 B3  ActivityKit (design DONE, Wave-2): C1 extract framework-free    ∥ B0-B2 (files disjoint)
     ContentState/Data types + retarget signatures (behavior-identical
     at 16.1) → C2 @available(16.1) wrappers/owners/widgets + @17
     intents + stub liveValues → C3 floor+weak ActivityKit link+otool
     gate. COMPANION (15.0 compile blocker): AppIntents 16+ gating
     for System/Intents/* — separate design needed (Wave-3).
+    STATUS (2026-12-21): C1/C2 already landed; C3 (weak-link+otool) remains for B10.
 B4  Project.swift wiring: CompatClock+CompatNavigation → Share       → after B0,B2
     sharedSources; ScrawlKit exclusion at 15.0 (APP_STORE precedent)
 B5  Clock call-site rewrite via script, leaf→core order:              → B0+B1+B4
     Core/Diagnostics → Media/Composer → Server → Voice
+    STATUS (2026-12-21): PARTIAL DONE c4a0582 (22 files / ~28 sites rewritten);
+    PlaygroundSessionHost kept on B9 key (see B9).
 B6  Navigation (design DONE Wave-2): N1 recursive-chain shim fix +  → B2+B4
     adjacent-modifier shims (toolbarVisibility/navigationSubtitle/
     toolbarTitleMenu/containerBackground/toolbarBackground/ColorScheme
@@ -137,13 +154,23 @@ B7  Layout/TR/VTF (design DONE, Wave-2): A infra (CompatLayout.swift,
     Fold, TrailingFraction, UserBubbleFold, RequestCollapse) → G
     NO-SAFE sign-off degradations (Text.Layout selection system →
     .textSelection fallback; ResonanceBalancedLines; CaptionWordFlow)
+    STATUS (2026-12-21): PARTIAL c4a0582 — 4 TextRenderers degraded; 11/12
+    ViewThatFits gated; ImageLinkThumbnail+PictureBand+HomeView VTF fixed.
+    Remaining HIGH at floor flip: ComposerLayout/ComposerFoldLayout/
+    CaptionWordFlow/ResonanceBalancedLines etc.
 B8  HIGH-risk layouts — see B7-F; spike-gated, one file per commit
 B9  @Dependency(\.continuousClock) decision (swift-clocks fork vs    → DECISION GATE:
     new key + compat test clocks) + Session AnyClock watchdog        blocks B5 Session/
     + tests/UITests sweep (2003 Task.sleep(for:) sites in UITests)   Drawer tail + tests
-B9c Concurrency (audit DONE Wave-2): Atomic.add(3 sites) shim gap  ∥ B5 (fix implemented
-    locally, uncommitted); OSAllocatedUnfairLock ×3 files/26 sites     locally 2026-12-16)
-    iOS16+ — shim type or migrate to Compat Mutex before B10 (Stage-2)
+    STATUS (2026-12-21): INTERIM DONE 8b49a9e — compatContinuousClock dependency
+    key added; 27 prod sites migrated; 120 test files migrated to compat clock
+    overrides. Package.resolved still stale vs fork pins. Final fork/key decision
+    still open for full cleanup.
+B9c Concurrency (audit DONE Wave-2): Atomic.add(3 sites) shim gap  ∥ B5
+    STATUS (2026-12-21): Atomic.add already present; OSAllocatedUnfairLock shim
+    added to CompatConcurrency in a2f4478. No in-app OSAllocatedUnfairLock sites
+    (only ScrawlKit). iOS16+ gap closed for in-app code; ScrawlKit remains
+    excluded-at-15.0 concern.
 B10 Floor flip Project.swift:20 16.1→15.0 + regen + pbxproj check    → ALL above
     + Package.resolved re-resolution vs fork (currently stale)       + G0
 B11 Ungated-decl suspects RESOLVED by AppIntents design (Wave-3):
@@ -178,7 +205,7 @@ convert to the assignments above; no edits until G0.
 - [ ] Launch, collect diagnostics, correlate to commit/run ID
 - [ ] Acceptance pass (record per-feature: implemented/compiled/unit/simulator/installed/launched/runtime/verified — never upgrade without evidence): launch, onboarding, server+pairing, auth, project select, session create/history, streaming, composer/keyboard, tools, permissions, interrupt, todos, attachments/media, navigation, settings, notifications, error recovery, accessibility/layout.
 
-## CI run ledger (significant runs; 30 listed by 2026-12-16, 24F/5C/1 running)
+## CI run ledger (significant runs; historical list + latest observed)
 
 | Run | Commit | Result | Actual blocker |
 |---|---|---|---|
@@ -224,6 +251,7 @@ convert to the assignments above; no edits until G0.
 | 50044189812 | `bebe1a9` | failure 25m57s (device) | **Diagnostics lost**: tee target dir `.build` missing → device-build.log never created, grep fallback failed. "(2 failures)": SwiftCompile OpenCodeShare batch + 1 more (unknown — census iOS17 layer likely + Share unknown). Workflow mkdir fix local, rides next push. Tests cancelled@acquisition again. |
 | 50040634531 | `d1c11b7` | failure 19m43s (device) | **6 errors, 2 roots**: CompatDurationProtocol conformance + operators still isolated via plain `extension` decls (Apple frontend stricter than Linux) — all 5 CompatClock extensions marked nonisolated. Tests cancelled@acquisition again. |
 | 49846485868 | `b8ed197` | failure 29m (parallel legs) | **Workflow diet works** (Metal cache ✓, legs concurrent). Device leg errors: CompatLayout missing from Share sources (CompatModifiers:289), CompatNavigation signature bugs (:41,51,64,123), navigationSubtitle actually iOS **26** (:237), ShareView iOS17 APIs masked until now (`animation(_:body:)`×2, named spaces/bounds(of:)). Unit-tests leg **cancelled at runner acquisition** (0 steps, 15m) — infra, not code. Fixes in flight (nav shim agent + ShareView agent + Project Share+=CompatLayout) |
+| 50771626010 | `90a50aa` | in_progress | Latest run observed in this update (CI). `8b49a9e` was pushed after this run started; prior runs cancelled by concurrency (per CI behavior). No result invented. |
 | — (suspect, unverified) | — | — | Grep audits flag ungated `ScreenCoveredTrait`/`AppThemeTrait: UITraitDefinition`, `LiveActivityIntent` structs, `SessionControlConfiguration: ControlConfigurationIntent` — but **zero** of 7+ CI runs at 16.1 ever errored on these declaration lines; do not churn without compile evidence (annotating @available(iOS 17,*) would break `[ScreenCoveredTrait.self]` call sites at 16.1) |
 
 ## Device-test record

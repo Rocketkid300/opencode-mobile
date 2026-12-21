@@ -1,3 +1,4 @@
+#if canImport(ScrawlKit)
 import AVFAudio
 import ScrawlAudioException
 import XCTest
@@ -107,3 +108,5 @@ nonisolated private final class AudioFixture {
     ))
   }
 }
+
+#endif

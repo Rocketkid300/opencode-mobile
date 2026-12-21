@@ -542,7 +542,7 @@ nonisolated private final class VoiceRTCSession: NSObject, @unchecked Sendable {
     }
   }
 
-  fileprivate func noteConnected(after setup: CompatContinuousClock.Duration) async {
+  fileprivate func noteConnected(after setup: CompatDuration) async {
     guard let peer = state.withLock({ $0.peer }) else { return }
     let path = LiveRTCLinkSample(report: await peer.statistics()).path?.uppercased() ?? "an unknown path"
     voiceCallLog.noteCurrent(.audio, String(format: "WebRTC connected over %@ in %.2f s", path, setup.seconds))
@@ -564,7 +564,7 @@ nonisolated extension VoiceRTCSession: RTCPeerConnectionDelegate {
   func peerConnection(_ peerConnection: RTCPeerConnection, didChange newState: RTCPeerConnectionState) {
     switch newState {
     case .connected:
-      let first: CompatContinuousClock.Duration? = state.withLock {
+      let first: CompatDuration? = state.withLock {
         $0.disconnectTask?.cancel()
         $0.disconnectTask = nil
         guard $0.connectedAt == nil else { return nil }

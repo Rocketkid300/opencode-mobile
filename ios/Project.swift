@@ -399,10 +399,16 @@ if hotReload {
 
 // MARK: - Test Bundles & Schemes
 
-/// Suites for what the App Store build compiles out (Scrawl, Developer Mode traces, the
-/// Developer page, tuning, the screen-request tool), left out of its unit tests.
+/// ScrawlKit is absent in App Store builds and at the iOS 15 floor (B10 flip).
+/// TraceTests is mixed (ScrawlKit TeamFeedback + non-ScrawlKit DiagnosticsJournal);
+/// gate ScrawlKit sections inside the file, not the whole file.
+let scrawlKitMissing = appStore || platform.deploymentVersion == "15.0"
+let scrawlKitExcludedTests = ["ScrawlMicrophoneTests.swift"]
+
+/// Suites for what the App Store build compiles out (Developer Mode traces UI,
+/// Developer page, tuning, screen-request tool), left out of its unit tests.
 let appStoreExcludedTests = [
-    "ScrawlMicrophoneTests.swift", "TraceTests.swift", "DiagnosticsViewTests.swift", "TuningTests.swift",
+    "TraceTests.swift", "DiagnosticsViewTests.swift", "TuningTests.swift",
     "PlaygroundFixtureTests.swift", "SlowMotionTests.swift", "TuningMotionGroupTests.swift",
     "OnboardingPlaygroundFeatureTests.swift", "SignalFieldTests.swift", "SessionViewInvalidationTests.swift",
     "ClientToolsTests.swift", "VoiceOpenLinkTests.swift", "VoiceScreenRequestTests.swift", "VoiceCallRowsTests.swift",
@@ -412,7 +418,12 @@ let openCodeTests = UnitTestTarget(
     "OpenCodeTests",
     testing: openCode,
     sources: [
-        .folder("OpenCodeTests", excludes: ["**/AGENTS.md"] + (appStore ? appStoreExcludedTests : [])),
+        .folder(
+            "OpenCodeTests",
+            excludes: ["**/AGENTS.md"]
+                + (scrawlKitMissing ? scrawlKitExcludedTests : [])
+                + (appStore ? appStoreExcludedTests : [])
+        ),
     ],
     settings: swift6Main <> nonTestableDebug <> appStoreConditions
 )

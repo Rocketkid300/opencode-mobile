@@ -29,8 +29,8 @@ struct PrivacyManifestTests {
       ]
     )
 
-#if APP_STORE
-    // The App Store build doesn't link ScrawlKit.
+#if APP_STORE || !canImport(ScrawlKit)
+    // The App Store build and the iOS 15 floor don't link ScrawlKit.
     #expect(appBundle.url(forResource: "ScrawlKit_ScrawlKit", withExtension: "bundle") == nil)
 #else
     let scrawlBundleURL = try #require(

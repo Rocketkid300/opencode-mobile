@@ -346,7 +346,16 @@ private struct FolderRouteLink<Label: View, Destination: View>: View {
     if #available(iOS 16.0, *) {
       NavigationLink(value: route) { label() }
     } else {
-      NavigationLink(destination: destination(), isActive: $isActive) { label() }
+      // On iOS 15 the typed CompatNavigationStack already installs a hidden
+      // CompatPushChain that pushes `destination(route)` when `routes` contains
+      // this level. Rendering another visible NavigationLink(destination:isActive:)
+      // here would double-push. Mutate the path only; let the chain do navigation.
+      Button {
+        if !isActive { isActive = true }
+      } label: {
+        label()
+      }
+      .buttonStyle(.plain)
     }
   }
 }

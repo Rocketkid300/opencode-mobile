@@ -37,7 +37,7 @@ nonisolated enum ComposerFileStaging {
   }
 
   static var directory: URL {
-    FileManager.default.temporaryDirectory.appending(component: "ComposerFiles", directoryHint: .isDirectory)
+    FileManager.default.temporaryDirectory.appendingPathComponent("ComposerFiles", isDirectory: true)
   }
 
   /// Copies `source` (opening its security scope when it has one) into a
@@ -46,9 +46,9 @@ nonisolated enum ComposerFileStaging {
     let scoped = source.startAccessingSecurityScopedResource()
     defer { if scoped { source.stopAccessingSecurityScopedResource() } }
     let fileName = AttachmentFileType.sanitizedName(name ?? source.lastPathComponent)
-    let folder = directory.appending(component: id.uuidString, directoryHint: .isDirectory)
+    let folder = directory.appendingPathComponent(id.uuidString, isDirectory: true)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let destination = folder.appending(component: fileName)
+    let destination = folder.appendingPathComponent(fileName)
     do {
       try FileManager.default.copyItem(at: source, to: destination)
     } catch {
@@ -88,13 +88,13 @@ nonisolated enum ComposerFileStaging {
     if isCancelled() { return .cancelled }
 
     let fileName = AttachmentFileType.sanitizedName(name ?? source.lastPathComponent)
-    let folder = directory.appending(component: id.uuidString, directoryHint: .isDirectory)
+    let folder = directory.appendingPathComponent(id.uuidString, isDirectory: true)
     do {
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     } catch {
       return .unavailable
     }
-    let destination = folder.appending(component: fileName)
+    let destination = folder.appendingPathComponent(fileName)
     let destFD = Darwin.open(destination.path, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, mode_t(0o600))
     guard destFD >= 0 else {
       try? FileManager.default.removeItem(at: folder)
@@ -166,9 +166,9 @@ nonisolated enum ComposerFileStaging {
       throw StagingError.fileTooLarge
     }
     let fileName = AttachmentFileType.sanitizedName(name)
-    let folder = directory.appending(component: id.uuidString, directoryHint: .isDirectory)
+    let folder = directory.appendingPathComponent(id.uuidString, isDirectory: true)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let destination = folder.appending(component: fileName)
+    let destination = folder.appendingPathComponent(fileName)
     do {
       try data.write(to: destination, options: [.atomic])
     } catch {
@@ -185,7 +185,7 @@ nonisolated enum ComposerFileStaging {
     guard folder.deletingLastPathComponent().standardizedFileURL == directory.standardizedFileURL else {
       return staged
     }
-    let destination = folder.appending(component: fileName)
+    let destination = folder.appendingPathComponent(fileName)
     guard (try? FileManager.default.moveItem(at: staged.url, to: destination)) != nil else {
       return staged
     }

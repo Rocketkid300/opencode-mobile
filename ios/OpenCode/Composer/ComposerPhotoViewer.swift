@@ -181,8 +181,8 @@ nonisolated final class ComposerMovieLease: Sendable {
 
   init?(_ staged: URL) {
     let fm = FileManager.default
-    let folder = fm.temporaryDirectory.appending(component: UUID().uuidString, directoryHint: .isDirectory)
-    url = folder.appending(component: staged.lastPathComponent)
+    let folder = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    url = folder.appendingPathComponent(staged.lastPathComponent)
     do {
       try fm.createDirectory(at: folder, withIntermediateDirectories: false)
     } catch { return nil }

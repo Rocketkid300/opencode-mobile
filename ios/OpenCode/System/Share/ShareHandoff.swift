@@ -51,7 +51,7 @@ nonisolated struct ShareTargets: Codable, Equatable, Sendable {
   }
 
   static var fileURL: URL {
-    (AppGroup.containerURL ?? .cachesDirectory).appending(component: "share-targets.json")
+    (AppGroup.containerURL ?? .cachesDirectory).appendingPathComponent("share-targets.json")
   }
 
   static func load(from url: URL = fileURL) -> Self? {
@@ -161,7 +161,7 @@ nonisolated struct ShareHandoffStore: Sendable {
   init(root: URL) { self.root = root }
 
   static var live: Self? {
-    AppGroup.containerURL.map { Self(root: $0.appending(component: "Shares", directoryHint: .isDirectory)) }
+    AppGroup.containerURL.map { Self(root: $0.appendingPathComponent("Shares", isDirectory: true)) }
   }
 
   func save(_ handoff: ShareHandoff, images: [Data], files: [URL] = []) throws {
@@ -169,19 +169,19 @@ nonisolated struct ShareHandoffStore: Sendable {
     precondition((handoff.files ?? []).count == files.count)
     let fileManager = FileManager.default
     try fileManager.createDirectory(at: root, withIntermediateDirectories: true)
-    let staging = root.appending(component: Self.stagingPrefix + handoff.id.uuidString, directoryHint: .isDirectory)
+    let staging = root.appendingPathComponent(Self.stagingPrefix + handoff.id.uuidString, isDirectory: true)
     try? fileManager.removeItem(at: staging)
     try fileManager.createDirectory(at: staging, withIntermediateDirectories: true)
     do {
       for (image, data) in zip(handoff.images, images) {
-        try data.write(to: staging.appending(component: image.fileName), options: [.completeFileProtection])
+        try data.write(to: staging.appendingPathComponent(image.fileName), options: [.completeFileProtection])
       }
       for (file, source) in zip(handoff.files ?? [], files) {
-        try fileManager.copyItem(at: source, to: staging.appending(component: file.fileName))
+        try fileManager.copyItem(at: source, to: staging.appendingPathComponent(file.fileName))
       }
       try JSONEncoder().encode(handoff)
-        .write(to: staging.appending(component: Self.manifestName), options: [.completeFileProtection])
-      try fileManager.moveItem(at: staging, to: root.appending(component: handoff.id.uuidString, directoryHint: .isDirectory))
+        .write(to: staging.appendingPathComponent(Self.manifestName), options: [.completeFileProtection])
+      try fileManager.moveItem(at: staging, to: root.appendingPathComponent(handoff.id.uuidString, isDirectory: true))
     } catch {
       try? fileManager.removeItem(at: staging)
       throw error
@@ -208,7 +208,7 @@ nonisolated struct ShareHandoffStore: Sendable {
         continue
       }
       guard UUID(uuidString: name) != nil else { continue }
-      let claimed = root.appending(component: Self.claimedPrefix + name, directoryHint: .isDirectory)
+      let claimed = root.appendingPathComponent(Self.claimedPrefix + name, isDirectory: true)
       guard (try? fileManager.moveItem(at: entry, to: claimed)) != nil else { continue }
       defer { try? fileManager.removeItem(at: claimed) }
       guard let share = Self.read(claimed, filesDirectory: filesDirectory),
@@ -220,7 +220,7 @@ nonisolated struct ShareHandoffStore: Sendable {
   }
 
   private static func read(_ directory: URL, filesDirectory: URL?) -> ReceivedShare? {
-    guard let data = try? Data(contentsOf: directory.appending(component: manifestName)),
+    guard let data = try? Data(contentsOf: directory.appendingPathComponent(manifestName)),
           let handoff = try? JSONDecoder().decode(ShareHandoff.self, from: data),
           handoff.version == ShareHandoff.currentVersion,
           handoff.images.count <= ShareHandoff.maximumImages,
@@ -229,7 +229,7 @@ nonisolated struct ShareHandoffStore: Sendable {
     for image in handoff.images {
       // Only plain names inside this share's own directory.
       guard isPlainName(image.fileName), image.mime.hasPrefix("image/"),
-            let bytes = try? Data(contentsOf: directory.appending(component: image.fileName)) else { continue }
+            let bytes = try? Data(contentsOf: directory.appendingPathComponent(image.fileName)) else { continue }
       images.append(.init(id: image.id, data: bytes, mime: image.mime))
     }
     var files: [ComposerStagedFile] = []
@@ -237,9 +237,9 @@ nonisolated struct ShareHandoffStore: Sendable {
       for file in handoff.files ?? [] {
         guard isPlainName(file.fileName) else { continue }
         let name = isPlainName(file.name) ? file.name : file.fileName
-        let source = directory.appending(component: file.fileName)
-        let folder = filesDirectory.appending(component: file.id.uuidString, directoryHint: .isDirectory)
-        let destination = folder.appending(component: name)
+        let source = directory.appendingPathComponent(file.fileName)
+        let folder = filesDirectory.appendingPathComponent(file.id.uuidString, isDirectory: true)
+        let destination = folder.appendingPathComponent(name)
         do {
           try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
           try FileManager.default.moveItem(at: source, to: destination)

@@ -492,36 +492,6 @@ public nonisolated struct ImmediateCompatClock: CompatClock {
 #if canImport(Clocks)
 import Clocks
 
-/// Wraps a swift-clocks `TestClock<Duration>` as a `CompatClock<CompatDuration>`.
-/// Tests can advance time via `base` (the underlying `TestClock`) while
-/// production code observes it through the compat clock interface.
-@available(iOS 16.0, *)
-public nonisolated struct CompatTestClock: CompatClock {
-  public typealias Instant = CompatAnyInstant
-  public typealias Duration = CompatDuration
-
-  public let base: TestClock<Duration>
-  private let erased: CompatAnyClock
-
-  public init() {
-    let base = TestClock<Duration>()
-    self.base = base
-    // Bridge stdlib TestClock -> CompatClock, then erase.
-    self.erased = CompatAnyClock(compatStdlibClock(base))
-  }
-
-  public var now: CompatAnyInstant { erased.now }
-  public var minimumResolution: CompatDuration { erased.minimumResolution }
-
-  public func sleep(until deadline: CompatAnyInstant, tolerance: CompatDuration?) async throws {
-    try await erased.sleep(until: deadline, tolerance: tolerance)
-  }
-
-  /// Advances the underlying `TestClock` by the given compat duration.
-  public func advance(by duration: CompatDuration = .zero) async {
-    await base.advance(by: duration.stdlibDuration)
-  }
-}
 #endif
 
 #if canImport(Dependencies)

@@ -63,12 +63,12 @@ nonisolated final class DiagnosticsJournal: @unchecked Sendable {
   private var batches = 0
 #endif
 
-  private var current: URL { directory.appending(component: "current.jsonl") }
-  private var older: URL { directory.appending(component: "current.1.jsonl") }
+  private var current: URL { directory.appendingPathComponent("current.jsonl") }
+  private var older: URL { directory.appendingPathComponent("current.1.jsonl") }
   private var previous: [URL] {
-    [directory.appending(component: "previous.1.jsonl"), directory.appending(component: "previous.jsonl")]
+    [directory.appendingPathComponent("previous.1.jsonl"), directory.appendingPathComponent("previous.jsonl")]
   }
-  private var marker: URL { directory.appending(component: "foreground") }
+  private var marker: URL { directory.appendingPathComponent("foreground") }
 
   init(directory: URL, segmentBytes: Int = 768 * 1_024, build: String = DiagnosticsJournal.currentBuild) {
     self.directory = directory
@@ -91,8 +91,8 @@ nonisolated final class DiagnosticsJournal: @unchecked Sendable {
   static func live() -> DiagnosticsJournal {
     let journal = DiagnosticsJournal(
       directory: .applicationSupportDirectory
-        .appending(component: "OpenCode", directoryHint: .isDirectory)
-        .appending(component: "Diagnostics", directoryHint: .isDirectory)
+        .appendingPathComponent("OpenCode", isDirectory: true)
+        .appendingPathComponent("Diagnostics", isDirectory: true)
     )
     journal.followApplicationState()
     return journal

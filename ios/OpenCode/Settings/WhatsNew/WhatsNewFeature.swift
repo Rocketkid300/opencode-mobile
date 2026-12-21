@@ -130,7 +130,7 @@ struct WhatsNewFeature {
 extension SharedKey where Self == FileStorageKey<Set<String>>.Default {
   /// What’s New entries already shown, by ID.
   static var whatsNewSeenIDs: Self {
-    Self[.fileStorage(.documentsDirectory.appending(component: "whats-new-seen.json")), default: []]
+    Self[.fileStorage(.documentsDirectory.appendingPathComponent("whats-new-seen.json")), default: []]
   }
 }
 

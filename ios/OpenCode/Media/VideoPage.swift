@@ -95,7 +95,7 @@ nonisolated final class SharedMovie: Equatable, Sendable {
           session.supportedFileTypes.contains(.mov) else { throw AgentFileError.unreadable }
     session.videoComposition = item.videoComposition
     session.audioMix = item.audioMix
-    let movie = SharedMovie(url: FileManager.default.temporaryDirectory.appending(component: UUID().uuidString + ".mov"))
+    let movie = SharedMovie(url: FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".mov"))
     try await session.export(to: movie.url, as: .mov)
     return movie
   }

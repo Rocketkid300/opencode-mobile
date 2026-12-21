@@ -164,16 +164,16 @@ nonisolated enum VoicePreviewRequest {
 nonisolated struct VoicePreviewCache: Sendable {
   let directory: URL
 
-  static let defaultDirectory = URL.cachesDirectory
-    .appending(component: "OpenCode", directoryHint: .isDirectory)
-    .appending(component: "voice-previews", directoryHint: .isDirectory)
+  static let defaultDirectory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!
+    .appendingPathComponent("OpenCode", isDirectory: true)
+    .appendingPathComponent("voice-previews", isDirectory: true)
 
   init(directory: URL = Self.defaultDirectory) {
     self.directory = directory
   }
 
   func fileURL(for voice: CallVoice, provider: VoiceProvider) -> URL {
-    directory.appending(component: "\(provider.rawValue)-\(voice.rawValue).mp3")
+    directory.appendingPathComponent("\(provider.rawValue)-\(voice.rawValue).mp3")
   }
 
   func load(voice: CallVoice, provider: VoiceProvider) -> Data? {

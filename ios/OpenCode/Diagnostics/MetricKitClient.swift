@@ -99,7 +99,7 @@ nonisolated final class MetricKitStore: @unchecked Sendable {
   private let notifier = CoalescedNotifier()
 
   private var fileURL: URL {
-    directory.appending(component: "metrickit-payloads.json")
+    directory.appendingPathComponent("metrickit-payloads.json")
   }
 
   init(
@@ -121,9 +121,9 @@ nonisolated final class MetricKitStore: @unchecked Sendable {
 
   static func liveDirectory() -> URL {
     .applicationSupportDirectory
-      .appending(component: "OpenCode", directoryHint: .isDirectory)
-      .appending(component: "Diagnostics", directoryHint: .isDirectory)
-      .appending(component: "MetricKit", directoryHint: .isDirectory)
+      .appendingPathComponent("OpenCode", isDirectory: true)
+      .appendingPathComponent("Diagnostics", isDirectory: true)
+      .appendingPathComponent("MetricKit", isDirectory: true)
   }
 
   func record(_ payload: MetricKitPayload) {

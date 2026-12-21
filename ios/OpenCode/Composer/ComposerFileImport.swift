@@ -130,8 +130,8 @@ final class ComposerFileImporter {
   /// directory, staged under `id`, and that folder discarded.
   @concurrent
   private static func stage(libraryVideo export: @Sendable (URL) async -> URL?, id: UUID) async -> ComposerStagedFile? {
-    let folder = ComposerFileStaging.directory.appending(component: UUID().uuidString, directoryHint: .isDirectory)
-    defer { ComposerFileStaging.discard(folder.appending(component: "movie")) }
+    let folder = ComposerFileStaging.directory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+    defer { ComposerFileStaging.discard(folder.appendingPathComponent("movie")) }
     do {
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     } catch {

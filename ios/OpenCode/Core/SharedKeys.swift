@@ -309,8 +309,8 @@ nonisolated struct TranscriptCachePersistence: Sendable {
 nonisolated extension TranscriptCachePersistence: DependencyKey, TestDependencyKey {
   static let liveValue = make(storage: .live(
     .applicationSupportDirectory
-      .appending(component: "OpenCode", directoryHint: .isDirectory)
-      .appending(component: "transcript-snapshots.json")
+      .appendingPathComponent("OpenCode", isDirectory: true)
+      .appendingPathComponent("transcript-snapshots.json")
   ))
   static var testValue: Self {
     #if DEBUG
@@ -842,7 +842,7 @@ extension SharedKey where Self == BackgroundFileStorageKey<[String: VoiceTranscr
   /// Phone-local voice transcripts keyed by `serverID:sessionID`. Written
   /// off the main actor: a call's every move and its hang-up save it.
   static var voiceTranscripts: Self {
-    Self[BackgroundFileStorageKey(.documentsDirectory.appending(component: "voice-transcripts.json")), default: [:]]
+    Self[BackgroundFileStorageKey(.documentsDirectory.appendingPathComponent("voice-transcripts.json")), default: [:]]
   }
 }
 
@@ -850,7 +850,7 @@ extension SharedKey where Self == BackgroundFileStorageKey<[String: CachedHomeSn
   /// Each saved server's last Home snapshot, keyed by its persistence ID.
   /// Written off the main actor: every refresh and run start or end saves it.
   static var cachedHomeSnapshots: Self {
-    Self[BackgroundFileStorageKey(.cachesDirectory.appending(component: "home-snapshots.json")), default: [:]]
+    Self[BackgroundFileStorageKey(.cachesDirectory.appendingPathComponent("home-snapshots.json")), default: [:]]
   }
 }
 
@@ -1003,7 +1003,7 @@ extension SharedKey where Self == FileStorageKey<CachedHomeSnapshot?>.Default {
   /// The single snapshot builds before `cachedHomeSnapshots` kept; read once
   /// at launch to carry it over.
   static var legacyCachedHomeSnapshot: Self {
-    Self[.fileStorage(.cachesDirectory.appending(component: "home-snapshot.json")), default: nil]
+    Self[.fileStorage(.cachesDirectory.appendingPathComponent("home-snapshot.json")), default: nil]
   }
 }
 
@@ -1012,22 +1012,22 @@ extension SharedKey where Self == FileStorageKey<String?>.Default {
   /// accepted by the preflight. This is not a credential and only avoids
   /// redundant checks. The file keeps its OpenAI-only name from before Grok Voice.
   static var verifiedVoiceKeyFingerprint: Self {
-    Self[.fileStorage(.cachesDirectory.appending(component: "verified-openai-key.json")), default: nil]
+    Self[.fileStorage(.cachesDirectory.appendingPathComponent("verified-openai-key.json")), default: nil]
   }
 }
 
 extension SharedKey where Self == FileStorageKey<Set<String>>.Default {
   /// Starred models pinned to the top of the model picker.
   static var favoriteModelIDs: Self {
-    Self[.fileStorage(.documentsDirectory.appending(component: "favorite-models.json")), default: []]
+    Self[.fileStorage(.documentsDirectory.appendingPathComponent("favorite-models.json")), default: []]
   }
 
   static var manuallyUnreadSessionKeys: Self {
-    Self[.fileStorage(.documentsDirectory.appending(component: "manually-unread-sessions.json")), default: []]
+    Self[.fileStorage(.documentsDirectory.appendingPathComponent("manually-unread-sessions.json")), default: []]
   }
 
   static var initializedInboxServerIDs: Self {
-    Self[.fileStorage(.documentsDirectory.appending(component: "initialized-inbox-servers.json")), default: []]
+    Self[.fileStorage(.documentsDirectory.appendingPathComponent("initialized-inbox-servers.json")), default: []]
   }
 
 }
@@ -1036,13 +1036,13 @@ extension SharedKey where Self == BackgroundFileStorageKey<Set<String>>.Default 
   /// Phone-local, server-scoped (`serverID|sessionID`) like pins: muted
   /// sessions stay listed but never reach Catch Up or an unread badge.
   static var mutedSessionKeys: Self {
-    Self[BackgroundFileStorageKey(.documentsDirectory.appending(component: "muted-sessions.json")), default: []]
+    Self[BackgroundFileStorageKey(.documentsDirectory.appendingPathComponent("muted-sessions.json")), default: []]
   }
 
   /// Phone-local, server-scoped (`serverID|sessionID`) like pins: hidden
   /// sessions leave the drawer's list but still turn up in search.
   static var hiddenSessionKeys: Self {
-    Self[BackgroundFileStorageKey(.documentsDirectory.appending(component: "hidden-sessions.json")), default: []]
+    Self[BackgroundFileStorageKey(.documentsDirectory.appendingPathComponent("hidden-sessions.json")), default: []]
   }
 }
 
@@ -1058,7 +1058,7 @@ extension SharedKey where Self == BackgroundFileStorageKey<[String: Date]>.Defau
   /// Written off the main actor: launch marks the remembered session read
   /// while Home's state is built.
   static var sessionReadDates: Self {
-    Self[BackgroundFileStorageKey(.documentsDirectory.appending(component: "session-read-dates.json")), default: [:]]
+    Self[BackgroundFileStorageKey(.documentsDirectory.appendingPathComponent("session-read-dates.json")), default: [:]]
   }
 }
 
@@ -1130,7 +1130,7 @@ extension SharedKey where Self == BackgroundFileStorageKey<SessionSeenWatermarks
   /// marks what arrived meanwhile. Written off the main actor: every switch
   /// and stream settlement can move it.
   static var sessionSeenWatermarks: Self {
-    Self[BackgroundFileStorageKey(.documentsDirectory.appending(component: "session-seen-watermarks.json")), default: SessionSeenWatermarks()]
+    Self[BackgroundFileStorageKey(.documentsDirectory.appendingPathComponent("session-seen-watermarks.json")), default: SessionSeenWatermarks()]
   }
 }
 
@@ -1139,19 +1139,19 @@ extension SharedKey where Self == BackgroundFileStorageKey<[String: String]>.Def
   /// first frame while the server snapshot revalidates in the background.
   /// Written off the main actor: a drawer tap saves it on its first frame.
   static var lastViewedSessionIDs: Self {
-    Self[BackgroundFileStorageKey(.documentsDirectory.appending(component: "last-viewed-sessions.json")), default: [:]]
+    Self[BackgroundFileStorageKey(.documentsDirectory.appendingPathComponent("last-viewed-sessions.json")), default: [:]]
   }
 
   /// #381's Open at Launch (server persistence ID → session ID), read as
   /// `OpenAtLaunch.session` until `openAtLaunchChoices` holds the server.
   static var openAtLaunchSessionIDs: Self {
-    Self[BackgroundFileStorageKey(.documentsDirectory.appending(component: "open-at-launch-sessions.json")), default: [:]]
+    Self[BackgroundFileStorageKey(.documentsDirectory.appendingPathComponent("open-at-launch-sessions.json")), default: [:]]
   }
 
   /// Remembered reasoning variant per model (`model.id` → variant), restored
   /// when picking that model again. Saved as One Picker starts closing.
   static var modelVariants: Self {
-    Self[BackgroundFileStorageKey(.documentsDirectory.appending(component: "model-variants.json")), default: [:]]
+    Self[BackgroundFileStorageKey(.documentsDirectory.appendingPathComponent("model-variants.json")), default: [:]]
   }
 }
 
@@ -1159,18 +1159,18 @@ extension SharedKey where Self == BackgroundFileStorageKey<[String: OpenAtLaunch
   /// Settings › Sessions › Open at Launch, per server persistence ID. A
   /// server with no entry reads `OpenAtLaunch.defaultChoice`.
   static var openAtLaunchChoices: Self {
-    Self[BackgroundFileStorageKey(.documentsDirectory.appending(component: "open-at-launch.json")), default: [:]]
+    Self[BackgroundFileStorageKey(.documentsDirectory.appendingPathComponent("open-at-launch.json")), default: [:]]
   }
 }
 
 extension SharedKey where Self == BackgroundFileStorageKey<[String]>.Default {
   static var pinnedSessionKeys: Self {
     // Keep the existing file so previously followed chats become pins on upgrade.
-    Self[BackgroundFileStorageKey(.documentsDirectory.appending(component: "followed-sessions.json")), default: []]
+    Self[BackgroundFileStorageKey(.documentsDirectory.appendingPathComponent("followed-sessions.json")), default: []]
   }
 
   /// Recently picked models (`model.id`), most recent first.
   static var recentModelIDs: Self {
-    Self[BackgroundFileStorageKey(.documentsDirectory.appending(component: "recent-models.json")), default: []]
+    Self[BackgroundFileStorageKey(.documentsDirectory.appendingPathComponent("recent-models.json")), default: []]
   }
 }

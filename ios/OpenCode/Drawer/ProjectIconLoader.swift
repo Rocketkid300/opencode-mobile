@@ -30,7 +30,7 @@ actor ProjectIconLoader: CoalescedLoaderActor {
   fileprivate static let shared: ProjectIconLoader = {
     let loader = ProjectIconLoader(
       fetch: liveFetch,
-      directory: URL.cachesDirectory.appending(component: "project-icons", directoryHint: .isDirectory),
+      directory: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!.appendingPathComponent("project-icons", isDirectory: true),
       isConstrained: { NetworkPathMonitor.shared.isConstrained }
     )
     Task(priority: .background) { await loader.sweep() }

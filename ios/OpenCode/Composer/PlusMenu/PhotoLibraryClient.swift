@@ -310,7 +310,7 @@ nonisolated private final class LivePhotoLibrary: @unchecked Sendable {
       original: original?.originalFilename ?? resource.originalFilename,
       written: resource.originalFilename
     )
-    let destination = folder.appending(component: name)
+    let destination = folder.appendingPathComponent(name)
     let options = PHAssetResourceRequestOptions()
     options.isNetworkAccessAllowed = true
     let failure: String? = await withCheckedContinuation { continuation in
@@ -511,7 +511,7 @@ nonisolated extension PhotoLibraryClient {
     // A QuickTime `ftyp` box and padding: enough for a MOV chip and its upload.
     @Sendable @concurrent func videoFile(_ id: String, folder: URL) async -> URL? {
       guard Self.labVideoDuration(forIndex: index(id)) != nil else { return nil }
-      let url = folder.appending(component: "Lab Video \(index(id) + 1).mov")
+      let url = folder.appendingPathComponent("Lab Video \(index(id) + 1).mov")
       var movie = Data([0, 0, 0, 0x14]) + Data("ftypqt  ".utf8) + Data([0, 0, 0, 0]) + Data("qt  ".utf8)
       movie.append(Data(count: 64 * 1024))
       do {

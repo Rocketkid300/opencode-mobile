@@ -81,15 +81,15 @@ nonisolated struct ComposerPersistence: Sendable {
 
 nonisolated extension ComposerPersistence: DependencyKey, TestDependencyKey {
   static let defaultDirectory: URL = URL.applicationSupportDirectory
-    .appending(component: "OpenCode", directoryHint: .isDirectory)
+    .appendingPathComponent("OpenCode", isDirectory: true)
 
   static var liveValue: Self {
 #if DEBUG || PERF
     let env = ProcessInfo.processInfo.environment
     if env["OPENCODE_LAB_SERVER_URL"] != nil, env["OPENCODE_LAB_PERSIST_COMPOSER"] != "1" { return inMemory() }
     if env["OPENCODE_LAB_RESET_COMPOSER_PERSISTENCE"] == "1" {
-      try? FileManager.default.removeItem(at: defaultDirectory.appending(component: "composer-state.json"))
-      try? FileManager.default.removeItem(at: defaultDirectory.appending(component: "ComposerAttachments"))
+      try? FileManager.default.removeItem(at: defaultDirectory.appendingPathComponent("composer-state.json"))
+      try? FileManager.default.removeItem(at: defaultDirectory.appendingPathComponent("ComposerAttachments"))
     }
 #endif
     return make(storage: .live(defaultDirectory))
@@ -1042,7 +1042,7 @@ private nonisolated final class ComposerPersistenceWriter: Sendable {
         name: record.name,
         mime: record.mime,
         size: record.size,
-        url: FileManager.default.temporaryDirectory.appending(component: record.name)
+        url: FileManager.default.temporaryDirectory.appendingPathComponent(record.name)
       ),
       status: .uploaded(path: record.uploadedPath)
     )

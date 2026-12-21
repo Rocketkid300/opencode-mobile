@@ -30,8 +30,8 @@ nonisolated struct ComposerPersistenceStorage: Sendable {
   }
 
   static func live(_ baseDirectory: URL) -> Self {
-    let stateFileURL = baseDirectory.appending(component: "composer-state.json")
-    let attachmentsDirectoryURL = baseDirectory.appending(component: "ComposerAttachments", directoryHint: .isDirectory)
+    let stateFileURL = baseDirectory.appendingPathComponent("composer-state.json")
+    let attachmentsDirectoryURL = baseDirectory.appendingPathComponent("ComposerAttachments", isDirectory: true)
 
     return Self(
       identity: baseDirectory.path,
@@ -59,11 +59,11 @@ nonisolated struct ComposerPersistenceStorage: Sendable {
         }
       },
       readAttachment: { id in
-        let fileURL = attachmentsDirectoryURL.appending(component: id.uuidString)
+        let fileURL = attachmentsDirectoryURL.appendingPathComponent(id.uuidString)
         return try? Data(contentsOf: fileURL)
       },
       writeAttachment: { id, data in
-        let fileURL = attachmentsDirectoryURL.appending(component: id.uuidString)
+        let fileURL = attachmentsDirectoryURL.appendingPathComponent(id.uuidString)
         do {
           try FileManager.default.createDirectory(at: attachmentsDirectoryURL, withIntermediateDirectories: true)
           Self.applyProtection(to: attachmentsDirectoryURL)

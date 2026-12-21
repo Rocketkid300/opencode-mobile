@@ -89,7 +89,7 @@ nonisolated struct SessionDirectory: Codable, Equatable, Sendable {
   // MARK: Storage
 
   static var fileURL: URL {
-    (AppGroup.containerURL ?? .cachesDirectory).appending(component: "system-sessions.json")
+    (AppGroup.containerURL ?? .cachesDirectory).appendingPathComponent("system-sessions.json")
   }
 
   static func load(from url: URL = fileURL) -> Self? {

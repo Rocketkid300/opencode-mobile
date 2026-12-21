@@ -114,7 +114,7 @@ nonisolated final class CoalescedDiskCache<
 
   func file(_ key: String) -> URL? {
     let digest = SHA256.hash(data: Data(key.utf8)).map { String(format: "%02x", $0) }.joined()
-    return directory?.appending(component: "\(digest).json")
+    return directory?.appendingPathComponent("\(digest).json")
   }
 
   func readDisk(_ key: String) -> DiskRecord? {
@@ -305,7 +305,7 @@ actor LinkPreviewLoader: CoalescedLoaderActor {
   fileprivate static let shared: LinkPreviewLoader = {
     let loader = LinkPreviewLoader(
       fetch: { try await LinkPreviewTransport.fetch($0) },
-      directory: URL.cachesDirectory.appending(component: "link-previews", directoryHint: .isDirectory),
+      directory: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!.appendingPathComponent("link-previews", isDirectory: true),
       isConstrained: { NetworkPathMonitor.shared.isConstrained },
       shouldDeferArtwork: { NetworkPathMonitor.shared.shouldDeferLargePrefetch }
     )

@@ -128,7 +128,7 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
   nonisolated static let maxDiskBytes = 256 * 1024 * 1024
 
   fileprivate static let shared = MediaReferenceLoader(
-    directory: URL.cachesDirectory.appending(component: "media-references", directoryHint: .isDirectory),
+    directory: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!.appendingPathComponent("media-references", isDirectory: true),
     persistsSizes: !LabTranscriptDiskCache.isDisabled
   )
 
@@ -155,7 +155,7 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
     self.maxDiskBytes = maxDiskBytes
     self.fetch = fetch
     self.probeFetch = probe
-    self.sizes = AgentImageSizeCache(url: persistsSizes ? directory?.appending(component: "sizes.json") : nil)
+    self.sizes = AgentImageSizeCache(url: persistsSizes ? directory?.appendingPathComponent("sizes.json") : nil)
     // A memory warning drops the blobs held in memory; the disk tier stays.
     memoryWarning.start(center: notificationCenter) { [weak self] in self?.purgeMemory() }
   }
@@ -277,7 +277,7 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
     }) {
       return known
     }
-    if let directory, FileManager.default.fileExists(atPath: directory.appending(component: "\(hash).blob").path) {
+    if let directory, FileManager.default.fileExists(atPath: directory.appendingPathComponent("\(hash).blob").path) {
       return .available
     }
     do throws(OpenCodeClientError) {
@@ -366,7 +366,7 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
 
   nonisolated private func readDisk(_ hash: String) -> Data? {
     guard let directory else { return nil }
-    let blobURL = directory.appending(component: "\(hash).blob")
+    let blobURL = directory.appendingPathComponent("\(hash).blob")
     guard let data = try? Data(contentsOf: blobURL), data.count <= Self.maxBlobBytes else { return nil }
     // A read is a use: the trim goes by modification date.
     try? FileManager.default.setAttributes([.modificationDate: Date()], ofItemAtPath: blobURL.path)
@@ -375,7 +375,7 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
 
   private func writeDisk(hash: String, data: Data) {
     guard let directory else { return }
-    let blobURL = directory.appending(component: "\(hash).blob")
+    let blobURL = directory.appendingPathComponent("\(hash).blob")
     do {
       try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
       try data.write(to: blobURL, options: .atomic)

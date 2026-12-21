@@ -103,6 +103,6 @@ nonisolated struct ModelVisibility: Codable, Equatable, Sendable {
 extension SharedKey where Self == FileStorageKey<[String: ModelVisibility]>.Default {
   /// Each saved server's model visibility, keyed by its persistence ID.
   static var modelVisibilityByServer: Self {
-    Self[.fileStorage(.documentsDirectory.appending(component: "model-visibility.json")), default: [:]]
+    Self[.fileStorage(.documentsDirectory.appendingPathComponent("model-visibility.json")), default: [:]]
   }
 }

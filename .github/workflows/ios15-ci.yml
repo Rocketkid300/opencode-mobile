@@ -233,9 +233,45 @@ jobs:
       - name: Checksum + bundle sanity
         working-directory: ios
         run: |
+          set -euo pipefail
           shasum -a 256 -c OpenCode-*.ipa.sha256
           unzip -l OpenCode-*.ipa | grep -E 'Payload/OpenCode.app/(OpenCode|Info.plist)'
-          unzip -l OpenCode-*.ipa | grep -E '\.appex$' | wc -l
+          appex_count=$(unzip -l OpenCode-*.ipa | grep -cE '\.appex$' || true)
+          echo "appex count: $appex_count"
+          test "$appex_count" -ge 1
+
+          # B10 (future-safe): assert MinimumOSVersion matches the floor declared
+          # in Project.swift. Today the floor is 16.1 (Stage 1); B10 will flip it
+          # to 15.0 and this check will follow automatically.
+          expected=$(sed -n 's/.*Platform\.iOS("\([^"]*\)").*/\1/p' Project.swift | head -1)
+          test -n "$expected" || { echo "could not read Platform.iOS(...) from Project.swift"; exit 1; }
+          echo "expected MinimumOSVersion (from Project.swift): $expected"
+
+          rm -rf .build/ipa-check
+          mkdir -p .build/ipa-check
+          unzip -q OpenCode-*.ipa -d .build/ipa-check
+
+          app_plist=".build/ipa-check/Payload/OpenCode.app/Info.plist"
+          app_min=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$app_plist")
+          echo "app MinimumOSVersion: $app_min"
+          test "$app_min" = "$expected" || { echo "FAIL: app MinimumOSVersion $app_min != $expected"; exit 1; }
+
+          for plist in .build/ipa-check/Payload/OpenCode.app/PlugIns/*/Info.plist; do
+            test -f "$plist" || { echo "FAIL: no appex Info.plist found under PlugIns"; exit 1; }
+            v=$(/usr/libexec/PlistBuddy -c 'Print :MinimumOSVersion' "$plist")
+            echo "$(basename "$(dirname "$plist")") MinimumOSVersion: $v"
+            test "$v" = "$expected" || { echo "FAIL: $plist MinimumOSVersion $v != $expected"; exit 1; }
+          done
+
+          # No residual deployment-target mismatch in the generated pbxproj.
+          # Catches stale targets when the floor moves (e.g. 16.1 -> 15.0).
+          bad=$(grep -n 'IPHONEOS_DEPLOYMENT_TARGET' OpenCode.xcodeproj/project.pbxproj | grep -v " = ${expected};" || true)
+          if [ -n "$bad" ]; then
+            echo "FAIL: IPHONEOS_DEPLOYMENT_TARGET values not matching expected $expected:"
+            echo "$bad"
+            exit 1
+          fi
+          echo "deployment target check OK: all plists and pbxproj match $expected"
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

@@ -55,7 +55,7 @@ extension StoreOf<HomeFeature> {
 extension View {
   /// The Settings page the action on `entryID`'s page asked for, pushed over it.
   func whatsNewSettingsPage(_ store: StoreOf<HomeFeature>, over entryID: String) -> some View {
-    navigationDestination(isPresented: Binding(
+    navigationDestinationCompat(isPresented: Binding(
       get: { store.whatsNew.settingsPage?.entryID == entryID && store.whatsNew.settingsPage?.destination != nil },
       set: { if !$0, store.whatsNew.settingsPage?.entryID == entryID { store.send(.whatsNew(.settingsPageClosed)) } }
     )) {

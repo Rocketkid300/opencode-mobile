@@ -122,7 +122,7 @@ struct VoiceProviderDetailPage: View {
 #if APP_STORE
     .onAppear { store.send(.providerPageAppeared) }
 #else
-    .navigationDestination(isPresented: $showsAccount) {
+    .navigationDestinationCompat(isPresented: $showsAccount) {
       VoiceProviderAccountPage(store: store, send: send)
     }
     .onAppear {

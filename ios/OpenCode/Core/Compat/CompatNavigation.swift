@@ -283,6 +283,30 @@ extension View {
   }
 }
 
+/// Replaces `.navigationDestination(isPresented:destination:)` (iOS 16+).
+/// iOS 15 uses a hidden `NavigationLink(destination:isActive:)` driver in
+/// the background, the same mechanism as the typed-stack shim above.
+extension View {
+  @ViewBuilder
+  public func navigationDestinationCompat<Destination: View>(
+    isPresented: Binding<Bool>,
+    @ViewBuilder destination: @escaping () -> Destination
+  ) -> some View {
+    if #available(iOS 16.0, *) {
+      self.navigationDestination(isPresented: isPresented, destination: destination)
+    } else {
+      self.background(
+        NavigationLink(
+          destination: destination(),
+          isActive: isPresented
+        ) { EmptyView() }
+        .hidden()
+        .accessibilityHidden(true)
+      )
+    }
+  }
+}
+
 /// Placement currency for `containerBackgroundCompat(_:for:)`; the native
 /// `ContainerBackgroundPlacement` must not appear in a signature at the
 /// iOS 15 floor (iOS 17.0+).

@@ -90,7 +90,7 @@ struct ConnectionCard: View {
         }
       }
       .motionPressEffect(isPressed)
-      .navigationDestination(isPresented: $showsServer) {
+      .navigationDestinationCompat(isPresented: $showsServer) {
         ServerPage(
           monitor: monitor, status: status, error: error,
           onRetry: { monitor.retry(onRetry) }, onEditServer: onEditServer,

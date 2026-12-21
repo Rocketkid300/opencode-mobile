@@ -493,7 +493,7 @@ struct AdvancedSettingsView: View {
     .onChange(of: store.keySource) { _, _ in
       store.send(.routeChanged)
     }
-    .navigationDestination(isPresented: $showsProvider) {
+    .navigationDestinationCompat(isPresented: $showsProvider) {
       VoiceProviderDetailPage(store: store, send: send, opensAccount: opensPage == .account)
     }
     .onAppear {

@@ -17,7 +17,7 @@ struct DrawerNavigation<Root: View>: View {
     CompatNavigationStack {
       root
         .toolbarVisibilityCompat(.hidden, for: .navigationBar)
-        .navigationDestination(
+        .navigationDestinationCompat(
           isPresented: Binding(
             get: { store.inboxSidebarStatus.archived.isShown },
             set: { store.send(.inboxSidebar(.archived(.pageShown($0)))) }

@@ -221,7 +221,7 @@ struct SessionSettingsView: View {
     .navigationTitle("Settings")
     .screenName("Settings")
     .navigationBarTitleDisplayMode(.inline)
-    .navigationDestination(isPresented: $showsVoice) {
+    .navigationDestinationCompat(isPresented: $showsVoice) {
       VoiceSettingsView(server: home.server, sessions: home.sessions, opensPage: voicePage) { home.send(.settings($0)) }
     }
     .onAppear {

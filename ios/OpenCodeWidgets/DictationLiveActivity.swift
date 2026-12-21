@@ -99,7 +99,7 @@ private struct DictationRow: View {
       }
     }
     .font(.system(size: 17, weight: .semibold))
-    .contentShape(.rect)
+    .contentShape(Rectangle())
   }
 
   var body: some View {

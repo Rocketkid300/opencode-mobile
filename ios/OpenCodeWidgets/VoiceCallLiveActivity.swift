@@ -157,7 +157,7 @@ private struct CallControls: View {
       .font(.system(size: 19, weight: .medium))
       .frame(width: 44, height: 44)
       .background(Color.secondary.opacity(0.12), in: .circle)
-      .contentShape(.rect)
+      .contentShape(Rectangle())
   }
 
   @ViewBuilder
@@ -179,7 +179,7 @@ private struct CallControls: View {
       .foregroundStyle(.white)
       .frame(width: 44, height: 44)
       .background(CallDisplay.red, in: .circle)
-      .contentShape(.rect)
+      .contentShape(Rectangle())
   }
 
   var body: some View {

@@ -23,9 +23,9 @@ nonisolated enum OpenCodeControlKind {
 nonisolated struct OpenCodeControlInfo: Identifiable, Sendable {
   /// The control's kind.
   let id: String
-  let title: LocalizedStringResource
+  let title: String
   let symbol: String
-  let summary: LocalizedStringResource
+  let summary: String
 
   static let newSession = Self(
     id: OpenCodeControlKind.newSession, title: "New Session", symbol: "square.and.pencil",

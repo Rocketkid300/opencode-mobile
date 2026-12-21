@@ -120,7 +120,7 @@ private struct ImageLinkThumbnail: View {
       } label: {
         MediaThumbnail(image: image, ids: [mediaID], fits: true, maxHeight: maxHeight,
                        cornerRadius: TranscriptMetrics.cardCornerRadius)
-          .clipShape(RoundedRectangle(cornerRadius:cornerRadius: TranscriptMetrics.cardCornerRadius))
+          .clipShape(RoundedRectangle(cornerRadius: TranscriptMetrics.cardCornerRadius))
       }
       .buttonStyle(.plain)
       .accessibilityLabel("Open \(url.lastPathComponent)")

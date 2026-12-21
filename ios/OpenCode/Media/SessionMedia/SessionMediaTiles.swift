@@ -244,7 +244,7 @@ struct SessionMediaTile: View {
       .foregroundStyle(.white)
       .padding(.horizontal, 5)
       .frame(height: 18)
-      .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius:cornerRadius: Self.cornerRadius))
+      .background(.black.opacity(0.6), in: RoundedRectangle(cornerRadius: Self.cornerRadius))
       .padding(5)
     }
   }

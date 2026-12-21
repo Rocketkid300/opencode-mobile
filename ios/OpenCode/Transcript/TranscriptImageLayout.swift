@@ -379,8 +379,8 @@ struct MarkdownImage: View {
         } label: {
           MediaThumbnail(image: shown, ids: [cacheKey], fits: true, maxHeight: 360, cornerRadius: TranscriptMetrics.cardCornerRadius)
             .frame(maxWidth: .infinity, maxHeight: 360)
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius:cornerRadius: TranscriptMetrics.cardCornerRadius))
-            .clipShape(RoundedRectangle(cornerRadius:cornerRadius: TranscriptMetrics.cardCornerRadius))
+            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: TranscriptMetrics.cardCornerRadius))
+            .clipShape(RoundedRectangle(cornerRadius: TranscriptMetrics.cardCornerRadius))
         }
         .buttonStyle(.plain)
         .transcriptDragSource(
@@ -408,7 +408,7 @@ struct MarkdownImage: View {
       } else {
         ProgressView()
           .frame(maxWidth: .infinity, minHeight: 120)
-          .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius:cornerRadius: TranscriptMetrics.cardCornerRadius))
+          .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: TranscriptMetrics.cardCornerRadius))
       }
     }
     .background { AgentImageRowAnchor.Placement(anchor: row) }
@@ -495,8 +495,8 @@ struct MarkdownImage: View {
         Text("Couldn’t load image")
       }
       .frame(minHeight: 44)
-      .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius:cornerRadius: TranscriptMetrics.cardCornerRadius))
-      .contentShape(RoundedRectangle(cornerRadius:cornerRadius: TranscriptMetrics.cardCornerRadius))
+      .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: TranscriptMetrics.cardCornerRadius))
+      .contentShape(RoundedRectangle(cornerRadius: TranscriptMetrics.cardCornerRadius))
     }
     .buttonStyle(.plain)
     .contextMenu {

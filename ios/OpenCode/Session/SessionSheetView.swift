@@ -326,7 +326,7 @@ private struct SessionSheetContent: View {
       Divider().padding(.leading, 16)
       costRow
     }
-    .background(cardFill, in: RoundedRectangle(cornerRadius:cornerRadius: 20, style: .continuous))
+    .background(cardFill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
   }
 
   /// Key and value on one line; stacked at accessibility sizes so the value keeps its room.
@@ -474,7 +474,7 @@ private struct SessionSheetContent: View {
     }
     .buttonStyle(.plain)
     .disabled(session == nil)
-    .background(cardFill, in: RoundedRectangle(cornerRadius:cornerRadius: 20, style: .continuous))
+    .background(cardFill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     .accessibilityElement(children: .ignore)
     .accessibilityLabel("Media")
     .accessibilityValue("Files and links")
@@ -493,7 +493,7 @@ private struct SessionSheetContent: View {
         .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
         .padding(.horizontal, 16)
         .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 10 : 0)
-        .background(cardFill, in: RoundedRectangle(cornerRadius:cornerRadius: 20, style: .continuous))
+        .background(cardFill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityIdentifier("session-sheet-always-notify")
       Text("Notify this \(ThisDevice.name) whenever a reply finishes, even ones you didn’t send from here.")
         .font(.footnote)
@@ -518,7 +518,7 @@ private struct SessionSheetContent: View {
     }
     .buttonStyle(.plain)
     .disabled(isBusy)
-    .background(cardFill, in: RoundedRectangle(cornerRadius:cornerRadius: 20, style: .continuous))
+    .background(cardFill, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
     .accessibilityIdentifier("session-sheet-delete")
   }
 }

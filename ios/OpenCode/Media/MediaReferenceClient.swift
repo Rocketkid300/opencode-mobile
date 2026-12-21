@@ -1027,7 +1027,7 @@ struct ToolImageMosaicTile: View {
             Color.clear.mediaZoomSource(id: attachment.id, cornerRadius: cornerRadius)
           }
         }
-        .clipShape(RoundedRectangle(cornerRadius:cornerRadius: cornerRadius, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .overlay {
           RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             .strokeBorder(borderColor, lineWidth: 0.5)
@@ -1086,7 +1086,7 @@ struct ToolImageMosaicTile: View {
           MediaAttachmentUnavailableView(name: attachment.name, isTransientFailure: isTransientFailure)
           overflowOverlay
         }
-        .clipShape(RoundedRectangle(cornerRadius:cornerRadius: cornerRadius, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
         .overlay {
           RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
             .strokeBorder(borderColor, lineWidth: 0.5)
@@ -1100,7 +1100,7 @@ struct ToolImageMosaicTile: View {
         onRetry: isTransientFailure ? { retryState.retry() } : nil,
         isTransientFailure: isTransientFailure
       )
-      .clipShape(RoundedRectangle(cornerRadius:cornerRadius: cornerRadius, style: .continuous))
+      .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
       .overlay {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
           .strokeBorder(borderColor, lineWidth: 0.5)

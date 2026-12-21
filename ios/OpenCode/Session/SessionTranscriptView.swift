@@ -516,7 +516,7 @@ struct SessionTranscriptView: View {
       if AgentActivityLab.shared.showsPreview {
         AgentActivityGlyph(source: .lab, size: 120)
           .padding(24)
-          .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius:cornerRadius: 28))
+          .background(Color(.systemBackground), in: RoundedRectangle(cornerRadius: 28))
           .overlay { RoundedRectangle(cornerRadius: 28).strokeBorder(Color(.separator), lineWidth: 0.5) }
           .padding(.trailing, 20)
           .padding(.bottom, 16)

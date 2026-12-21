@@ -121,9 +121,9 @@ struct MermaidDiagramCard: View {
         fallbackCard
       }
     }
-    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius:cornerRadius: TranscriptMetrics.cardCornerRadius))
-    .clipShape(RoundedRectangle(cornerRadius:cornerRadius: TranscriptMetrics.cardCornerRadius))
-    .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius:cornerRadius: TranscriptMetrics.cardCornerRadius))
+    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: TranscriptMetrics.cardCornerRadius))
+    .clipShape(RoundedRectangle(cornerRadius: TranscriptMetrics.cardCornerRadius))
+    .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: TranscriptMetrics.cardCornerRadius))
     .contextMenu {
       Button("View Source", systemImage: "chevron.left.forwardslash.chevron.right") { showSource() }
     }

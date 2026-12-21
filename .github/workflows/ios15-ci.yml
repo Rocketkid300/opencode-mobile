@@ -53,6 +53,7 @@
 name: ios15-backport-ci
 
 on:
+  workflow_dispatch:
   pull_request:
     paths: ["ios/**", ".github/workflows/ios15-ci.yml"]
   push:

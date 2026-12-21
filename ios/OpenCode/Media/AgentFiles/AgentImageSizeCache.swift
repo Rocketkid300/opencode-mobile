@@ -13,7 +13,7 @@ nonisolated final class AgentImageSizeCache: Sendable {
   /// run never opens with another's.
   static let live = AgentImageSizeCache(
     url: LabTranscriptDiskCache.isDisabled ? nil
-      : FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appending(path: "AgentImageSizes.json")
+      : FileManager.default.urls(for: FileManager.SearchPathDirectory.cachesDirectory, in: .userDomainMask)[0].appending(path: "AgentImageSizes.json")
   )
   static let limit = 600
 

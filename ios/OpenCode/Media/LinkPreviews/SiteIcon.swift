@@ -226,7 +226,7 @@ actor SiteIconLoader: CoalescedLoaderActor {
   static let shared: SiteIconLoader = {
     let loader = SiteIconLoader(
       fetch: { try await LinkPreviewTransport.fetch($0) },
-      directory: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!.appendingPathComponent("site-icons", isDirectory: true),
+      directory: FileManager.default.urls(for: FileManager.SearchPathDirectory.cachesDirectory, in: .userDomainMask).first!.appendingPathComponent("site-icons", isDirectory: true),
       isConstrained: { NetworkPathMonitor.shared.isConstrained }
     )
     Task.detached(priority: .background) { loader.sweep() }

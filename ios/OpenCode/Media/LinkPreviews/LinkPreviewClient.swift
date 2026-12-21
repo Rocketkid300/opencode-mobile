@@ -305,7 +305,7 @@ actor LinkPreviewLoader: CoalescedLoaderActor {
   fileprivate static let shared: LinkPreviewLoader = {
     let loader = LinkPreviewLoader(
       fetch: { try await LinkPreviewTransport.fetch($0) },
-      directory: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!.appendingPathComponent("link-previews", isDirectory: true),
+      directory: FileManager.default.urls(for: FileManager.SearchPathDirectory.cachesDirectory, in: .userDomainMask).first!.appendingPathComponent("link-previews", isDirectory: true),
       isConstrained: { NetworkPathMonitor.shared.isConstrained },
       shouldDeferArtwork: { NetworkPathMonitor.shared.shouldDeferLargePrefetch }
     )

@@ -115,7 +115,7 @@ private final class Recorder {
   /// Stops appending past this, so a forgotten probe can't fill the phone.
   private let maxBytes: UInt64 = 24 << 20
 
-  private lazy var url: URL? = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first?
+  private lazy var url: URL? = FileManager.default.urls(for: FileManager.SearchPathDirectory.documentDirectory, in: .userDomainMask).first?
     .appendingPathComponent("motion-probe.jsonl")
 
   func burst(source: String, event: String, duration: CFTimeInterval) {

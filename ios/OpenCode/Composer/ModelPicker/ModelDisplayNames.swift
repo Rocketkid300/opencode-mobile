@@ -66,6 +66,6 @@ nonisolated struct ModelDisplayNames: Codable, Equatable, Sendable {
 extension SharedReaderKey where Self == BackgroundFileStorageKey<[String: ModelDisplayNames]>.Default {
   /// Written off the main actor: a new catalogue lands while One Picker opens.
   static var modelDisplayNamesByServer: Self {
-    Self[BackgroundFileStorageKey(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!.appendingPathComponent("model-display-names.json")), default: [:]]
+    Self[BackgroundFileStorageKey(FileManager.default.urls(for: FileManager.SearchPathDirectory.documentDirectory, in: .userDomainMask).first!.appendingPathComponent("model-display-names.json")), default: [:]]
   }
 }

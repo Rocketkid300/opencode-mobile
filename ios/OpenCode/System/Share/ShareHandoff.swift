@@ -51,7 +51,7 @@ nonisolated struct ShareTargets: Codable, Equatable, Sendable {
   }
 
   static var fileURL: URL {
-    (AppGroup.containerURL ?? FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!).appendingPathComponent("share-targets.json")
+    (AppGroup.containerURL ?? FileManager.default.urls(for: FileManager.SearchPathDirectory.cachesDirectory, in: .userDomainMask).first!).appendingPathComponent("share-targets.json")
   }
 
   static func load(from url: URL = fileURL) -> Self? {

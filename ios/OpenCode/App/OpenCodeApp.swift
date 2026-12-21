@@ -101,7 +101,7 @@ struct OpenCodeApp: App {
     guard process.arguments.contains("-lab-reset-model-preferences"),
           process.environment["OPENCODE_LAB_SERVER_URL"] != nil else { return }
     for name in ["favorite-models.json", "recent-models.json", "model-visibility.json"] {
-      try? FileManager.default.removeItem(at: FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!.appendingPathComponent(name))
+      try? FileManager.default.removeItem(at: FileManager.default.urls(for: FileManager.SearchPathDirectory.documentDirectory, in: .userDomainMask).first!.appendingPathComponent(name))
     }
   }
 

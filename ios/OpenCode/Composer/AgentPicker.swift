@@ -16,14 +16,14 @@ extension SharedKey where Self == AppStorageKey<String>.Default {
 extension SharedKey where Self == FileStorageKey<[String: String]>.Default {
   /// The agent picked in each session (session ID → agent ID).
   nonisolated static var sessionAgents: Self {
-    Self[.fileStorage(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!.appendingPathComponent("session-agents.json")), default: [:]]
+    Self[.fileStorage(FileManager.default.urls(for: FileManager.SearchPathDirectory.documentDirectory, in: .userDomainMask).first!.appendingPathComponent("session-agents.json")), default: [:]]
   }
 }
 
 extension SharedKey where Self == FileStorageKey<[OpenCodeAutocompleteAgent]>.Default {
   /// The primary agents last listed, for Settings' Default Agent.
   nonisolated static var knownPrimaryAgents: Self {
-    Self[.fileStorage(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!.appendingPathComponent("primary-agents.json")), default: []]
+    Self[.fileStorage(FileManager.default.urls(for: FileManager.SearchPathDirectory.documentDirectory, in: .userDomainMask).first!.appendingPathComponent("primary-agents.json")), default: []]
   }
 }
 

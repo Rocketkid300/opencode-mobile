@@ -62,7 +62,7 @@ extension AppFeature {
   }
 
   static let retiredOrbStyleKey = "living-orb-style"
-  static let retiredOrbPresetsURL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!.appendingPathComponent("living-orb-presets.json")
+  static let retiredOrbPresetsURL = FileManager.default.urls(for: FileManager.SearchPathDirectory.documentDirectory, in: .userDomainMask).first!.appendingPathComponent("living-orb-presets.json")
 
   /// Records once whether this is a new install (t485). A new one starts
   /// with What’s New read: everything listed came before the person did.

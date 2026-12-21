@@ -159,7 +159,7 @@ nonisolated enum AgentFileLoader {
   static func cacheURL(server: OpenCodeServer, absolutePath: String, name: String) -> URL {
     let digest = SHA256.hash(data: Data("\(server.persistenceID)|\(absolutePath)".utf8))
     let key = digest.prefix(12).map { String(format: "%02x", $0) }.joined()
-    let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+    let base = FileManager.default.urls(for: FileManager.SearchPathDirectory.cachesDirectory, in: .userDomainMask)[0]
     return base.appending(path: "AgentFiles", directoryHint: .isDirectory)
       .appending(path: key, directoryHint: .isDirectory)
       .appending(path: AttachmentFileType.sanitizedName(name), directoryHint: .notDirectory)

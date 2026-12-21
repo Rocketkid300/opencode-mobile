@@ -128,7 +128,7 @@ actor MediaReferenceLoader: CoalescedLoaderActor {
   nonisolated static let maxDiskBytes = 256 * 1024 * 1024
 
   fileprivate static let shared = MediaReferenceLoader(
-    directory: FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first!.appendingPathComponent("media-references", isDirectory: true),
+    directory: FileManager.default.urls(for: FileManager.SearchPathDirectory.cachesDirectory, in: .userDomainMask).first!.appendingPathComponent("media-references", isDirectory: true),
     persistsSizes: !LabTranscriptDiskCache.isDisabled
   )
 

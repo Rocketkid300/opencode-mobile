@@ -12,7 +12,7 @@ nonisolated enum SiteIconDomain {
   /// (IDNs in their `xn--` form); nil for anything `LinkPreviewPolicy`
   /// refuses or a host that isn't a plain DNS name.
   static func registrable(for url: URL) -> String? {
-    guard LinkPreviewPolicy.isPreviewable(url), let host = url.host(percentEncoded: false) else { return nil }
+    guard LinkPreviewPolicy.isPreviewable(url), let host = url.host else { return nil }
     return registrable(host: host)
   }
 

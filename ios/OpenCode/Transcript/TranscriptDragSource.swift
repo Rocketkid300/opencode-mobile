@@ -268,7 +268,7 @@ nonisolated enum TranscriptDragPayload: Equatable, Sendable {
 
     case let .url(url):
       let shareURL = OpenCodePairingLink.shareableURL(for: url) ?? url
-      provider.suggestedName = shareURL.host(percentEncoded: false) ?? "link"
+      provider.suggestedName = shareURL.host ?? "link"
       provider.registerObject(ofClass: NSURL.self, visibility: .all) { completion in
         let progress = Progress(totalUnitCount: 1)
         DispatchQueue.global(qos: .userInitiated).async {

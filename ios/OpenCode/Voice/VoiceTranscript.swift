@@ -522,7 +522,7 @@ nonisolated enum VoiceInstructions {
 
   /// What the user is looking at in the in-app browser.
   static func viewing(_ page: VoiceViewingPage) -> String {
-    let host = page.url.host(percentEncoded: false) ?? ""
+    let host = page.url.host ?? ""
     let title = pageTitle(page.title, host: host)
     return page.isOpen
       ? "The user has a web page open over the session and is reading it: \"\(title)\" (\(host)). When they say \"this\" or \"this page\", they mean it."

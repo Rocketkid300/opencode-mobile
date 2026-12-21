@@ -626,7 +626,7 @@ extension SessionView {
       attachmentMenuRestoresFocus = false
       closeAttachmentMenu()
     }
-    .onChange(of: photoSelection.items) { _, _ in syncPickedPhotos() }
+    .onChange(of: photoSelection.version) { _, _ in syncPickedPhotos() }
     .onChange(of: composerAttachmentIDs) { _, present in
       photoFlights.attachmentsChanged(store.pendingAttachments.map(\.id))
       for orphan in photoSelection.attachmentsChanged(present: present) {

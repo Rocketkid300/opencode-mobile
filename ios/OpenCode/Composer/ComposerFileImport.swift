@@ -14,7 +14,8 @@ enum ComposerFileSource {
   case itemProvider(NSItemProvider)
   /// A video picked in the system photo picker. The staged file takes `id`,
   /// so the picker can find its chip again when the video is deselected.
-  case photosPickerItem(PhotosPickerItem, id: UUID = UUID())
+  /// `Any` is a `PhotosPickerItem` on iOS 16+; `Any` storage keeps iOS 15 compilation.
+  case photosPickerItem(Any, id: UUID = UUID())
   /// A video from the photo sheet's grid: `export` writes its movie into the
   /// folder it's given (`PhotoLibraryClient.videoFile`), staged under `id`.
   case libraryVideo(export: @Sendable (_ folder: URL) async -> URL?, id: UUID = UUID())
@@ -105,6 +106,7 @@ final class ComposerFileImporter {
     case let .itemProvider(provider):
       return await stage(provider: provider)
     case let .photosPickerItem(item, id):
+      guard #available(iOS 16.0, *), let item = item as? PhotosPickerItem else { return nil }
       guard var staged = await Self.stage(photosItem: item) else { return nil }
       staged.id = id
       return await ComposerMoviePoster.adding(to: staged)
@@ -119,8 +121,8 @@ final class ComposerFileImporter {
   /// `PHPickerResult`'s). `FileRepresentation` copies the temporary file
   /// inside the load, before it goes away. Unreachable on <16 because
   /// PhotosPicker can't produce a `PhotosPickerItem` there.
+  @available(iOS 16.0, *)
   private static func stage(photosItem item: PhotosPickerItem) async -> ComposerStagedFile? {
-    guard #available(iOS 16.0, *) else { return nil }
     return try? await item.loadTransferable(type: ComposerMovieFile.self)?.staged
   }
 

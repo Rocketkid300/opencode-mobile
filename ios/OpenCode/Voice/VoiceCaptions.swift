@@ -162,14 +162,23 @@ struct CaptionLine: View, Equatable {
 
   var body: some View {
     // A line is laid out as its words appear, so the column glides when it wraps.
-    CaptionWordFlow(spaceWidth: spaceWidth) {
-      ForEach(line.revealedAt.indices, id: \.self) { index in
-        if #available(iOS 17.0, *) {
-          Text(verbatim: line.words[index])
-            .customAttribute(CaptionWordReveal(at: line.revealedAt[index]))
-        } else {
-          Text(verbatim: line.words[index])
+    Group {
+      if #available(iOS 16.0, *) {
+        CaptionWordFlow(spaceWidth: spaceWidth) {
+          ForEach(line.revealedAt.indices, id: \.self) { index in
+            if #available(iOS 17.0, *) {
+              Text(verbatim: line.words[index])
+                .customAttribute(CaptionWordReveal(at: line.revealedAt[index]))
+            } else {
+              Text(verbatim: line.words[index])
+            }
+          }
         }
+      } else {
+        // iOS 15: single Text avoids the iOS 16+ Layout dependency. Word-wrap
+        // may shift earlier words (no per-word placement), but reveal order and
+        // content are identical.
+        Text(verbatim: line.revealedAt.indices.map { line.words[$0] }.joined(separator: " "))
       }
     }
     .font(.body)
@@ -193,6 +202,7 @@ struct CaptionLine: View, Equatable {
 /// Words wrapped greedily, one view each. A paragraph of `Text` avoids leaving
 /// one word on its last line by pulling the word before it down, so appending
 /// a word there would move the previous one; here a word never moves once placed.
+@available(iOS 16.0, *)
 private struct CaptionWordFlow: Layout {
   var spaceWidth: CGFloat
 

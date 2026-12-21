@@ -1,6 +1,5 @@
 import ComposableArchitecture
 import Foundation
-import PhotosUI
 import Sharing
 import SwiftUI
 
@@ -45,7 +44,7 @@ struct FeedbackFeature {
     case requested(FeedbackContext)
     case opened(FeedbackContext, FeedbackCaptureClient.Capture)
     case draftChanged(FeedbackDraft)
-    case photosPicked([PhotosPickerItem])
+    case photosPicked([CompatPhotoSelection])
     case photosPrepared([Data])
     case imageRemoved(UUID)
     case sendTapped
@@ -93,13 +92,7 @@ struct FeedbackFeature {
         return .run { [capture] send in
           var prepared: [Data] = []
           for item in items {
-            // `loadTransferable` is iOS 16+ (the only public lane on
-            // `PhotosPickerItem`; it has no `loadDataRepresentation`,
-            // that is `NSItemProvider`'s). Unreachable on <16 because
-            // PhotosPicker can't produce a `PhotosPickerItem` there.
-            guard #available(iOS 16.0, *) else { continue }
-            let data = try? await item.loadTransferable(type: Data.self)
-            guard let data, let jpeg = await capture.prepare(data) else { continue }
+            guard let data = await item.loadImageData(), let jpeg = await capture.prepare(data) else { continue }
             prepared.append(jpeg)
           }
           await send(.photosPrepared(prepared))

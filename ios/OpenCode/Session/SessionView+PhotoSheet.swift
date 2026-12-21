@@ -112,13 +112,15 @@ extension SessionView {
         photoSheetMorph(inKeyboardBand: false) { photoSheetContent }
       }
     }
-    .photosPicker(
-      isPresented: $showsAllPhotos,
-      selection: Binding(get: { allPhotosSelection }, set: receiveAllPhotos),
-      maxSelectionCount: AttachmentPickerButton.maxPhotoSelection,
-      selectionBehavior: .ordered,
-      matching: store.supportsFileUploads ? .any(of: [.images, .videos]) : .images,
-      photoLibrary: .shared()
+    .modifier(
+      CompatAllPhotosPickerModifier(
+        isPresented: $showsAllPhotos,
+        selection: $allPhotosSelection,
+        maxSelectionCount: AttachmentPickerButton.maxPhotoSelection,
+        supportsFileUploads: store.supportsFileUploads,
+        onPicked: { receiveAllPhotos($0) },
+        onPickedProviders: { receiveAllPhotoProviders($0) }
+      )
     )
 #if !APP_STORE
     // PhotoKit waits for a touch on + or the menu (`attachmentMenuOpened`), not the screen.
@@ -281,13 +283,27 @@ extension SessionView {
   private func openAllPhotos() {
     guard photoSheet.isOpen else { return }
     allPhotosSeedIDs = Set(plusPhotos.picks)
-    allPhotosSelection = plusPhotos.picks.map { PhotosPickerItem(itemIdentifier: $0) }
+    if #available(iOS 16.0, *) {
+      allPhotosSelection = plusPhotos.picks.map { PhotosPickerItem(itemIdentifier: $0) }
+    } else {
+      allPhotosSelection = []
+    }
     showsAllPhotos = true
   }
 
   /// Ordered selection publishes on Add, not on every tap. The sheet stays
   /// underneath Apple's modal, so Cancel/interactive dismissal preserves it.
-  private func receiveAllPhotos(_ items: [PhotosPickerItem]) {
+  private func receiveAllPhotos(_ items: [Any]) {
+    if #available(iOS 16.0, *) {
+      let picked = items.compactMap { $0 as? PhotosPickerItem }
+      receivePickedPhotos(picked)
+    } else {
+      receiveAllPhotoProviders(items.compactMap { $0 as? NSItemProvider })
+    }
+  }
+
+  @available(iOS 16.0, *)
+  private func receivePickedPhotos(_ items: [PhotosPickerItem]) {
     allPhotosSelection = items
     guard !items.isEmpty, photoSheet.isOpen else { return }
     showsAllPhotos = false
@@ -311,6 +327,29 @@ extension SessionView {
     }
     let videos: [ComposerFileSource] = items.filter(isVideo).map { item in
       seed(item).map { library.videoSource($0) } ?? .photosPickerItem(item, id: UUID())
+    }
+    closePhotoSheet()
+    if !sources.isEmpty { startImageImport(sources) }
+    if !videos.isEmpty { startFileImport(videos) }
+    allPhotosSelection = []
+    allPhotosSeedIDs = []
+  }
+
+  /// iOS 15 fallback: PHPicker returns NSItemProviders (no PhotosPickerItem).
+  private func receiveAllPhotoProviders(_ providers: [NSItemProvider]) {
+    guard !providers.isEmpty, photoSheet.isOpen else { return }
+    showsAllPhotos = false
+    var sources: [ComposerImageSource] = []
+    var videos: [ComposerFileSource] = []
+    for provider in providers {
+      let hasVideo = provider.hasItemConformingToTypeIdentifier(UTType.movie.identifier)
+      let hasImage = provider.hasItemConformingToTypeIdentifier(UTType.image.identifier)
+      if hasVideo && !hasImage {
+        videos.append(.itemProvider(provider))
+      } else {
+        // Treat mixed/unknown as image; image import handles provider-backed images.
+        sources.append(.itemProvider(provider))
+      }
     }
     closePhotoSheet()
     if !sources.isEmpty { startImageImport(sources) }
@@ -932,5 +971,44 @@ extension SessionView {
   func cancelImageImport() {
     imageImporter.cancel()
     attachmentError = nil
+  }
+}
+
+private struct CompatAllPhotosPickerModifier: ViewModifier {
+  @Binding var isPresented: Bool
+  @Binding var selection: [Any]
+  let maxSelectionCount: Int
+  let supportsFileUploads: Bool
+  let onPicked: ([Any]) -> Void
+  let onPickedProviders: ([NSItemProvider]) -> Void
+
+  @ViewBuilder
+  func body(content: Content) -> some View {
+    if #available(iOS 16.0, *) {
+      content.photosPicker(
+        isPresented: $isPresented,
+        selection: Binding(
+          get: { selection.compactMap { $0 as? PhotosPickerItem } },
+          set: { newValue in
+            selection = newValue
+            onPicked(newValue)
+          }
+        ),
+        maxSelectionCount: maxSelectionCount,
+        selectionBehavior: .ordered,
+        matching: supportsFileUploads ? .any(of: [.images, .videos]) : .images,
+        photoLibrary: .shared()
+      )
+    } else {
+      content.sheet(isPresented: $isPresented) {
+        CompatPHPickerView(
+          selectionLimit: maxSelectionCount,
+          filter: supportsFileUploads ? nil : .images
+        ) { providers in
+          onPickedProviders(providers)
+        }
+        .ignoresSafeArea()
+      }
+    }
   }
 }

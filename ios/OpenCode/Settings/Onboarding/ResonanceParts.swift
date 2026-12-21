@@ -720,7 +720,24 @@ struct ResonanceAccessibleFlow<Top: View, Content: View, Actions: View>: View {
 /// `text-wrap: balance`: wraps its text at the narrowest width that keeps the
 /// lines it needs at the width offered, so they come out near equal, and
 /// centres it. One line stays as it is.
-struct ResonanceBalancedLines: Layout {
+struct ResonanceBalancedLines<Content: View>: View {
+  private let content: Content
+
+  init(@ViewBuilder content: () -> Content) {
+    self.content = content()
+  }
+
+  var body: some View {
+    if #available(iOS 16.0, *) {
+      _ResonanceBalancedLayout { content }
+    } else {
+      content
+    }
+  }
+}
+
+@available(iOS 16.0, *)
+private struct _ResonanceBalancedLayout: Layout {
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     guard let text = subviews.first else { return .zero }
     let width = balancedWidth(text, proposal.width)

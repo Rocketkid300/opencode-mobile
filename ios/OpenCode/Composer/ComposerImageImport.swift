@@ -121,7 +121,8 @@ enum ComposerItemProviderLoader {
 
 enum ComposerImageSource {
   case itemProvider(NSItemProvider)
-  case photosPickerItem(PhotosPickerItem, attachmentID: UUID? = nil)
+  /// `Any` is a `PhotosPickerItem` on iOS 16+; `Any` storage keeps iOS 15 compilation.
+  case photosPickerItem(Any, attachmentID: UUID? = nil)
   case data(Data)
   case transferable(ComposerImageTransfer)
   /// `attachmentID`: chosen up front, so what it becomes is known before it
@@ -139,19 +140,25 @@ enum ComposerImageSource {
   /// `PhotosPickerItem`; it has no `loadDataRepresentation` method, that
   /// is `NSItemProvider`'s). Unreachable on <16 because PhotosPicker can't
   /// produce a `PhotosPickerItem` there.
+  @available(iOS 16.0, *)
   private static func loadData(from item: PhotosPickerItem) async -> Data? {
-    guard #available(iOS 16.0, *) else { return nil }
     return try? await item.loadTransferable(type: Data.self)
   }
 
   @MainActor
   func load() async -> ComposerItemProviderLoader.Loaded? {
     switch self {
-    case let .itemProvider(provider): await ComposerItemProviderLoader.loadPayload(provider)
-    case let .photosPickerItem(item, _): (await Self.loadData(from: item)).map(ComposerItemProviderLoader.Loaded.raw)
-    case let .data(data): .raw(data)
-    case let .transferable(image): .raw(image.data)
-    case let .loader(load, _): await load().map(ComposerItemProviderLoader.Loaded.raw)
+    case let .itemProvider(provider):
+      return await ComposerItemProviderLoader.loadPayload(provider)
+    case let .photosPickerItem(item, _):
+      guard #available(iOS 16.0, *), let item = item as? PhotosPickerItem else { return nil }
+      return (await Self.loadData(from: item)).map(ComposerItemProviderLoader.Loaded.raw)
+    case let .data(data):
+      return .raw(data)
+    case let .transferable(image):
+      return .raw(image.data)
+    case let .loader(load, _):
+      return await load().map(ComposerItemProviderLoader.Loaded.raw)
     }
   }
 }

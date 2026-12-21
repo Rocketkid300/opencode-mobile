@@ -67,7 +67,8 @@ struct SessionView: View {
   @State var fileImporter = ComposerFileImporter()
   @State var showsFileImporter = false
   @State var showsAllPhotos = false
-  @State var allPhotosSelection: [PhotosPickerItem] = []
+  /// `[PhotosPickerItem]` on iOS 16+; `Any` storage keeps iOS 15 compilation.
+  @State var allPhotosSelection: [Any] = []
   @State var allPhotosSeedIDs: Set<String> = []
   @State var isImageDropTargeted = false
   @State var largeUpload: LargeUpload?

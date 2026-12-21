@@ -27,7 +27,6 @@ private struct FeedbackFormModifier: ViewModifier {
 
 struct FeedbackSheet: View {
   let store: StoreOf<FeedbackFeature>
-  @State private var picked: [PhotosPickerItem] = []
   @Environment(\.accessibilityReduceMotion) private var reducedMotion
 
   var body: some View {
@@ -104,7 +103,7 @@ struct FeedbackSheet: View {
           images: form.images,
           remaining: form.remainingImages,
           isAdding: form.isAddingImages,
-          picked: $picked
+          onPicked: { store.send(.photosPicked($0)) }
         ) { store.send(.imageRemoved($0)) }
           .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
       } header: {
@@ -128,11 +127,6 @@ struct FeedbackSheet: View {
     }
     .disabled(sending)
     .scrollDismissesKeyboardCompat(.interactively)
-    .onChange(of: picked) { _, items in
-      guard !items.isEmpty else { return }
-      store.send(.photosPicked(items))
-      picked = []
-    }
     // The reason a send failed sits at the top: bring it into view.
     .onChange(of: form.phase.isFailed) { _, failed in
       guard failed else { return }
@@ -170,7 +164,7 @@ private struct FeedbackPictures: View {
   let images: [FeedbackFeature.Picture]
   let remaining: Int
   let isAdding: Bool
-  @Binding var picked: [PhotosPickerItem]
+  let onPicked: ([CompatPhotoSelection]) -> Void
   let remove: (UUID) -> Void
 
   nonisolated static let height: CGFloat = 132
@@ -198,20 +192,15 @@ private struct FeedbackPictures: View {
             }
         }
         if remaining > 0 {
-          PhotosPicker(selection: $picked, maxSelectionCount: remaining, matching: .images) {
-            VStack(spacing: 6) {
-              if isAdding { ProgressView() } else { Image(systemName: "plus").font(.title3) }
-              Text("Add").font(.footnote)
+          if #available(iOS 16.0, *) {
+            FeedbackPhotosPickerButton(remaining: remaining, isAdding: isAdding, onPicked: onPicked) {
+              FeedbackAddImageLabel(isAdding: isAdding, width: Self.width, height: Self.height)
             }
-            .foregroundStyle(.secondary)
-            .frame(width: Self.width, height: Self.height)
-            .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: 10))
-            .contentShape(.rect)
+          } else {
+            FeedbackPHPickerButton(remaining: remaining, isAdding: isAdding, onPicked: onPicked) {
+              FeedbackAddImageLabel(isAdding: isAdding, width: Self.width, height: Self.height)
+            }
           }
-          .buttonStyle(.plain)
-          .disabled(isAdding)
-          .accessibilityLabel("Add Image")
-          .accessibilityIdentifier("feedback-image-add")
         }
       }
       .padding(.top, 8)
@@ -220,6 +209,47 @@ private struct FeedbackPictures: View {
     .scrollIndicatorsCompat(.hidden)
     .scrollClipDisabledCompat()
   }
+  }
+}
+
+private struct FeedbackAddImageLabel: View {
+  let isAdding: Bool
+  let width: CGFloat
+  let height: CGFloat
+
+  var body: some View {
+    VStack(spacing: 6) {
+      if isAdding { ProgressView() } else { Image(systemName: "plus").font(.title3) }
+      Text("Add").font(.footnote)
+    }
+    .foregroundStyle(.secondary)
+    .frame(width: width, height: height)
+    .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: 10))
+    .contentShape(.rect)
+  }
+}
+
+@available(iOS 16.0, *)
+private struct FeedbackPhotosPickerButton<Label: View>: View {
+  let remaining: Int
+  let isAdding: Bool
+  let onPicked: ([CompatPhotoSelection]) -> Void
+  @ViewBuilder let label: () -> Label
+  @State private var picked: [PhotosPickerItem] = []
+
+  var body: some View {
+    PhotosPicker(selection: $picked, maxSelectionCount: remaining, matching: .images) {
+      label()
+    }
+    .buttonStyle(.plain)
+    .disabled(isAdding)
+    .accessibilityLabel("Add Image")
+    .accessibilityIdentifier("feedback-image-add")
+    .onChange(of: picked) { _, items in
+      guard !items.isEmpty else { return }
+      onPicked(items.map { CompatPhotoSelection(photosPickerItem: $0) })
+      picked = []
+    }
   }
 }
 

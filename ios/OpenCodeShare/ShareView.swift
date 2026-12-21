@@ -73,11 +73,13 @@ struct ShareView: View {
               // Inert, not dimmed, from network Send until the sheet closes.
               .allowsHitTesting(!model.isSendingOrSaving)
           }
-          if model.targets != nil {
-            ToolbarItem(placement: .primaryAction) {
+          ToolbarItem(placement: .primaryAction) {
+            if model.targets != nil {
               Button("Continue in OpenCode", systemImage: "arrow.up.forward.app", action: onContinue)
                 .disabled(!model.canContinue && !model.isBusy)
                 .allowsHitTesting(!model.isBusy)
+            } else {
+              EmptyView()
             }
           }
         }
@@ -246,7 +248,7 @@ struct ShareView: View {
             TextField("Message", text: lockedMessage)
           }
         }
-        .lineLimit(1...6)
+        .lineLimit(6)
           .focused($messageFocused)
           .id(lockRevision)
           // Never `.disabled`: that takes the keyboard, and the sheet would drop.
@@ -734,7 +736,7 @@ private struct SharedLink {
 
   init?(_ text: String) {
     guard !text.contains(where: \.isWhitespace), let url = URL(string: text),
-          ["http", "https"].contains(url.scheme?.lowercased() ?? ""), let host = url.host() else { return nil }
+          ["http", "https"].contains(url.scheme?.lowercased() ?? ""), let host = url.host else { return nil }
     self.host = host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
     address = text
   }

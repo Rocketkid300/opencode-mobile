@@ -146,6 +146,6 @@ extension SharedKey where Self == AppStorageKey<VoiceDelegatorChoice>.Default {
 extension SharedKey where Self == FileStorageKey<[String: String]>.Default {
   /// Cached Automatic `"Voice"` delegator session ID per server (`srv_…` → `ses_…`).
   nonisolated static var voiceDelegatorSessionIDs: Self {
-    Self[.fileStorage(.documentsDirectory.appendingPathComponent("voice-delegator-sessions.json")), default: [:]]
+    Self[.fileStorage(FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!.appendingPathComponent("voice-delegator-sessions.json")), default: [:]]
   }
 }

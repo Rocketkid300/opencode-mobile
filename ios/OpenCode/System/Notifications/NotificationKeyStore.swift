@@ -115,20 +115,27 @@ nonisolated struct NotificationKeyStore: Sendable {
 /// derived key is read once per ref. A read that overlaps an invalidation
 /// isn't kept: it may hold the key that was just replaced or removed.
 nonisolated final class NotificationKeyCache: Sendable {
-  private let state = Mutex<(keys: [String: SymmetricKey], generation: UInt64)>(([:], 0))
+  private let lock = NSLock()
+  private nonisolated(unsafe) var keys: [String: SymmetricKey] = [:]
+  private nonisolated(unsafe) var generation: UInt64 = 0
 
   func key(ref: String, load: () throws -> SymmetricKey) rethrows -> SymmetricKey {
-    let (cached, generation) = state.withLock { ($0.keys[ref], $0.generation) }
+    lock.lock()
+    let cached = keys[ref]
+    let gen = generation
+    lock.unlock()
     if let cached { return cached }
     let key = try load()
-    state.withLock { if $0.generation == generation { $0.keys[ref] = key } }
+    lock.lock()
+    if generation == gen { keys[ref] = key }
+    lock.unlock()
     return key
   }
 
   func invalidate(ref: String) {
-    state.withLock {
-      $0.keys[ref] = nil
-      $0.generation &+= 1
-    }
+    lock.lock()
+    keys[ref] = nil
+    generation &+= 1
+    lock.unlock()
   }
 }

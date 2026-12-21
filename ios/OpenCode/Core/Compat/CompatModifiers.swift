@@ -736,6 +736,7 @@ public struct CompatSharePreview: Sendable {
 private enum CompatActivityViewPresenter {
   static func present(_ items: [Any], attempt: Int = 0) {
     guard !items.isEmpty else { return }
+    #if !OPENCODE_SHARE
     let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
     var window = scenes
       .filter { $0.activationState == .foregroundActive }
@@ -763,6 +764,7 @@ private enum CompatActivityViewPresenter {
       height: 1
     )
     presenter.present(activity, animated: true)
+    #endif
   }
 }
 

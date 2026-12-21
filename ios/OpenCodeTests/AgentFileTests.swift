@@ -316,7 +316,7 @@ struct AgentFileLoadingTests {
     await #expect(throws: AgentFileError.network("Couldn’t download this file")) {
       _ = try await AgentFileLoader.probe(URLRequest(url: url)) { _ in throw transportError }
     }
-    let tempDest = FileManager.default.temporaryDirectory.appending(path: "agent-file-err-\(UUID().uuidString)")
+    let tempDest = FileManager.default.temporaryDirectory.appendingPathComponent("agent-file-err-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: tempDest) }
     await #expect(throws: AgentFileError.network("Couldn’t download this file")) {
       _ = try await AgentFileLoader.download(URLRequest(url: url), to: tempDest, transfer: { _, _ in
@@ -424,7 +424,7 @@ struct AgentFileLoadingTests {
 
   @MainActor
   @Test func largeFilesFormatAndHighlightOffMainActorAndRenderWithinBudget() async throws {
-    let tempDir = FileManager.default.temporaryDirectory.appending(path: "large-file-test-\(UUID().uuidString)")
+    let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("large-file-test-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: tempDir) }
 
@@ -447,7 +447,7 @@ struct AgentFileLoadingTests {
       makeText: () -> String,
       check: (AgentTextDocument) -> Void = { _ in }
     ) async throws {
-      let url = tempDir.appending(path: name)
+      let url = tempDir.appendingPathComponent(name)
       try autoreleasepool {
         let text = makeText()
         #expect(text.utf8.count > minBytes)
@@ -620,8 +620,8 @@ struct AgentFileLoadingTests {
     #expect(contact.hasAnsweredHTTPOrigin(rawRequest.url!))
 
     let destination = FileManager.default.temporaryDirectory
-      .appending(path: "agent-file-test-\(UUID().uuidString)")
-      .appending(path: "demo.txt")
+      .appendingPathComponent("agent-file-test-\(UUID().uuidString)")
+      .appendingPathComponent("demo.txt")
     defer { try? FileManager.default.removeItem(at: destination.deletingLastPathComponent()) }
     let downloadContact = ServerContact()
     let downloaded = try await AgentFileLoader.download(
@@ -635,7 +635,7 @@ struct AgentFileLoadingTests {
         #expect(request.value(forHTTPHeaderField: "Authorization") == server.basicAuthorization)
         #expect(NetworkRetry.policy == .once)
         progress(12, 12)
-        let temp = FileManager.default.temporaryDirectory.appending(path: "agent-file-tmp-\(UUID().uuidString)")
+        let temp = FileManager.default.temporaryDirectory.appendingPathComponent("agent-file-tmp-\(UUID().uuidString)")
         try Data("hello world\n".utf8).write(to: temp)
         let http = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: nil)!
         return (temp, http)

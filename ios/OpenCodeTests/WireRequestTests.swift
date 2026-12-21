@@ -40,7 +40,7 @@ struct WireRequestTests {
 
   @Test func restoringACallbackWithoutItsDeviceKeyMintsANewCapability() {
     let relay = URL(string: "https://relay.example")!, now = Date(timeIntervalSince1970: 100)
-    let cached = SessionNotifications.Callback(url: relay.appending(path: "v2/notify/test"), expiresAt: now.addingTimeInterval(30 * 86400), token: "device", environment: "development", phonePublicKey: "old")
+    let cached = SessionNotifications.Callback(url: relay.appendingPathComponent("v2/notify/test"), expiresAt: now.addingTimeInterval(30 * 86400), token: "device", environment: "development", phonePublicKey: "old")
     func reuse(_ publicKey: String?) -> Bool {
       cached.isReusable(token: "device", environment: "development", publicKey: publicKey, relay: relay, now: now)
     }
@@ -51,7 +51,7 @@ struct WireRequestTests {
 
   @Test func oldOrForeignNotificationCapabilitiesNeverReachAPrompt() {
     let relay = URL(string: "https://relay.example")!
-    #expect(SessionNotifications.isEncryptedCallback(relay.appending(path: "v2/notify/a_B-3"), relay: relay))
+    #expect(SessionNotifications.isEncryptedCallback(relay.appendingPathComponent("v2/notify/a_B-3"), relay: relay))
     for address in ["https://relay.example/v1/notify/abc", "http://relay.example/v2/notify/abc",
                     "https://relay.example:444/v2/notify/abc", "https://other.example/v2/notify/abc",
                     "https://user@relay.example/v2/notify/abc", "https://relay.example/v2/notify/a%2Fb",

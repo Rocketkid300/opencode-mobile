@@ -53,7 +53,7 @@ struct PrivacyManifestTests {
     }
 
     let shareManifest = try loadManifest(
-      in: plugInsURL.appending(path: "OpenCodeShare.appex"),
+      in: plugInsURL.appendingPathComponent("OpenCodeShare.appex"),
       label: "OpenCodeShare.appex"
     )
     #expect(shareManifest["NSPrivacyTracking"] as? Bool == false)
@@ -67,7 +67,7 @@ struct PrivacyManifestTests {
     )
 
     let notificationsManifest = try loadManifest(
-      in: plugInsURL.appending(path: "OpenCodeNotifications.appex"),
+      in: plugInsURL.appendingPathComponent("OpenCodeNotifications.appex"),
       label: "OpenCodeNotifications.appex"
     )
     #expect(notificationsManifest["NSPrivacyTracking"] as? Bool == false)
@@ -79,7 +79,7 @@ struct PrivacyManifestTests {
     )
 
     let widgetsManifest = try loadManifest(
-      in: plugInsURL.appending(path: "OpenCodeWidgets.appex"),
+      in: plugInsURL.appendingPathComponent("OpenCodeWidgets.appex"),
       label: "OpenCodeWidgets.appex"
     )
     #expect(widgetsManifest["NSPrivacyTracking"] as? Bool == false)
@@ -112,7 +112,7 @@ struct PrivacyManifestTests {
   }
 
   private func loadManifest(in bundleURL: URL, label: String) throws -> [String: Any] {
-    let manifestURL = bundleURL.appending(path: "PrivacyInfo.xcprivacy")
+    let manifestURL = bundleURL.appendingPathComponent("PrivacyInfo.xcprivacy")
     let data = try Data(contentsOf: manifestURL)
     let plist = try PropertyListSerialization.propertyList(from: data, format: nil)
     return try #require(plist as? [String: Any], "Invalid plist in \(label)")

@@ -257,7 +257,7 @@ struct FramePacerTests {
 
       // 1. Baseline simulation: 2.0× (880×1912), captures every 30 Hz tick even while scrolling,
       // includes empty UITextEffectsWindow, fills full buffer with black, synchronous pool + append.
-      let baselineURL = FileManager.default.temporaryDirectory.appending(path: "bench-before-\(UUID().uuidString).mp4")
+      let baselineURL = FileManager.default.temporaryDirectory.appendingPathComponent("bench-before-\(UUID().uuidString).mp4")
       defer { try? FileManager.default.removeItem(at: baselineURL) }
       let baselineCanvas = CGSize(width: 880, height: 1912)
       let baselineWriter = try MovieWriter(url: baselineURL, size: baselineCanvas, audio: false)
@@ -344,7 +344,7 @@ struct FramePacerTests {
       // 2. Optimized simulation: 1.5× (660×1434), FramePacer (12 fps during scroll + settled catch-up
       // + 30 fps idle), empty UITextEffectsWindow culled, redundant black fill skipped, cached
       // KeyboardPanel badge, pre-allocated pixel buffer + async writer queue.
-      let optURL = FileManager.default.temporaryDirectory.appending(path: "bench-after-\(UUID().uuidString).mp4")
+      let optURL = FileManager.default.temporaryDirectory.appendingPathComponent("bench-after-\(UUID().uuidString).mp4")
       defer { try? FileManager.default.removeItem(at: optURL) }
       let optCanvas = AppFrameRecorder.canvasSize(for: sceneSize)
       let optWriter = try MovieWriter(url: optURL, size: optCanvas, audio: false)

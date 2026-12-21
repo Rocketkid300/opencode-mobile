@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 
 struct ShareHandoffStoreTests {
   private let root = FileManager.default.temporaryDirectory
-    .appending(component: "share-handoff-\(UUID().uuidString)", directoryHint: .isDirectory)
+    .appendingPathComponent("share-handoff-\(UUID().uuidString)")
   private var store: ShareHandoffStore { ShareHandoffStore(root: root) }
   private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
@@ -45,13 +45,13 @@ struct ShareHandoffStoreTests {
   @Test func expiredUnreadableAndAbandonedEntriesAreDiscarded() throws {
     defer { try? FileManager.default.removeItem(at: root) }
     try store.save(handoff(createdAt: now.addingTimeInterval(-ShareHandoffStore.maximumAge - 1)), images: [])
-    let corrupt = root.appending(component: UUID().uuidString, directoryHint: .isDirectory)
+    let corrupt = root.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: corrupt, withIntermediateDirectories: true)
-    try Data("not json".utf8).write(to: corrupt.appending(component: "share.json"))
-    let abandoned = root.appending(component: ".staging-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try Data("not json".utf8).write(to: corrupt.appendingPathComponent("share.json"))
+    let abandoned = root.appendingPathComponent(".staging-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: abandoned, withIntermediateDirectories: true)
     try FileManager.default.setAttributes([.modificationDate: now.addingTimeInterval(-2 * 60 * 60)], ofItemAtPath: abandoned.path)
-    let inProgress = root.appending(component: ".staging-\(UUID().uuidString)", directoryHint: .isDirectory)
+    let inProgress = root.appendingPathComponent(".staging-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: inProgress, withIntermediateDirectories: true)
     try FileManager.default.setAttributes([.modificationDate: now], ofItemAtPath: inProgress.path)
 
@@ -63,12 +63,12 @@ struct ShareHandoffStoreTests {
   @Test func imageNamesCannotEscapeTheirShare() throws {
     defer { try? FileManager.default.removeItem(at: root) }
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-    try Data([1]).write(to: root.appending(component: "outside.jpg"))
+    try Data([1]).write(to: root.appendingPathComponent("outside.jpg"))
     var share = handoff(createdAt: now, images: [.init(id: UUID(), fileName: "inside.jpg", mime: "image/jpeg")])
     try store.save(share, images: [Data([2])])
     // Rewrite the manifest as a hostile writer would.
     share.images.append(.init(id: UUID(), fileName: "../outside.jpg", mime: "image/jpeg"))
-    try JSONEncoder().encode(share).write(to: root.appending(component: share.id.uuidString).appending(component: "share.json"))
+    try JSONEncoder().encode(share).write(to: root.appendingPathComponent(share.id.uuidString).appendingPathComponent("share.json"))
 
     let received = try #require(store.consumeAll(now: now).first)
     #expect(received.images.map(\.data) == [Data([2])])
@@ -110,7 +110,7 @@ struct SharedImageEncoderTests {
     #expect(composer.data == shared)
     #expect(composer.mime == SharedImageEncoder.mime)
 
-    let file = FileManager.default.temporaryDirectory.appending(component: "\(UUID().uuidString).jpg")
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).jpg")
     defer { try? FileManager.default.removeItem(at: file) }
     try original.write(to: file)
     #expect(SharedImageEncoder.jpeg(contentsOf: file) == shared)
@@ -212,7 +212,7 @@ struct SharedImageEncoderTests {
   /// Files past the in-memory cap (ProRAW-sized PNGs and TIFFs) downsample
   /// from disk instead of being refused.
   @Test func largeImageFilesDownsampleFromDisk() throws {
-    let file = FileManager.default.temporaryDirectory.appending(component: "\(UUID().uuidString).tiff")
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).tiff")
     defer { try? FileManager.default.removeItem(at: file) }
     let context = try context(width: 3200, height: 2400)
     context.setFillColor(red: 0.2, green: 0.4, blue: 0.8, alpha: 1)
@@ -225,7 +225,7 @@ struct SharedImageEncoderTests {
   }
 
   @Test func imageFilesPastTheFileCapAreRefused() throws {
-    let file = FileManager.default.temporaryDirectory.appending(component: "\(UUID().uuidString).png")
+    let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).png")
     defer { try? FileManager.default.removeItem(at: file) }
     try encode(try noise(width: 64, height: 48), as: .png).write(to: file)
     let handle = try FileHandle(forWritingTo: file)
@@ -445,7 +445,7 @@ struct SharedItemLoaderAndActivationTests {
   /// Evaluates the embedded share extension's `NSExtensionActivationRule`
   /// against synthetic `extensionItems` attachment representations.
   private func activationRulePredicate() throws -> NSPredicate {
-    let appex = try #require(Bundle.main.builtInPlugInsURL?.appending(component: "OpenCodeShare.appex"))
+    let appex = try #require(Bundle.main.builtInPlugInsURL?.appendingPathComponent("OpenCodeShare.appex"))
     let attributes = try #require(Bundle(url: appex)?.object(forInfoDictionaryKey: "NSExtension") as? [String: Any])
     let rule = try #require((attributes["NSExtensionAttributes"] as? [String: Any])?["NSExtensionActivationRule"] as? String)
     #expect(rule != "TRUEPREDICATE")
@@ -487,7 +487,7 @@ struct SharedItemLoaderAndActivationTests {
   @Test func stagesJSONAcrossFileURLTransferableAndInMemoryRepresentationsWithoutRewritingBytes() async throws {
     // Exact whitespace and key ordering must survive byte-for-byte without decoding/re-encoding.
     let rawJSON = Data("[\n  { \"seq\": 1, \"event\": \"synthetic_probe\" },\n  { \"seq\": 2, \"event\": \"done\" }\n]\n".utf8)
-    let directory = FileManager.default.temporaryDirectory.appending(component: UUID().uuidString, directoryHint: .isDirectory)
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: directory) }
 
@@ -495,7 +495,7 @@ struct SharedItemLoaderAndActivationTests {
     //     where suggestedName is nil, registeredTypeIdentifiers is ["public.json"],
     //     loadFileRepresentation names its temporary copy "JSON.json", and JSON loadItem
     //     exposes the original file NSURL.
-    let compoundURL = directory.appending(component: "opencode-diagnostics.txt.json")
+    let compoundURL = directory.appendingPathComponent("opencode-diagnostics.txt.json")
     try rawJSON.write(to: compoundURL)
     let contentsProvider = try #require(NSItemProvider(contentsOf: compoundURL))
     #expect(SharedItemLoader.fileType(of: contentsProvider) == UTType.json.identifier)
@@ -539,7 +539,7 @@ struct SharedItemLoaderAndActivationTests {
       fileHandler: { typeID, completion in
         #expect(typeID == UTType.json.identifier)
         metadataFailContentCalls.withValue { $0 += 1 }
-        let tempGeneric = directory.appending(component: "JSON.json")
+        let tempGeneric = directory.appendingPathComponent("JSON.json")
         try? rawJSON.write(to: tempGeneric)
         completion(tempGeneric, nil)
       },
@@ -648,13 +648,13 @@ struct SharedItemLoaderAndActivationTests {
   }
 
   @Test func rejectsOversizedAndNonRegularFilesTerminallyWithoutFallbackOrResidualStagedFiles() async throws {
-    let directory = FileManager.default.temporaryDirectory.appending(component: UUID().uuidString, directoryHint: .isDirectory)
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: directory) }
     let baselineFolders = Set((try? FileManager.default.contentsOfDirectory(atPath: ComposerFileStaging.directory.path)) ?? [])
 
     // Create a sparse file of ShareSender.maximumFileBytes + 1 bytes (zero physical blocks on APFS).
-    let oversizedURL = directory.appending(component: "oversized.json")
+    let oversizedURL = directory.appendingPathComponent("oversized.json")
     FileManager.default.createFile(atPath: oversizedURL.path, contents: nil)
     let handle = try FileHandle(forWritingTo: oversizedURL)
     try handle.truncate(atOffset: UInt64(ShareSender.maximumFileBytes) + 1)
@@ -773,10 +773,10 @@ struct SharedItemLoaderAndActivationTests {
 
     // 6. Symlink to oversized target and symlink to small target are both rejected terminally
     //    before copying (regular files only), without fallback or mutating source/target.
-    let smallSourceURL = directory.appending(component: "small.json")
+    let smallSourceURL = directory.appendingPathComponent("small.json")
     try Data("{}".utf8).write(to: smallSourceURL)
-    let oversizedSymlinkURL = directory.appending(component: "oversized-link.json")
-    let smallSymlinkURL = directory.appending(component: "small-link.json")
+    let oversizedSymlinkURL = directory.appendingPathComponent("oversized-link.json")
+    let smallSymlinkURL = directory.appendingPathComponent("small-link.json")
     try FileManager.default.createSymbolicLink(at: oversizedSymlinkURL, withDestinationURL: oversizedURL)
     try FileManager.default.createSymbolicLink(at: smallSymlinkURL, withDestinationURL: smallSourceURL)
     #expect(ComposerFileStaging.regularFileSize(of: oversizedSymlinkURL) == nil)
@@ -816,9 +816,9 @@ struct SharedItemLoaderAndActivationTests {
     #expect(FileManager.default.fileExists(atPath: smallSourceURL.path))
 
     // 7. Directory with nested content is rejected terminally without recursive copy or fallback.
-    let directoryAttachmentURL = directory.appending(component: "folder.json", directoryHint: .isDirectory)
+    let directoryAttachmentURL = directory.appendingPathComponent("folder.json")
     try FileManager.default.createDirectory(at: directoryAttachmentURL, withIntermediateDirectories: true)
-    let nestedFileURL = directoryAttachmentURL.appending(component: "nested.json")
+    let nestedFileURL = directoryAttachmentURL.appendingPathComponent("nested.json")
     try Data("{\"nested\":true}".utf8).write(to: nestedFileURL)
     #expect(ComposerFileStaging.regularFileSize(of: directoryAttachmentURL) == nil)
 
@@ -854,12 +854,12 @@ struct SharedItemLoaderAndActivationTests {
   }
 
   @Test func cancellingTaskDuringDelayedProviderCallbackCleansUpWithoutStagingOrFallback() async throws {
-    let directory = FileManager.default.temporaryDirectory.appending(component: UUID().uuidString, directoryHint: .isDirectory)
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: directory) }
     let baselineFolders = Set((try? FileManager.default.contentsOfDirectory(atPath: ComposerFileStaging.directory.path)) ?? [])
 
-    let sourceURL = directory.appending(component: "delayed.json")
+    let sourceURL = directory.appendingPathComponent("delayed.json")
     let payload = Data("{\"delayed\":true}\n".utf8)
     try payload.write(to: sourceURL)
 
@@ -922,12 +922,12 @@ struct SharedItemLoaderAndActivationTests {
   }
 
   @Test func preservesImageMovieWebURLAndPlainTextPrecedenceAndFileBounds() async throws {
-    let directory = FileManager.default.temporaryDirectory.appending(component: UUID().uuidString, directoryHint: .isDirectory)
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: directory) }
 
     // Unnamed movie loads via loadFileRepresentation only, never calling loadItem to probe for a filename.
-    let movieURL = directory.appending(component: "clip.mov")
+    let movieURL = directory.appendingPathComponent("clip.mov")
     try Data([0x00, 0x00, 0x00, 0x14]).write(to: movieURL)
     let movieFileCalls = LockIsolated(0)
     let movieItemCalls = LockIsolated(0)

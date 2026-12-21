@@ -263,7 +263,7 @@ struct ImageLinkPreviewTests {
     // Wiring guard: without both the geometry report and clipping eligibility,
     // a late thumbnail pushes the following prose into the row's reveal clip.
     let root = try SessionHeaderStyleTests.resolveRepoRoot()
-    let source = try String(contentsOf: root.appending(path: "OpenCode/Transcript/ImageLinkPreviews.swift"), encoding: .utf8)
+    let source = try String(contentsOf: root.appendingPathComponent("OpenCode/Transcript/ImageLinkPreviews.swift"), encoding: .utf8)
     #expect(source.contains("rowGrowth?.add(block: block, delta: height - laidOut.height)"))
     #expect(!source.contains("@Shared"))
     #expect(!source.contains("linkMaxHeight.value"))

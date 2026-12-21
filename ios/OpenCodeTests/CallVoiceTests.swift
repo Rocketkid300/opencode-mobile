@@ -137,7 +137,7 @@ struct CallVoiceTests {
     @Shared(.callVoice) var callVoice
     $voiceEngine.withLock { $0 = .gptLive }
     $callVoice.withLock { $0 = .cedar }
-    let directory = FileManager.default.temporaryDirectory.appending(component: "call-voice-\(UUID().uuidString)")
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("call-voice-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: directory) }
     let recorder = VoiceCallLogRecorder(directory: directory)
     let id = UUID()
@@ -359,7 +359,7 @@ struct CallVoiceTests {
   }
 
   @Test func previewSynthesizesWithProviderTTSRetriesAndCachesPerProviderAndVoiceOnDisk() async throws {
-    let directory = FileManager.default.temporaryDirectory.appending(component: "voice-previews-\(UUID().uuidString)")
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("voice-previews-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: directory) }
     let cache = VoicePreviewCache(directory: directory)
     let requests = LockIsolated<[URLRequest]>([])

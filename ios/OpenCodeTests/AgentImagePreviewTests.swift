@@ -129,7 +129,7 @@ struct AgentImagePreviewTests {
   }
 
   @Test func aRememberedShapeIsReadOnceOffTheMainActor() async throws {
-    let url = FileManager.default.temporaryDirectory.appending(component: "agent-image-sizes-\(UUID().uuidString).json")
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("agent-image-sizes-\(UUID().uuidString).json")
     defer { try? FileManager.default.removeItem(at: url) }
     let key = AgentImagePreviews.Key(server: "s", path: "/Users/kit/game/a.png")
     let cache = AgentImageSizeCache(url: url)

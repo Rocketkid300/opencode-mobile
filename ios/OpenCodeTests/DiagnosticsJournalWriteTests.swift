@@ -7,7 +7,7 @@ import Testing
 struct DiagnosticsJournalWriteTests {
   @Test func eventsAreWrittenInBatchesAndAtOnceOnBackground() throws {
     let directory = FileManager.default.temporaryDirectory
-      .appending(component: "journal-batch-test-\(UUID().uuidString)", directoryHint: .isDirectory)
+      .appendingPathComponent("journal-batch-test-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: directory) }
     let journal = DiagnosticsJournal(directory: directory)
     journal.open(recording: true)

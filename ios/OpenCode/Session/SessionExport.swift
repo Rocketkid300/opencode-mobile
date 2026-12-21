@@ -102,9 +102,9 @@ nonisolated extension SessionExportClient: DependencyKey {
     write: { body, format, title, id in
       let content = try SessionExport.content(body, format: format)
       let directory = FileManager.default.temporaryDirectory
-        .appending(path: "Exports", directoryHint: .isDirectory)
-        .appending(path: id.uuidString, directoryHint: .isDirectory)
-      let url = directory.appending(path: SessionExport.fileName(title: title, format: format))
+        .appendingPathComponent("Exports", isDirectory: true)
+        .appendingPathComponent(id.uuidString, isDirectory: true)
+      let url = directory.appendingPathComponent(SessionExport.fileName(title: title, format: format))
       try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
       try content.write(to: url, options: .atomic)
       return url

@@ -45,7 +45,7 @@ struct SharedKeyWriteTests {
     _ newValue: K.Value,
     sourceLocation: SourceLocation = #_sourceLocation
   ) async where K.Value: Codable & Equatable & Sendable {
-    let url = URL.documentsDirectory.appending(component: file)
+    let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent(file)
     await withDependencies {
       $0.defaultFileStorage = .inMemory
     } operation: {

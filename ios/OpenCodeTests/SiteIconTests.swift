@@ -175,7 +175,7 @@ struct SiteIconLoaderTests {
   }
 
   private func directory() -> URL {
-    FileManager.default.temporaryDirectory.appending(component: "site-icon-tests-\(UUID().uuidString)")
+    FileManager.default.temporaryDirectory.appendingPathComponent("site-icon-tests-\(UUID().uuidString)")
   }
 
   @Test func oneRequestPerDomainThenMemory() async {

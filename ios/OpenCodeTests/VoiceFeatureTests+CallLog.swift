@@ -10,7 +10,7 @@ extension VoiceFeatureTests {
   /// A call is saved as a replayable log: the user and voice tracks,
   /// delegations as markers, everything closed when the call ends.
   @Test func aCallIsSavedAsAReplayableLog() async throws {
-    let directory = FileManager.default.temporaryDirectory.appending(path: "voice-logs-\(UUID().uuidString)")
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("voice-logs-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: directory) }
     let recorder = VoiceCallLogRecorder(directory: directory)
     var voice = VoiceFeature.State(server: server, session: session)
@@ -252,7 +252,7 @@ extension VoiceFeatureTests {
     let failure = outcomeCase.failure
     let expectsFailedSpan = outcomeCase.expectsFailedSpan
     let expectedNoticeSubstring = outcomeCase.expectedNoticeSubstring
-    let directory = FileManager.default.temporaryDirectory.appending(path: "voice-watch-outcomes-\(UUID().uuidString)")
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("voice-watch-outcomes-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: directory) }
     let recorder = VoiceCallLogRecorder(directory: directory)
     let logID = UUID()
@@ -370,7 +370,7 @@ extension VoiceFeatureTests {
   }
 
   @Test func readSessionSurfacesStatusAndTranscriptErrorsInsteadOfReportingWorkingFalse() async throws {
-    let directory = FileManager.default.temporaryDirectory.appending(path: "voice-read-err-\(UUID().uuidString)")
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("voice-read-err-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: directory) }
     let recorder = VoiceCallLogRecorder(directory: directory)
     let logID = UUID()
@@ -418,7 +418,7 @@ extension VoiceFeatureTests {
   }
 
   @Test func sendMessageWithAttachCallLogAndSendCallLogUploadRedactedTrimmedSnapshot() async throws {
-    let directory = FileManager.default.temporaryDirectory.appending(path: "voice-attach-log-\(UUID().uuidString)")
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("voice-attach-log-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: directory) }
     let recorder = VoiceCallLogRecorder(directory: directory)
     let logID = UUID()

@@ -852,7 +852,7 @@ actor VoiceDelegatorWorkspace {
     if attachCallLog, let log = start.callLogSnapshot() {
       let data = log.boundedJSON()
       let fileName = "voice-call-\(log.id.uuidString.lowercased()).json"
-      let tempURL = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString)-\(fileName)")
+      let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString)-\(fileName)")
       defer { try? FileManager.default.removeItem(at: tempURL) }
       var uploadedPath: String?
       if (try? data.write(to: tempURL, options: .atomic)) != nil {
@@ -884,7 +884,7 @@ actor VoiceDelegatorWorkspace {
       if callLogAttached, DeveloperMode.isEnabled,
          await RetryBudget.bounded(min(start.latency.upload, budget.remaining), { await DeveloperMode.upload(log) }) == true {
         let owner = await MainActor.run { DeveloperMode.owner() }
-        callLogURL = DeveloperMode.base.appending(path: "c/\(owner)/\(log.id.uuidString)").absoluteString
+        callLogURL = DeveloperMode.base.appendingPathComponent("c/\(owner)/\(log.id.uuidString)").absoluteString
       }
 #endif
     }

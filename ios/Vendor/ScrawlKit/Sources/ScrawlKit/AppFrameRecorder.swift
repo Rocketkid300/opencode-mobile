@@ -61,7 +61,7 @@
     private var backgroundTask = UIBackgroundTaskIdentifier.invalid
     private let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
     private let temporaryMovie = FileManager.default.temporaryDirectory
-      .appending(path: "scrawl-\(UUID().uuidString).mp4")
+      .appendingPathComponent("scrawl-\(UUID().uuidString).mp4")
 
     init(videoBitRate: Int = AppFrameRecorder.videoBitRate) {
       self.videoBitRate = videoBitRate

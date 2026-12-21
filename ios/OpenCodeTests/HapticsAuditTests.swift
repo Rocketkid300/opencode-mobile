@@ -608,7 +608,7 @@ struct LiveHapticsTests {
   /// (`callStarted`) is the one haptic, as from the composer's button
   /// (`DrawerCallTests` plays a real start and hears nothing else).
   @Test func theDrawersCallButtonLeavesTheHapticToTheCallsStart() throws {
-    let source = try String(contentsOf: resolveRepoRoot().appending(path: "OpenCode/Drawer/HomeFeature+Drawer.swift"), encoding: .utf8)
+    let source = try String(contentsOf: resolveRepoRoot().appendingPathComponent("OpenCode/Drawer/HomeFeature+Drawer.swift"), encoding: .utf8)
     let start = try #require(source.range(of: "case .drawerCallTapped:"))
     let rest = source[start.upperBound...]
     let handler = rest[..<(rest.range(of: "\n    case .")?.lowerBound ?? rest.endIndex)]
@@ -621,11 +621,11 @@ struct LiveHapticsTests {
   /// which plays `.cancel`.
   @Test func theCallStatusMenuLeavesItsHapticsToTheCall() async throws {
     let root = try resolveRepoRoot()
-    let pill = try String(contentsOf: root.appending(path: "OpenCode/Voice/VoiceCallStatusCapsule.swift"), encoding: .utf8)
+    let pill = try String(contentsOf: root.appendingPathComponent("OpenCode/Voice/VoiceCallStatusCapsule.swift"), encoding: .utf8)
     #expect(!pill.contains("haptics."))
     #expect(VoiceCallStatusChoice.retry.action == .rejoinTapped)
     #expect(VoiceCallStatusChoice.dismiss.action == .endPressed)
-    let feature = try String(contentsOf: root.appending(path: "OpenCode/Voice/VoiceFeature.swift"), encoding: .utf8)
+    let feature = try String(contentsOf: root.appendingPathComponent("OpenCode/Voice/VoiceFeature.swift"), encoding: .utf8)
     let start = try #require(feature.range(of: "case .rejoinTapped:"))
     let rest = feature[start.upperBound...]
     let handler = rest[..<(rest.range(of: "\n      case .")?.lowerBound ?? rest.endIndex)]

@@ -389,7 +389,7 @@ nonisolated enum HeaderBlurTunables {
   @MainActor
   private static func loadLabStyle() async {
     guard let address = ProcessInfo.processInfo.environment["OPENCODE_LAB_SERVER_URL"],
-          let url = URL(string: address)?.appending(path: "lab/header-style"),
+          let url = URL(string: address)?.appendingPathComponent("lab/header-style"),
           let (data, response) = try? await URLSession.shared.data(from: url),
           (response as? HTTPURLResponse)?.statusCode == 200
     else { return }

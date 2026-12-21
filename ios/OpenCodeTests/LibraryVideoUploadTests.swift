@@ -30,7 +30,7 @@ struct LibraryVideoUploadTests {
     client.imageData = { _ in frame }
     client.videoFile = { id, folder in
       exports.withValue { $0.append(id) }
-      let url = folder.appending(component: "IMG_0001.MOV")
+      let url = folder.appendingPathComponent("IMG_0001.MOV")
       return (try? movie.write(to: url)) == nil ? nil : url
     }
     return client
@@ -155,16 +155,16 @@ struct LibraryVideoUploadTests {
   /// The tile a grid video used to show (its frame and a 0:02 badge) comes
   /// back on the file it now uploads; the movie itself is what's sent.
   @Test func aPhotosVideoTileShowsItsFrameAndLength() async throws {
-    let folder = FileManager.default.temporaryDirectory.appending(component: "LibraryVideoTile-\(UUID().uuidString)")
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("LibraryVideoTile-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: folder) }
-    let source = folder.appending(component: "IMG_0002.MOV")
+    let source = folder.appendingPathComponent("IMG_0002.MOV")
     try await Self.writeMovie(to: source)
     let bytes = try Data(contentsOf: source)
 
     let id = UUID()
     let staged = await stage([.libraryVideo(export: { into in
-      let url = into.appending(component: "IMG_0002.MOV")
+      let url = into.appendingPathComponent("IMG_0002.MOV")
       return (try? FileManager.default.copyItem(at: source, to: url)) == nil ? nil : url
     }, id: id)])
     defer { staged.forEach { ComposerFileStaging.discard($0.url) } }
@@ -191,7 +191,7 @@ struct LibraryVideoUploadTests {
   /// A movie whose frame can't be read keeps the file card.
   @Test func aMovieWithoutAFrameKeepsTheFileCard() async throws {
     let staged = await stage([.libraryVideo(export: { [movie] into in
-      let url = into.appending(component: "broken.mov")
+      let url = into.appendingPathComponent("broken.mov")
       return (try? movie.write(to: url)) == nil ? nil : url
     })])
     defer { staged.forEach { ComposerFileStaging.discard($0.url) } }

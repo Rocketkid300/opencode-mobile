@@ -99,15 +99,15 @@ struct TranscriptDragTests {
 
   @Test func agentFilePayloadServesLocalFileAndRemoteServerFile() async throws {
     let tempDir = FileManager.default.temporaryDirectory
-      .appending(path: "TranscriptDragTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+      .appendingPathComponent("TranscriptDragTests-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: tempDir) }
 
-    let localURL = tempDir.appending(path: "Sample.swift", directoryHint: .notDirectory)
+    let localURL = tempDir.appendingPathComponent("Sample.swift")
     let localContents = "import Foundation\nlet answer = 42\n"
     try Data(localContents.utf8).write(to: localURL, options: .atomic)
 
-    let localRef = AgentFileReference(path: localURL.path(percentEncoded: false))
+    let localRef = AgentFileReference(path: localURL.path)
     let localProvider = TranscriptDragPayload.agentFile(file: localRef).makeItemProvider()
     #expect(localProvider.suggestedName == "Sample.swift")
     #expect(localProvider.hasItemConformingToTypeIdentifier(UTType.swiftSource.identifier))
@@ -131,7 +131,7 @@ struct TranscriptDragTests {
     let remoteData = try await TranscriptDragPayload.$fileTransfer.withValue({ request, progress in
       requestedURLBox.setValue(request.url)
       progress(Int64(remotePayload.count), Int64(remotePayload.count))
-      let fileURL = tempDir.appending(path: "response-\(UUID().uuidString).md")
+      let fileURL = tempDir.appendingPathComponent("response-\(UUID().uuidString).md")
       try remotePayload.write(to: fileURL, options: .atomic)
       let response = HTTPURLResponse(
         url: request.url ?? URL(string: "http://127.0.0.1:4096")!,
@@ -265,25 +265,25 @@ struct TranscriptDragTests {
     // Both PDF and Swift `.agentFile` payloads are recognized as file drops and
     // stage through `ComposerFileImporter`.
     let tempDir = FileManager.default.temporaryDirectory
-      .appending(path: "TranscriptComposerFileDrop-\(UUID().uuidString)", directoryHint: .isDirectory)
+      .appendingPathComponent("TranscriptComposerFileDrop-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: tempDir) }
 
-    let pdfURL = tempDir.appending(path: "report.pdf", directoryHint: .notDirectory)
+    let pdfURL = tempDir.appendingPathComponent("report.pdf")
     let pdfBytes = Data("%PDF-1.7 sample".utf8)
     try pdfBytes.write(to: pdfURL, options: .atomic)
     let pdfProvider = TranscriptDragPayload.agentFile(
-      file: AgentFileReference(path: pdfURL.path(percentEncoded: false))
+      file: AgentFileReference(path: pdfURL.path)
     ).makeItemProvider()
     #expect(!TranscriptComposerDrop.hasImage(pdfProvider))
     #expect(TranscriptComposerDrop.hasFile(pdfProvider))
     #expect(!TranscriptComposerDrop.hasText(pdfProvider))
 
-    let swiftURL = tempDir.appending(path: "Agent.swift", directoryHint: .notDirectory)
+    let swiftURL = tempDir.appendingPathComponent("Agent.swift")
     let swiftBytes = Data("struct Agent {}\n".utf8)
     try swiftBytes.write(to: swiftURL, options: .atomic)
     let swiftFileProvider = TranscriptDragPayload.agentFile(
-      file: AgentFileReference(path: swiftURL.path(percentEncoded: false))
+      file: AgentFileReference(path: swiftURL.path)
     ).makeItemProvider()
     #expect(!TranscriptComposerDrop.hasImage(swiftFileProvider))
     #expect(TranscriptComposerDrop.hasFile(swiftFileProvider))

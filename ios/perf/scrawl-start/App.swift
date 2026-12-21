@@ -44,7 +44,7 @@ struct ScrawlStartApp: App {
       // Wait out the undo window and slowest exit, so both revisions begin without a window.
       try? await Task.sleep(for: .seconds(8))
     }
-    let url = URL.documentsDirectory.appending(path: "startup.json")
+    let url = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("startup.json")
     try? JSONEncoder().encode(runs).write(to: url)
     exit(0)
   }

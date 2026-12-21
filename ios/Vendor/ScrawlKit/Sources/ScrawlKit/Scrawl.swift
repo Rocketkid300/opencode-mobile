@@ -548,7 +548,7 @@
 
     private func makeOutbox() -> Outbox {
       let outbox = Outbox(
-        directory: URL.applicationSupportDirectory.appending(path: "ScrawlOutbox", directoryHint: .isDirectory),
+        directory: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("ScrawlOutbox", isDirectory: true),
         configuration: Outbox.backgroundConfiguration(identifier: Self.backgroundSessionIdentifier)
       ) { event in
         Task { @MainActor in Scrawl.shared.handle(event) }
@@ -866,10 +866,10 @@
       try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
       let stamp = startedAt.formatted(.iso8601.year().month().day().timeSeparator(.omitted).time(includingFractionalSeconds: false))
         .replacingOccurrences(of: ":", with: "")
-      let movie = directory.appending(path: "\(stamp).mp4")
-      let timeline = directory.appending(path: "\(stamp).json")
-      let readyMarker = directory.appending(path: "\(stamp).ready")
-      let sentMarker = directory.appending(path: "\(stamp).sent")
+      let movie = directory.appendingPathComponent("\(stamp).mp4")
+      let timeline = directory.appendingPathComponent("\(stamp).json")
+      let readyMarker = directory.appendingPathComponent("\(stamp).ready")
+      let sentMarker = directory.appendingPathComponent("\(stamp).sent")
       let appName = (Bundle.main.infoDictionary?["CFBundleDisplayName"] as? String)
         ?? (Bundle.main.infoDictionary?["CFBundleName"] as? String)
         ?? (Bundle.main.bundleIdentifier ?? "App")
@@ -1000,12 +1000,12 @@
     /// Where recordings for a Mac are kept: Documents/Scrawl. (Recordings for an HTTPS endpoint
     /// are kept in the outbox, Application Support/ScrawlOutbox, until they're sent.)
     public static var directory: URL {
-      URL.documentsDirectory.appending(path: "Scrawl", directoryHint: .isDirectory)
+      FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("Scrawl", isDirectory: true)
     }
 
     /// Where a recording for an HTTPS endpoint is written before it becomes an outbox entry.
     private static var stagingDirectory: URL {
-      URL.temporaryDirectory.appending(path: "ScrawlStaging", directoryHint: .isDirectory)
+      FileManager.default.temporaryDirectory.appendingPathComponent("ScrawlStaging", isDirectory: true)
     }
 
     /// Warns shortly before an HTTPS recording's length cap, then sends it.
@@ -1476,7 +1476,7 @@
       } else if let entry, let outbox {
         // The payload stays queued; the share sheet gets temporary copies of its files.
         Task {
-          let folder = URL.temporaryDirectory.appending(path: "ScrawlShare", directoryHint: .isDirectory)
+          let folder = FileManager.default.temporaryDirectory.appendingPathComponent("ScrawlShare", isDirectory: true)
           guard let files = try? await outbox.extract(id: entry, into: folder) else { return }
           Self.share([files.movie, files.timeline]) {
             try? FileManager.default.removeItem(at: files.movie)
@@ -1498,7 +1498,7 @@
       let (reachable, revoked) = await withTaskGroup(of: (URL, Int?).self) { group in
         for base in urls {
           group.addTask {
-            var request = URLRequest(url: base.appending(path: "health"))
+            var request = URLRequest(url: base.appendingPathComponent("health"))
             request.setValue("Bearer \(bearerToken)", forHTTPHeaderField: "Authorization")
             request.timeoutInterval = 4
             let response = try? await URLSession.shared.data(for: request).1
@@ -1533,7 +1533,7 @@
     /// Uploads to a Mac, which answers within `replyWait` seconds (`X-Scrawl-Wait`) of the upload
     /// landing; the request's idle timeout leaves room for that.
     private nonisolated static func postIngest(base: URL, payload: Data, token: String, replyWait: Int) async -> IngestReply? {
-      let endpoint = base.appending(path: "ingest")
+      let endpoint = base.appendingPathComponent("ingest")
       var request = URLRequest(url: endpoint)
       request.httpMethod = "POST"
       request.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")

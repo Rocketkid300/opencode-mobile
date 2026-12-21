@@ -417,7 +417,7 @@ extension ComposerPersistenceTests {
     await firstStore.send(.sendTapped)
     await firstStore.send(.sceneEnteredBackground)
 
-    let stateFileURL = tempDir.appending(component: "composer-state.json")
+    let stateFileURL = tempDir.appendingPathComponent("composer-state.json")
     let frozenSnapshotData = try Data(contentsOf: stateFileURL)
     let outbox = firstPersistence.loadOutbox(server.persistenceID, session.id)
     #expect(outbox.map(\.pending.text) == [sentText], "The outbox keeps desktop's token, not the title")

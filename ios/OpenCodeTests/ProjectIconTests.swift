@@ -448,7 +448,7 @@ struct ProjectIconTests {
 
   @Test func loaderCachesOnDiskCoalescesAndRespectsLowDataMode() async throws {
     let directory = FileManager.default.temporaryDirectory
-      .appending(component: "project-icons-test-\(UUID().uuidString)", directoryHint: .isDirectory)
+      .appendingPathComponent("project-icons-test-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: directory) }
 
     let svgBytes = Data("""

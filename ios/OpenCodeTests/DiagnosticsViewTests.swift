@@ -32,7 +32,7 @@ struct DiagnosticsViewTests {
     }
     let window = UIWindow(windowScene: try #require(UIApplication.shared.connectedScenes.first as? UIWindowScene))
     window.frame = CGRect(x: 0, y: 0, width: 402, height: 874)
-    window.rootViewController = UIHostingController(rootView: NavigationStack { page })
+    window.rootViewController = UIHostingController(rootView: CompatNavigationStack { page })
     window.isHidden = false
     defer {
       window.isHidden = true

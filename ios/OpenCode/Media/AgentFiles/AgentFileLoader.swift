@@ -160,9 +160,9 @@ nonisolated enum AgentFileLoader {
     let digest = SHA256.hash(data: Data("\(server.persistenceID)|\(absolutePath)".utf8))
     let key = digest.prefix(12).map { String(format: "%02x", $0) }.joined()
     let base = FileManager.default.urls(for: FileManager.SearchPathDirectory.cachesDirectory, in: .userDomainMask)[0]
-    return base.appending(path: "AgentFiles", directoryHint: .isDirectory)
-      .appending(path: key, directoryHint: .isDirectory)
-      .appending(path: AttachmentFileType.sanitizedName(name), directoryHint: .notDirectory)
+    return base.appendingPathComponent("AgentFiles", isDirectory: true)
+      .appendingPathComponent(key, isDirectory: true)
+      .appendingPathComponent(AttachmentFileType.sanitizedName(name), isDirectory: false)
   }
 
   /// Downloads `request` to `destination`, reporting `(received, expected)`.
@@ -301,7 +301,7 @@ nonisolated final class DownloadProgressDelegate: NSObject, URLSessionDownloadDe
       resume(with: .failure(URLError(.badServerResponse)))
       return
     }
-    let kept = FileManager.default.temporaryDirectory.appending(path: "agent-file-\(UUID().uuidString)")
+    let kept = FileManager.default.temporaryDirectory.appendingPathComponent("agent-file-\(UUID().uuidString)")
     do {
       try FileManager.default.moveItem(at: location, to: kept)
       resume(with: .success((kept, response)))

@@ -10,7 +10,7 @@ struct AgentMarkdownPreviewTests {
   private let server = OpenCodeServer(url: "https://fixture.invalid", username: "", password: "")
 
   private func load(_ source: String, as reference: AgentFileReference) async throws -> ViewerFile.Content {
-    let url = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try Data(source.utf8).write(to: url)
     defer { try? FileManager.default.removeItem(at: url) }
     let result = await ViewerFile.loadTextContent(at: url, fileName: reference.name, focusLine: reference.line)

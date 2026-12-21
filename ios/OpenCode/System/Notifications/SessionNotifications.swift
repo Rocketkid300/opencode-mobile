@@ -449,7 +449,7 @@ final class SessionNotifications {
     nonisolated struct Output: Decodable { var callbackURL: URL; var expiresAt: Date }
     guard let relayURL, let body = try? JSONEncoder().encode(Input(token: token, environment: environment, ref: ref))
     else { return nil }
-    var request = URLRequest(url: relayURL.appending(path: "v2/register"), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 3)
+    var request = URLRequest(url: relayURL.appendingPathComponent("v2/register"), cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 3)
     request.httpMethod = "POST"
     request.httpBody = body
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")

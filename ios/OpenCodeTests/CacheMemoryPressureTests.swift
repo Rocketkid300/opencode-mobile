@@ -13,7 +13,7 @@ struct CacheMemoryPressureTests {
   }
 
   private func directory() -> URL {
-    FileManager.default.temporaryDirectory.appending(component: "cache-pressure-tests-\(UUID().uuidString)")
+    FileManager.default.temporaryDirectory.appendingPathComponent("cache-pressure-tests-\(UUID().uuidString)")
   }
 
   // MARK: Markdown

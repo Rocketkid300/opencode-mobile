@@ -198,20 +198,26 @@ nonisolated struct InlineToolRow: Equatable, Identifiable, Sendable {
   /// What a Code Mode `search({ namespace, query })` looked up: the
   /// namespace when it names one, else the query.
   static func catalogSearch(in code: String) -> String? {
-    guard let match = code.firstMatch(of: searchCall) else { return nil }
-    let arguments = match.output.1
-    func value(_ pattern: Regex<(Substring, Substring)>) -> String? {
-      guard let found = arguments.firstMatch(of: pattern) else { return nil }
-      return String(found.output.1).trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty
+    guard let match = searchCall.firstMatch(in: code, range: NSRange(code.startIndex..., in: code)),
+          let argumentRange = Range(match.range(at: 1), in: code)
+    else { return nil }
+    let arguments = String(code[argumentRange])
+    func value(_ expression: NSRegularExpression) -> String? {
+      guard let found = expression.firstMatch(
+        in: arguments,
+        range: NSRange(arguments.startIndex..., in: arguments)
+      ), let range = Range(found.range(at: 1), in: arguments)
+      else { return nil }
+      return String(arguments[range]).trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty
     }
     return value(searchNamespace) ?? value(searchQuery)
   }
 
-  // Built once: a band asks this of every plain `execute` row it draws. A
-  // `Regex` built from a literal is only ever read, so sharing it is safe.
-  private nonisolated(unsafe) static let searchCall = /\bsearch\s*\(\s*\{([^}]*)\}/
-  private nonisolated(unsafe) static let searchNamespace = /\bnamespace\s*:\s*["'`]([^"'`]+)["'`]/
-  private nonisolated(unsafe) static let searchQuery = /\bquery\s*:\s*["'`]([^"'`]+)["'`]/
+  // Built once: a band asks this of every plain `execute` row it draws. These
+  // immutable expressions are only ever read, so sharing them is safe.
+  private nonisolated(unsafe) static let searchCall = try! NSRegularExpression(pattern: #"\bsearch\s*\(\s*\{([^}]*)\}"#)
+  private nonisolated(unsafe) static let searchNamespace = try! NSRegularExpression(pattern: #"\bnamespace\s*:\s*["'`]([^"'`]+)["'`]"#)
+  private nonisolated(unsafe) static let searchQuery = try! NSRegularExpression(pattern: #"\bquery\s*:\s*["'`]([^"'`]+)["'`]"#)
 }
 
 /// The collapsed Used N header: “Used 12 tools”, or “Used 12 tools · 1 failed”

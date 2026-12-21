@@ -212,7 +212,7 @@ nonisolated final class VoiceCallLogRecorder: Sendable {
 
   init(
     directory: URL? = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
-      .appending(path: "VoiceCallLogs", directoryHint: .isDirectory),
+      .appendingPathComponent("VoiceCallLogs", isDirectory: true),
     liveInterval: TimeInterval = VoiceCallLogRecorder.liveWriteInterval,
     watchesNetwork: Bool = true,
     isDeveloperMode: @escaping @Sendable () -> Bool = { DeveloperMode.isEnabled },
@@ -375,11 +375,11 @@ nonisolated final class VoiceCallLogRecorder: Sendable {
 
   /// A call's log is also kept in `InProgress/` while it runs, so an app
   /// update or crash mid-call doesn't lose it. Hang-up deletes it.
-  private var liveDirectory: URL? { directory?.appending(path: "InProgress", directoryHint: .isDirectory) }
+  private var liveDirectory: URL? { directory?.appendingPathComponent("InProgress", isDirectory: true) }
 
-  private func liveURL(_ id: UUID) -> URL? { liveDirectory?.appending(path: "\(id.uuidString).json") }
+  private func liveURL(_ id: UUID) -> URL? { liveDirectory?.appendingPathComponent("\(id.uuidString).json") }
 
-  private func savedURL(_ id: UUID) -> URL? { directory?.appending(path: "\(id.uuidString).json") }
+  private func savedURL(_ id: UUID) -> URL? { directory?.appendingPathComponent("\(id.uuidString).json") }
 
   /// Writes the open call's log at most every `liveInterval` seconds; a
   /// change inside the window schedules one trailing write.

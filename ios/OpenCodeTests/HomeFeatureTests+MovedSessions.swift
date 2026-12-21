@@ -105,7 +105,7 @@ extension HomeFeatureTests {
   /// Switching to another session still moves the call.
   @Test
   func aCallStaysOnItsSessionWhenTheSessionMoves() async throws {
-    let directory = FileManager.default.temporaryDirectory.appending(path: "voice-logs-\(UUID().uuidString)")
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("voice-logs-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: directory) }
     let recorder = VoiceCallLogRecorder(directory: directory)
     let logID = UUID()

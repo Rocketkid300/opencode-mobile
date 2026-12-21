@@ -8,7 +8,7 @@ import UIKit
 @testable import OpenCode
 
 nonisolated private func temporaryDirectory() -> URL {
-  FileManager.default.temporaryDirectory.appending(component: "reports-test-\(UUID().uuidString)", directoryHint: .isDirectory)
+  FileManager.default.temporaryDirectory.appendingPathComponent("reports-test-\(UUID().uuidString)")
 }
 
 nonisolated private func event(_ name: String, at seconds: TimeInterval = 0, wall: Date = Date(timeIntervalSince1970: 1_000), kind: DiagnosticsEvent.Kind = .mark) -> DiagnosticsEvent {
@@ -1421,8 +1421,8 @@ struct TeamFeedbackTests {
 
     let configuredBase = try #require(configuredURLs.first)
     #expect(configuredBase.absoluteString == "https://problems.kitlangton.com/api/scrawl/opencode-ios")
-    let healthRequest = URLRequest(url: configuredBase.appending(path: "health"))
-    let ingestRequest = URLRequest(url: configuredBase.appending(path: "ingest"))
+    let healthRequest = URLRequest(url: configuredBase.appendingPathComponent("health"))
+    let ingestRequest = URLRequest(url: configuredBase.appendingPathComponent("ingest"))
     #expect(healthRequest.url?.absoluteString == "https://problems.kitlangton.com/api/scrawl/opencode-ios/health")
     #expect(ingestRequest.url?.absoluteString == "https://problems.kitlangton.com/api/scrawl/opencode-ios/ingest")
   }

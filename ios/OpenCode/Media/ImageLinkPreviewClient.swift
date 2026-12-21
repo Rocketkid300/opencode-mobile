@@ -75,7 +75,7 @@ nonisolated extension ImageLinkPreviewClient: DependencyKey {
       let loader = ImageLinkLoader(cache: cache, fetch: { request, onSize in
         guard request.url?.host == "images.example.com", let name = request.url?.lastPathComponent else { throw URLError(.unsupportedURL) }
         var local = request
-        local.url = server.appending(path: "lab/image-link/\(name)")
+        local.url = server.appendingPathComponent("lab/image-link/\(name)")
         return try await AgentImageDownload.load(local, validators: nil, maxBytes: 25 * 1024 * 1024,
                                                  requiresImageContentType: true, session: LinkPreviewTransport.live, onSize: onSize)
       })

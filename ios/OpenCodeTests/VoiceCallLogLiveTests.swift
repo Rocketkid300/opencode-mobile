@@ -53,11 +53,11 @@ struct VoiceCallLogLiveTests {
   }
 
   private func temporaryDirectory() -> URL {
-    FileManager.default.temporaryDirectory.appending(path: "voice-live-\(UUID().uuidString)")
+    FileManager.default.temporaryDirectory.appendingPathComponent("voice-live-\(UUID().uuidString)")
   }
 
   private func liveFiles(_ directory: URL) -> [URL] {
-    let live = directory.appending(path: "InProgress")
+    let live = directory.appendingPathComponent("InProgress")
     return ((try? FileManager.default.contentsOfDirectory(at: live, includingPropertiesForKeys: nil)) ?? [])
       .filter { $0.pathExtension == "json" }
   }
@@ -245,7 +245,7 @@ struct VoiceCallLogLiveTests {
 
     let id = leaveInterruptedCall(in: directory)
     let leftover = try #require(liveFiles(directory).first)
-    try Data(contentsOf: leftover).write(to: directory.appending(path: "\(id.uuidString).json"))
+    try Data(contentsOf: leftover).write(to: directory.appendingPathComponent("\(id.uuidString).json"))
     let uploads = Uploads()
     #expect(await makeRecorder(directory, uploads: uploads, readFile: counting).recoverInterrupted().isEmpty)
     #expect(reads.count == 0)
@@ -292,7 +292,7 @@ struct VoiceCallLogLiveTests {
         notes: [.init(id: 0, t: 0, kind: .marker, text: "hi")]
       )
       if index == VoiceCallLogRecorder.keep - 1 { oldest = log.id }
-      try encoder.encode(log).write(to: directory.appending(path: "\(log.id.uuidString).json"))
+      try encoder.encode(log).write(to: directory.appendingPathComponent("\(log.id.uuidString).json"))
     }
 
     let mainReads = Counter(), mainWrites = Counter(), reads = Counter()

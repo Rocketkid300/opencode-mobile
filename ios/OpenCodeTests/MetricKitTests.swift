@@ -8,7 +8,7 @@ struct MetricKitTests {
 
   private func makeDirectory() throws -> URL {
     let dir = FileManager.default.temporaryDirectory
-      .appending(component: "metrickit-tests-\(UUID().uuidString)", directoryHint: .isDirectory)
+      .appendingPathComponent("metrickit-tests-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     return dir
   }
@@ -111,7 +111,7 @@ struct MetricKitTests {
     store.record(sampleDiagnosticPayload(index: 3, hangs: 2, jsonSize: 800))
     store.flush()
 
-    let fileURL = dir.appending(component: "metrickit-payloads.json")
+    let fileURL = dir.appendingPathComponent("metrickit-payloads.json")
     let fileData = try Data(contentsOf: fileURL)
     #expect(fileData.count <= maxFileBytes, "Encoded file bytes on disk must stay within maximumBytes")
 

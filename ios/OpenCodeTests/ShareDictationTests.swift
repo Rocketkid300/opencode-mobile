@@ -192,7 +192,7 @@ struct ShareDictationTests {
     let appDescription = try #require(
       Bundle.main.object(forInfoDictionaryKey: "NSMicrophoneUsageDescription") as? String
     )
-    let appexURL = try #require(Bundle.main.builtInPlugInsURL?.appending(component: "OpenCodeShare.appex"))
+    let appexURL = try #require(Bundle.main.builtInPlugInsURL?.appendingPathComponent("OpenCodeShare.appex"))
     let shareDescription = try #require(
       Bundle(url: appexURL)?.object(forInfoDictionaryKey: "NSMicrophoneUsageDescription") as? String
     )

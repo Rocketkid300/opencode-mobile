@@ -31,7 +31,7 @@ final class StartupTests: XCTestCase {
       recorder.start(microphone: false) { continuation.resume(returning: $0) }
     }
     _ = try started.get()
-    let url = URL.temporaryDirectory.appending(path: "scrawl-start-test-\(UUID()).mp4")
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("scrawl-start-test-\(UUID()).mp4")
     defer { try? FileManager.default.removeItem(at: url) }
     let error: (any Error)? = await withCheckedContinuation { continuation in
       recorder.stop(writingTo: url) { continuation.resume(returning: $0) }

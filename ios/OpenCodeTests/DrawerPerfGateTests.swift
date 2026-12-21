@@ -171,7 +171,7 @@ struct DrawerPerfGateTests {
   /// reads the value waiting.
   @Test func homePersistenceWritesOffTheMainThread() async {
     let storage = FileStorage.inMemory
-    let url = URL.cachesDirectory.appending(component: "home-snapshots.json")
+    let url = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("home-snapshots.json")
     let writes = BackgroundFileWrites.liveValue
     let mainBefore = writes.counts().onMain
     await withDependencies {

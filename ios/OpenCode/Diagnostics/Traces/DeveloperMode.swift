@@ -34,10 +34,10 @@ nonisolated enum DeveloperMode {
     return made
   }
 
-  @MainActor static var webURL: URL { base.appending(path: "c/\(owner())") }
+  @MainActor static var webURL: URL { base.appendingPathComponent("c/\(owner())") }
 
   /// One trace's page. Carries the owner key: never log it.
-  @MainActor static func traceURL(_ id: UUID) -> URL { webURL.appending(path: "t/\(id.uuidString)") }
+  @MainActor static func traceURL(_ id: UUID) -> URL { webURL.appendingPathComponent("t/\(id.uuidString)") }
 
   @discardableResult
   static func upload(_ log: VoiceCallLog) async -> Bool {
@@ -95,7 +95,7 @@ nonisolated enum DeveloperMode {
     perform: (@Sendable (URLRequest) async throws -> (Data, URLResponse))? = nil
   ) async -> Bool {
     let owner = await MainActor.run { Self.owner() }
-    var request = URLRequest(url: base.appending(path: "\(path)/\(owner)/\(id.uuidString)"), timeoutInterval: 30)
+    var request = URLRequest(url: base.appendingPathComponent("\(path)/\(owner)/\(id.uuidString)"), timeoutInterval: 30)
     request.httpMethod = "PUT"
     request.httpBody = body
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")

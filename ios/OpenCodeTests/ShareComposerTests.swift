@@ -107,9 +107,9 @@ struct ShareCredentialsTests {
   /// Leaving the app republishes the share sheet's sessions, usually the
   /// ones already written: those aren't written again.
   @Test func republishingTheSameTargetsWritesOnce() throws {
-    let directory = FileManager.default.temporaryDirectory.appending(component: "share-targets-\(UUID().uuidString)")
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("share-targets-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: directory) }
-    let url = directory.appending(component: "share-targets.json")
+    let url = directory.appendingPathComponent("share-targets.json")
     let queue = DispatchQueue(label: "share-test")
     let inbox = ShareInboxClient.live(credentials: .inMemory(), queue: queue, targetsURL: url)
     let session = OpenCodeSession(id: "ses_1", title: "One", projectID: "p", directory: "/work", updatedAt: Date(timeIntervalSince1970: 10))
@@ -211,7 +211,7 @@ struct ShareCredentialsTests {
   /// so it needs the same App Transport Security exceptions.
   @Test func extensionTransportSecurityMatchesTheApp() throws {
     let app = try #require(Bundle.main.object(forInfoDictionaryKey: "NSAppTransportSecurity") as? NSDictionary)
-    let appex = try #require(Bundle.main.builtInPlugInsURL?.appending(component: "OpenCodeShare.appex"))
+    let appex = try #require(Bundle.main.builtInPlugInsURL?.appendingPathComponent("OpenCodeShare.appex"))
     let share = try #require(Bundle(url: appex)?.object(forInfoDictionaryKey: "NSAppTransportSecurity") as? NSDictionary)
     #expect(app == share)
     let attributes = Bundle(url: appex)?.object(forInfoDictionaryKey: "NSExtension") as? [String: Any]
@@ -429,7 +429,7 @@ struct ShareSenderTests {
   }
 
   private func stagedFile(_ name: String, contents: String) throws -> ComposerStagedFile {
-    let source = FileManager.default.temporaryDirectory.appending(component: "\(UUID().uuidString)-\(name)")
+    let source = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString)-\(name)")
     try Data(contents.utf8).write(to: source)
     defer { try? FileManager.default.removeItem(at: source) }
     return try ComposerFileStaging.stage(source, name: name)

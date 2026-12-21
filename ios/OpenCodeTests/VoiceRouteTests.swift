@@ -131,7 +131,7 @@ struct VoiceRouteTests {
     state.serverVoiceSupport = .supported
     let configs = LockIsolated<[RealtimeSessionConfig]>([])
     let stream = AsyncThrowingStream.makeStream(of: VoiceCallEvent.self)
-    let directory = FileManager.default.temporaryDirectory.appending(path: "voice-route-\(UUID())")
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("voice-route-\(UUID())")
     defer { try? FileManager.default.removeItem(at: directory) }
     let recorder = VoiceCallLogRecorder(directory: directory)
     let logID = UUID()

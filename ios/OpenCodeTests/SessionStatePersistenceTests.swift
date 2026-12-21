@@ -24,7 +24,7 @@ struct SessionStatePersistenceTests {
   }
 
   @Test func savedStateSurvivesARelaunchAndClearsWithItsSession() async throws {
-    let directory = FileManager.default.temporaryDirectory.appending(path: "session-state-\(UUID().uuidString)")
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("session-state-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: directory) }
     let first = ComposerPersistence.make(storage: .live(directory), debounce: .seconds(60))
     first.scheduleSessionState(server.persistenceID, session.id, .init(pendingModel: pick, requests: answers()))

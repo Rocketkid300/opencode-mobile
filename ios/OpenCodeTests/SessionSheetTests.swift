@@ -595,7 +595,7 @@ struct SessionSheetTests {
       $0.sessionSheet?.operation = .exporting(format)
     }
     let url = FileManager.default.temporaryDirectory
-      .appending(path: "Exports/00000000-0000-0000-0000-000000000000/Fix the sheet.\(format.fileExtension)")
+      .appendingPathComponent("Exports/00000000-0000-0000-0000-000000000000/Fix the sheet.\(format.fileExtension)")
     await store.receive(\.sessionSheet.exportFinished) {
       $0.sessionSheet?.operation = nil
       $0.sessionSheet?.exportedFile = .init(url: url)

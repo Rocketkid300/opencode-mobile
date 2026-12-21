@@ -247,7 +247,7 @@ struct LinkPreviewLoaderTests {
   private let post = LinkPreviewTarget.xPost(handle: "example_dev", id: "1844")
 
   private func directory() -> URL {
-    FileManager.default.temporaryDirectory.appending(component: "link-preview-tests-\(UUID().uuidString)")
+    FileManager.default.temporaryDirectory.appendingPathComponent("link-preview-tests-\(UUID().uuidString)")
   }
 
   @Test func concurrentLoadsShareOneRequestAndThenHitMemory() async {
@@ -308,7 +308,7 @@ struct LinkPreviewLoaderTests {
     let clock = Locked(Date(timeIntervalSince1970: 0))
     let loader = LinkPreviewLoader(fetch: Server().fetch, directory: directory, now: { clock.withLock { $0 } })
     _ = await loader.load(post)
-    try Data("not a record".utf8).write(to: directory.appending(component: "junk.json"))
+    try Data("not a record".utf8).write(to: directory.appendingPathComponent("junk.json"))
     loader.sweep()
     #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path()).count == 1, "A fresh record stays; junk goes")
     clock.withLock { $0 += LinkPreviewLoader.loadedLifetime + 1 }

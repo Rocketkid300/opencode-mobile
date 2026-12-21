@@ -94,7 +94,7 @@ final class OnboardingPlaygroundLabTests: SessionLabUITestCase {
     let environment = ProcessInfo.processInfo.environment
     guard let directory = environment["ONBOARDING_CLIPS"] else { throw XCTSkip("Clips for the D-72 decision") }
     appearance = environment["ONBOARDING_APPEARANCE"] ?? "dark"
-    let marks = URL(fileURLWithPath: directory).appending(path: "marks.tsv")
+    let marks = URL(fileURLWithPath: directory).appendingPathComponent("marks.tsv")
     func mark(_ name: String) {
       let line = "\(appearance)\t\(name)\t\(Date().timeIntervalSince1970)\n"
       if let handle = try? FileHandle(forWritingTo: marks) {

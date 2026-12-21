@@ -1106,8 +1106,10 @@ struct SessionSwitchTests {
     }
     inlinePhotos.reset()
     #expect(!invalidated, "Resetting an already-empty InlinePhotoSelection must not fire observation")
-    inlinePhotos.items = [PhotosPickerItem(itemIdentifier: "asset-1")]
-    inlinePhotos.reset()
-    #expect(inlinePhotos.items.isEmpty)
+    if #available(iOS 16.0, *) {
+      inlinePhotos.items = [PhotosPickerItem(itemIdentifier: "asset-1")]
+      inlinePhotos.reset()
+      #expect(inlinePhotos.items.isEmpty)
+    }
   }
 }

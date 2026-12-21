@@ -876,7 +876,7 @@ enum RetryScopeProbe: Equatable {
       }
     }
     defer { fixture.close() }
-    let url = FileManager.default.temporaryDirectory.appending(component: "\(UUID().uuidString).json")
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).json")
     try Data("{}".utf8).write(to: url)
     defer { try? FileManager.default.removeItem(at: url) }
     // The backoff never ends on its own: only the server answering lets it go.
@@ -917,7 +917,7 @@ enum RetryScopeProbe: Equatable {
     }
     defer { fixture.close() }
     key.setValue(fixture.server.persistenceID)
-    let url = FileManager.default.temporaryDirectory.appending(component: "\(UUID().uuidString).json")
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).json")
     try Data("{}".utf8).write(to: url)
     defer { try? FileManager.default.removeItem(at: url) }
     for try await _ in OpenCodeClient.liveValue.uploadFile(fixture.server, nil, url, "a.json") {}

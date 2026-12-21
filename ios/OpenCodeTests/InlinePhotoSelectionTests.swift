@@ -3,6 +3,7 @@ import SwiftUI
 import Testing
 @testable import OpenCode
 
+@available(iOS 16.0, *)
 @MainActor
 struct InlinePhotoSelectionTests {
   private let first = PhotosPickerItem(itemIdentifier: "first")

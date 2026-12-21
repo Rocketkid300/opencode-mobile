@@ -342,7 +342,7 @@ struct MediaReferenceTests {
   @Test
   func loaderKeepsCachedDataInMemoryOnlyAndScopes404PerServerInMemory() async throws {
     let tempDir = FileManager.default.temporaryDirectory
-      .appending(component: "media-ref-tests-\(UUID().uuidString)", directoryHint: .isDirectory)
+      .appendingPathComponent("media-ref-tests-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: tempDir) }
 
     let server1 = OpenCodeServer(url: "https://server-one.invalid", username: "user", password: "secret")
@@ -410,7 +410,7 @@ struct MediaReferenceTests {
   @Test
   func memoryWarningPurgesTheMemoryTierAndKeepsDiskAnd404s() async throws {
     let tempDir = FileManager.default.temporaryDirectory
-      .appending(component: "media-ref-tests-\(UUID().uuidString)", directoryHint: .isDirectory)
+      .appendingPathComponent("media-ref-tests-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: tempDir) }
     let server = OpenCodeServer(url: "https://server-one.invalid", username: "user", password: "secret")
     let blobData = Self.samplePNGData()
@@ -543,7 +543,7 @@ struct MediaReferenceTests {
   @Test
   func persistedMediaSizesKeepExactFrameOneMosaicAspectAfterMemoryEvictionAndRelaunch() async throws {
     let tempDir = FileManager.default.temporaryDirectory
-      .appending(component: "media-size-persist-\(UUID().uuidString)", directoryHint: .isDirectory)
+      .appendingPathComponent("media-size-persist-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: tempDir) }
 
     let format = UIGraphicsImageRendererFormat()
@@ -603,7 +603,7 @@ struct MediaReferenceTests {
     #expect(abs(afterPurgeHeight - mosaicWidth) > 400)
 
     // 2. After disk persistence and a brand-new loader (simulated relaunch), Frame 1 still resolves ~919 pt.
-    let sizesURL = tempDir.appending(component: "sizes.json")
+    let sizesURL = tempDir.appendingPathComponent("sizes.json")
     await eventually(timeoutSeconds: 8) { FileManager.default.fileExists(atPath: sizesURL.path) }
     #expect(FileManager.default.fileExists(atPath: sizesURL.path))
 

@@ -33,7 +33,7 @@ struct ComposerPersistenceTests {
 
   func makeTempDirectory() throws -> URL {
     let dir = FileManager.default.temporaryDirectory
-      .appending(component: "ComposerPersistenceTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+      .appendingPathComponent("ComposerPersistenceTests-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
     return dir
   }
@@ -73,7 +73,7 @@ struct ComposerPersistenceTests {
     let tempDir = try makeTempDirectory()
     defer { try? FileManager.default.removeItem(at: tempDir) }
 
-    let sourceFileURL = tempDir.appending(component: "notes.txt")
+    let sourceFileURL = tempDir.appendingPathComponent("notes.txt")
     let fileBytes = Data("ship durable drafts".utf8)
     try fileBytes.write(to: sourceFileURL)
 
@@ -84,7 +84,7 @@ struct ComposerPersistenceTests {
       size: Int64(fileBytes.count),
       url: sourceFileURL
     )
-    let inFlightSourceURL = tempDir.appending(component: "trace.json")
+    let inFlightSourceURL = tempDir.appendingPathComponent("trace.json")
     try Data("{}".utf8).write(to: inFlightSourceURL)
     let inFlightStaged = ComposerStagedFile(
       id: UUID(uuidString: "00000000-0000-0000-0000-000000000011")!,
@@ -178,17 +178,17 @@ struct ComposerPersistenceTests {
       $0.pendingLocation = sharedLocation
     }
 
-    let stateFileURL = tempDir.appending(component: "composer-state.json")
+    let stateFileURL = tempDir.appendingPathComponent("composer-state.json")
     #expect(!FileManager.default.fileExists(atPath: stateFileURL.path), "Debounced write has not flushed to disk yet")
-    #expect(!FileManager.default.fileExists(atPath: tempDir.appending(component: "ComposerFiles").path), "Non-image staged files are not copied into Application Support")
+    #expect(!FileManager.default.fileExists(atPath: tempDir.appendingPathComponent("ComposerFiles").path), "Non-image staged files are not copied into Application Support")
 
     await firstStore.send(.sceneEnteredBackground) {
       $0.isBackgrounded = true
     }
 
     #expect(FileManager.default.fileExists(atPath: stateFileURL.path), "Backgrounding flushes composer state to disk")
-    let attachmentsDirURL = tempDir.appending(component: "ComposerAttachments", directoryHint: .isDirectory)
-    let attachmentFileURL = attachmentsDirURL.appending(component: imageAttachment.id.uuidString)
+    let attachmentsDirURL = tempDir.appendingPathComponent("ComposerAttachments")
+    let attachmentFileURL = attachmentsDirURL.appendingPathComponent(imageAttachment.id.uuidString)
     #expect(try stateFileURL.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
     #expect(try attachmentsDirURL.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
     #expect(try attachmentFileURL.resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup == true)
@@ -239,7 +239,7 @@ struct ComposerPersistenceTests {
             name: staged.name,
             mime: staged.mime,
             size: staged.size,
-            url: FileManager.default.temporaryDirectory.appending(component: staged.name)
+            url: FileManager.default.temporaryDirectory.appendingPathComponent(staged.name)
           ),
           status: .uploaded(path: "/tmp/uploaded-notes.txt")
         ),
@@ -346,9 +346,9 @@ struct ComposerPersistenceTests {
     )
     await persistence.flush()
 
-    let blobA = tempDir.appending(component: "ComposerAttachments/\(attachmentA.id.uuidString)")
-    let blobB = tempDir.appending(component: "ComposerAttachments/\(attachmentB.id.uuidString)")
-    let blobStale = tempDir.appending(component: "ComposerAttachments/\(attachmentStale.id.uuidString)")
+    let blobA = tempDir.appendingPathComponent("ComposerAttachments/\(attachmentA.id.uuidString)")
+    let blobB = tempDir.appendingPathComponent("ComposerAttachments/\(attachmentB.id.uuidString)")
+    let blobStale = tempDir.appendingPathComponent("ComposerAttachments/\(attachmentStale.id.uuidString)")
     #expect(FileManager.default.fileExists(atPath: blobA.path))
     #expect(FileManager.default.fileExists(atPath: blobB.path))
     #expect(FileManager.default.fileExists(atPath: blobStale.path))
@@ -467,7 +467,7 @@ struct ComposerPersistenceTests {
       $0.isBackgrounded = true
     }
 
-    let stateFileURL = tempDir.appending(component: "composer-state.json")
+    let stateFileURL = tempDir.appendingPathComponent("composer-state.json")
     let frozenSnapshotData = try Data(contentsOf: stateFileURL)
 
     // Let the first store finish its in-flight effect cleanly, then restore the frozen background snapshot.
@@ -673,7 +673,7 @@ struct ComposerPersistenceTests {
       $0.isBackgrounded = true
     }
 
-    let stateFileURL = tempDir.appending(component: "composer-state.json")
+    let stateFileURL = tempDir.appendingPathComponent("composer-state.json")
     let frozenSnapshotData = try Data(contentsOf: stateFileURL)
 
     // Withdraw the in-flight second prompt and release its gate so firstStore finishes cleanly, then restore snapshot.
@@ -846,7 +846,7 @@ struct ComposerPersistenceTests {
     }
 
     // Freeze the pre-createSession on-disk snapshot so we can test relaunch reconciliation when `created != nil`.
-    let stateFileURL = tempDir.appending(component: "composer-state.json")
+    let stateFileURL = tempDir.appendingPathComponent("composer-state.json")
     let frozenPreCreateData = try Data(contentsOf: stateFileURL)
 
     // Let firstStore finish its attempt (which fails after createSession) cleanly.
@@ -1033,7 +1033,7 @@ struct ComposerPersistenceTests {
       $0.isBackgrounded = true
     }
 
-    let stateFileURL = tempDir.appending(component: "composer-state.json")
+    let stateFileURL = tempDir.appendingPathComponent("composer-state.json")
     let frozenMidSendData = try Data(contentsOf: stateFileURL)
 
     // Let firstStore finish cleanly, then restore the mid-send snapshot where `createdSession` was persisted.
@@ -1233,7 +1233,7 @@ struct ComposerPersistenceTests {
       name: "report.txt",
       mime: "text/plain",
       size: 42,
-      url: URL.temporaryDirectory.appending(component: "report.txt")
+      url: FileManager.default.temporaryDirectory.appendingPathComponent("report.txt")
     )
     let uploadedFile = ComposerFileAttachment(stagedFile, status: .uploaded(path: "/tmp/report.txt"))
     let location = SharedLocation(

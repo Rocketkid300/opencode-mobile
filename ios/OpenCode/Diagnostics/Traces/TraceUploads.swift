@@ -436,7 +436,7 @@ struct TraceUploadsFeature {
     client: OpenCodeClient
   ) async -> Attachment {
     let name = ProblemReportBuilder.attachmentName(bundle.report)
-    let url = FileManager.default.temporaryDirectory.appending(path: "\(UUID().uuidString)-\(name)")
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString)-\(name)")
     defer { try? FileManager.default.removeItem(at: url) }
     guard (try? Data(ProblemReportBuilder.attachment(bundle).utf8).write(to: url, options: .atomic)) != nil else { return .failed }
     do {
@@ -501,7 +501,7 @@ nonisolated struct TraceUploader: Sendable {
   var isEnabled: @Sendable () -> Bool
   var upload: @Sendable (ProblemReportBundle) async -> Bool
   /// The uploaded trace's page (owner key included: never log it).
-  var traceURL: @Sendable (UUID) async -> URL = { id in DeveloperMode.base.appending(path: "t/\(id.uuidString)") }
+  var traceURL: @Sendable (UUID) async -> URL = { id in DeveloperMode.base.appendingPathComponent("t/\(id.uuidString)") }
 }
 
 nonisolated extension TraceUploader: DependencyKey {

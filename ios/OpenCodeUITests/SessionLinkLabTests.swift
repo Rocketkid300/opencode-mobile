@@ -53,7 +53,7 @@ final class SessionLinkChipLabTests: SessionLabUITestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
         if let directory {
-          try shot.pngRepresentation.write(to: URL(fileURLWithPath: directory).appending(path: "chips-\(appearance)-\(style).png"))
+          try shot.pngRepresentation.write(to: URL(fileURLWithPath: directory).appendingPathComponent("chips-\(appearance)-\(style).png"))
         }
       }
     }

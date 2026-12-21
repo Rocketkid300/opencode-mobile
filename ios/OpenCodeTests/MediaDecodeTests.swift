@@ -229,7 +229,7 @@ struct MediaDecodeTests {
 
   @Test
   func theFileViewerDecodesAtMostItsPixelBudget() throws {
-    let url = FileManager.default.temporaryDirectory.appending(component: "viewer-cap-\(UUID().uuidString).png")
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("viewer-cap-\(UUID().uuidString).png")
     defer { try? FileManager.default.removeItem(at: url) }
     try Self.png(width: 400, height: 200).write(to: url)
     let capped = try #require(ImageDownsampling.viewerImage(contentsOf: url, maxPixels: 20_000))
@@ -329,7 +329,7 @@ struct MediaDecodeTests {
   @Test
   func aProbeAsksWithTheHashAsETagAndFetchesNoBytes() async throws {
     let tempDir = FileManager.default.temporaryDirectory
-      .appending(component: "media-probe-\(UUID().uuidString)", directoryHint: .isDirectory)
+      .appendingPathComponent("media-probe-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: tempDir) }
     let fetches = LockIsolated(0)
     let probes = LockIsolated<[String]>([])
@@ -419,7 +419,7 @@ struct MediaDecodeTests {
   @Test
   func theDiskTierTrimsLeastRecentlyUsedBlobsPastItsBudget() async throws {
     let tempDir = FileManager.default.temporaryDirectory
-      .appending(component: "media-trim-\(UUID().uuidString)", directoryHint: .isDirectory)
+      .appendingPathComponent("media-trim-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: tempDir) }
     let hashes = ["c3", "d4", "e5", "f6"].map { String(repeating: $0, count: 32) }
     let fetches = LockIsolated(0)
@@ -432,7 +432,7 @@ struct MediaDecodeTests {
       },
       notificationCenter: NotificationCenter()
     )
-    let onDisk = { (hash: String) in FileManager.default.fileExists(atPath: tempDir.appending(component: "\(hash).blob").path) }
+    let onDisk = { (hash: String) in FileManager.default.fileExists(atPath: tempDir.appendingPathComponent("\(hash).blob").path) }
 
     for hash in hashes.prefix(3) { _ = await loader.load(server: Self.server, hash: hash) }
     #expect(hashes.prefix(3).allSatisfy(onDisk), "at the budget, nothing goes")

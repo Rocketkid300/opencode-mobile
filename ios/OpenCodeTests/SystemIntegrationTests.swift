@@ -63,7 +63,7 @@ struct SessionDirectoryTests {
 
   @Test
   func writesAndLoadsFromTheAppGroupFile() throws {
-    let url = FileManager.default.temporaryDirectory.appending(component: "system-sessions-\(UUID()).json")
+    let url = FileManager.default.temporaryDirectory.appendingPathComponent("system-sessions-\(UUID()).json")
     defer { try? FileManager.default.removeItem(at: url) }
     let written = directory()
     written.write(to: url)

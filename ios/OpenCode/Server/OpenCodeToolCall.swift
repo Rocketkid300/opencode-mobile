@@ -511,18 +511,34 @@ nonisolated struct OpenCodeToolCall: Equatable, Codable, Sendable {
   /// `tools.slack.search(` or `tools["slack"].search(`.
   static func calledTools(in code: String) -> [String] {
     var seen: [String] = []
-    for match in code.matches(of: toolCallPattern) {
-      guard let namespace = match.output.1 ?? match.output.2 else { continue }
-      let name = [String(namespace), (match.output.3 ?? match.output.4).map(String.init)].compactMap { $0 }.joined(separator: ".")
+    for match in toolCallPattern.matches(in: code, range: NSRange(code.startIndex..., in: code)) {
+      guard let namespace = capture(1, or: 2, from: match, in: code) else { continue }
+      let name = [namespace, capture(3, or: 4, from: match, in: code)].compactMap { $0 }.joined(separator: ".")
       if !seen.contains(name) { seen.append(name) }
     }
     return seen
   }
 
-  // Built once: rows ask this of every `execute` call they draw. A `Regex`
-  // built from a literal is only ever read, so sharing it is safe.
-  private nonisolated(unsafe) static let toolCallPattern =
-    /\btools(?:\.([A-Za-z_][\w]*)|\[\s*["']([^"']+)["']\s*\])(?:\.([A-Za-z_][\w]*)|\[\s*["']([^"']+)["']\s*\])?\s*\(/
+  private static func capture(
+    _ first: Int,
+    or second: Int,
+    from match: NSTextCheckingResult,
+    in string: String
+  ) -> String? {
+    for index in [first, second] {
+      let range = match.range(at: index)
+      if range.location != NSNotFound, let swiftRange = Range(range, in: string) {
+        return String(string[swiftRange])
+      }
+    }
+    return nil
+  }
+
+  // Built once: rows ask this of every `execute` call they draw. This
+  // immutable expression is only ever read, so sharing it is safe.
+  private nonisolated(unsafe) static let toolCallPattern = try! NSRegularExpression(
+    pattern: #"\btools(?:\.([A-Za-z_][\w]*)|\[\s*["']([^"']+)["']\s*\])(?:\.([A-Za-z_][\w]*)|\[\s*["']([^"']+)["']\s*\])?\s*\("#
+  )
 
   /// Readable arguments for the expanded row: scalars as text, anything
   /// structured as compact JSON. The shell command has its own block.

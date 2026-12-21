@@ -169,7 +169,7 @@ struct VoiceSessionDelegatorTests {
   @Test func startSupportsSessionDelegatorOnServerVoiceAndPhoneKeyGPTLive() async {
     let restore = preserveSettings(); defer { restore() }
     let prefs = VoiceRoutePreferences()
-    let logDir = FileManager.default.temporaryDirectory.appending(path: "voice-sdel-\(UUID())")
+    let logDir = FileManager.default.temporaryDirectory.appendingPathComponent("voice-sdel-\(UUID())")
     defer { try? FileManager.default.removeItem(at: logDir) }
     let recorder = VoiceCallLogRecorder(directory: logDir)
 

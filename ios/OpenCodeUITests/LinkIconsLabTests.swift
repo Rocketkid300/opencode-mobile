@@ -46,7 +46,7 @@ final class LinkIconsLabTests: SessionLabUITestCase {
     if let directory = ProcessInfo.processInfo.environment["LINK_ICON_STILLS"] {
       try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
       try app.screenshot().pngRepresentation.write(
-        to: URL(fileURLWithPath: directory).appending(path: "list-default-dark.png")
+        to: URL(fileURLWithPath: directory).appendingPathComponent("list-default-dark.png")
       )
     }
     app.swipeDown(velocity: .slow)
@@ -73,7 +73,7 @@ final class LinkIconsLabTests: SessionLabUITestCase {
     add(largeShot)
     if let directory = ProcessInfo.processInfo.environment["LINK_ICON_STILLS"] {
       try app.screenshot().pngRepresentation.write(
-        to: URL(fileURLWithPath: directory).appending(path: "list-large-dark.png")
+        to: URL(fileURLWithPath: directory).appendingPathComponent("list-large-dark.png")
       )
     }
     app.terminate()
@@ -88,7 +88,7 @@ final class LinkIconsLabTests: SessionLabUITestCase {
     }
     try FileManager.default.createDirectory(atPath: directory, withIntermediateDirectories: true)
     func save(_ name: String) throws {
-      try app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: directory).appending(path: "\(name).png"))
+      try app.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: directory).appendingPathComponent("\(name).png"))
     }
     for appearance in ["dark", "light"] {
       for (index, style) in ["today", "icon", "chip", "address"].enumerated() {

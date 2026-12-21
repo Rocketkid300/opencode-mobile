@@ -300,9 +300,9 @@ struct FileAttachmentFeatureTests {
   }
 
   @Test func pdfTravelsInlineWhenTheModelReadsPDFs() async throws {
-    let folder = FileManager.default.temporaryDirectory.appending(component: UUID().uuidString)
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let url = folder.appending(component: "Spec.pdf")
+    let url = folder.appendingPathComponent("Spec.pdf")
     try Data("%PDF-1.7".utf8).write(to: url)
     let file = ComposerStagedFile(id: UUID(7), name: "Spec.pdf", mime: "application/pdf", size: 8, url: url)
     let model = OpenCodeModel(modelID: "m", providerID: "p", name: "Reader", inputs: ["text", "image", "pdf"])
@@ -378,9 +378,9 @@ struct FileAttachmentFeatureTests {
 
 struct FileAttachmentWireTests {
   private func temporaryFile(_ name: String, contents: String) throws -> URL {
-    let folder = FileManager.default.temporaryDirectory.appending(component: UUID().uuidString)
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let url = folder.appending(component: name)
+    let url = folder.appendingPathComponent(name)
     try Data(contents.utf8).write(to: url)
     return url
   }
@@ -462,16 +462,16 @@ struct FileAttachmentWireTests {
 
 struct ShareHandoffFileTests {
   @Test func sharedFilesMoveIntoTheAppStagingDirectory() throws {
-    let root = FileManager.default.temporaryDirectory.appending(component: UUID().uuidString)
-    let staging = FileManager.default.temporaryDirectory.appending(component: UUID().uuidString)
+    let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    let staging = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
     defer {
       try? FileManager.default.removeItem(at: root)
       try? FileManager.default.removeItem(at: staging)
     }
-    let source = root.appending(component: "source.pdf")
+    let source = root.appendingPathComponent("source.pdf")
     try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     try Data("%PDF".utf8).write(to: source)
-    let store = ShareHandoffStore(root: root.appending(component: "Shares"))
+    let store = ShareHandoffStore(root: root.appendingPathComponent("Shares"))
     let id = UUID()
     let handoff = ShareHandoff(
       id: UUID(),
@@ -488,7 +488,7 @@ struct ShareHandoffFileTests {
     let file = try #require(shares.first?.files.first)
     #expect(file.name == "Q3 Report.pdf")
     #expect(file.size == 4)
-    #expect(file.url == staging.appending(component: id.uuidString).appending(component: "Q3 Report.pdf"))
+    #expect(file.url == staging.appendingPathComponent(id.uuidString).appendingPathComponent("Q3 Report.pdf"))
     #expect(try Data(contentsOf: file.url) == Data("%PDF".utf8))
     let draft = SharedComposerDraft(try #require(shares.first), projectID: nil)
     #expect(draft.files.map(\.name) == ["Q3 Report.pdf"])

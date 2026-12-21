@@ -350,11 +350,11 @@ nonisolated enum TranscriptDragPayload: Equatable, Sendable {
   private static func writeTemporaryPNG(_ image: UIImage, name: String) -> (folder: URL, fileURL: URL)? {
     guard let data = image.pngData() else { return nil }
     let folder = FileManager.default.temporaryDirectory
-      .appending(path: "TranscriptDrag-\(UUID().uuidString)", directoryHint: .isDirectory)
+      .appendingPathComponent("TranscriptDrag-\(UUID().uuidString)", isDirectory: true)
     do {
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
       let fileName = sanitizedSuggestedName(name, defaultName: "image", utType: .png)
-      let url = folder.appending(path: fileName, directoryHint: .notDirectory)
+      let url = folder.appendingPathComponent(fileName, isDirectory: false)
       try data.write(to: url, options: .atomic)
       return (folder, url)
     } catch {

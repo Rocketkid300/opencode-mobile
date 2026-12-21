@@ -246,8 +246,8 @@ final class Outbox: NSObject, @unchecked Sendable {
 
   // MARK: - Files
 
-  private func payloadURL(_ id: String) -> URL { directory.appending(path: "\(id).payload") }
-  private func metadataURL(_ id: String) -> URL { directory.appending(path: "\(id).json") }
+  private func payloadURL(_ id: String) -> URL { directory.appendingPathComponent("\(id).payload") }
+  private func metadataURL(_ id: String) -> URL { directory.appendingPathComponent("\(id).json") }
 
   private func prepareDirectory() throws {
     let manager = FileManager.default
@@ -335,8 +335,8 @@ final class Outbox: NSObject, @unchecked Sendable {
     let length = header.reduce(0) { $0 << 8 | Int($1) }
     guard let timeline = try input.read(upToCount: length), timeline.count == length else { throw CocoaError(.fileReadCorruptFile) }
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let timelineURL = folder.appending(path: "\(id).json")
-    let movieURL = folder.appending(path: "\(id).mp4")
+    let timelineURL = folder.appendingPathComponent("\(id).json")
+    let movieURL = folder.appendingPathComponent("\(id).mp4")
     try timeline.write(to: timelineURL)
     FileManager.default.createFile(atPath: movieURL.path, contents: nil, attributes: Self.protection)
     let output = try FileHandle(forWritingTo: movieURL)
@@ -370,7 +370,7 @@ final class Outbox: NSObject, @unchecked Sendable {
   private func start(_ entry: Entry) {
     guard let token, !token.isEmpty else { return }
     let base = target ?? entry.target
-    var request = URLRequest(url: base.appending(path: "ingest"))
+    var request = URLRequest(url: base.appendingPathComponent("ingest"))
     request.httpMethod = "POST"
     request.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
     request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")

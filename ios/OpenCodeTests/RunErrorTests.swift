@@ -799,7 +799,7 @@ struct RunErrorTests {
 
   @Test func undoSnapshotAndUploadedFilesSurviveSessionSwitchFamilySwitchAndRelaunch() async throws {
     let tempDir = FileManager.default.temporaryDirectory
-      .appending(component: "RunErrorTests-\(UUID().uuidString)", directoryHint: .isDirectory)
+      .appendingPathComponent("RunErrorTests-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: tempDir) }
 
@@ -980,7 +980,7 @@ struct RunErrorTests {
           name: "spec.pdf",
           mime: "application/pdf",
           size: 0,
-          url: FileManager.default.temporaryDirectory.appending(component: "spec.pdf")
+          url: FileManager.default.temporaryDirectory.appendingPathComponent("spec.pdf")
         ),
         status: .uploaded(path: "/project/spec.pdf")
       ),

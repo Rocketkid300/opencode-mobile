@@ -89,7 +89,7 @@ struct RichLinkPreviewTests {
   }
 
   @Test func aColdMissReadsTheDiskInsideTheLoadNotWhileDrawing() async throws {
-    let directory = FileManager.default.temporaryDirectory.appending(component: "link-previews-\(UUID().uuidString)")
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent("link-previews-\(UUID().uuidString)")
     defer { try? FileManager.default.removeItem(at: directory) }
     let probe = CacheProbe()
     let target = try #require(LinkPreviewTarget(URL(string: "https://github.com/acme/widget")!))

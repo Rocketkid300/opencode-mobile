@@ -210,7 +210,7 @@ struct SoundEffectsTests {
 
   private func homeStore(_ state: HomeFeature.State, on: Bool, _ log: LockIsolated<[String]>) -> TestStoreOf<HomeFeature> {
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.date = .constant(Date(timeIntervalSince1970: 100))
       $0.inAppNoticeSettings = .constant(.all)
       $0.haptics = .recording(log)
@@ -273,7 +273,7 @@ struct SoundEffectsTests {
     let log = LockIsolated<[String]>([])
     let stack = CatchUpFeature.Stack(queue: [], returnSessionID: "read")
     let store = TestStore(initialState: CatchUpFeature.State(stack: stack)) { CatchUpFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.haptics = .recording(log)
       $0.soundEffects = .recording(log)
       $0.experimentalFeatures = features(on)

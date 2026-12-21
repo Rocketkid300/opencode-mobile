@@ -322,7 +322,7 @@ struct NewMessagesListTests {
     state.refresh = .init(id: 1, reason: .open)
     func reduce(_ body: () -> Void) {
       withDependencies {
-        $0.continuousClock = ImmediateClock()
+        $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
         $0.date.now = Date(timeIntervalSince1970: 100)
         $0.uuid = .incrementing
       } operation: { body() }

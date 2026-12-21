@@ -303,7 +303,7 @@ extension VoiceFeatureTests {
     state.voice = voice
     let targets = LockIsolated<[VoiceWorkTarget]>([])
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.submit = { target, _ throws(OpenCodeClientError) in
         targets.withValue { $0.append(target) }
@@ -384,7 +384,7 @@ extension VoiceFeatureTests {
     let completed = LockIsolated<[String]>([])
     let (release, releaseContinuation) = AsyncStream<Void>.makeStream()
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.submit = { target, _ in
         targets.withValue { $0.append(target) }
@@ -440,7 +440,7 @@ extension VoiceFeatureTests {
     voice.phase = .live
     state.voice = voice
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.submit = { _, _ in VoiceWorkAdmission(promptID: "msg_1", createdSession: created) }
       $0.voiceWork.awaitReply = { _, _, _ in "On it." }
@@ -494,7 +494,7 @@ extension VoiceFeatureTests {
     state.voice = voice
     let completed = LockIsolated<[String]>([])
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.submit = { [admission] _, _ in admission }
       $0.voiceCall.completeFunction = { _, output in completed.withValue { $0.append(output) } }
@@ -548,7 +548,7 @@ extension VoiceFeatureTests {
     state.voice = voice
     let (release, releaseContinuation) = AsyncStream<Void>.makeStream()
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.submit = { _, _ in
         for await _ in release { break }

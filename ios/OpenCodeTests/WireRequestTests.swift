@@ -323,7 +323,7 @@ struct WireRequestTests {
     defer { fixture.close() }
 
     try await withDependencies {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
     } operation: {
       try await OpenCodeClient.liveValue.waitForIdle(fixture.server, "ses_1")
     }
@@ -371,7 +371,7 @@ struct WireRequestTests {
 
     await #expect(throws: OpenCodeClientError.self) {
       try await withDependencies {
-        $0.continuousClock = ImmediateClock()
+        $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       } operation: {
         try await OpenCodeClient.liveValue.waitForIdle(wedged.server, "ses_1")
       }
@@ -406,7 +406,7 @@ struct WireRequestTests {
     defer { fixture.close() }
 
     try await withDependencies {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
     } operation: {
       try await OpenCodeClient.liveValue.waitForIdle(fixture.server, "ses_1")
       let reply = try await OpenCodeClient.liveValue.assistantReply(fixture.server, "ses_1", "msg_1")

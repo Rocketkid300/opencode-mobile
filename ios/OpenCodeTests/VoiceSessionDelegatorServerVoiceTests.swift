@@ -34,7 +34,7 @@ extension VoiceSessionDelegatorTests {
     let pkBuiltInStore = TestStore(initialState: VoiceFeature.State(server: server, session: session)) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = now
       $0.experimentalFeatures = .enabling([.voiceSessionDelegator])
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { key, _, _ in
@@ -109,7 +109,7 @@ extension VoiceSessionDelegatorTests {
     let pkSessionStore = TestStore(initialState: VoiceFeature.State(server: server, session: session)) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = now
       $0.promptOutbox = PromptOutbox()
       $0.experimentalFeatures = .enabling([.voiceSessionDelegator])
@@ -229,7 +229,7 @@ extension VoiceSessionDelegatorTests {
     let svBuiltInStore = TestStore(initialState: svBuiltInInitial) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = now
       $0.experimentalFeatures = .enabling([.voiceSessionDelegator])
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, _, _ throws(OpenCodeClientError) in
@@ -309,7 +309,7 @@ extension VoiceSessionDelegatorTests {
     let svSessionStore = TestStore(initialState: svSessionInitial) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = now
       $0.promptOutbox = PromptOutbox()
       $0.experimentalFeatures = .enabling([.voiceSessionDelegator])
@@ -439,7 +439,7 @@ extension VoiceSessionDelegatorTests {
     let store = TestStore(initialState: initial) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = now
       $0.experimentalFeatures = .enabling([.voiceSessionDelegator])
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, _, _ throws(OpenCodeClientError) in
@@ -663,7 +663,7 @@ extension VoiceSessionDelegatorTests {
     let store = TestStore(initialState: VoiceFeature.State(server: server, session: session)) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = now
       $0.experimentalFeatures = .enabling([.voiceSessionDelegator])
       $0.serverVoice.checkSupport = { _ in .unsupported }

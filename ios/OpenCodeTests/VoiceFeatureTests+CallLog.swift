@@ -61,7 +61,7 @@ extension VoiceFeatureTests {
     let settled = LockIsolated<[String]>([])
     let (stalledWait, _) = AsyncStream<Void>.makeStream()
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, _ in
         switch input.first {
@@ -139,7 +139,7 @@ extension VoiceFeatureTests {
 
     let announced = LockIsolated<[String]>([])
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.getSession = { _, id in id == blog.id ? blog : session }
@@ -179,7 +179,7 @@ extension VoiceFeatureTests {
 
     let announced = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.activeSessionIDs = { _ in [] }
       $0.voiceWork.fetchReply = { _, _, _ in "Recovered on voice socket reconnect." }
@@ -267,7 +267,7 @@ extension VoiceFeatureTests {
 
     let announced = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceCallLog = VoiceCallLogClient(recorder: recorder)
       $0.voiceWork.awaitReply = { _, _, _ throws(OpenCodeClientError) in
@@ -337,7 +337,7 @@ extension VoiceFeatureTests {
 
     let capturedRequests = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, _ in
         if case let .user(text)? = input.first {
@@ -385,7 +385,7 @@ extension VoiceFeatureTests {
 
     let toolOutputs = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceCallLog = VoiceCallLogClient(recorder: recorder)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, _ in
@@ -453,7 +453,7 @@ extension VoiceFeatureTests {
     let sentFiles = LockIsolated<[[OpenCodeFileReference]]>([])
     let sentTexts = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = startTime.addingTimeInterval(900)
       $0.voiceCallLog = VoiceCallLogClient(recorder: recorder)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, _ in
@@ -537,7 +537,7 @@ extension VoiceFeatureTests {
     let cancelled = LockIsolated<[[String]]>([])
     let toolOutputs = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, _ in
         if case let .toolOutput(_, output)? = input.first {

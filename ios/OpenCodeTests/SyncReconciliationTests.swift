@@ -99,7 +99,7 @@ struct SyncReconciliationTests {
     let session = initial.session!
     let interval = 20 + abs(session.id.hashValue % 5)
     let store = TestStore(initialState: initial) { SessionFeature() } withDependencies: {
-      $0.continuousClock = CountingClock(base: clock, sleeps: sleeps)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(CountingClock(base: clock, sleeps: sleeps)))
       $0.sessionTimers.watchdog = true
       $0.openCodeClient.getSession = { _, _ in session }
       $0.openCodeClient.transcript = { _, _, _ in reads.withValue { $0 += 1 }; return [] }
@@ -133,7 +133,7 @@ struct SyncReconciliationTests {
     var initial = syncState([])
     initial.watchdogGeneration = 2
     let store = TestStore(initialState: initial) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.watchdog = true
     }
     await store.send(.watchdogElapsed(generation: 1))
@@ -177,7 +177,7 @@ struct SyncReconciliationBenchmarkTests {
   func reconciliationCPU() {
     withDependencies {
       $0.sessionTimers.watchdog = true
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
     } operation: {
       let feature = SessionFeature()
       for count in [40, 600, 6_000] {

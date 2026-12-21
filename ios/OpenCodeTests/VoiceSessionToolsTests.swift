@@ -325,7 +325,7 @@ struct VoiceSessionToolsTests {
 
     let client = VoiceSessionBoardClient.inMemory()
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.voiceSessionBoard = client
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
@@ -360,7 +360,7 @@ struct VoiceSessionToolsTests {
     home.sessionDetail?.voice = voice
     let published = LockIsolated<[VoiceSessionBoard?]>([])
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.voiceSessionBoard.publish = { board in published.withValue { $0.append(board) } }
     }
     store.exhaustivity = .off(showSkippedAssertions: false)

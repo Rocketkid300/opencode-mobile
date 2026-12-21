@@ -170,7 +170,7 @@ extension TranscriptCPUBenchmarkTests {
         }
 
         var appState = withDependencies {
-          $0.continuousClock = ImmediateClock()
+          $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
           $0.date = .constant(baseTime)
           $0.homeSnapshotDate = .constant(baseTime)
         } operation: {
@@ -181,7 +181,7 @@ extension TranscriptCPUBenchmarkTests {
           return app
         }
         let appFeature = withDependencies {
-          $0.continuousClock = ImmediateClock()
+          $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
           $0.date = .constant(baseTime)
           $0.homeSnapshotDate = .constant(baseTime)
         } operation: {
@@ -433,7 +433,7 @@ extension TranscriptCPUBenchmarkTests {
             appState.home?.sessionDetail?.familyReadAt = baseTime
 
             withDependencies {
-              $0.continuousClock = ImmediateClock()
+              $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
               $0.date = .constant(baseTime)
               $0.homeSnapshotDate = .constant(baseTime)
             } operation: {
@@ -924,7 +924,7 @@ extension TranscriptCPUBenchmarkTests {
             }
           }
         } withDependencies: {
-          $0.continuousClock = ImmediateClock()
+          $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
           $0.date = .constant(baseTime)
           $0.homeSnapshotDate = .constant(baseTime)
         }
@@ -1171,7 +1171,7 @@ extension TranscriptCPUBenchmarkTests {
         }
       }
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date = .constant(baseTime)
       $0.homeSnapshotDate = .constant(baseTime)
     }

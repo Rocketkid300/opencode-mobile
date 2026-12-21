@@ -228,7 +228,7 @@ struct HapticsAuditTests {
     let log = LockIsolated<[String]>([])
     let state = SessionFeature.State(server: server, session: session, cachedItems: [], isRunning: true)
     let store = sessionStore(state, log) {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.interrupt = { _, _ in true }
     }
     await store.send(.interruptTapped)
@@ -703,7 +703,7 @@ extension HapticsAuditTests {
   ) -> TestStoreOf<ResonanceFeature> {
     TestStore(initialState: state) { ResonanceFeature() } withDependencies: {
       $0.haptics = .recording(log)
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.pasteboard.string = { clipboard }
       $0.accessibilityAnnouncer = AccessibilityAnnouncer { text, _ in announcements.withValue { $0.append(text) } }
     }
@@ -827,7 +827,7 @@ extension HapticsAuditTests {
     var state = AppFeature.State()
     state.resonance.isShowing = true
     let store = TestStore(initialState: state) { AppFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.redeemPairing = { _ throws(OpenCodeClientError) in paired }
       $0.openCodeClient.health = { _ in }
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in .init(projects: [], sessions: [], activeSessionIDs: []) }
@@ -865,7 +865,7 @@ extension HapticsAuditTests {
     let log = LockIsolated<[String]>([])
     let paired = OpenCodeServer(url: "http://10.0.10.26:4196", username: "opencode", password: "1790000000.sig")
     let store = TestStore(initialState: AppFeature.State()) { AppFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.redeemPairing = { _ throws(OpenCodeClientError) in paired }
       $0.openCodeClient.health = { _ in }
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in .init(projects: [], sessions: [], activeSessionIDs: []) }

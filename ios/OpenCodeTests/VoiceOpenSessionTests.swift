@@ -34,7 +34,7 @@ extension VoiceSessionDelegatorTests {
     let key = VoiceOpenSessionFeature.State.key(call)
     let store = TestStore(initialState: initial) { VoiceOpenSessionFeature() } withDependencies: {
       $0.openCodeClient.getSession = OpenCodeClient.liveValue.getSession
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.clientTools.reply = { _, result in replies.withValue { $0.append(result) }; return true }
     }
     await store.send(.requested(call, fixture.server)) {

@@ -56,7 +56,7 @@ extension SessionFeatureTests {
     state.streamIsHealthy = true
     state.streamSupportsProjection = true
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.watchdog = true
       answerPendingWork(&$0, gate: gate, log: log)
     }
@@ -127,7 +127,7 @@ extension SessionFeatureTests {
     state.streamIsHealthy = true
     state.streamSupportsProjection = true
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.watchdog = true
       answerPendingWork(&$0, gate: gate, log: log)
     }
@@ -169,7 +169,7 @@ extension SessionFeatureTests {
     state.streamIsHealthy = true
     state.streamSupportsProjection = true
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.watchdog = true
       answerPendingWork(&$0, gate: gate, log: log)
     }
@@ -255,7 +255,7 @@ extension SessionFeatureTests {
     let gate = ScriptedClock(waitsUntilAdvanced: true)
     let log = LockIsolated<[String]>([])
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.sessionTimers.watchdog = true
       $0.defaultInMemoryStorage = InMemoryStorage()
       $0.defaultFileStorage = .inMemory
@@ -301,7 +301,7 @@ extension SessionFeatureTests {
     let gate = ScriptedClock(waitsUntilAdvanced: true)
     let log = LockIsolated<[String]>([])
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.defaultInMemoryStorage = InMemoryStorage()
       $0.defaultFileStorage = .inMemory
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
@@ -333,7 +333,7 @@ extension SessionFeatureTests {
       var state = makeState(session: shown, cachedItems: [.userText(id: "m1", text: "Hi")], hasRenderedFirstContentFrame: true)
       state.isVisible = true
       let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-        $0.continuousClock = ImmediateClock()
+        $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
         $0.openCodeClient.getSession = { _, _ in shown }
         $0.openCodeClient.transcript = { _, _, _ in
           for await _ in gate.stream { break }
@@ -379,7 +379,7 @@ extension SessionFeatureTests {
     var state = makeState(session: session, hasRenderedFirstContentFrame: true)
     state.requestsConnectionIsAvailable = false
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.watchdog = true
       holdReads(&$0, gate: gate, log: log)
     }
@@ -410,7 +410,7 @@ extension SessionFeatureTests {
     state.isVisible = true
     state.streamIsHealthy = true
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       holdReads(&$0, gate: gate, log: log)
       // The return's resume also reads the family and the shells.
       $0.date = .constant(Date(timeIntervalSince1970: 1_800_000_000))
@@ -454,7 +454,7 @@ extension SessionFeatureTests {
     home.sessionDetail?.isVisible = true
     home.selectedTranscriptFetch = .init(sessionID: session.id, transition: home.detailGeneration)
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.defaultInMemoryStorage = InMemoryStorage()
       $0.defaultFileStorage = .inMemory
     }
@@ -477,7 +477,7 @@ extension SessionFeatureTests {
     let log = LockIsolated<[String]>([])
     let state = makeState(session: session, cachedItems: [.userText(id: "m1", text: "Hi")], isRunning: true, hasRenderedFirstContentFrame: true)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.watchdog = true
       holdReads(&$0, gate: gate, log: log)
     }
@@ -526,7 +526,7 @@ extension SessionFeatureTests {
     state.streamIsHealthy = true
     state.streamSupportsProjection = true
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.watchdog = true
       holdReads(&$0, gate: gate, log: log)
     }
@@ -584,7 +584,7 @@ extension SessionFeatureTests {
     state.requestsConnectionIsAvailable = false
     state.isBackgrounded = true
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.watchdog = true
       // The request read answers when the gate opens, so its answer lands
       // after the inbox's and the order is fixed.
@@ -648,7 +648,7 @@ extension SessionFeatureTests {
       let gate = ScriptedClock(waitsUntilAdvanced: true)
       let log = LockIsolated<[String]>([])
       let store = TestStore(initialState: swapped) { SessionFeature() } withDependencies: {
-        $0.continuousClock = TestClock()
+        $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
         $0.sessionTimers.watchdog = true
         holdReads(&$0, gate: gate, log: log)
       }
@@ -673,7 +673,7 @@ extension SessionFeatureTests {
     let gate = ScriptedClock(waitsUntilAdvanced: true)
     let log = LockIsolated<[String]>([])
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.defaultInMemoryStorage = InMemoryStorage()
       $0.defaultFileStorage = .inMemory
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
@@ -705,7 +705,7 @@ extension SessionFeatureTests {
     )
     state.endCursor = 0
     let store = TestStore(initialState: state) { ShellOutputFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.shell = { _, _, _ throws(OpenCodeClientError) in
         reads.withValue { $0 += 1 }
         throw failure

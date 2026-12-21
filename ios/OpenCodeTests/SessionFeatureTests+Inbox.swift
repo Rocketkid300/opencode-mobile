@@ -12,7 +12,7 @@ extension SessionFeatureTests {
       session: session,
       cachedItems: [.userText(id: "stale", text: "Stale")]
     )) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, _ in session }
       $0.openCodeClient.transcript = { _, _, _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Offline") }
       $0.openCodeClient.contextUsage = { _, _ in .empty }
@@ -598,7 +598,7 @@ extension SessionFeatureTests {
     let refreshed: [OpenCodeTranscriptItem] = kind == "projection"
       ? [.assistantMarkdown(id: "msg_reply-text-1", blocks: [])] : [first]
     let store = TestStore(initialState: makeState(session: session, cachedItems: initial)) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, _ in session }
       $0.openCodeClient.message = { _, _, _ in refreshed }
     }

@@ -186,7 +186,7 @@ struct VoiceSharedWaitTests {
     let work = VoiceWorkClient.live(coordinator)
     try await withDependencies {
       $0.openCodeClient = client
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
     } operation: { [server] in
       async let reply = work.awaitReply(server, "ses_home", "msg_inbox")
       async let idle: Void = work.awaitIdle(server, "ses_home")

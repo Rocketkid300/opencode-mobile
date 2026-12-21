@@ -639,7 +639,7 @@ struct WhatsNewTryItTests {
 
   func store(_ state: HomeFeature.State) -> TestStoreOf<HomeFeature> {
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.viewSession = { _, _, _ in }
       $0.openCodeClient.transcript = { _, _, _ in [] }
       $0.openCodeClient.homeAttention = { _, _, _ in [] }

@@ -129,7 +129,7 @@ extension ComposerAutocompleteTests {
         $0.autocomplete.skills = sampleSkills
       },
       configureDependencies: {
-        $0.continuousClock = clock
+        $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
         $0.openCodeClient.findFiles = { _, _, query, _ in query.isEmpty ? sampleFiles : [] }
         $0.openCodeClient.mentionSessions = { _, search, limit in
           #expect(limit == 50)
@@ -287,7 +287,7 @@ extension ComposerAutocompleteTests {
         $0.autocomplete.chips = [sessionChip, skillChip]
       },
       configureDependencies: {
-        $0.continuousClock = ImmediateClock()
+        $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
         $0.openCodeClient.message = { _, _, _ throws(OpenCodeClientError) in
           throw OpenCodeClientError(message: "Missing", statusCode: 404)
         }
@@ -403,7 +403,7 @@ extension ComposerPersistenceTests {
       SessionFeature()
     } withDependencies: {
       $0.uuid = .incrementing
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.composerPersistence = firstPersistence
       $0.promptOutbox = PromptOutbox()
       $0.undeliveredPrompts = UndeliveredPrompts()
@@ -442,7 +442,7 @@ extension ComposerPersistenceTests {
       SessionFeature()
     } withDependencies: {
       $0.uuid = .incrementing
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.composerPersistence = secondPersistence
       $0.promptOutbox = PromptOutbox()
       $0.undeliveredPrompts = UndeliveredPrompts()

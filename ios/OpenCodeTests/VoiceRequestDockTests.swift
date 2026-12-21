@@ -77,7 +77,7 @@ struct VoiceRequestDockTests {
     _ = voice.tail.record(.user, "Yes, mark them done", id: "u1")
     let answered = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, _ in
         let answeredYet = input.contains { if case .toolOutput = $0 { true } else { false } }

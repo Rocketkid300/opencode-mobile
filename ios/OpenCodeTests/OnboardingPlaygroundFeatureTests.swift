@@ -26,7 +26,7 @@ struct OnboardingPlaygroundFeatureTests {
     TestStore(initialState: state) {
       Feature()
     } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.haptics = .recording(escapes.haptics)
       $0.onboardingCamera.isAuthorized = { camera }
       $0.dismiss = DismissEffect { escapes.dismissals.withValue { $0 += 1 } }

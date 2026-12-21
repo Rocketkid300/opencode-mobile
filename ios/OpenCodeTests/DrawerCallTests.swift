@@ -34,7 +34,7 @@ struct DrawerCallTests {
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
       $0.haptics = .recording(log)
       $0.date.now = Date(timeIntervalSince1970: 1_000)
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.uuid = .incrementing
       $0.openCodeClient.getSession = { _, id in id == "ses_older" ? older : newer }
       $0.openCodeClient.transcript = { _, _, _ in

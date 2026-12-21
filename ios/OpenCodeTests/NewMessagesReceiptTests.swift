@@ -50,7 +50,7 @@ struct NewMessagesReceiptTests {
     let cached = self.items
     return TestStore(initialState: home) { HomeFeature() } withDependencies: {
       $0.selfViewReceipts = receipts
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 100)
       $0.uuid = .incrementing
       $0.openCodeClient.transcript = { _, _, _ in cached }

@@ -55,8 +55,8 @@ final class LaunchBloomController {
   }
 
   init() {
-    @Dependency(\.continuousClock) var clock
-    self.clock = compatStdlibClock(clock)
+    @Dependency(\.compatContinuousClock) var clock
+    self.clock = clock
   }
 
   var applicationStateProvider: () -> UIApplication.State = { UIApplication.shared.applicationState }

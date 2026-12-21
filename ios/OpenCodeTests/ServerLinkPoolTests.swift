@@ -343,7 +343,7 @@ struct ServerLinkResetTriggerTests {
     state.isStreaming = true
     state.isInBackground = action == .sceneBecameActive
     let store = TestStore(initialState: state) { HomeConnectionFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.serverLink.resetConnections = { received in order.withValue { $0.append("reset \(received.rawValue)") } }
       $0.openCodeClient.events = { _ in
         order.withValue { $0.append("stream") }

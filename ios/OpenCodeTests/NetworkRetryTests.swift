@@ -962,7 +962,7 @@ enum RetryScopeProbe: Equatable {
     state.isStreaming = true
     state.sessionDetail = nil
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       // Only the expected address answers the race.
       $0.openCodeClient.health = { candidate throws(OpenCodeClientError) in
         if candidate.url != expectedAddress { throw OpenCodeClientError.unreachable(.notSent) }
@@ -1032,7 +1032,7 @@ enum RetryScopeProbe: Equatable {
     state.connectionStatus = .disconnected
     state.sessionDetail = nil
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.events = { _ in
         subscriptions.withValue { $0 += 1 }
         operations.withValue { $0.append(NetworkRetry.streamOperationID) }
@@ -1082,7 +1082,7 @@ enum RetryScopeProbe: Equatable {
     state.connectionStatus = .disconnected
     state.sessionDetail = nil
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.events = { _ in
         subscriptions.withValue { $0 += 1 }
         return AsyncThrowingStream { $0.finish(throwing: URLError(.cannotConnectToHost)) }
@@ -1111,7 +1111,7 @@ enum RetryScopeProbe: Equatable {
     var state = HomeFeature.State(server: server, snapshot: .init(projects: [], sessions: [], activeSessionIDs: []))
     state.isStreaming = true
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.events = { _ in
         let number = subscriptions.withValue { $0 += 1; return $0 }
         return AsyncThrowingStream { continuation in

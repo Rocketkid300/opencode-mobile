@@ -1046,7 +1046,7 @@ struct AppFeatureTests {
     switchingInitial.manualEntryDraft = draftServer
     switchingInitial.home = HomeFeature.State(server: studio, snapshot: snapshot)
     let switchingStore = TestStore(initialState: switchingInitial) { AppFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.health = { _ throws(OpenCodeClientError) in
         for await _ in switchGate.stream { break }
       }

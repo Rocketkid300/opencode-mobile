@@ -42,7 +42,7 @@ struct EventStreamPressureTests {
     var state = HomeConnectionFeature.State(server: server)
     state.isStreaming = true
     let store = TestStore(initialState: state) { HomeConnectionFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.events = { _ in pair.stream }
     }
     await store.send(.networkRerouted)
@@ -219,7 +219,7 @@ struct EventStreamPressureTests {
     var state = HomeConnectionFeature.State(server: server)
     state.isStreaming = true
     let store = TestStore(initialState: state) { HomeConnectionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.homeSnapshotDate = .constant(now)
       $0.openCodeClient.events = { _ in
         let pair = AsyncThrowingStream<OpenCodeServerEvent, any Error>.makeStream()

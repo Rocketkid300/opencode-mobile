@@ -459,7 +459,7 @@ struct AppFeature {
   @Dependency(\.haptics) var haptics
   @Dependency(\.soundEffects) var soundEffects
   @Dependency(\.uuid) var uuid
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
   @Dependency(\.experimentalFeatures) var experimentalFeatures
 
   struct ChildBodyCaches {

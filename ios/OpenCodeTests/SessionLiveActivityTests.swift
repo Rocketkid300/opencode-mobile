@@ -126,7 +126,7 @@ struct SessionLiveActivityTests {
     state.sessionDetail = SessionFeature.State(server: server, session: open, cachedItems: [])
     state.sessionDetail?.draft = "Fix the upload test"
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = t0
       $0.uuid = .incrementing
       $0.experimentalFeatures = enabled ? .enabling([.sessionLiveActivity]) : .enabling([])
@@ -195,7 +195,7 @@ struct SessionLiveActivityTests {
     let pushes = LockIsolated<[Content?]>([])
     let items = reply("Fixed the race.")
     let store = TestStore(initialState: following(sawServerRun: true, active: true)) { HomeFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.waitForIdle = OpenCodeClient.idleNow
       $0.openCodeClient.transcript = { _, _, limit in
         #expect(limit == SessionLiveActivity.settledReadLimit)
@@ -252,7 +252,7 @@ struct SessionLiveActivityTests {
     let began = LockIsolated(0)
     let ended = LockIsolated(0)
     let store = TestStore(initialState: following(sawServerRun: true, active: true)) { HomeFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.experimentalFeatures = ExperimentalFeatures { feature in feature == .sessionLiveActivity && isOn.value }
       $0.backgroundTask.begin = { _ in
         began.withValue { $0 += 1 }
@@ -295,7 +295,7 @@ struct SessionLiveActivityTests {
     state.transcriptCache[open.id] = reply("Fixed it.")
     let pushes = LockIsolated<[Content?]>([])
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = t0
       $0.openCodeClient.homeAttention = { _, _, _ in
         try? await CompatTask.sleep(for: .seconds(3600))
@@ -352,7 +352,7 @@ struct SessionLiveActivityTests {
     let pushes = LockIsolated<[Content?]>([])
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
       // The cached copy's next read waits out its pause, never reached here.
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.experimentalFeatures = .enabling([.sessionLiveActivity])
       $0.sessionLiveActivity.update = { content, _ in pushes.withValue { $0.append(content) } }
     }
@@ -381,7 +381,7 @@ struct SessionLiveActivityTests {
     ]
     let pushes = LockIsolated<[Content?]>([])
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeSnapshot = { _ in
         try? await CompatTask.sleep(for: .seconds(3600))
         return .init(projects: [], sessions: [], activeSessionIDs: [])

@@ -432,7 +432,7 @@ struct TranscriptCachePersistenceTests {
     let store = TestStore(initialState: state) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.transcript = { _, sessionID, _ in
         prefetched.withValue { $0.append(sessionID) }
         return [.userText(id: "m_\(sessionID)", text: "Prefetched \(sessionID)")]

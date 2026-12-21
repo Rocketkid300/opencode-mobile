@@ -24,7 +24,7 @@ extension LiveDelegationFeatureTests {
 
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 0)
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.haptics.voice = { _ in }
       $0.realtimePreflight.verify = { _, _ in }
       $0.voiceCall = VoiceCallClient(

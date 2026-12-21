@@ -38,7 +38,7 @@ struct InboxSidebarFeature {
     case selection(SelectionAction)
   }
 
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
   @Dependency(\.haptics) var haptics
   @Dependency(\.openCodeClient) var openCodeClient
 

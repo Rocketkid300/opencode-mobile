@@ -387,7 +387,7 @@ struct DrawerListTransitionTests {
     let store = withDependencies {
       $0.defaultInMemoryStorage = InMemoryStorage()
       $0.defaultFileStorage = .inMemory
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.transcript = { _, _, _ in [] }
     } operation: {

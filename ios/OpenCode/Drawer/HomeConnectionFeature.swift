@@ -94,7 +94,7 @@ struct HomeConnectionFeature {
   // cancellation identity across that coordination boundary.
   typealias CancelID = HomeFeature.CancelID
   @Dependency(\.openCodeClient) var openCodeClient
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
   @Dependency(\.networkPath) var networkPath
   @Dependency(\.serverLink) var serverLink
   @Dependency(\.backgroundTime) var backgroundTime

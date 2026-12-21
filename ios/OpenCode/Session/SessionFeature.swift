@@ -909,7 +909,7 @@ struct SessionFeature {
   static let tryAgainPrompt = "Continue"
 
   @Dependency(\.openCodeClient) var openCodeClient
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
   let watchdogClock: CompatAnyClock?
   @Dependency(\.uuid) var uuid
   @Dependency(\.serverID) var serverID
@@ -940,8 +940,8 @@ struct SessionFeature {
     self.bodyCache = bodyCache
     @Dependency(\.sessionTimers) var timers
     if timers.watchdog {
-      @Dependency(\.continuousClock) var clock
-      self.watchdogClock = CompatAnyClock(compatStdlibClock(clock))
+      @Dependency(\.compatContinuousClock) var clock
+      self.watchdogClock = clock
     } else {
       self.watchdogClock = nil
     }

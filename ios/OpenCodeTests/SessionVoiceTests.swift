@@ -31,7 +31,7 @@ struct SessionVoiceTests {
     let root = root, child = child
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.submit = { target, text throws(OpenCodeClientError) in
         let key = Self.instruction(in: text)
@@ -245,7 +245,7 @@ struct SessionVoiceTests {
     let clock = TestClock()
     var state = hosting(root)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceCall.end = {}
     }

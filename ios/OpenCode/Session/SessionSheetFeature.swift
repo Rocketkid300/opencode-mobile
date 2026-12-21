@@ -96,7 +96,7 @@ struct SessionSheetFeature {
   @Dependency(\.openCodeClient) var openCodeClient
   @Dependency(\.uuid) var uuid
   @Dependency(\.haptics) var haptics
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
   @Dependency(\.sessionNotifications) var sessionNotifications
   @Dependency(\.notificationPermission) var notificationPermission
   @Dependency(\.sessionExport) var sessionExport

@@ -140,7 +140,7 @@ extension VoiceFeatureTests {
     let attempts = LockIsolated(0)
     let completed = LockIsolated<[String]>([])
     let store = makeStore {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.voiceCall.completeFunction = { _, output in completed.withValue { $0.append(output) } }
       $0.voiceWork.submit = { _, _ in VoiceWorkAdmission(promptID: "msg_voice_retry") }
       $0.voiceWork.awaitReply = { _, _, _ throws(OpenCodeClientError) in
@@ -169,7 +169,7 @@ extension VoiceFeatureTests {
     let attempts = LockIsolated(0)
     let completed = LockIsolated<[String]>([])
     let store = makeStore {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.voiceCall.completeFunction = { _, output in completed.withValue { $0.append(output) } }
       $0.voiceWork.submit = { _, _ in VoiceWorkAdmission(promptID: "msg_long_run") }
       $0.voiceWork.checkSessionActive = { _, _ in true }
@@ -200,7 +200,7 @@ extension VoiceFeatureTests {
     let attempts = LockIsolated(0)
     let completed = LockIsolated<[String]>([])
     let store = makeStore {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.voiceCall.completeFunction = { _, output in completed.withValue { $0.append(output) } }
       $0.voiceWork.submit = { _, _ in VoiceWorkAdmission(promptID: "msg_wedged") }
       $0.voiceWork.checkSessionActive = { _, _ in true }
@@ -243,7 +243,7 @@ extension VoiceFeatureTests {
     let nextPrompt = LockIsolated(0)
     let (gateStream, gate) = AsyncStream<Void>.makeStream()
     let store = makeStore {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.voiceCall.completeFunction = { callID, output in completed.withValue { $0.append((callID, output)) } }
       $0.voiceCall.closeDelegation = { callID, _ in abandoned.withValue { $0.append(callID) } }
       $0.voiceWork.submit = { _, _ in
@@ -279,7 +279,7 @@ extension VoiceFeatureTests {
     let abandoned = LockIsolated<[String]>([])
     let (gateStream, gate) = AsyncStream<Void>.makeStream()
     let store = makeStore {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.voiceCall.completeFunction = { callID, output in completed.withValue { $0.append((callID, output)) } }
       $0.voiceCall.closeDelegation = { callID, _ in abandoned.withValue { $0.append(callID) } }
       $0.voiceWork.submit = { _, text throws(OpenCodeClientError) in
@@ -712,7 +712,7 @@ extension VoiceFeatureTests {
     let ended = LockIsolated(0)
     let (store, continuation) = await startLiveCall {
       $0.voiceCall.end = { ended.withValue { $0 += 1 } }
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
     }
     continuation.yield(.functionCall(callID: "call_end", name: "end_voice_session", arguments: .object([:])))
     await store.receive(\.callEvent) { $0.phase = .endingAfterGoodbye(spoken: false) }

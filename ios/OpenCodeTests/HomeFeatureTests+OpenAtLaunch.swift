@@ -50,7 +50,7 @@ extension HomeFeatureTests {
     TestStore(initialState: state) { HomeFeature() } withDependencies: {
       $0.appAwayDate = DateGenerator { now.value }
       $0.serverLink.streamSilence = { _ in nil }
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.events = { _ in AsyncThrowingStream { $0.finish() } }
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "offline") }
       $0.openCodeClient.homeAttention = { _, _, _ in [] }

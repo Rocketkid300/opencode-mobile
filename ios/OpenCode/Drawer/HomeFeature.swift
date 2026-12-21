@@ -919,7 +919,7 @@ struct HomeFeature {
   @Dependency(\.openCodeClient) var openCodeClient
   @Dependency(\.serverLink) var serverLink
   @Dependency(\.uuid) var uuid
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
   @Dependency(\.date.now) var now
   @Dependency(\.homeSnapshotDate) var snapshotDate
   @Dependency(\.appAwayDate) var appAwayDate

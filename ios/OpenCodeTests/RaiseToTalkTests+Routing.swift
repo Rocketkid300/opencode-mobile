@@ -38,7 +38,7 @@ extension RaiseToTalkTests {
     let startedAtEar = LockIsolated<[Bool]>([])
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 0)
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.realtimePreflight.verify = { _, _ in }
       $0.voiceWork.recentMessages = { _, _, _ in [] }
       $0.voiceCall.start = { _, config in
@@ -225,7 +225,7 @@ extension RaiseToTalkTests {
     let startedAtEar = LockIsolated<[Bool]>([])
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 0)
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.realtimePreflight.verify = { _, _ in
         if shouldFailPreflight.value { throw PreflightFailure() }
       }
@@ -294,7 +294,7 @@ extension RaiseToTalkTests {
     let (callEvents, callContinuation) = AsyncThrowingStream<VoiceCallEvent, any Error>.makeStream()
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 0)
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.realtimePreflight.verify = { _, _ in
         for await _ in preflightStream { break }
       }

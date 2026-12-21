@@ -39,7 +39,7 @@ struct DrawerActivityTests {
     state.sessionDetail = state.makeDetail(for: parent, cachedItems: [])
     state.sessionDetail?.familySessions = [parent, child]
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
 
@@ -64,7 +64,7 @@ struct DrawerActivityTests {
     let pushed = state.subagentStack.last!.id
     let snapshots = GatedSnapshots()
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       // Unattributed, it asks for a list; that read isn't under test.
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in try await snapshots.next() }
     }
@@ -103,7 +103,7 @@ struct DrawerActivityTests {
       throw OpenCodeClientError(message: "Closed")
     }
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in try await never() }
       $0.openCodeClient.sessionFamily = { _, root throws(OpenCodeClientError) in
         reads.withValue { $0.append(root.id) }
@@ -134,7 +134,7 @@ struct DrawerActivityTests {
     state.sessionDetail = nil
     let snapshots = GatedSnapshots()
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in try await snapshots.next() }
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.transcript = { _, _, _ in [] }
@@ -168,7 +168,7 @@ struct DrawerActivityTests {
     state.sessionDetail = nil
     let snapshots = GatedSnapshots()
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in try await snapshots.next() }
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.transcript = { _, _, _ in [] }
@@ -213,7 +213,7 @@ struct DrawerActivityTests {
     var state = HomeFeature.State(server: server, snapshot: .init(projects: [], sessions: [root, shellOwner], activeSessionIDs: [root.id]))
     state.sessionDetail = nil
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeSnapshot = { _ in
         // The root's own run ended after moving its subagent to the
         // background; the subagent's session keeps running.
@@ -260,7 +260,7 @@ struct DrawerActivityTests {
     let attempts = LockIsolated(0)
     let clock = TestClock()
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in
         attempts.withValue { $0 += 1 }
         return .init(projects: [], sessions: [root], activeSessionIDs: [root.id])
@@ -354,7 +354,7 @@ struct DrawerActivityTests {
     } withDependencies: {
       $0.defaultInMemoryStorage = InMemoryStorage()
       $0.defaultFileStorage = .inMemory
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date = .constant(now)
       $0.homeSnapshotDate = .constant(now)
     }
@@ -430,7 +430,7 @@ struct DrawerActivityTests {
     } withDependencies: {
       $0.defaultInMemoryStorage = InMemoryStorage()
       $0.defaultFileStorage = .inMemory
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.date = .constant(now)
       $0.homeSnapshotDate = .constant(now)
       $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [], forms: []) }
@@ -489,7 +489,7 @@ struct DrawerActivityTests {
     // The server: `back` starts archived; snapshots list what isn't.
     let archived = LockIsolated<Set<String>>([back.id])
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date = .constant(Date(timeIntervalSince1970: 100))
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.transcript = { _, _, _ in [] }

@@ -390,7 +390,7 @@ struct NewSessionDraftTests {
     let (snapshots, continuation) = AsyncStream<OpenCodeHomeSnapshot>.makeStream()
     let store = TestStore(initialState: app) { AppFeature() } withDependencies: {
       noSends(&$0)
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.health = { _ in }
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in
         for await snapshot in snapshots { return snapshot }
@@ -823,7 +823,7 @@ struct NewSessionDraftTests {
     state.draftProject = .folder("/srv/code/lantern", among: projects)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.undeliveredPrompts = UndeliveredPrompts()
       $0.promptOutbox = PromptOutbox()
       $0.openCodeClient.createSession = { _, directory, id in
@@ -856,7 +856,7 @@ struct NewSessionDraftTests {
     state.callSessionID = "ses_fromthecall"
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.undeliveredPrompts = UndeliveredPrompts()
       $0.promptOutbox = PromptOutbox()
       $0.openCodeClient.createSession = { _, directory, id in
@@ -885,7 +885,7 @@ struct NewSessionDraftTests {
   @Test func deletingTheOnlyFailedSendFreesTheProject() async {
     let store = TestStore(initialState: draft(text: "Find the flaky test")) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.undeliveredPrompts = UndeliveredPrompts()
       $0.promptOutbox = PromptOutbox()
       $0.openCodeClient.createSession = { _, _, _ throws(OpenCodeClientError) in

@@ -248,7 +248,7 @@ extension SessionFeatureTests {
     let session = testSession(id: "ses_resume", title: "Resume", updatedAt: .distantPast, idleMilliseconds: 1234, viewedMilliseconds: 1234)
     let items: [OpenCodeTranscriptItem] = [.assistantMarkdown(id: "final", blocks: OpenCodeMarkdownBlock.blocks(from: "Finished while away"))]
     let store = TestStore(initialState: makeState(session: session, cachedItems: items)) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, _ in session }
       $0.openCodeClient.transcript = { _, _, _ in items }
       $0.openCodeClient.contextUsage = { _, _ in .empty }
@@ -279,7 +279,7 @@ extension SessionFeatureTests {
     state.hasRenderedFirstContentFrame = true
     let result = transcriptResult ?? .success(cachedItems)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.getSession = { _, _ in session }
       $0.openCodeClient.transcript = { _, _, _ throws(OpenCodeClientError) in
         for await _ in gate { break }
@@ -457,7 +457,7 @@ extension SessionFeatureTests {
     let gate = AsyncStream<Void>.makeStream()
     let reads = LockIsolated(0)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, _ in session }
       $0.openCodeClient.transcript = { _, _, _ in
         reads.withValue { $0 += 1 }
@@ -488,7 +488,7 @@ extension SessionFeatureTests {
     let observed = testSession(id: "ses_view", title: "Viewed", updatedAt: .distantPast, idleMilliseconds: 1234, viewedMilliseconds: 1000)
     let items: [OpenCodeTranscriptItem] = [.userText(id: "message", text: "Loaded result")]
     let store = TestStore(initialState: makeState(session: observed, cachedItems: items)) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, id in #expect(id == observed.id); return observed }
       $0.openCodeClient.transcript = { _, id, _ in #expect(id == observed.id); return items }
       $0.openCodeClient.contextUsage = { _, _ in .empty }
@@ -526,7 +526,7 @@ extension SessionFeatureTests {
     var state = makeState(session: observed, cachedItems: items)
     state.readsOnView = false
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, _ in observed }
       $0.openCodeClient.transcript = { _, _, _ in items }
       $0.openCodeClient.contextUsage = { _, _ in .empty }

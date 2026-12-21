@@ -60,7 +60,7 @@ struct VoiceFeatureTests {
     let completed = LockIsolated<[String]>([])
     let announced = LockIsolated<[String]>([])
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { key, input, previous in
         #expect(key == "sk-test")
@@ -152,7 +152,7 @@ struct VoiceFeatureTests {
 
     let listed = LockIsolated<String>("")
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, _ in
         switch input.first {
@@ -223,7 +223,7 @@ struct VoiceFeatureTests {
         {"key":"db","type":"string","title":"Database","options":[{"value":"pg","label":"Postgres"},{"value":"sqlite","label":"SQLite"}]}]}
       """#.utf8))
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, _ in
         let outputs = input.compactMap { item -> (String, String)? in
@@ -295,7 +295,7 @@ struct VoiceFeatureTests {
     let requests = LockIsolated<[String]>([])
     let completed = LockIsolated<[(String, String)]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, _ in
         if case let .user(text)? = input.first {
@@ -347,7 +347,7 @@ struct VoiceFeatureTests {
     completed: LockIsolated<[String]>
   ) -> TestStoreOf<VoiceFeature> {
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 100)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, _ in
         if case let .user(text)? = input.first { requests.withValue { $0.append(text) } }
@@ -546,7 +546,7 @@ struct VoiceFeatureTests {
     let completed = LockIsolated<[String]>([])
     let (admit, release) = AsyncStream<Void>.makeStream()
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.submit = { target, _ in
         submitted.withValue { $0.append(target.sessionID) }

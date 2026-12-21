@@ -119,7 +119,7 @@ struct ResonanceFeature {
   @Dependency(\.pasteboard) var pasteboard
   @Dependency(\.openURL) var openURL
   @Dependency(\.accessibilityAnnouncer) var accessibilityAnnouncer
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
 
   var body: some Reducer<State, Action> {
     Reduce { state, action in

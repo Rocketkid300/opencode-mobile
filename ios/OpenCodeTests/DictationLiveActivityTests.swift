@@ -27,7 +27,7 @@ struct DictationLiveActivityTests {
     let (transcripts, feed) = AsyncThrowingStream<String, Error>.makeStream()
     let pushes = LockIsolated<[Content?]>([])
     let store = TestStore(initialState: home()) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = t0
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in
@@ -117,7 +117,7 @@ struct DictationLiveActivityTests {
     let (secondWords, _) = AsyncThrowingStream<String, Error>.makeStream()
     let streams = LockIsolated([firstWords, secondWords])
     let store = TestStore(initialState: home()) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = t0
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in

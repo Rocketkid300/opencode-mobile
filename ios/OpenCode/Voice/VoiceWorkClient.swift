@@ -373,7 +373,7 @@ nonisolated extension VoiceWorkClient: DependencyKey {
       },
       awaitReply: { server, sessionID, promptID throws(OpenCodeClientError) in
         @Dependency(\.openCodeClient) var client
-        @Dependency(\.continuousClock) var clock
+        @Dependency(\.compatContinuousClock) var clock
         try await coordinator.waitForIdleOrSettlement(server, sessionID: sessionID, client: client)
         return try await coordinator.fetchReply(server, sessionID: sessionID, promptID: promptID, client: client, clock: compatStdlibClock(clock))
       },
@@ -383,7 +383,7 @@ nonisolated extension VoiceWorkClient: DependencyKey {
       },
       fetchReply: { server, sessionID, promptID throws(OpenCodeClientError) in
         @Dependency(\.openCodeClient) var client
-        @Dependency(\.continuousClock) var clock
+        @Dependency(\.compatContinuousClock) var clock
         return try await coordinator.fetchReply(server, sessionID: sessionID, promptID: promptID, client: client, clock: compatStdlibClock(clock))
       },
       fetchRunReply: { server, sessionID, promptID throws(OpenCodeClientError) in
@@ -409,7 +409,7 @@ nonisolated extension VoiceWorkClient: DependencyKey {
       },
       relayedBackgroundReply: { server, parentSessionID, childSessionID throws(OpenCodeClientError) in
         @Dependency(\.openCodeClient) var client
-        @Dependency(\.continuousClock) var clock
+        @Dependency(\.compatContinuousClock) var clock
         let delays: [CompatDuration] = [.milliseconds(150), .milliseconds(400)]
         for attempt in 0...delays.count {
           try await coordinator.waitForIdleOrSettlement(server, sessionID: parentSessionID, client: client)

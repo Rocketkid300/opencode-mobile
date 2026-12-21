@@ -83,7 +83,7 @@ struct CatchUpTests {
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
       $0.defaultInMemoryStorage = InMemoryStorage()
       $0.defaultFileStorage = .inMemory
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 100)
       $0.openCodeClient.viewSession = { _, id, _ in receipts.withValue { $0.append(id) } }
       $0.openCodeClient.getSession = { _, id in
@@ -1019,7 +1019,7 @@ struct CatchUpTests {
     } withDependencies: {
       $0.defaultInMemoryStorage = InMemoryStorage()
       $0.defaultFileStorage = .inMemory
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = now
       $0.homeSnapshotDate.now = now
       $0.openCodeClient.transcript = { _, _, _ in

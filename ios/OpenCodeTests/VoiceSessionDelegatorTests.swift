@@ -357,7 +357,7 @@ struct VoiceSessionDelegatorTests {
     let store = TestStore(initialState: state) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 1_000)
       $0.promptOutbox = PromptOutbox()
       $0.serverID = Self.mockServerID(
@@ -467,7 +467,7 @@ struct VoiceSessionDelegatorTests {
     let movedStore = TestStore(initialState: movedState) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 1_010)
       $0.promptOutbox = PromptOutbox()
       $0.serverID = Self.mockServerID(session: { "ses_unused" }, message: { "msg_voice_9" })
@@ -517,7 +517,7 @@ struct VoiceSessionDelegatorTests {
     let store = TestStore(initialState: state) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 2_000)
       $0.promptOutbox = PromptOutbox()
       $0.serverID = Self.mockServerID(
@@ -695,7 +695,7 @@ struct VoiceSessionDelegatorTests {
     let store = TestStore(initialState: home) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 3_000)
       $0.openCodeClient.getSession = { _, id in
         switch id {
@@ -795,7 +795,7 @@ struct VoiceSessionDelegatorTests {
     let goodbyeStore = TestStore(initialState: goodbyeVoice) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = goodbyeClock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(goodbyeClock))
       $0.date.now = Date(timeIntervalSince1970: 3_100)
       $0.voiceCall.completeFunction = { id, out in completed.withValue { $0.append((id, out)) } }
       $0.voiceCall.end = { endedCalls.withValue { $0 += 1 } }
@@ -838,7 +838,7 @@ struct VoiceSessionDelegatorTests {
     let store = TestStore(initialState: state) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 4_000)
       $0.serverID = Self.mockServerID(session: { "ses_auto" }, message: { "msg_1" })
       $0.voiceSessionDelegator.submit = { _ throws(OpenCodeClientError) in
@@ -975,7 +975,7 @@ struct VoiceSessionDelegatorTests {
     let crossStore = TestStore(initialState: crossState) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 5_000)
       $0.serverID = Self.mockServerID(session: { "ses_x" }, message: { "msg_x" })
       $0.voiceCall.completeFunction = { id, out in completed.withValue { $0.append((id, out)) } }
@@ -1001,7 +1001,7 @@ struct VoiceSessionDelegatorTests {
     let staleStore = TestStore(initialState: staleState) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 5_100)
       $0.promptOutbox = PromptOutbox()
       $0.serverID = Self.mockServerID(
@@ -1049,7 +1049,7 @@ struct VoiceSessionDelegatorTests {
     let deleteStore = TestStore(initialState: midDeleteState) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 5_200)
       $0.promptOutbox = PromptOutbox()
       $0.serverID = Self.mockServerID(session: { "ses_unused" }, message: { "msg_live" })

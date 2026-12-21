@@ -157,7 +157,7 @@ struct ServerSwitchingTests {
     var home = HomeFeature.State(server: laptop, snapshot: snapshot)
     home.server.name = "Work Mac"
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Offline") }
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
@@ -214,7 +214,7 @@ struct ServerSwitchingTests {
     home.hasConnected = true
     let clock = TestClock()
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Offline") }
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
@@ -281,7 +281,7 @@ struct ServerSwitchingTests {
     state.home?.isSettingsShown = true
     state.$savedServers.withLock { $0 = [laptop, studio] }
     let store = TestStore(initialState: state) { AppFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.health = { _ in }
       $0.openCodeClient.homeSnapshot = { [snapshot] _ throws(OpenCodeClientError) in snapshot }
     }

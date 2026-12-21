@@ -48,7 +48,7 @@ extension SessionFeatureTests {
     let (gate, open) = AsyncStream<Void>.makeStream()
     let store = TestStore(initialState: makeState(session: testSession(), draft: "one")) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.switchModel = { _, _, ref in calls.withValue { $0.append("model \(ref.id)") } }
       $0.openCodeClient.sendPrompt = { _, _, text, _, _, _, _ in
         if text == "one" { for await _ in gate { break } }

@@ -254,7 +254,7 @@ struct SessionFeatureTests {
       .assistantMarkdown(id: "msg_reply-text-0", blocks: OpenCodeMarkdownBlock.blocks(from: "Server value")),
     ]
     let store = TestStore(initialState: makeState(session: session, cachedItems: [])) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.transcript = { _, _, _ in pageReads.withValue { $0 += 1 }; return settled }
       $0.openCodeClient.message = { _, _, messageID in
         #expect(messageID == "msg_reply")
@@ -288,7 +288,7 @@ struct SessionFeatureTests {
     )]
     let messageReads = LockIsolated(0)
     let store = TestStore(initialState: makeState(session: session, cachedItems: [])) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, _ in session }
       $0.openCodeClient.message = { _, _, messageID in
         #expect(messageID == "msg_reply")
@@ -321,7 +321,7 @@ struct SessionFeatureTests {
       .assistantMarkdown(id: "msg_reply-text-0", blocks: OpenCodeMarkdownBlock.blocks(from: "Done")),
     ]
     let store = TestStore(initialState: makeState(session: session, cachedItems: settled)) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.message = { _, _, _ in reads.withValue { $0 += 1 }; return settled }
       $0.openCodeClient.transcript = { _, _, _ in Issue.record("Settlement must not read a page"); return [] }
     }
@@ -347,7 +347,7 @@ struct SessionFeatureTests {
     let store = TestStore(
       initialState: makeState(session: session, cachedItems: [.userText(id: "msg_user", text: "Hello")])
     ) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, _ in session }
       $0.openCodeClient.message = { _, _, _ in Issue.record("Unknown message must use overlap-safe page reconciliation"); return [] }
       $0.openCodeClient.transcript = { _, _, _ in pageReads.withValue { $0 += 1 }; return [] }
@@ -426,7 +426,7 @@ struct SessionFeatureTests {
     let gate = AsyncStream<Void>.makeStream()
     let receipts = LockIsolated<[Int64]>([])
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.message = { _, _, messageID in
         #expect(messageID == "msg_b")
         for await _ in gate.stream { break }
@@ -638,7 +638,7 @@ struct SessionFeatureTests {
     var state = SessionFeature.State(server: testServer, session: session, cachedItems: [.userText(id: "m1", text: "Hi")], isRunning: true)
     state.requestsConnectionIsAvailable = false
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.watchdog = true
       $0.openCodeClient.familyPendingRequests = { _, _, _ in .init(permissions: [], forms: []) }
       $0.openCodeClient.pendingInputs = { _, _ in [] }
@@ -702,7 +702,7 @@ struct SessionFeatureTests {
     state.requestLoadAttempt = .initial
     let clock = TestClock()
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.requestRetry = true
       $0.openCodeClient.familyPendingRequests = { _, _, _ throws(OpenCodeClientError) in throw error }
       $0.openCodeClient.pendingInputs = { _, _ throws(OpenCodeClientError) in throw error }
@@ -734,7 +734,7 @@ struct SessionFeatureTests {
     state.requestLoadAttempt = .initial
     let clock = TestClock()
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.requestRetry = true
     }
 
@@ -757,7 +757,7 @@ struct SessionFeatureTests {
     state.requestFailureAwaitingReconnect = true
     let clock = TestClock()
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.familyPendingRequests = { _, _, _ throws(OpenCodeClientError) in throw error }
       $0.openCodeClient.pendingInputs = { _, _ throws(OpenCodeClientError) in throw error }
     }
@@ -821,7 +821,7 @@ struct SessionFeatureTests {
       initialTranscriptRequestIsExternal: true
     )) { SessionFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 100)
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.modelCatalog = { _, _ in calls.withValue { $0.append("models") }; return .init(models: []) }
       $0.openCodeClient.sessionFamily = { _, root in calls.withValue { $0.append("family") }; return .init(sessions: [root], activeSessionIDs: []) }
       $0.openCodeClient.runningShells = { _, _ in [] }

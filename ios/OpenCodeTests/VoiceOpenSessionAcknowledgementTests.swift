@@ -34,7 +34,7 @@ struct VoiceOpenSessionAcknowledgementTests {
     let error = OpenCodeClientError(message: "Lookup failed", statusCode: status)
     let result = status == 404 ? "not_found" : "failed"
     let store = TestStore(initialState: ready) { VoiceOpenSessionFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.getSession = { (_, _) async throws(OpenCodeClientError) in throw error }
       $0.clientTools.reply = { _, result in replies.withValue { $0.append(result) }; return true }
     }
@@ -58,7 +58,7 @@ struct VoiceOpenSessionAcknowledgementTests {
     let clock = TestClock()
     let target = OpenCodeSession(id: "ses_target", title: "Target", projectID: "other", directory: "/other", updatedAt: .distantPast)
     let store = TestStore(initialState: ready) { VoiceOpenSessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.getSession = { _, _ in target }
       $0.clientTools.reply = { _, _ in true }
     }
@@ -84,7 +84,7 @@ struct VoiceOpenSessionAcknowledgementTests {
     let cancelled = LockIsolated(false)
     let gate = AsyncStream<Void>.makeStream()
     let store = TestStore(initialState: ready) { VoiceOpenSessionFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.getSession = { (_, _) async throws(OpenCodeClientError) in
         await withTaskCancellationHandler {
           for await _ in gate.stream { break }

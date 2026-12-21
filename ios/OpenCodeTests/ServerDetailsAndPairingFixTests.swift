@@ -436,7 +436,7 @@ struct ServerDetailsAndPairingFixTests {
     ) {
       OnboardingPlaygroundFeature()
     } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.dismiss = DismissEffect { dismissals.withValue { $0 += 1 } }
     }
 

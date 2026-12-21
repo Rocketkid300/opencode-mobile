@@ -205,7 +205,7 @@ struct TuningFeature {
   @Dependency(\.tuningRemote) var remoteClient
   @Dependency(\.playgroundCommands) var playgroundCommands
   @Dependency(\.pasteboard) var pasteboard
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
   @Dependency(\.haptics) var haptics
 
   var body: some Reducer<State, Action> {

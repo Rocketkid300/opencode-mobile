@@ -79,7 +79,7 @@ struct VoiceLateResultTests {
     _ = voice.replyWatch.step(.sent([prompt]))
     let announced = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceCall.announce = { _, _, text in announced.withValue { $0.append(text) } }
       $0.voiceCall.cancelPendingAnnouncements = { _ in }
@@ -241,7 +241,7 @@ struct VoiceSuppressionTests {
     _ = voice.tail.record(.user, "What did HOME say?", id: "u1")
     let cancelled = LockIsolated<[[String]]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, _ in
         if case .toolOutput? = input.first { return .init(id: "r2", calls: [], text: "HOME says two DMs need replies.") }
@@ -323,7 +323,7 @@ struct VoiceSuppressionTests {
     let transcript = try OpenCodeClient.decodeTranscript(json)
     let store = TestStore(initialState: delegatorCall()) { VoiceFeature() } withDependencies: {
       // A test clock: held results wait for the answer, not a timer.
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, _, _ throws(OpenCodeClientError) in
         switch round.withValue({ $0 += 1; return $0 }) {
@@ -371,7 +371,7 @@ struct VoiceSuppressionTests {
     _ = voice.replyWatch.step(.waitSucceeded(promptID: "msg_turn1", reply: "Turn one reply."))
     let outputs = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, _ in
         if case let .toolOutput(_, output)? = input.first {
@@ -412,7 +412,7 @@ struct VoiceSuppressionTests {
     let outputs = LockIsolated<[String]>([])
     let cancelled = LockIsolated<[[String]]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, _ in
         if case let .toolOutput(_, output)? = input.first {
@@ -485,7 +485,7 @@ struct VoiceSuppressionTests {
     let announced = LockIsolated<[String]>([])
     let replies: [String: String?] = ["msg_inbox": "Inbox: Olive asked about dinner.", "msg_dms": nil, "msg_narrow": combined]
     let store = TestStore(initialState: delegatorCall()) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.awaitReply = { _, _, promptID in
         while !released.value.contains(promptID) { try? await CompatTask.sleep(for: .milliseconds(10)) }
@@ -518,7 +518,7 @@ struct VoiceSuppressionTests {
     let round = LockIsolated(0)
     let announced = LockIsolated<[(promptIDs: [String], text: String)]>([])
     let store = TestStore(initialState: delegatorCall()) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, _, _ throws(OpenCodeClientError) in
         if round.withValue({ $0 += 1; return $0 }) == 1 {
@@ -937,7 +937,7 @@ struct VoiceSuppressionTests {
     let clock = TestClock()
     let announced = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.awaitReply = { _, _, _ in "All tests pass." }
       $0.voiceCall.announce = { _, _, text in announced.withValue { $0.append(text) } }
@@ -959,7 +959,7 @@ struct VoiceSuppressionTests {
   @Test func aReadChecksTheSessionIsIdleBeforeReadingIt() async throws {
     let calls = LockIsolated<[String]>([])
     let store = TestStore(initialState: delegatorCall()) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, _ in
         if case .toolOutput? = input.first { return .init(id: "r2", calls: [], text: "It's idle.") }
@@ -1042,7 +1042,7 @@ struct VoiceSuppressionTests {
     let clock = TestClock()
     let announced = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.awaitReply = { _, _, _ in "All tests pass." }
       $0.voiceCall.announce = { _, _, text in announced.withValue { $0.append(text) } }
@@ -1102,7 +1102,7 @@ struct VoiceSuppressionTests {
     let releaseComplete = LockIsolated(false)
     let announced = LockIsolated<[String]>([])
     let store = TestStore(initialState: delegatorCall()) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, _, _ in
         while !answerNow.value { try? await CompatTask.sleep(for: .milliseconds(10)) }
@@ -1145,7 +1145,7 @@ struct VoiceSuppressionTests {
     let announced = LockIsolated<[String]>([])
     let (events, continuation) = AsyncThrowingStream<VoiceCallEvent, any Error>.makeStream()
     let store = TestStore(initialState: delegatorCall()) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, _, _ in
         while !answerNow.value { try? await CompatTask.sleep(for: .milliseconds(10)) }

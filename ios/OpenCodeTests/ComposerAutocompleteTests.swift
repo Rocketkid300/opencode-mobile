@@ -141,7 +141,7 @@ struct ComposerAutocompleteTests {
         $0.models = [OpenCodeModel(modelID: "claude", providerID: "anthropic", name: "Claude")]
       },
       configureDependencies: {
-        $0.continuousClock = clock
+        $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
         $0.openCodeClient.mentionSessions = { _, search, limit in
           #expect(limit == 50)
           sessionSearches.withLock { $0.append(search) }
@@ -262,7 +262,7 @@ struct ComposerAutocompleteTests {
         $0.autocomplete.loadedCommandsDirectoryKey = session.directory
         $0.autocomplete.commands = sampleCommands
       },
-      configureDependencies: { $0.continuousClock = clock }
+      configureDependencies: { $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock }))
     )
 
     let trigger = AutocompleteTrigger(mode: .command, query: "", key: "slash:0", utf16Start: 0, utf16End: 1)
@@ -610,7 +610,7 @@ struct ComposerAutocompleteTests {
 
     let store = makeStore(
       configureDependencies: {
-        $0.continuousClock = clock
+        $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
         $0.openCodeClient.skills = { _, _ in
           for await _ in catalogGate.stream { break }
           return sampleSkills
@@ -695,7 +695,7 @@ struct ComposerAutocompleteTests {
       },
       configureDependencies: {
         $0.composerPersistence = persistence
-        $0.continuousClock = ImmediateClock()
+        $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
         $0.openCodeClient.message = { _, _, _ throws(OpenCodeClientError) in
           throw OpenCodeClientError(message: "Missing", statusCode: 404)
         }
@@ -775,7 +775,7 @@ struct ComposerAutocompleteTests {
         $0.autocomplete.commands = sampleCommands
       },
       configureDependencies: {
-        $0.continuousClock = clock
+        $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
         $0.openCodeClient.findFiles = { _, _, _, _ in [] }
       }
     )
@@ -976,7 +976,7 @@ struct ComposerAutocompleteTests {
         $0.autocomplete.skills = sampleSkills
       },
       configureDependencies: {
-        $0.continuousClock = clock
+        $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
         $0.openCodeClient.findFiles = { _, _, _, _ in [] }
       }
     )

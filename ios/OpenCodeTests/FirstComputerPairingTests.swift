@@ -53,7 +53,7 @@ struct FirstComputerPairingTests {
     announcements: LockIsolated<[String]> = LockIsolated([])
   ) -> TestStoreOf<AppFeature> {
     TestStore(initialState: state) { AppFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.redeemPairing = { [paired] _ throws(OpenCodeClientError) in paired }
       let health = gates.health.stream, list = gates.list.stream
       $0.openCodeClient.health = { _ in for await _ in health { break } }

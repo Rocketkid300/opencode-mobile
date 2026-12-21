@@ -502,7 +502,7 @@ struct BrowserSendTests {
     let session = self.session
     let store = TestStore(initialState: state(draft: "First")) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.pageReader.read = { _ in Issue.record("The page must not be read"); return .init(url: URL(string: "https://x.test")!, title: "") }
       $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in pages.withValue { $0.append(PromptPageContext.current) } }
       $0.openCodeClient.waitForIdle = OpenCodeClient.idleNow

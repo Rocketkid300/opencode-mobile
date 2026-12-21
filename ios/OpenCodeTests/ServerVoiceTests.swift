@@ -445,7 +445,7 @@ struct ServerVoiceTests {
     let homeStore = TestStore(initialState: homeState) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.serverVoice.checkSupport = { _ in .unknown }
       $0.serverVoice.models = { _ in nil }
       $0.openCodeClient.homeSnapshot = { _ in .init(projects: [], sessions: [], activeSessionIDs: []) }

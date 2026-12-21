@@ -108,7 +108,7 @@ struct VoiceLiveActivityTests {
     let clock = TestClock()
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
       $0.date.now = t0
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.voiceCall.setMuted = { _ in }
       $0.voiceCall.end = {}
       $0.voiceLiveActivity.update = { content, _ in pushes.withValue { $0.append(content) } }
@@ -229,7 +229,7 @@ struct VoiceLiveActivityTests {
     let ends = LockIsolated(0)
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
       $0.date.now = t0
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.voiceCall.setMuted = { _ in }
       $0.voiceCall.end = { ends.withValue { $0 += 1 } }
     }

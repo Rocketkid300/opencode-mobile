@@ -94,7 +94,7 @@ struct RequestWaterfallTests {
     let reads = HeldReads()
     let store = TestStore(initialState: drawerState()) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 100)
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.transcript = { _, id, _ in
         await reads.hold(id)
         return [.userText(id: "o1", text: "Other"), .userText(id: "o2", text: "New")]
@@ -123,7 +123,7 @@ struct RequestWaterfallTests {
     let clock = TestClock()
     let store = TestStore(initialState: drawerState()) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 100)
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.transcript = { _, id, _ in
         await reads.hold(id)
         return []
@@ -159,7 +159,7 @@ struct RequestWaterfallTests {
     state.connectionStatus = .reconnecting
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 100)
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.transcript = { _, id, _ in
         reads.withValue { $0.append(id) }
         return []
@@ -182,7 +182,7 @@ struct RequestWaterfallTests {
     let store = TestStore(initialState: drawerState()) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 100)
       // The reconnect's timers wait; only the read matters here.
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.transcript = { _, id, _ in
         await reads.hold(id)
         return []
@@ -213,7 +213,7 @@ struct RequestWaterfallTests {
     let clock = TestClock()
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 100)
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.homeAttention = { _, _, directories in
         asked.withValue { $0.append(directories) }
         return []
@@ -384,7 +384,7 @@ struct RequestWaterfallTests {
     let shells = LockIsolated(0)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 100)
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.runningShells = { _, _ in shells.withValue { $0 += 1 }; return [] }
     }
     store.exhaustivity = .off(showSkippedAssertions: false)

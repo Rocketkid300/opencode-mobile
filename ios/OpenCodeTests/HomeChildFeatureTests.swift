@@ -95,7 +95,7 @@ struct HomeChildFeatureTests {
     var state = HomeConnectionFeature.State(server: server)
     state.isEventStreamLive = true
     let store = TestStore(initialState: state) { HomeConnectionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
     }
     await store.send(.snapshotFailed) { $0.snapshotFailures = 1 }
     await store.send(.snapshotFailed) { $0.snapshotFailures = 2 }
@@ -113,7 +113,7 @@ struct HomeChildFeatureTests {
     var state = HomeConnectionFeature.State(server: server)
     state.isEventStreamLive = true
     let store = TestStore(initialState: state) { HomeConnectionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.homeSnapshotDate = .constant(now)
     }
     await store.send(.connectionLost) {
@@ -146,7 +146,7 @@ struct HomeChildFeatureTests {
     state.isStreaming = true
     state.connectionStatus = .disconnected
     let store = TestStore(initialState: state) { HomeConnectionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.events = { _ in
         subscriptions.withValue { $0 += 1 }
         return AsyncThrowingStream { $0.finish(throwing: URLError(.cannotConnectToHost)) }
@@ -186,7 +186,7 @@ struct HomeChildFeatureTests {
     let subscriptions = LockIsolated(0)
     let rejected = OpenCodeClientError(message: "Sign-in failed", statusCode: 401)
     let store = TestStore(initialState: state) { HomeConnectionFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.events = { _ in
         subscriptions.withValue { $0 += 1 }
         return AsyncThrowingStream {
@@ -247,7 +247,7 @@ struct HomeChildFeatureTests {
     var state = HomeConnectionFeature.State(server: server)
     state.isStreaming = true
     let store = TestStore(initialState: state) { HomeConnectionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.homeSnapshotDate = .constant(now)
       $0.openCodeClient.events = { _ in
         if subscriptions.withValue({ $0 += 1; return $0 }) > 1 { return second.stream }

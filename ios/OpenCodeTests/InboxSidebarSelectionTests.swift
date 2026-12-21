@@ -265,7 +265,7 @@ struct InboxSidebarSelectionTests {
     let haptics = LockIsolated<[String]>([])
     let initial = state(selecting: ["a", "b", "c"])
     let store = store(initial, haptics: haptics) {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.archiveSession = { _, id throws(OpenCodeClientError) in
         if id != "a" { throw OpenCodeClientError(message: "Offline") }
       }
@@ -295,7 +295,7 @@ struct InboxSidebarSelectionTests {
   @Test func oneFailedArchiveNamesTheSession() async {
     let clock = TestClock()
     let store = store(state(selecting: ["c"])) {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.archiveSession = { _, _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Offline") }
     }
     await store.send(.inboxSidebar(.selection(.archiveTapped))) {
@@ -370,7 +370,7 @@ struct InboxSidebarSelectionTests {
     let haptics = LockIsolated<[String]>([])
     let initial = state(selecting: ["a", "b", "c"])
     let store = store(initial, haptics: haptics) {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.deleteSession = { _, id throws(OpenCodeClientError) in
         if id != "b" { throw OpenCodeClientError(message: "Offline") }
       }

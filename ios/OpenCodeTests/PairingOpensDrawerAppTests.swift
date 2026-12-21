@@ -38,7 +38,7 @@ struct PairingOpensDrawerAppTests {
   ) -> TestStoreOf<AppFeature> {
     let initial = state ?? withAnotherComputer
     return TestStore(initialState: initial) { AppFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.redeemPairing = { _ throws(OpenCodeClientError) in paired }
       let health = gates.health.stream
       $0.openCodeClient.health = { _ in for await _ in health { break } }

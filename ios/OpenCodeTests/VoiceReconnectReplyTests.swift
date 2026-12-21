@@ -177,7 +177,7 @@ struct VoiceReconnectReplyTests {
     let replaced = replaced
     let completed = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, previous throws(OpenCodeClientError) in
         let number = requests.withValue { $0.append((previous, input)); return $0.count }
@@ -235,7 +235,7 @@ struct VoiceReconnectReplyTests {
     ])
     let completed = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, _, _ throws(OpenCodeClientError) in
         Issue.record("The phone's delegator must not run on a Responses delegation")

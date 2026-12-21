@@ -21,7 +21,7 @@ extension SessionFeatureTests {
   ) -> TestStoreOf<SessionFeature> {
     TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.experimentalFeatures = enabled ? .enabling([.agentSelection]) : .enabling([])
       $0.openCodeClient.switchAgent = { _, sessionID, agent throws(OpenCodeClientError) in
         calls.withValue { $0.append("agent \(sessionID) \(agent)") }
@@ -73,7 +73,7 @@ extension SessionFeatureTests {
     let tries = LockIsolated(0)
     let agents = Self.agents
     let store = TestStore(initialState: makeState(session: agentSession())) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.experimentalFeatures = .enabling([.agentSelection])
       $0.openCodeClient.primaryAgents = { _, _ throws(OpenCodeClientError) in
         tries.withValue { $0 += 1 }
@@ -138,7 +138,7 @@ extension SessionFeatureTests {
     let asked = LockIsolated(0)
     let agents = Self.agents
     let store = TestStore(initialState: makeState(session: agentSession())) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.experimentalFeatures = .enabling([.agentSelection])
       $0.openCodeClient.primaryAgents = { _, _ throws(OpenCodeClientError) in
         asked.withValue { $0 += 1 }
@@ -162,7 +162,7 @@ extension SessionFeatureTests {
     defer { resetAgentKeys() }
     let tries = LockIsolated(0)
     let store = TestStore(initialState: makeState(session: agentSession())) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.experimentalFeatures = .enabling([.agentSelection])
       $0.openCodeClient.primaryAgents = { _, _ throws(OpenCodeClientError) in
         tries.withValue { $0 += 1 }
@@ -186,7 +186,7 @@ extension SessionFeatureTests {
     var state = SessionFeature.State(server: testServer, draftProject: first, projects: [first, second])
     state.primaryAgents = Self.agents
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.experimentalFeatures = .enabling([.agentSelection])
       $0.openCodeClient.primaryAgents = { _, directory throws(OpenCodeClientError) in
         asked.withValue { $0.append(directory) }

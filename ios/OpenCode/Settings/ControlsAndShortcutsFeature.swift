@@ -38,7 +38,7 @@ struct ControlsAndShortcutsFeature {
 
   @Dependency(\.dictationLiveActivity) var liveActivity
   @Dependency(\.notificationPermission) var notificationPermission
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
   @Dependency(\.date.now) var now
   @Dependency(\.haptics) var haptics
 

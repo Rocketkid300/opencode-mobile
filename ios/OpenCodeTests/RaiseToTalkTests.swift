@@ -205,7 +205,7 @@ struct RaiseToTalkTests {
     let interrupts = LockIsolated(0)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.openCodeClient.interrupt = { _, _ in interrupts.withValue { $0 += 1 }; return true }
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
 

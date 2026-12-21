@@ -105,7 +105,7 @@ struct ServerDetailsFeature {
 
   @Dependency(\.openCodeClient) private var client
   @Dependency(\.openURL) private var openURL
-  @Dependency(\.continuousClock) private var clock
+  @Dependency(\.compatContinuousClock) private var clock
   @Dependency(\.haptics) private var haptics
 
   var body: some Reducer<State, Action> {

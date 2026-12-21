@@ -86,7 +86,7 @@ struct ClientToolsFeature {
   }
 
   @Dependency(\.clientTools) var clientTools
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
   @Dependency(\.networkPath) var networkPath
 
   var body: some Reducer<State, Action> {

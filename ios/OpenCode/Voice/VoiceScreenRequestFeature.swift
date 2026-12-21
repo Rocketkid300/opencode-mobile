@@ -60,7 +60,7 @@ struct VoiceScreenRequestFeature {
   @Dependency(\.clientTools) var clientTools
   @Dependency(\.voiceScreenshot) var voiceScreenshot
   @Dependency(\.haptics) var haptics
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
 
   var body: some Reducer<State, Action> {
     Reduce { state, action in

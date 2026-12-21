@@ -29,7 +29,7 @@ struct DrawerSessionPagesReviewTests {
     let found = session("a", "Alpha", updated: 9)
     let fails = LockIsolated(true)
     let store = TestStore(initialState: state([], next: "c1")) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.haptics.play = { _ in }
       $0.openCodeClient.sessionPage = { _, request, _ throws(OpenCodeClientError) in
         #expect(request == .search("Alpha"))
@@ -75,7 +75,7 @@ struct DrawerSessionPagesReviewTests {
     initial.search = "Alpha"
     initial.sessionPages.search = SessionSearch(query: "Alpha", results: [alpha, alphaBeta])
     let store = TestStore(initialState: initial) { HomeFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(searching("Beta"))
@@ -91,7 +91,7 @@ struct DrawerSessionPagesReviewTests {
     var initial = state([first, boundary], next: "c1")
     initial.sessionPages.older.isLoading = true
     let store = TestStore(initialState: initial) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.transcript = { _, _, _ in [] }
     }
@@ -121,7 +121,7 @@ struct DrawerSessionPagesReviewTests {
     initial.search = "Alpha"
     initial.sessionPages.search = SessionSearch(query: "Alpha", results: [found])
     let store = TestStore(initialState: initial) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.transcript = { _, _, _ in [] }
       $0.haptics.play = { _ in }
@@ -154,7 +154,7 @@ struct DrawerSessionPagesReviewTests {
     initial.search = "Alpha"
     initial.sessionPages.search = SessionSearch(query: "Alpha", page: SessionPageCursor(isLoading: true))
     let store = TestStore(initialState: initial) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeSnapshot = { _ in .init(projects: [], sessions: [], activeSessionIDs: []) }
       $0.openCodeClient.sessionPage = { _, _, _ in OpenCodeSessionPage(sessions: [], next: nil) }
       $0.openCodeClient.transcript = { _, _, _ in [] }
@@ -176,7 +176,7 @@ struct DrawerSessionPagesReviewTests {
     let newest = session("new", "Alpha new", updated: 30)
     let back = session("back", "Alpha back", updated: 10)
     let store = TestStore(initialState: state([newest], next: "c1")) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeSnapshot = { _ in .init(projects: [], sessions: [newest], activeSessionIDs: [], nextCursor: "c1") }
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.transcript = { _, _, _ in [] }

@@ -111,7 +111,7 @@ struct SelectedTranscriptCancellationTests {
 
   private func store(_ reads: Reads) -> TestStoreOf<HomeFeature> {
     let store = TestStore(initialState: state()) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.transcript = { _, sessionID, _ in
         guard sessionID == "slow" else { return [] }
         reads.started.withValue { $0 += 1 }
@@ -192,7 +192,7 @@ struct SelectedTranscriptCancellationTests {
     var initial = state()
     initial.sessionDetail = initial.makeDetail(for: initial.sessions[2], cachedItems: [])
     let store = TestStore(initialState: initial) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.transcript = { _, _, _ in [.userText(id: "u1", text: "Loaded")] }
       $0.openCodeClient.viewSession = { _, _, _ in }
       $0.openCodeClient.getSession = { _, id in await self.session(id, updated: 20) }
@@ -247,7 +247,7 @@ struct SelectedTranscriptCancellationTests {
     let store = TestStore(initialState: initial) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date = .constant(Date(timeIntervalSince1970: 100))
       $0.openCodeClient.getSession = { _, id in
         id == "other" ? otherSession : id == "uncached" ? uncachedSession : id == "child" ? childSession : homeSession
@@ -443,7 +443,7 @@ struct SelectedTranscriptCancellationTests {
     let store = TestStore(initialState: initial) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date = .constant(Date(timeIntervalSince1970: 100))
       $0.openCodeClient.getSession = { _, id in
         id == "first" ? first : id == "second" ? second : cached
@@ -607,7 +607,7 @@ struct SelectedTranscriptCancellationTests {
     let store = TestStore(initialState: initial) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.activeSessionParents = { _, activeIDs, roots throws(OpenCodeClientError) in
         #expect(activeIDs == ["ses_subagent"])
@@ -680,7 +680,7 @@ struct SelectedTranscriptCancellationTests {
     let store = TestStore(initialState: initial) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date = .constant(Date(timeIntervalSince1970: 100))
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.viewSession = { _, _, _ in }
@@ -771,7 +771,7 @@ struct SelectedTranscriptCancellationTests {
     let store = TestStore(initialState: initial) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.date = .constant(Date(timeIntervalSince1970: 500))
       $0.openCodeClient.getSession = { _, _ in home }
       $0.openCodeClient.transcript = { _, sessionID, _ in
@@ -873,7 +873,7 @@ struct SelectedTranscriptCancellationTests {
     let store = TestStore(initialState: initial) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date = .constant(Date(timeIntervalSince1970: 200))
       $0.openCodeClient.activeSessionParents = { _, _, _ in
         ancestryStarts.withValue { $0 += 1 }
@@ -984,7 +984,7 @@ struct SelectedTranscriptCancellationTests {
     let store = TestStore(initialState: initial) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.date = .constant(Date(timeIntervalSince1970: 500))
       $0.openCodeClient.getSession = { _, _ in home }
       $0.openCodeClient.transcript = { _, sessionID, _ in

@@ -202,7 +202,7 @@ struct HomeFeatureTests {
     #expect(state.catchUpSessions.isEmpty)
     #expect(HomeFeature.attentionDirectories(state) == ["/p"])
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.transcript = { _, _, _ in [] }
     }
@@ -389,7 +389,7 @@ struct HomeFeatureTests {
     let store = TestStore(initialState: HomeFeature.State(server: server, snapshot: stale)) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeSnapshot = { _ in
         for await _ in gate.stream { break }
         return stale
@@ -427,7 +427,7 @@ struct HomeFeatureTests {
     state.transcriptCache["cached"] = longer
     let requested = LockIsolated<[String]>([])
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeSnapshot = { _ in snapshot }
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.transcript = { _, id, _ in
@@ -468,7 +468,7 @@ struct HomeFeatureTests {
     state.sessionDetail = SessionFeature.State(server: server, session: roots[120], cachedItems: [])
     let queried = LockIsolated<[[String]]>([])
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeAttention = { _, _, directories in
         queried.withValue { $0.append(directories) }
         return ["ses_7"]
@@ -552,7 +552,7 @@ struct HomeFeatureTests {
     let clock = TestClock()
     let gate = AsyncStream<Void>.makeStream()
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.deleteSession = { _, _ throws(OpenCodeClientError) in
         for await _ in gate.stream { break }
         throw OpenCodeClientError(message: "Offline")
@@ -604,7 +604,7 @@ struct HomeFeatureTests {
     state.sessionDetail?.isVisible = true
     state.transcriptCache[second.id] = [.userText(id: "m2", text: "Second")]
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.getSession = { [second] _, id in id == first.id ? first : second }
       $0.openCodeClient.transcript = { _, _, _ in [] }
@@ -634,7 +634,7 @@ struct HomeFeatureTests {
     state.transcriptCache[other.id] = [.userText(id: "m2", text: "Other")]
     let gate = AsyncStream<Void>.makeStream()
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.deleteSession = { _, _ throws(OpenCodeClientError) in
         for await _ in gate.stream { break }
         throw OpenCodeClientError(message: "Offline")
@@ -665,7 +665,7 @@ struct HomeFeatureTests {
     state.sessionDetail = SessionFeature.State(server: server, session: open, cachedItems: [])
     state.$pinnedSessionKeys.withLock { $0 = [state.sessionKey(pinned.id)] }
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.transcript = { _, _, _ in [] }
     }
@@ -696,7 +696,7 @@ struct HomeFeatureTests {
     state.$lastViewedSessionIDs.withLock { $0[server.persistenceID] = session.id }
     let gate = AsyncStream<Void>.makeStream()
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.deleteSession = { _, _ in for await _ in gate.stream { break } }
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
     }
@@ -727,7 +727,7 @@ struct HomeFeatureTests {
     state.sessionDetail?.items = old
     state.sessionDetail?.isLoading = false
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, _ in session }
       $0.openCodeClient.transcript = { _, _, _ in latest }
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
@@ -773,7 +773,7 @@ struct HomeFeatureTests {
     var state = HomeFeature.State(server: server, snapshot: snapshot)
     state.transcriptCache[session.id] = []
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 100)
       $0.openCodeClient.viewSession = { _, _, _ throws(OpenCodeClientError) in
         throw OpenCodeClientError(message: "Offline")
@@ -819,7 +819,7 @@ struct HomeFeatureTests {
     state.sessionDetail?.isVisible = true
     state.sessionDetail?.hasRenderedFirstContentFrame = true
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, _ in idle }
       $0.openCodeClient.transcript = { _, _, _ in [] }
       $0.openCodeClient.viewSession = { _, _, watermark in #expect(watermark == 3_000) }
@@ -853,7 +853,7 @@ struct HomeFeatureTests {
     ) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.transcript = { _, _, _ in
         requests.withValue { $0 += 1 }
         for await _ in gate.stream { break }
@@ -903,7 +903,7 @@ struct HomeFeatureTests {
     #expect(state.sessionDetail?.isDraft == true)
     #expect(state.sessionDetail?.projects.isEmpty == true)
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.transcript = { _, _, _ in [] }
     }
@@ -934,7 +934,7 @@ struct HomeFeatureTests {
     let (transcripts, feed) = AsyncThrowingStream<String, Error>.makeStream()
     let sent = LockIsolated<[Sent]>([])
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 3_000)
       $0.uuid = .incrementing
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
@@ -1094,7 +1094,7 @@ struct HomeFeatureTests {
     let store = TestStore(initialState: state) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeSnapshot = { _ in refreshed }
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
     }
@@ -1175,7 +1175,7 @@ struct HomeFeatureTests {
     var state = HomeFeature.State(server: primary, snapshot: .init(projects: [], sessions: [session], activeSessionIDs: []))
     state.sessionDetail = SessionFeature.State(server: primary, session: session, cachedItems: [])
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.getSession = { _, _ in session }
       $0.date.now = Date(timeIntervalSince1970: 100)
       $0.openCodeClient.transcript = { _, _, _ in [] }
@@ -1364,7 +1364,7 @@ struct HomeFeatureTests {
       server: server,
       snapshot: .init(projects: [.init(id: "proj_1", name: "demo", directory: "/tmp/demo")], sessions: [session], activeSessionIDs: [])
     )) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeAttention = { _, _, _ in [session.id] }
     }
 
@@ -1387,7 +1387,7 @@ struct HomeFeatureTests {
     state.sessionDetail = SessionFeature.State(server: server, session: session, cachedItems: [])
     let fetches = LockIsolated(0)
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.familyPendingRequests = { _, _, _ in
         fetches.withValue { $0 += 1 }

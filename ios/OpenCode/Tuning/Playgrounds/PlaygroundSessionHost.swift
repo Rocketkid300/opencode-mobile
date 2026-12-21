@@ -161,7 +161,7 @@ final class PlaygroundSessionHost {
   private static func configureDependencies(_ values: inout DependencyValues, engine: PlaygroundFixtureEngine) {
     values.date = .init { Date() }
     values.uuid = .init { UUID() }
-    values.continuousClock = ContinuousClock()
+    values.compatContinuousClock = CompatAnyClock(CompatContinuousClock())
     values.openCodeClient = engine.client
     PlaygroundFixtureEngine.installAutocompleteFixtures(in: &values.openCodeClient)
     values.defaultFileStorage = .inMemory

@@ -208,7 +208,7 @@ extension VoiceFeatureTests {
     defer { voice.$apiKey.withLock { $0 = nil } }
     let requests = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, _ in
         guard case let .user(text)? = input.first else {

@@ -137,7 +137,7 @@ struct VoiceSettingsFeature {
     case delegatorSessions
   }
 
-  @Dependency(\.continuousClock) private var clock
+  @Dependency(\.compatContinuousClock) private var clock
   @Dependency(\.realtimePreflight) private var realtimePreflight
   @Dependency(\.voicePreview) private var voicePreview
   @Dependency(\.serverVoice) var serverVoice

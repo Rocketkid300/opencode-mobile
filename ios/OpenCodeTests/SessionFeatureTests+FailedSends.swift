@@ -21,7 +21,7 @@ extension SessionFeatureTests {
     TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing
       $0.serverID = .incrementing
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.undeliveredPrompts = kept
       $0.openCodeClient.sendPrompt = { _, _, _, _, _, messageID, delivery throws(OpenCodeClientError) in
         let count = attempts.withValue { $0.append((messageID, delivery)); return $0.count }
@@ -434,7 +434,7 @@ extension SessionFeatureTests {
     let gate = AsyncStream<Void>.makeStream()
     let store = TestStore(initialState: makeState(session: session, cachedItems: [earlier], draft: "hello")) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.undeliveredPrompts = UndeliveredPrompts()
       $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ throws(OpenCodeClientError) in
         for await _ in gate.stream { break }
@@ -604,7 +604,7 @@ extension SessionFeatureTests {
         return true
       }
       $0.openCodeClient.isSessionActive = { _, _ in true }
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.getSession = { _, _ in session }
       $0.openCodeClient.transcript = { _, _, _ in [] }
     }
@@ -634,7 +634,7 @@ extension SessionFeatureTests {
       SessionFeature()
     } withDependencies: {
       $0.uuid = .incrementing
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.interrupt = { (_, _) throws(OpenCodeClientError) in
         attempts.withValue { $0 += 1 }
         throw OpenCodeClientError.unreachable(.interrupted)

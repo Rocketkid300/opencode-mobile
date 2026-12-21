@@ -76,7 +76,7 @@ struct ShellOutputFeature {
   nonisolated private enum CancelID: Hashable, Sendable { case poll, earlier, stop }
 
   @Dependency(\.openCodeClient) var openCodeClient
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
   @Dependency(\.haptics) var haptics
   @Dependency(\.pasteboard) var pasteboard
   @Dependency(\.shellOutputMeter) var shellOutputMeter

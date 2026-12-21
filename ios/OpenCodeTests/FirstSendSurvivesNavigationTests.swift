@@ -24,7 +24,7 @@ struct FirstSendSurvivesNavigationTests {
       HomeFeature()
     } withDependencies: {
       $0.uuid = .incrementing
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.undeliveredPrompts = UndeliveredPrompts()
       $0.openCodeClient.createSession = createSession
       $0.openCodeClient.message = { _, _, _ throws(OpenCodeClientError) in

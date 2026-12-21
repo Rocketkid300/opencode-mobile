@@ -88,7 +88,7 @@ extension VoiceSessionDelegatorTests {
     let pagedStore = TestStore(initialState: pagedState) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 6_000)
       $0.openCodeClient.runMessages = { _, sessionID, cursor throws(OpenCodeClientError) in
         #expect(sessionID == "ses_voice")
@@ -202,7 +202,7 @@ extension VoiceSessionDelegatorTests {
     let store = TestStore(initialState: state) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = now
       $0.promptOutbox = PromptOutbox()
       $0.serverID = Self.mockServerID(
@@ -374,7 +374,7 @@ extension VoiceSessionDelegatorTests {
     let cancelStore = TestStore(initialState: cancelState) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = now
       $0.serverID = Self.mockServerID(session: { "ses_unused" }, message: { "msg_c" })
       $0.voiceSessionDelegator.submit = { _ throws(OpenCodeClientError) in
@@ -445,7 +445,7 @@ extension VoiceSessionDelegatorTests {
     let preCreateStore = TestStore(initialState: preCreateState) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = now
       $0.voiceSessionDelegator = sharedDelegator
       $0.serverID = Self.mockServerID(session: { "ses_never" }, message: { "msg_pre" })
@@ -526,7 +526,7 @@ extension VoiceSessionDelegatorTests {
     let call1Store = TestStore(initialState: call1State) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = now
       $0.voiceSessionDelegator = sharedDelegator
       $0.serverID = Self.mockServerID(session: { "ses_auto_cached" }, message: { "msg_c1" })
@@ -642,7 +642,7 @@ extension VoiceSessionDelegatorTests {
     let call2Store = TestStore(initialState: call2State) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = now
       $0.promptOutbox = PromptOutbox()
       $0.voiceSessionDelegator = sharedDelegator
@@ -764,7 +764,7 @@ extension VoiceSessionDelegatorTests {
     let store = TestStore(initialState: state) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 1_700_000_000)
       $0.voiceCall.completeFunction = { id, out in completed.withValue { $0.append((id, out)) } }
       $0.voiceCall.cancelPendingAnnouncements = { _ in }
@@ -858,7 +858,7 @@ extension VoiceSessionDelegatorTests {
     let store = TestStore(initialState: state) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 1_700_000_000)
       $0.voiceCall.closeDelegation = { id, reason in closed.withValue { $0.append((id, reason)) } }
       $0.voiceCall.completeFunction = { id, out in completed.withValue { $0.append((id, out)) } }

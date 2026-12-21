@@ -29,7 +29,7 @@ struct SessionWindowTests {
   @Test func returningToTheEndSettlesToTheBaseWindowAfterTheGlide() async {
     let clock = TestClock()
     let store = TestStore(initialState: pagedState()) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.windowReset = true
     }
     await store.send(.transcriptBrowsingChanged(false)) {
@@ -49,7 +49,7 @@ struct SessionWindowTests {
   @Test func browsingAgainBeforeTheWindowSettlesKeepsItWhole() async {
     let clock = TestClock()
     let store = TestStore(initialState: pagedState()) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.windowReset = true
     }
     await store.send(.transcriptBrowsingChanged(false)) { $0.browsingWindowStartID = nil }
@@ -64,7 +64,7 @@ struct SessionWindowTests {
     var state = pagedState()
     state.draft = "Hello"
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.windowReset = true
       $0.uuid = .incrementing
       $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in }
@@ -137,7 +137,7 @@ struct SessionWindowTests {
     state.visibleLimit = 100
     state.browsingWindowStartID = "m100"
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.windowReset = true
     }
     await store.send(.transcriptBrowsingChanged(false)) { $0.browsingWindowStartID = nil }
@@ -151,7 +151,7 @@ struct SessionWindowTests {
     state.hasRenderedFirstContentFrame = true
     state.browsingWindowStartID = "m10"
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.windowReset = true
     }
     // At the base window, nothing is scheduled.

@@ -143,7 +143,7 @@ struct TraceUploadsFeature {
   @Dependency(\.haptics) var haptics
   @Dependency(\.pasteboard) var pasteboard
   @Dependency(\.openCodeClient) var openCodeClient
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
   @Dependency(\.teamFeedback) var teamFeedback
 
   var body: some Reducer<State, Action> {

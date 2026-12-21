@@ -657,7 +657,7 @@ struct VoiceFeature {
   @Dependency(\.openURL) var openURL
   @Dependency(\.date.now) var now
   @Dependency(\.uuid) var uuid
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
 
   nonisolated enum CancelID: Hashable, Sendable {
     case call, goodbye, instructions, screenInstructions, reconnecting, replyActiveRefresh

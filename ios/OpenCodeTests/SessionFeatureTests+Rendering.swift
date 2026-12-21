@@ -211,7 +211,7 @@ extension SessionFeatureTests {
       SessionFeature()
     } withDependencies: {
       $0.date = .constant(now)
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.getSession = { _, _ in root }
       $0.openCodeClient.transcript = { _, _, _ in initialItems }
       $0.openCodeClient.sessionFamily = { _, observedRoot in
@@ -295,7 +295,7 @@ extension SessionFeatureTests {
       SessionFeature()
     } withDependencies: {
       $0.date = .constant(now)
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.getSession = { _, _ in root }
       $0.openCodeClient.transcript = { _, _, _ throws(OpenCodeClientError) in
         transcriptStarted.continuation.yield()
@@ -393,7 +393,7 @@ extension SessionFeatureTests {
       SessionFeature()
     } withDependencies: {
       $0.date = .constant(now)
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, _ in root }
       $0.openCodeClient.transcript = { _, _, _ in initialItems }
       $0.openCodeClient.sessionFamily = { _, _ in
@@ -447,7 +447,7 @@ extension SessionFeatureTests {
       SessionFeature()
     } withDependencies: {
       $0.date = .constant(now)
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, _ in root }
       $0.openCodeClient.transcript = { _, _, _ in initialItems }
       $0.openCodeClient.sessionFamily = { _, _ in
@@ -511,7 +511,7 @@ extension SessionFeatureTests {
       SessionFeature()
     } withDependencies: {
       $0.date = .constant(now)
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.familyPendingRequests = { _, ids, _ in
         polledFamilies.withValue { $0.append(ids) }
         return .init(permissions: [], forms: [])
@@ -581,7 +581,7 @@ extension SessionFeatureTests {
       SessionFeature()
     } withDependencies: {
       $0.date = .constant(now)
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.getSession = { _, _ in root }
       $0.openCodeClient.transcript = { _, _, _ in initialItems }
       $0.openCodeClient.sessionFamily = { _, _ in
@@ -677,7 +677,7 @@ extension SessionFeatureTests {
       SessionFeature()
     } withDependencies: {
       $0.date = .constant(now)
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.sessionFamily = { _, _ in
         familyCalls.withValue { $0 += 1 }
         return OpenCodeSessionFamily(sessions: [root, child], activeSessionIDs: [])
@@ -754,7 +754,7 @@ extension SessionFeatureTests {
       SessionFeature()
     } withDependencies: {
       $0.date = .constant(now)
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.sessionFamily = { _, _ in
         familyCalls.withValue { $0 += 1 }
         return OpenCodeSessionFamily(sessions: [root, child], activeSessionIDs: [])

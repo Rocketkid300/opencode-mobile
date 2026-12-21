@@ -184,7 +184,7 @@ struct CallVoiceTests {
     let store = TestStore(initialState: state) {
       VoiceSettingsFeature()
     } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.realtimePreflight.verify = { _, _ in }
     }
 
@@ -280,7 +280,7 @@ struct CallVoiceTests {
     let store = TestStore(initialState: state) {
       VoiceSettingsFeature()
     } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.realtimePreflight.verify = { _, _ in }
       $0.voicePreview = VoicePreviewClient(
         play: { voice, provider, apiKey in

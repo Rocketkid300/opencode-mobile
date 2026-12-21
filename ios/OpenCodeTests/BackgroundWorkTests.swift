@@ -104,7 +104,7 @@ struct BackgroundWorkTests {
     let calls = LockIsolated<[String]>([])
     let listed = OpenCodeShell(id: "sh_1", command: "bun run build --watch", sessionID: session.id, isListed: true)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.date = .constant(now)
       $0.uuid = .incrementing
       $0.openCodeClient.moveToBackground = { _, id in
@@ -143,7 +143,7 @@ struct BackgroundWorkTests {
     state.draft = "Quick follow-up"
     let calls = LockIsolated<[String]>([])
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.date = .constant(now)
       $0.uuid = .incrementing
       $0.openCodeClient.moveToBackground = { _, id in
@@ -187,7 +187,7 @@ struct BackgroundWorkTests {
     state.draft = "Keep going"
     let calls = LockIsolated<[String]>([])
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.uuid = .incrementing
       $0.openCodeClient.moveToBackground = { _, id in calls.withValue { $0.append("background:\(id)") } }
       $0.openCodeClient.message = { _, _, _ throws(OpenCodeClientError) in
@@ -214,7 +214,7 @@ struct BackgroundWorkTests {
     state.draft = "After the watcher finishes"
     let calls = LockIsolated<[String]>([])
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.uuid = .incrementing
       $0.openCodeClient.moveToBackground = { _, id in
         calls.withValue { $0.append("background:\(id)") }
@@ -249,7 +249,7 @@ struct BackgroundWorkTests {
     #expect(state.foregroundWork == nil)
     let calls = LockIsolated<[String]>([])
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.date = .constant(now)
       $0.uuid = .incrementing
       $0.openCodeClient.moveToBackground = { _, id in
@@ -280,7 +280,7 @@ struct BackgroundWorkTests {
     let calls = LockIsolated<[String]>([])
     let error = OpenCodeClientError(message: "Not found", statusCode: 404)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.uuid = .incrementing
       $0.openCodeClient.moveToBackground = { _, id throws(OpenCodeClientError) in
         calls.withValue { $0.append("background:\(id)") }
@@ -315,7 +315,7 @@ struct BackgroundWorkTests {
     let calls = LockIsolated<[String]>([])
     let gate = AsyncStream<Void>.makeStream()
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.uuid = .incrementing
       $0.openCodeClient.moveToBackground = { _, id in calls.withValue { $0.append("background:\(id)") } }
       $0.openCodeClient.message = { _, _, _ throws(OpenCodeClientError) in
@@ -361,7 +361,7 @@ struct BackgroundWorkTests {
     let gate = AsyncStream<Void>.makeStream()
     let calls = LockIsolated<[String]>([])
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.uuid = .incrementing
       $0.openCodeClient.moveToBackground = { _, id in calls.withValue { $0.append("background:\(id)") } }
       $0.openCodeClient.message = { _, _, _ throws(OpenCodeClientError) in
@@ -398,7 +398,7 @@ struct BackgroundWorkTests {
     let calls = LockIsolated<[String]>([])
     let listed = OpenCodeShell(id: "sh_1", command: "bun run build --watch", sessionID: session.id, isListed: true)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.moveToBackground = { _, id in
         calls.withValue { $0.append("background:\(id)") }
       }
@@ -438,7 +438,7 @@ struct BackgroundWorkTests {
     let capture = Capture()
     capture.append("$ bun dev\n")
     let store = TestStore(initialState: outputState()) { ShellOutputFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       capture.install(&$0.openCodeClient)
     }
     let task = await store.send(.task)
@@ -480,7 +480,7 @@ struct BackgroundWorkTests {
     capture.append(String(repeating: "0123456789abcde\n", count: 20_000)) // 320,000 bytes
     capture.status.setValue(.exited)
     let store = TestStore(initialState: outputState()) { ShellOutputFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       capture.install(&$0.openCodeClient)
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
@@ -500,7 +500,7 @@ struct BackgroundWorkTests {
     let capture = Capture()
     capture.append("x\n")
     let store = TestStore(initialState: outputState()) { ShellOutputFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       capture.install(&$0.openCodeClient)
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
@@ -615,7 +615,7 @@ struct BackgroundWorkTests {
     state.endCursor = 0
     let failure = OpenCodeClientError(message: "Offline", statusCode: 500)
     let store = TestStore(initialState: state) { ShellOutputFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       capture.install(&$0.openCodeClient)
       $0.openCodeClient.stopShell = { _, _, _ throws(OpenCodeClientError) in throw failure }
     }

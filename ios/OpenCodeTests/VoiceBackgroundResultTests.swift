@@ -44,7 +44,7 @@ struct VoiceBackgroundResultTests {
     voice.usesDelegator = true
     voice.replyWatch.callPhase = .live
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.awaitReply = { _, _, promptID in replies[promptID] }
       $0.voiceWork.backgroundWork = { [home] _, sessionID, promptID, _ in
@@ -224,7 +224,7 @@ struct VoiceBackgroundResultTests {
     voice.usesDelegator = true
     voice.replyWatch.callPhase = .live
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.awaitReply = { _, _, _ in reply }
       $0.voiceWork.backgroundWork = VoiceWorkClient.live(VoiceWorkCoordinator()).backgroundWork
@@ -324,7 +324,7 @@ struct VoiceBackgroundResultTests {
     let store = TestStore(initialState: unsolicitedVoice) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.awaitIdle = { _, _ in }
       $0.voiceWork.backgroundReply = { _, _ in
@@ -375,7 +375,7 @@ struct VoiceBackgroundResultTests {
     let coveredStore = TestStore(initialState: coveredVoice) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.awaitIdle = { _, _ in }
       $0.voiceWork.backgroundReply = { _, _ in
@@ -463,7 +463,7 @@ struct VoiceBackgroundResultTests {
     let store = TestStore(initialState: voice) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.awaitIdle = { _, _ in }
       $0.voiceWork.checkSessionActive = { _, _ in false }

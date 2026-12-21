@@ -264,7 +264,7 @@ struct VoiceScreenshotToolTests {
     let toolOutputs = LockIsolated<[String]>([])
     let schemas = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: { [jpeg] in
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceScreenshot.capture = { .success(.init(jpeg: jpeg, screen: "Session", appearance: .init(style: "dark", dynamicType: "L"))) }
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, _ in

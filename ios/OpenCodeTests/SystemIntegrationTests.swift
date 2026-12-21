@@ -487,7 +487,7 @@ struct SystemRoutingTests {
     defer { resetVoice(state) }
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 1_000)
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.getSession = { _, _ in older }
       $0.openCodeClient.transcript = hangingTranscript
     }
@@ -506,7 +506,7 @@ struct SystemRoutingTests {
     defer { resetVoice(state) }
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 1_000)
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.openCodeClient.getSession = { _, _ in older }
       $0.openCodeClient.transcript = hangingTranscript
     }
@@ -524,7 +524,7 @@ struct SystemRoutingTests {
     defer { resetVoice(state) }
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 1_000)
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.uuid = .incrementing
       $0.openCodeClient.createSession = { _, directory, id in
         OpenCodeSession(id: id ?? "", title: "", projectID: "p", directory: directory, updatedAt: .distantPast)
@@ -655,7 +655,7 @@ struct SystemRoutingTests {
         return archived
       }
       $0.openCodeClient.transcript = hangingTranscript
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
     let action = SystemAction(serverKey: serverKey, destination: .session(archived.id), startsCall: false)
@@ -763,7 +763,7 @@ struct SystemColdLaunchTests {
       $0.systemIntegration.publish = { publication in published.withValue { $0.append(publication.directoryEntry) } }
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.transcript = { _, _, _ in [] }
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
     }
     defer { store.state.$cachedHomeSnapshots.withLock { $0 = [:] } }
     store.exhaustivity = .off(showSkippedAssertions: false)
@@ -799,7 +799,7 @@ struct SystemColdLaunchTests {
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.getSession = { _, _ in older }
       $0.openCodeClient.transcript = hangingTranscript
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(.systemActionReceived(SystemAction(destination: .lastViewed)))
@@ -828,7 +828,7 @@ struct SystemColdLaunchTests {
     let store = TestStore(initialState: state) { AppFeature() } withDependencies: {
       $0.openCodeClient.getSession = { _, _ in remembered }
       $0.openCodeClient.transcript = hangingTranscript
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(.systemActionReceived(SystemAction(destination: .lastViewed)))
@@ -856,7 +856,7 @@ struct SystemColdLaunchTests {
         return newer
       }
       $0.openCodeClient.transcript = hangingTranscript
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(.systemActionReceived(SystemAction(destination: .lastViewed)))
@@ -924,7 +924,7 @@ struct SystemCallTests {
   private func store(_ state: HomeFeature.State) -> TestStoreOf<HomeFeature> {
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 1_000)
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
     return store

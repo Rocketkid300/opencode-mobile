@@ -703,7 +703,7 @@ extension SessionFeatureTests {
 
     let store = TestStore(initialState: initial) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.undeliveredPrompts = UndeliveredPrompts()
       $0.promptOutbox = PromptOutbox()
       $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ throws(OpenCodeClientError) in
@@ -877,7 +877,7 @@ extension SessionFeatureTests {
 
     let store = TestStore(initialState: initial) { SessionFeature() } withDependencies: {
       $0.date.now = now
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.dictation.prepare = {}
       $0.undeliveredPrompts = UndeliveredPrompts()
       $0.openCodeClient.getSession = { _, _ in session }

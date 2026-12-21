@@ -146,7 +146,7 @@ struct OnboardingPlaygroundFeature {
 
   nonisolated enum CancelID: Hashable, Sendable { case pairing, replay }
 
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
   @Dependency(\.haptics) var haptics
   @Dependency(\.onboardingCamera) var camera
   @Dependency(\.dismiss) var dismiss

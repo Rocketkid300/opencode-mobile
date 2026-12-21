@@ -44,7 +44,7 @@ struct AppIconBadgeTests {
   ) -> TestStoreOf<HomeFeature> {
     let listed = state.sessions
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date = .constant(Date(timeIntervalSince1970: 100))
       $0.appIconBadge = .init(
         publish: { ledger, persistenceID in

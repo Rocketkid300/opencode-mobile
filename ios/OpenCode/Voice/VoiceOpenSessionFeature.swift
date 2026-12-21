@@ -101,7 +101,7 @@ struct VoiceOpenSessionFeature {
 
   @Dependency(\.openCodeClient) var client
   @Dependency(\.clientTools) var clientTools
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
   nonisolated enum CancelID { case lookup, timeout }
 
   var body: some Reducer<State, Action> {

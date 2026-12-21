@@ -80,7 +80,7 @@ struct MainThreadStackBudgetTests {
       $0.defaultFileStorage = .inMemory
       $0.appAwayDate = DateGenerator { now.value }
       $0.date = .constant(awayStart)
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.serverLink.streamSilence = { _ in nil }
       $0.openCodeClient.events = { _ in AsyncThrowingStream { $0.finish() } }
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in

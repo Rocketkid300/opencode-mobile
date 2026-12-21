@@ -201,7 +201,7 @@ struct VoiceTimelineTests {
     state.phase = .live
     let store = TestStore(initialState: state) { VoiceFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 0)
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.voiceCall.completeFunction = { _, _ in }
       $0.voiceWork.submit = { _, _ in VoiceWorkAdmission(promptID: "msg_1") }
       $0.voiceWork.awaitReply = { _, _, _ in "Done." }
@@ -493,7 +493,7 @@ struct TraceUploadsTests {
       $0.uuid = .incrementing
       $0.date.now = Date(timeIntervalSince1970: 10_000)
       $0.haptics = .recording(haptics)
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.diagnostics.timeline = { [event("app_launch", kind: .lifecycle)] }
       $0.traceUploader = TraceUploader(
         isEnabled: { true }, upload: { _ in true },
@@ -587,7 +587,7 @@ struct TraceUploadsTests {
       $0.uuid = .incrementing
       $0.date.now = Date(timeIntervalSince1970: 10_000)
       $0.haptics = .recording(haptics)
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.traceUploader = TraceUploader(
         isEnabled: { true },
         upload: { _ in attempt.withValue { $0 += 1; return $0 > 1 } },
@@ -687,7 +687,7 @@ struct TraceUploadsTests {
       $0.uuid = .incrementing
       $0.date.now = Date(timeIntervalSince1970: 10_000)
       $0.haptics = .recording(LockIsolated<[String]>([]))
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.traceUploader = TraceUploader(isEnabled: { true }, upload: { _ in true }, traceURL: { _ in URL(string: "https://logs.example/t")! })
       $0.openCodeClient.uploadFile = { _, _, _, _ in
         AsyncThrowingStream { $0.finish(throwing: OpenCodeClientError(message: "The server returned HTTP 500.", statusCode: 500)) }
@@ -730,7 +730,7 @@ struct TraceUploadsTests {
       $0.uuid = .incrementing
       $0.date.now = Date(timeIntervalSince1970: 10_000)
       $0.haptics = .recording(LockIsolated<[String]>([]))
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.traceUploader = TraceUploader(isEnabled: { true }, upload: { _ in false }, traceURL: { _ in URL(string: "https://logs.example/t")! })
       $0.openCodeClient.uploadFile = { _, _, _, name in
         AsyncThrowingStream { $0.yield(.finished(path: "/tmp/\(name)")); $0.finish() }
@@ -767,7 +767,7 @@ struct TraceUploadsTests {
       $0.uuid = .incrementing
       $0.date.now = Date(timeIntervalSince1970: 10_000)
       $0.haptics = .recording(haptics)
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.traceUploader = TraceUploader(isEnabled: { true }, upload: { _ in true }, traceURL: { _ in URL(string: "https://logs.example/t")! })
       $0.openCodeClient.uploadFile = { _, _, _, name in
         AsyncThrowingStream { $0.yield(.finished(path: "/tmp/\(name)")); $0.finish() }

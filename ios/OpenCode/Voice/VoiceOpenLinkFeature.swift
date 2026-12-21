@@ -77,7 +77,7 @@ struct VoiceOpenLinkFeature {
   @Dependency(\.clientTools) var clientTools
   @Dependency(\.openURL) var openURL
   @Dependency(\.haptics) var haptics
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
 
   var body: some Reducer<State, Action> {
     Reduce { state, action in

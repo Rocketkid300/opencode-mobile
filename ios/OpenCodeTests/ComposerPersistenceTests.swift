@@ -55,7 +55,7 @@ struct ComposerPersistenceTests {
       SessionFeature()
     } withDependencies: {
       $0.uuid = .incrementing
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.composerPersistence = persistence
       $0.promptOutbox = outbox
       $0.undeliveredPrompts = undelivered
@@ -1660,7 +1660,7 @@ struct ComposerPersistenceTests {
       $0.promptOutbox = outbox
       $0.undeliveredPrompts = undelivered
       $0.uuid = .incrementing
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.sessionNotifications.callbackURL = { _ in nil }
       $0.openCodeClient.createSession = { _, _, _ throws(OpenCodeClientError) in createdSession }
       $0.openCodeClient.getSession = { _, _ throws(OpenCodeClientError) in createdSession }

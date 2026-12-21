@@ -134,7 +134,7 @@ struct InboxSidebarTests {
     let store = TestStore(initialState: state()) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 1_000)
       $0.openCodeClient.archiveSession = { _, _ in }
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.transcript = { _, _, _ in [] }
       $0.openCodeClient.viewSession = { _, _, _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Offline") }
@@ -164,7 +164,7 @@ struct InboxSidebarTests {
     let gate = AsyncStream<Void>.makeStream()
     let store = TestStore(initialState: state()) { HomeFeature() } withDependencies: {
       $0.openCodeClient.archiveSession = { _, _ in for await _ in gate.stream { break } }
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.transcript = { _, _, _ in [] }
     }
@@ -179,7 +179,7 @@ struct InboxSidebarTests {
   @Test func aFailedArchiveBringsTheSessionBackWithAnError() async {
     let clock = TestClock()
     let store = TestStore(initialState: state()) { HomeFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.archiveSession = { _, _ throws(OpenCodeClientError) in
         throw OpenCodeClientError(message: "Offline")
       }

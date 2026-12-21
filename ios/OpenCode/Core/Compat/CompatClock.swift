@@ -341,15 +341,13 @@ nonisolated extension CompatClock {
   }
 }
 
-// MARK: - Transitional stdlib bridge (until B9 forks land)
+// MARK: - Transitional stdlib bridge
 //
-// `@Dependency(\.continuousClock)` still yields stdlib `any Clock<Duration>`
-// (swift-dependencies `DependencyValues.continuousClock`), while scripted
-// code now takes `any CompatClock<CompatDuration>`. These wrappers adapt a
-// stdlib clock to the Compat protocols without changing its semantics:
-// TestClock injection keeps working because the underlying clock's
-// now/sleep are forwarded unchanged (durations convert component-wise).
-// Remove this section once the B9 forks land.
+// Production code now reads `\.compatContinuousClock` (app-owned CompatClock).
+// The stdlib bridge remains for interop where a stdlib `Clock<Duration>`
+// (e.g. swift-clocks TestClock/ImmediateClock, or TCA's `\.continuousClock`)
+// must be adapted to `CompatClock<CompatDuration>`. Remove when the B9
+// fork-generalization lands and the compat clock typealiases disappear.
 
 @available(iOS 16.0, *)
 nonisolated extension CompatDuration {
@@ -472,3 +470,78 @@ public nonisolated struct CompatAnyInstant: CompatInstant<CompatDuration> {
 
   public func hash(into hasher: inout Hasher) { base.hash(into: &hasher) }
 }
+
+// MARK: - Immediate / test compat clocks (B9 interim)
+
+/// A `CompatClock` whose sleeps complete immediately. Suitable as a default
+/// test clock when no time control is needed.
+public nonisolated struct ImmediateCompatClock: CompatClock<CompatDuration> {
+  public typealias Instant = CompatContinuousClock.Instant
+  public typealias Duration = CompatDuration
+
+  public init() {}
+
+  public var now: Instant { CompatContinuousClock.now }
+  public var minimumResolution: CompatDuration { .zero }
+
+  public func sleep(until deadline: Instant, tolerance: CompatDuration?) async throws {
+    // Immediate return: no waiting.
+  }
+}
+
+#if canImport(Clocks)
+import Clocks
+
+/// Wraps a swift-clocks `TestClock<Duration>` as a `CompatClock<CompatDuration>`.
+/// Tests can advance time via `base` (the underlying `TestClock`) while
+/// production code observes it through the compat clock interface.
+@available(iOS 16.0, *)
+public nonisolated struct CompatTestClock: CompatClock<CompatDuration> {
+  public typealias Instant = CompatAnyInstant
+  public typealias Duration = CompatDuration
+
+  public let base: TestClock<Duration>
+  private let erased: CompatAnyClock
+
+  public init() {
+    let base = TestClock<Duration>()
+    self.base = base
+    // Bridge stdlib TestClock -> CompatClock, then erase.
+    self.erased = CompatAnyClock(compatStdlibClock(base))
+  }
+
+  public var now: CompatAnyInstant { erased.now }
+  public var minimumResolution: CompatDuration { erased.minimumResolution }
+
+  public func sleep(until deadline: CompatAnyInstant, tolerance: CompatDuration?) async throws {
+    try await erased.sleep(until: deadline, tolerance: tolerance)
+  }
+
+  /// Advances the underlying `TestClock` by the given compat duration.
+  public func advance(by duration: CompatDuration = .zero) async {
+    await base.advance(by: duration.stdlibDuration)
+  }
+}
+#endif
+
+#if canImport(Dependencies)
+import Dependencies
+
+// MARK: - Dependency key (B9 interim: app-owned compat clock)
+
+public nonisolated enum CompatContinuousClockKey: DependencyKey, TestDependencyKey {
+  public static let liveValue: CompatAnyClock = CompatAnyClock(CompatContinuousClock())
+  public static let testValue: CompatAnyClock = CompatAnyClock(ImmediateCompatClock())
+}
+
+nonisolated extension DependencyValues {
+  /// iOS-15-safe clock dependency. Replaces `\.continuousClock` (stdlib
+  /// `any Clock<Duration>`, unavailable on iOS 15) for production code.
+  /// Override in tests with `CompatAnyClock(ImmediateCompatClock())`,
+  /// `CompatAnyClock(CompatTestClock())`, or another `CompatClock`.
+  public var compatContinuousClock: CompatAnyClock {
+    get { self[CompatContinuousClockKey.self] }
+    set { self[CompatContinuousClockKey.self] = newValue }
+  }
+}
+#endif

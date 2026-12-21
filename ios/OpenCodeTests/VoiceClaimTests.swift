@@ -213,7 +213,7 @@ struct VoiceClaimTests {
     let receivedInput = LockIsolated<[VoiceDelegator.InputItem]>([])
     let completed = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, input, _ throws(OpenCodeClientError) in
         receivedInput.withValue { $0 = input }
@@ -538,7 +538,7 @@ struct VoiceClaimTests {
     let store = TestStore(initialState: initial) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = now
       $0.promptOutbox = PromptOutbox()
       $0.serverID = VoiceSessionDelegatorTests.mockServerID(session: { "ses_unused" }, message: { "msg_verify" })

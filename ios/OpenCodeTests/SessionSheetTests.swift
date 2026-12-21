@@ -114,7 +114,7 @@ struct SessionSheetTests {
     let reads = LockIsolated(0)
     let reply: [OpenCodeTranscriptItem] = [.assistantMarkdown(id: "msg_reply-text-0", blocks: OpenCodeMarkdownBlock.blocks(from: "Done"))]
     let store = sheetStore(session: session, cachedItems: reply) {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, _ in session }
       $0.openCodeClient.message = { _, _, _ in reply }
       $0.openCodeClient.contextUsage = { _, _ in
@@ -178,7 +178,7 @@ struct SessionSheetTests {
     let store = TestStore(initialState: SessionFeature.State(server: fixture.server, session: session, cachedItems: [])) {
       SessionFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient = .liveValue
     }
 
@@ -368,7 +368,7 @@ struct SessionSheetTests {
     let clock = TestClock()
     let session = session()
     let store = sheetStore(session: session) {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.renameSession = renameSession
       $0.openCodeClient.getSession = { _, _ in session }
     }
@@ -683,7 +683,7 @@ struct SessionSheetTests {
     state.transcriptCache[forked.id] = []
     let deleted = LockIsolated<[String]>([])
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.viewSession = { _, _, _ in }
       $0.openCodeClient.deleteSession = { _, id in deleted.withValue { $0.append(id) } }
     }

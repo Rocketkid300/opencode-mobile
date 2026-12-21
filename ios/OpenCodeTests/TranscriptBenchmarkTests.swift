@@ -144,7 +144,7 @@ struct TranscriptBenchmarkTests {
     let store = TestStore(initialState: homeState) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.date = .constant(baseTime)
       $0.homeSnapshotDate = .constant(baseTime)
       $0.openCodeClient.homeAttention = { _, _, _ in
@@ -318,7 +318,7 @@ struct TranscriptBenchmarkTests {
     let store = Store(initialState: appState) {
       appFeature
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date = .constant(baseTime)
       $0.homeSnapshotDate = .constant(baseTime)
     }
@@ -378,7 +378,7 @@ struct TranscriptBenchmarkTests {
     let store = TestStore(initialState: homeState) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date = .constant(baseTime)
       $0.homeSnapshotDate = .constant(baseTime)
       $0.voiceSessionBoard.publish = { board in
@@ -459,7 +459,7 @@ struct TranscriptBenchmarkTests {
     let store = TestStore(initialState: initialState) {
       SessionFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date = .constant(baseTime)
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
@@ -551,7 +551,7 @@ struct TranscriptBenchmarkTests {
     let store = TestStore(initialState: homeState) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.date = .constant(baseTime)
       $0.homeSnapshotDate = .constant(baseTime)
       $0.openCodeClient.homeSnapshot = { _ in snapshot }
@@ -1196,7 +1196,7 @@ nonisolated final class TranscriptCPUBenchmarkTests: XCTestCase {
     await benchmarkMainActor("reducer_stream_64_flushes_500_items_ms") {
       OpenCodeMarkdownBlock.InlineCache.shared.clear()
       return withDependencies {
-        $0.continuousClock = ImmediateClock()
+        $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
         $0.date = .constant(baseTime)
         // Each sample is a new reply, as InlineCache's clear above.
         $0.markdownStream = MarkdownStreamClient(store: MarkdownStreamStore())
@@ -1245,7 +1245,7 @@ nonisolated final class TranscriptCPUBenchmarkTests: XCTestCase {
         let client = MarkdownStreamClient(store: MarkdownStreamStore())
         await Task.yield()
         withDependencies {
-          $0.continuousClock = ImmediateClock()
+          $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
           $0.date = .constant(baseTime)
           $0.markdownStream = client
         } operation: {
@@ -1276,7 +1276,7 @@ nonisolated final class TranscriptCPUBenchmarkTests: XCTestCase {
     if let scene = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }).first {
       await benchmarkMainActor("view_geometry_64_updates_500_items_ms") {
         withDependencies {
-          $0.continuousClock = ImmediateClock()
+          $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
           $0.date = .constant(baseTime)
         } operation: {
           var initialState = SessionFeature.State(server: server, session: session, cachedItems: session500Items, isRunning: true)
@@ -1335,7 +1335,7 @@ nonisolated final class TranscriptCPUBenchmarkTests: XCTestCase {
       await benchmarkMainActor("controller_stream_64_flushes_500_items_ms") {
         OpenCodeMarkdownBlock.InlineCache.shared.clear()
         return withDependencies {
-          $0.continuousClock = ImmediateClock()
+          $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
           $0.date = .constant(baseTime)
         } operation: {
           let store = Store(initialState: SessionFeature.State(server: server, session: session, cachedItems: session500Items, isRunning: true)) {

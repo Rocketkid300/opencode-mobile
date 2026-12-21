@@ -293,7 +293,7 @@ extension SessionFeatureTests {
     let session = state.session ?? testSession()
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, _ in session }
       $0.openCodeClient.transcript = { _, _, _ in transcript }
       $0.openCodeClient.message = { _, _, _ in transcript }

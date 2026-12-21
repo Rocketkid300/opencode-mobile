@@ -231,7 +231,7 @@ struct InboxSidebarArchivedTests {
     let found = shelved("found", "Retry the pairing", updated: 20)
     let requests = LockIsolated<[OpenCodeSessionPageRequest]>([])
     let store = TestStore(initialState: state(archived: [listed, other], next: "c1", shown: true)) { HomeFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.archivedSessionPage = { _, request, _ in
         requests.withValue { $0.append(request) }
         return OpenCodeSessionPage(sessions: [listed, found], next: nil)
@@ -282,7 +282,7 @@ struct InboxSidebarArchivedTests {
     let found = shelved("found", "Retry", updated: 20)
     let fails = LockIsolated(true)
     let store = TestStore(initialState: state(archived: [], next: "c1", shown: true)) { HomeFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.haptics.play = { _ in }
       $0.openCodeClient.archivedSessionPage = { _, _, _ throws(OpenCodeClientError) in
         if fails.value { throw OpenCodeClientError(message: "Offline") }
@@ -311,7 +311,7 @@ struct InboxSidebarArchivedTests {
   @Test func closingThePageEndsItsSearch() async {
     let clock = TestClock()
     let store = TestStore(initialState: state(archived: [], next: "c1", shown: true)) { HomeFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.archivedSessionPage = { _, _, _ in
         Issue.record("the closed page's search never reaches the server")
         return OpenCodeSessionPage(sessions: [], next: nil)
@@ -398,7 +398,7 @@ struct InboxSidebarArchivedTests {
     let shelf = shelved("shelf", "Old pairing flow", updated: 50)
     let haptics = LockIsolated<[Haptic]>([])
     let store = TestStore(initialState: state(archived: [shelf], shown: true)) { HomeFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.haptics.play = { haptic in haptics.withValue { $0.append(haptic) } }
       $0.openCodeClient.unarchiveSession = { _, _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Offline") }
     }
@@ -470,7 +470,7 @@ struct InboxSidebarArchivedTests {
     let beta = shelved("beta", updated: 200)
     let store = TestStore(initialState: state(archived: [alpha, beta], shown: true)) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 1_000)
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Offline") }
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
     }
@@ -495,7 +495,7 @@ struct InboxSidebarArchivedTests {
     var initial = state(archived: [alpha, beta], next: "c1", shown: true)
     initial.inboxSidebarStatus.archived.page.isLoading = true
     let store = TestStore(initialState: initial) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Offline") }
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
     }

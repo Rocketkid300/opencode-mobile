@@ -73,7 +73,7 @@ extension HomeFeatureTests {
     state.sessionDetail = SessionFeature.State(server: server, session: openSession, cachedItems: [])
     state.sessionDetail?.draft = "Ship it"
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = now
       $0.uuid = .incrementing
       $0.openCodeClient.homeAttention = { _, _, _ in [] }

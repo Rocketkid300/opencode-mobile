@@ -156,7 +156,7 @@ struct CatchUpFeature {
     case finish
   }
 
-  @Dependency(\.continuousClock) var clock
+  @Dependency(\.compatContinuousClock) var clock
   @Dependency(\.haptics) var haptics
 
   var body: some Reducer<State, Action> {

@@ -46,7 +46,7 @@ struct InAppNoticeTests {
     snapshot: LockIsolated<OpenCodeHomeSnapshot?> = .init(nil)
   ) -> TestStoreOf<HomeFeature> {
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = clock
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.date = .constant(Date(timeIntervalSince1970: 100))
       $0.inAppNoticeSettings = .constant(mode)
       $0.haptics = .recording(recorded.haptics)

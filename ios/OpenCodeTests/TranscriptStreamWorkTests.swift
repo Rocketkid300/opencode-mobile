@@ -47,7 +47,7 @@ struct TranscriptStreamWorkTests {
     state.streamIsHealthy = true
     state.streamSupportsProjection = true
     return withDependencies {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
       $0.date.now = start
     } operation: {
       Store(initialState: state) { SessionFeature() }

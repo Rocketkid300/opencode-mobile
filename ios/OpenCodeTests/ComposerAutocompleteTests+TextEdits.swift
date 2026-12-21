@@ -13,7 +13,7 @@ extension ComposerAutocompleteTests {
         $0.autocomplete.loadedCatalogDirectoryKey = session.directory
         $0.autocomplete.skills = sampleSkills
       }, configureDependencies: {
-        $0.continuousClock = TestClock()
+        $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
         $0.openCodeClient.findFiles = { _, _, _, _ in [] }
       })
     }

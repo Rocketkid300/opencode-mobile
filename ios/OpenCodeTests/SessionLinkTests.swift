@@ -564,7 +564,7 @@ extension TranscriptCPUBenchmarkTests {
       await sessionLinkMetric("session_links_controller_stream_prose_\(links ? "links" : "plain")_64_deltas_ms") {
         OpenCodeMarkdownBlock.InlineCache.shared.clear()
         return withDependencies {
-          $0.continuousClock = ImmediateClock()
+          $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
           $0.date = .constant(baseTime)
         } operation: {
           var state = SessionFeature.State(server: server, session: session, cachedItems: session500Items, isRunning: true)

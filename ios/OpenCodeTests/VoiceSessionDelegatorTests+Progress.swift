@@ -85,7 +85,7 @@ extension VoiceSessionDelegatorTests {
     let store = TestStore(initialState: state) {
       VoiceFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 5_000)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, _, _ throws(OpenCodeClientError) in
         throw OpenCodeClientError(message: "Unused on the call")

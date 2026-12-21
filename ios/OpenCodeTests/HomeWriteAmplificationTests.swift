@@ -135,7 +135,7 @@ struct HomeWriteAmplificationTests {
       HomeFeature.State(server: server, snapshot: .init(projects: projects(), sessions: [listed], activeSessionIDs: []))
     }
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.transcript = { _, _, _ in [] }
     }

@@ -296,7 +296,7 @@ struct OpenLinksInAppsTests {
       let (transcripts, feed) = AsyncThrowingStream<String, Error>.makeStream()
       let gate = LinkProbeGate(), opened = LockIsolated<[URL]>([])
       let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-        $0.continuousClock = ImmediateClock()
+        $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
         $0.date.now = Date(timeIntervalSince1970: 3_000)
         $0.uuid = .incrementing
         $0.experimentalFeatures = .enabling([.inAppBrowser])

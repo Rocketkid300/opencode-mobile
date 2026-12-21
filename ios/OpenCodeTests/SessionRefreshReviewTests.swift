@@ -337,7 +337,7 @@ struct SessionRefreshReviewTests {
     state.isExternallyActive = true
     let pageReads = LockIsolated(0), messageReads = LockIsolated(0)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, _ in session }
       $0.openCodeClient.transcript = { _, _, _ in pageReads.withValue { $0 += 1 }; return [user, text] }
       $0.openCodeClient.message = { _, _, _ in messageReads.withValue { $0 += 1 }; return [text] }
@@ -505,7 +505,7 @@ struct SharedLocationTests {
     let transcriptStarted = AsyncStream<Void>.makeStream()
     let items: [OpenCodeTranscriptItem] = [.userText(id: "m1", text: "Hello")]
     let store = TestStore(initialState: SessionFeature.State(server: server, session: session, cachedItems: [])) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, _ in
         for await _ in sessionGate.stream { break }
         return session
@@ -537,7 +537,7 @@ struct SharedLocationTests {
     let payload = Data(#"{"data":[{"id":"m1","type":"user","text":"Hello"}]}"#.utf8)
     let historyCalls = LockIsolated(0)
     let store = TestStore(initialState: SessionFeature.State(server: server, session: session, cachedItems: [])) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, _ in session }
       $0.openCodeClient.transcript = { _, _, _ throws(OpenCodeClientError) in
         try OpenCodeClient.decodeTranscript(payload)
@@ -565,7 +565,7 @@ struct SharedLocationTests {
     let requestedCursors = LockIsolated<[String?]>([])
     let oldest = OpenCodeTranscriptItem.userText(id: "m0", text: "Oldest")
     let store = TestStore(initialState: SessionFeature.State(server: server, session: session, cachedItems: [])) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.getSession = { _, _ in session }
       $0.openCodeClient.transcript = { _, _, _ throws(OpenCodeClientError) in
         try OpenCodeClient.decodeTranscript(payload)

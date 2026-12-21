@@ -235,7 +235,7 @@ struct SessionSwitchTests {
     home.sessionDetail?.voice = voice
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 100)
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.voiceCall.retarget = {}
       $0.voiceCall.updateInstructions = { _, _ in }
       $0.voiceWork.recentMessages = { _, _, _ in [] }
@@ -267,7 +267,7 @@ struct SessionSwitchTests {
     home.sessionDetail?.voice = voice
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 100)
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.voiceCall.retarget = {}
       $0.voiceCall.updateInstructions = { _, _ in }
       $0.voiceWork.recentMessages = { _, _, _ in [] }
@@ -537,7 +537,7 @@ struct SessionSwitchTests {
     initial.connectionStatus = .connected
     let items: [OpenCodeTranscriptItem] = [.userText(id: "u1", text: "Hello")]
     let store = TestStore(initialState: initial) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 100)
       $0.dictation.prepare = {}
       $0.openCodeClient.transcript = { _, sessionID, _ in
@@ -588,7 +588,7 @@ struct SessionSwitchTests {
       snapshot: .init(projects: [], sessions: [session("root"), target], activeSessionIDs: [])
     )
     let store = TestStore(initialState: initial) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 100)
       $0.openCodeClient.beginTranscript = { _, sessionID, _, _ in
         guard sessionID == target.id else { return nil }
@@ -630,7 +630,7 @@ struct SessionSwitchTests {
       snapshot: .init(projects: [], sessions: [session("root"), target], activeSessionIDs: [])
     )
     let store = TestStore(initialState: initial) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 100)
       $0.openCodeClient.beginTranscript = { _, sessionID, _, _ in
         guard sessionID == target.id else { return nil }
@@ -700,7 +700,7 @@ struct SessionSwitchTests {
       cachedItems: [.userText(id: "c1", text: "Cached")]
     )
     let store = TestStore(initialState: detail) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.dictation.releaseHold = { _ in
         for await _ in releaseStream { break }
       }
@@ -751,7 +751,7 @@ struct SessionSwitchTests {
     )
     initial.connectionStatus = .connected
     let store = TestStore(initialState: initial) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 100)
       $0.openCodeClient.beginTranscript = { _, sessionID, _, _ in
         guard sessionID == target.id else { return nil }
@@ -828,7 +828,7 @@ struct SessionSwitchTests {
     draftHome.sessionDetail?.pendingWorkPollSeconds = SessionFeature.State.settledPendingWorkSeconds
 
     let draftStore = TestStore(initialState: draftHome) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 100)
       $0.dictation.prepare = {}
       $0.openCodeClient.transcript = { _, sessionID, _ in
@@ -861,7 +861,7 @@ struct SessionSwitchTests {
     fastCachedHome.sessionDetail?.isVisible = true
 
     let fastCachedStore = TestStore(initialState: fastCachedHome) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 100)
       $0.dictation.prepare = {}
       $0.openCodeClient.transcript = { _, sessionID, _ in
@@ -898,7 +898,7 @@ struct SessionSwitchTests {
     cachedHome.sessionDetail?.isVisible = true
 
     let cachedStore = TestStore(initialState: cachedHome) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 100)
       $0.dictation.prepare = {}
       $0.openCodeClient.transcript = { _, sessionID, _ in
@@ -956,7 +956,7 @@ struct SessionSwitchTests {
     )
     initial.connectionStatus = .connected
     let store = TestStore(initialState: initial) { HomeFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 100)
       $0.dictation.prepare = {}
       $0.openCodeClient.getSession = { _, _ in target }

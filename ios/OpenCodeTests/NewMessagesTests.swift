@@ -163,7 +163,7 @@ struct NewMessagesTests {
     let mark = try #require(state.newMessages)
     #expect(mark == NewMessagesMark(itemID: "m3", lastItemID: "m3", generation: 1))
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
     }
     if fits {
       // The list measured it all on screen.
@@ -193,7 +193,7 @@ struct NewMessagesTests {
     var state = SessionFeature.State(server: server, session: session("ses_away"), cachedItems: [user("m1"), reply("m2"), reply("m3")])
     state.noteOpening(seen: ["m1", "m2"])
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
     await store.send(.newMessagesFit(generation: store.state.newMessages?.generation ?? 0))
@@ -360,7 +360,7 @@ struct NewMessagesTests {
     state.noteOpening(seen: ["u1", "t1", "a1"])
     #expect(state.newMessages == nil)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
     }
     func row(_ toolID: String, input: String = "") -> OpenCodeTranscriptItem {
       .tool(id: "msg_a-tool-\(toolID)", call: OpenCodeToolCall(
@@ -382,7 +382,7 @@ struct NewMessagesTests {
     var folding = SessionFeature.State(server: server, session: session("ses_away"), cachedItems: [user("u1"), tool("t1")])
     folding.noteOpening(seen: ["u1", "t1"])
     let foldStore = TestStore(initialState: folding) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
     }
     await foldStore.send(toolStarted("x1")) {
       self.applyLive(&$0, key: "ses_away", turn: "u1", message: "msg_a", baseline: "msg_a-tool-x1")
@@ -408,7 +408,7 @@ struct NewMessagesTests {
     #expect(state.newMessages == nil)
     #expect(state.newMessagesFolded == NewMessagesFold(itemID: "msg_a-tool-q1", lastItemID: "msg_a-tool-q1", count: 3))
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = TestClock()
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(TestClock()))
     }
     await store.send(.contentBatch(sessionID: "ses_away", events: [.reasoningDelta(messageID: "msg_a", ordinal: 0)])) {
       $0.isExternallyActive = true; $0.streamIsHealthy = true; $0.streamSupportsProjection = true
@@ -434,7 +434,7 @@ struct NewMessagesTests {
     var state = SessionFeature.State(server: server, session: session("ses_away"), cachedItems: turn + [reply("a1")])
     state.noteOpening(seen: Set(state.items.map(\.id)))
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
     await NewMessagesMark.$tally.withValue(marked) {
@@ -454,7 +454,7 @@ struct NewMessagesTests {
     var folding = SessionFeature.State(server: server, session: session("ses_away"), cachedItems: turn)
     folding.noteOpening(seen: Set(folding.items.map(\.id)))
     let foldStore = TestStore(initialState: folding) { SessionFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
     }
     foldStore.exhaustivity = .off(showSkippedAssertions: false)
     await NewMessagesMark.$tally.withValue(folded) {
@@ -773,7 +773,7 @@ struct NewMessagesTests {
     state.transcriptCache = [other.id: [user("o1")]]; state.sessionDetail = state.makeDetail(for: open, cachedItems: [user("m1")])
     let reads = LockIsolated<[String]>([])
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.date.now = Date(timeIntervalSince1970: 100); $0.continuousClock = ImmediateClock()
+      $0.date.now = Date(timeIntervalSince1970: 100); $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.transcript = { _, id, _ in
         reads.withValue { $0.append(id) }; return [.userText(id: "o1", text: "o1"), .userText(id: "o2", text: "o2")]
       }

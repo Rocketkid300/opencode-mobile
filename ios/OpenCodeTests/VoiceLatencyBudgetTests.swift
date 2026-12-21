@@ -521,7 +521,7 @@ struct VoiceLatencyBudgetTests {
     let attempts = LockIsolated(0)
     let store = TestStore(initialState: VoiceFeature.State(server: server, session: ear)) { VoiceFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 0)
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.voiceCall.completeFunction = { _, _ in }
       $0.voiceWork.submit = { _, _ in VoiceWorkAdmission(promptID: "msg_once") }
       $0.voiceWork.checkSessionActive = { _, _ in policies.withValue { $0.append(NetworkRetry.policy) }; return true }
@@ -554,7 +554,7 @@ struct VoiceLatencyBudgetTests {
     await #expect(throws: OpenCodeClientError.self) {
       try await withDependencies {
         $0.openCodeClient = .liveValue
-        $0.continuousClock = ImmediateClock()
+        $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       } operation: {
         try await NetworkRetry.$policy.withValue(.once) {
           _ = try await VoiceWorkClient.liveValue.awaitReply(fixture.server, "ses_1", "msg_1")

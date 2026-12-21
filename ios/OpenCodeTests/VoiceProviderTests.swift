@@ -441,7 +441,7 @@ struct VoiceProviderTests {
     let store = TestStore(initialState: HomeFeature.State(server: server, snapshot: .init(projects: [], sessions: [], activeSessionIDs: []))) {
       HomeFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.serverVoice.models = { _ in
         for await _ in gate.stream { break }
         return [keyless]
@@ -614,7 +614,7 @@ struct VoiceProviderTests {
     let settingsStore = TestStore(initialState: VoiceSettingsFeature.State(server: nil)) {
       VoiceSettingsFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.realtimePreflight.verify = { _, _ in throw KeyTransportError() }
     }
     defer {

@@ -34,7 +34,7 @@ struct WorkingOrderTests {
     let store = TestStore(initialState: SessionFeature.State(server: server, session: session, cachedItems: earlier)) {
       SessionFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.pendingInputs = { _, _ in [] }
       $0.openCodeClient.message = { _, _, _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Offline") }
       $0.openCodeClient.getSession = { [session] _, _ in session }
@@ -85,7 +85,7 @@ struct WorkingOrderTests {
     let store = TestStore(initialState: SessionFeature.State(server: server, session: session, cachedItems: earlier, isRunning: true)) {
       SessionFeature()
     } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.openCodeClient.pendingInputs = { _, _ in [] }
       $0.openCodeClient.message = { _, _, _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Offline") }
       $0.openCodeClient.getSession = { [session] _, _ in session }

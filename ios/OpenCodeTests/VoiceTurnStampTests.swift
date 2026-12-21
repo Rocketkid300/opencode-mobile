@@ -211,7 +211,7 @@ struct VoiceTurnStampTests {
     }
     let replies = Dictionary(uniqueKeysWithValues: sends.map { ("msg_\($0.session.id)", $0.reply) })
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.continuousClock = ImmediateClock()
+      $0.compatContinuousClock = CompatAnyClock(ImmediateCompatClock())
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, _, previous in
         guard previous == nil else { return .init(id: "r2", calls: [], text: "Sent.") }

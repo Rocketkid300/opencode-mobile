@@ -122,6 +122,11 @@ private struct CompatPushChain<Path: Hashable, Dest: View>: View {
         ),
         isActive: binding(for: level)
       ) { EmptyView() }
+      // Key identity on the path value: an external mid-path replacement
+      // (same count, different value) must re-push the new destination
+      // instead of leaving the legacy link's captured snapshot on screen.
+      // Equal values keep identity, so ordinary appends/pops are unaffected.
+      .id(path[level])
       .hidden()
       .accessibilityHidden(true)
     } else {

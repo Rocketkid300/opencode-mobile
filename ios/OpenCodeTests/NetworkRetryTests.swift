@@ -1102,7 +1102,7 @@ enum RetryScopeProbe: Equatable {
 
   /// Each subscription says `.connected`; the first then drops, later ones stay open.
   private func store(
-    clock: TestClock<Duration>,
+    clock: TestClock<CompatDuration>,
     subscriptions: LockIsolated<Int>,
     snapshots: LockIsolated<Int>,
     reroutes: AsyncStream<Void>? = nil,

@@ -697,7 +697,7 @@ extension HapticsAuditTests {
   private func resonanceStore(
     _ log: LockIsolated<[String]>,
     state: ResonanceFeature.State = ResonanceFeature.State(),
-    clock: TestClock<Duration>,
+    clock: TestClock<CompatDuration>,
     clipboard: String? = nil,
     announcements: LockIsolated<[String]> = LockIsolated([])
   ) -> TestStoreOf<ResonanceFeature> {

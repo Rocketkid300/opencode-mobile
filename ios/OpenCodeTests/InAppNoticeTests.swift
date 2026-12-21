@@ -40,7 +40,7 @@ struct InAppNoticeTests {
   func store(
     _ state: HomeFeature.State,
     mode: InAppNoticeMode,
-    clock: TestClock<Duration> = TestClock(),
+    clock: TestClock<CompatDuration> = TestClock(),
     recorded: Recorded = Recorded(),
     attention: LockIsolated<Set<String>> = .init([]),
     snapshot: LockIsolated<OpenCodeHomeSnapshot?> = .init(nil)

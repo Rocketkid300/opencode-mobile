@@ -120,9 +120,9 @@ nonisolated extension CompatDuration {
 }
 
 /// Stdlib twin kept until the B9 tail batch converts the remaining
-/// `Duration` callers (HomeConnectionFeature, SessionFeature+Delivery,
+/// `CompatDuration` callers (HomeConnectionFeature, SessionFeature+Delivery,
 /// ClientToolsFeature, AppLogTests) — remove when they retarget.
-nonisolated extension Duration {
+nonisolated extension CompatDuration {
   var logSummary: String {
     let milliseconds = Double(components.seconds) * 1_000 + Double(components.attoseconds) / 1e15
     if milliseconds < 1_000 { return "\(Int(milliseconds.rounded())) ms" }

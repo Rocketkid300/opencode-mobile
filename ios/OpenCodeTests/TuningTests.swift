@@ -627,7 +627,7 @@ struct TuningFeatureTests {
   private func makeStore(
     _ server: FakeServer,
     tuning: TuningStore,
-    clock: TestClock<Duration>,
+    clock: TestClock<CompatDuration>,
     playgroundCommands: PlaygroundCommandCenter = PlaygroundCommandCenter()
   ) -> TestStoreOf<TuningFeature> {
     TestStore(initialState: TuningFeature.State()) { TuningFeature() } withDependencies: {

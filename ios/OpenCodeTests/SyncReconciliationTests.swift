@@ -159,7 +159,7 @@ struct SyncReconciliationTests {
   }
 }
 
-private struct CountingClock<Base: Clock>: Clock {
+private struct CountingClock<Base: CompatClock>: CompatClock {
   typealias Instant = Base.Instant
   let base: Base
   let sleeps: LockIsolated<Int>

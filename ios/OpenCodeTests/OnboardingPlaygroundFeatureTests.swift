@@ -19,7 +19,7 @@ struct OnboardingPlaygroundFeatureTests {
 
   private func makeStore(
     _ state: Feature.State = Feature.State(),
-    clock: TestClock<Duration>,
+    clock: TestClock<CompatDuration>,
     escapes: Escapes,
     camera: Bool = false
   ) -> TestStoreOf<Feature> {

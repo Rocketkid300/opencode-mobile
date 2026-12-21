@@ -9,7 +9,7 @@ import Testing
 struct CatchUpFinishTests {
   func store(
     _ state: CatchUpFeature.State,
-    clock: TestClock<Duration>,
+    clock: TestClock<CompatDuration>,
     log: LockIsolated<[String]>
   ) -> TestStoreOf<CatchUpFeature> {
     TestStore(initialState: state) { CatchUpFeature() } withDependencies: {
@@ -217,7 +217,7 @@ struct CatchUpFinishHomeTests {
   func finishedStore(
     lastDisposition: HomeFeature.CatchUpDisposition,
     log: LockIsolated<[String]>,
-    clock: TestClock<Duration>
+    clock: TestClock<CompatDuration>
   ) async -> TestStoreOf<HomeFeature> {
     var state = fixtures.home()
     state.attentionSessionIDs = []

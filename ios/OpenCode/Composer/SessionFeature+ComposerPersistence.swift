@@ -152,11 +152,11 @@ extension SessionFeature {
     } else {
       .newSession(directory: entry.directory ?? state.draftProject?.directory ?? "")
     }
-    // Snapshot the stdlib `any Clock<Duration>` into a local first, as
+    // Snapshot the stdlib `any CompatClock<CompatDuration>` into a local first, as
     // every other SessionFeature site does: `compatStdlibClock` opens the
     // existential from a local, but passing the `@Dependency` property
-    // straight through does not open it (`any Clock<Duration>` cannot
-    // conform to `Clock`).
+    // straight through does not open it (`any CompatClock<CompatDuration>` cannot
+    // conform to `CompatClock`).
     let clock = clock
     return Self.deliveryJob(
       to: target,

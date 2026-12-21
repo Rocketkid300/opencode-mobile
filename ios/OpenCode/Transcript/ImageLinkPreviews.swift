@@ -113,26 +113,42 @@ private struct ImageLinkThumbnail: View {
     _model = State(initialValue: ImageLinkThumbnailModel(url: url))
   }
 
+  @ViewBuilder private var thumbnailContent: some View {
+    if let image = model.image {
+      Button {
+        onPreview(.init(id: mediaID, image: image, label: url.lastPathComponent))
+      } label: {
+        MediaThumbnail(image: image, ids: [mediaID], fits: true, maxHeight: maxHeight,
+                       cornerRadius: TranscriptMetrics.cardCornerRadius)
+          .clipShape(.rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
+      }
+      .buttonStyle(.plain)
+      .accessibilityLabel("Open \(url.lastPathComponent)")
+      .accessibilityIdentifier("image-link-preview")
+    } else {
+      Color.clear.allowsHitTesting(false).accessibilityHidden(true)
+    }
+  }
+
   var body: some View {
     Group {
       if let size = model.size {
-        ImageLinkThumbnailLayout(size: size, maxHeight: maxHeight) {
-          if let image = model.image {
-            Button {
-              onPreview(.init(id: mediaID, image: image, label: url.lastPathComponent))
-            } label: {
-              MediaThumbnail(image: image, ids: [mediaID], fits: true, maxHeight: maxHeight,
-                             cornerRadius: TranscriptMetrics.cardCornerRadius)
-                .clipShape(.rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Open \(url.lastPathComponent)")
-            .accessibilityIdentifier("image-link-preview")
+        Group {
+          if #available(iOS 16, *) {
+            ImageLinkThumbnailLayout(size: size, maxHeight: maxHeight) { thumbnailContent }
+              .padding(.top, TranscriptMetrics.standard)
           } else {
-            Color.clear.allowsHitTesting(false).accessibilityHidden(true)
+            // <16: no `Layout`. Reserve the same aspect-fit size from the
+            // width measured in the background lane; before that width
+            // arrives the height is the fit at the image's own width (the
+            // Layout's `proposal.width ?? size.width` case). A new width
+            // revises the row (clearing the hosted cell's cached size)
+            // before it is recorded — see CompatLayout.swift.
+            ImageLinkThumbnailFallback(size: size, maxHeight: maxHeight,
+                                       onWidth: { _ in marker?.contentRevised() }) { thumbnailContent }
+              .padding(.top, TranscriptMetrics.standard)
           }
         }
-        .padding(.top, TranscriptMetrics.standard)
       } else {
         Color.clear.frame(height: 0)
       }
@@ -150,7 +166,36 @@ private struct ImageLinkThumbnail: View {
   }
 }
 
+/// The <16 lane of `ImageLinkThumbnailLayout`: frames the content at the
+/// aspect-fit size for the width reported by `compatMeasuredWidth`
+/// (background lane, so nothing here drives the hosted cell's own sizing).
+/// Until a width arrives the fit uses the image's own width, matching the
+/// Layout's nil-proposal case. `onWidth` fires on each new width before it
+/// is recorded, so the caller can revise the row first.
+private struct ImageLinkThumbnailFallback<Content: View>: View {
+  let size: CGSize
+  let maxHeight: CGFloat
+  let onWidth: (CGFloat) -> Void
+  @ViewBuilder let content: () -> Content
+  @State private var measuredWidth: CGFloat?
+
+  private var fitted: CGSize {
+    MediaZoomGeometry.fittedSize(size, in: CGSize(width: measuredWidth ?? size.width, height: maxHeight))
+  }
+
+  var body: some View {
+    content()
+      .frame(width: fitted.width, height: fitted.height)
+      .compatMeasuredWidth { newWidth in
+        guard newWidth != measuredWidth else { return }
+        onWidth(newWidth)
+        measuredWidth = newWidth
+      }
+  }
+}
+
 /// The header reserves exactly the thumbnail's aspect-fit size before pixels land.
+@available(iOS 16, *)
 private struct ImageLinkThumbnailLayout: Layout {
   let size: CGSize
   let maxHeight: CGFloat

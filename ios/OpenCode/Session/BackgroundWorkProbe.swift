@@ -91,7 +91,7 @@ struct ShellElapsedTime: View {
 
   private func label(at date: Date) -> some View {
     // Manual clock/accessibility formatting from CompatDuration components:
-    // stdlib Duration.FormatStyle (.time/.units) is iOS 16+, and
+    // stdlib CompatDuration.FormatStyle (.time/.units) is iOS 16+, and
     // CompatDuration has no `formatted`. Same `0:42` / `1:02:03` display
     // (sub-second attoseconds truncate, as the old Int conversion did) and
     // the same spelled-out accessibility units, at any floor.

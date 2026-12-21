@@ -269,7 +269,7 @@ extension SessionFeatureTests {
   }
 
   func makeResumeStore(
-    clock: TestClock<Duration>,
+    clock: TestClock<CompatDuration>,
     gate: AsyncStream<Void>,
     cachedItems: [OpenCodeTranscriptItem] = [.userText(id: "m1", text: "Ready")],
     transcriptResult: Result<[OpenCodeTranscriptItem], OpenCodeClientError>? = nil

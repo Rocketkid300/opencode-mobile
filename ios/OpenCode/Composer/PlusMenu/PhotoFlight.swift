@@ -1001,7 +1001,7 @@ struct PhotoFlightTraceProbe: View {
         .onAppear { PlusInteractionTrace.install() }
         .task(id: flights.isFlying) {
           guard !flights.isFlying else { return }
-          try? await Task.sleep(for: .milliseconds(120))
+          try? await CompatTask.sleep(for: .milliseconds(120))
           value = PhotoFlightTrace.summary
         }
     }

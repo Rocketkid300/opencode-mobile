@@ -646,10 +646,24 @@ struct LinkPreviewCard: View {
 
   private func media(_ summary: LinkPreviewSummary, image: LinkPreviewBitmap) -> some View {
     VStack(alignment: .leading, spacing: 0) {
-      PictureBand(aspect: summary.isVideo ? 16.0 / 9.0 : 1.91, maxHeight: 240) {
-        Color(.tertiarySystemFill)
-          .overlay { Image(uiImage: image.image).resizable().scaledToFill() }
-          .clipped()
+      Group {
+        if #available(iOS 16, *) {
+          PictureBand(aspect: summary.isVideo ? 16.0 / 9.0 : 1.91, maxHeight: 240) {
+            Color(.tertiarySystemFill)
+              .overlay { Image(uiImage: image.image).resizable().scaledToFill() }
+              .clipped()
+          }
+        } else {
+          // <16: no `Layout` — a single subview at pure-arithmetic size, so
+          // a plain frame at the width from the background measurement lane
+          // (falling back to the Layout's 320 default before it arrives)
+          // reproduces it exactly, clamped to the same 240 max height.
+          PictureBandFallback(aspect: summary.isVideo ? 16.0 / 9.0 : 1.91, maxHeight: 240) {
+            Color(.tertiarySystemFill)
+              .overlay { Image(uiImage: image.image).resizable().scaledToFill() }
+              .clipped()
+          }
+        }
       }
       .overlay {
         if summary.isVideo {
@@ -683,8 +697,26 @@ struct LinkPreviewCard: View {
 
 }
 
+/// The <16 lane of `PictureBand`: the same width/aspect arithmetic as a
+/// plain frame, at the width reported by `compatMeasuredWidth` (background
+/// lane) — or the Layout's 320 default before any width arrives.
+private struct PictureBandFallback<Content: View>: View {
+  let aspect: CGFloat
+  let maxHeight: CGFloat
+  @ViewBuilder let content: () -> Content
+  @State private var measuredWidth: CGFloat?
+
+  var body: some View {
+    let width = measuredWidth ?? 320
+    return content()
+      .frame(width: measuredWidth, height: min(width / aspect, maxHeight))
+      .compatMeasuredWidth { measuredWidth = $0 }
+  }
+}
+
 /// A picture across the card's whole width at its aspect ratio, at most
 /// `maxHeight` tall (cropped, never narrowed, on a wide column).
+@available(iOS 16, *)
 private struct PictureBand: Layout {
   let aspect: CGFloat
   let maxHeight: CGFloat

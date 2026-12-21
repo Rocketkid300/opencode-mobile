@@ -13,7 +13,7 @@ struct VoiceOpenLinkTests {
   }
 
   private func makeStore(
-    _ clock: TestClock<Duration>,
+    _ clock: TestClock<CompatDuration>,
     replies: LockIsolated<[ClientToolResult]>,
     haptics: LockIsolated<[String]>,
     opened: LockIsolated<[URL]> = LockIsolated([]),

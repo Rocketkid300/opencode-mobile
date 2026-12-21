@@ -569,6 +569,8 @@ struct DrawerNewSessionLabel: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   /// The label's width with its words at their smallest scale.
   @State private var smallestLabelWidth: CGFloat = 0
+  /// <16 lane only: the width this label is offered, from `compatMeasuredWidth`.
+  @State private var containerWidth: CGFloat = 0
 
   var body: some View {
     WithPerceptionTracking {
@@ -578,12 +580,34 @@ struct DrawerNewSessionLabel: View {
     // label at full size, so its ideal width is the smallest it scales to:
     // the words stay whenever they fit at `minimumScaleFactor`.
     if dynamicTypeSize.isAccessibilitySize {
-      ViewThatFits(in: .horizontal) {
-        label
-          .frame(idealWidth: smallestLabelWidth > 0 ? smallestLabelWidth : nil)
-        symbol
-          .offset(x: -bearing)
-          .frame(width: height, height: height)
+      Group {
+        if #available(iOS 16, *) {
+          ViewThatFits(in: .horizontal) {
+            label
+              .frame(idealWidth: smallestLabelWidth > 0 ? smallestLabelWidth : nil)
+            symbol
+              .offset(x: -bearing)
+              .frame(width: height, height: height)
+          }
+        } else {
+          // <16: no `ViewThatFits`. Show the words only when the measured
+          // smallest-scale label fits the offered width, else the symbol —
+          // the same choice `ViewThatFits` makes. The `maxWidth: .infinity`
+          // frame makes the measured width the *offered* width (not the
+          // chosen content's), so the decision cannot feed back on itself.
+          Group {
+            if smallestLabelWidth > 0, containerWidth > 0, smallestLabelWidth <= containerWidth {
+              label
+                .frame(idealWidth: smallestLabelWidth)
+            } else {
+              symbol
+                .offset(x: -bearing)
+                .frame(width: height, height: height)
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .compatMeasuredWidth { containerWidth = $0 }
+        }
       }
       .background {
         smallestLabel

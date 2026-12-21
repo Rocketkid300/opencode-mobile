@@ -52,7 +52,7 @@ nonisolated enum Motion {
   static let widthLead = Tunable<CGFloat>("motion.geometry.widthLead", "Flight width lead (×)", default: 1.65, in: 1.0...2.5, step: 0.05)
   static let flickVelocity = Tunable<CGFloat>("motion.geometry.flickVelocity", "Flick (pt/s)", default: 250, in: 100...900, step: 25)
 
-  // MARK: - Ambient Clock (seconds)
+  // MARK: - Ambient CompatClock (seconds)
 
   static let breathPeriod = Tunable<Double>("motion.ambient.breathPeriod", "Breath period (s)", default: 1.70, in: 0.8...3.5, step: 0.05)
   static let sweepPeriod = Tunable<Double>("motion.ambient.sweepPeriod", "Sweep period (s)", default: 1.60, in: 0.6...3.5, step: 0.05)

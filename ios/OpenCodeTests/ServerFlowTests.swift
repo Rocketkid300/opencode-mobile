@@ -23,7 +23,7 @@ struct ServerFlowTests {
 
   private func store(
     _ state: AppFeature.State,
-    clock: TestClock<Duration> = TestClock(),
+    clock: TestClock<CompatDuration> = TestClock(),
     _ client: (inout OpenCodeClient) -> Void
   ) -> TestStoreOf<AppFeature> {
     TestStore(initialState: state) { AppFeature() } withDependencies: {

@@ -541,14 +541,14 @@ final class PlusPhotoSheetTapSuppression {
     isSuppressed = true
   }
 
-  func scheduleReset(after delay: Duration = .milliseconds(80)) {
+  func scheduleReset(after delay: CompatDuration = .milliseconds(80)) {
     tapSuppressionTask?.cancel()
     guard isSuppressed else {
       tapSuppressionTask = nil
       return
     }
     tapSuppressionTask = Task { @MainActor [weak self] in
-      try? await Task.sleep(for: delay)
+      try? await CompatTask.sleep(for: delay)
       guard !Task.isCancelled, let self else { return }
       self.isSuppressed = false
       self.tapSuppressionTask = nil
@@ -870,7 +870,7 @@ struct PlusMenuRowsHost: View, Equatable {
         return
       }
       // motion-allow: sleep-visual-timer -- the system paste control is enabled once the menu's entrance has settled
-      try? await Task.sleep(for: .seconds(ComposerMorph.wallSeconds(Motion.panelOpen.curve().duration)))
+      try? await CompatTask.sleep(for: .seconds(ComposerMorph.wallSeconds(Motion.panelOpen.curve().duration)))
       guard !Task.isCancelled, isInteractive else { return }
       pasteControlReady = true
     }

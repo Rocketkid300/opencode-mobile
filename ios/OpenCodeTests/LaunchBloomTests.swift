@@ -223,7 +223,7 @@ struct LaunchBloomTests {
     return window
   }
 
-  private func makeController(clock: TestClock<Duration> = TestClock()) -> LaunchBloomController {
+  private func makeController(clock: TestClock<CompatDuration> = TestClock()) -> LaunchBloomController {
     let controller = withDependencies { $0.continuousClock = clock } operation: { LaunchBloomController() }
     controller.applicationStateProvider = { .active }
     controller.sceneActivationStateProvider = { _ in .foregroundActive }

@@ -494,7 +494,7 @@ extension SessionFeatureTests {
   }
 
   /// A store whose Stop keeps failing transiently, so it sits in backoff.
-  func backoffStore(_ state: SessionFeature.State, clock: TestClock<Duration>, interrupts: LockIsolated<Int>) -> TestStoreOf<SessionFeature> {
+  func backoffStore(_ state: SessionFeature.State, clock: TestClock<CompatDuration>, interrupts: LockIsolated<Int>) -> TestStoreOf<SessionFeature> {
     let session = state.session ?? testSession()
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing

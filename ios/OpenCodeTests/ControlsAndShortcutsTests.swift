@@ -13,7 +13,7 @@ struct ControlsAndShortcutsTests {
   private let t0 = Date(timeIntervalSince1970: 5_000)
 
   private func makeStore(
-    clock: TestClock<Duration> = TestClock(),
+    clock: TestClock<CompatDuration> = TestClock(),
     shows: Bool = true,
     log: LockIsolated<[String]>,
     haptics: LockIsolated<[Haptic]> = LockIsolated([]),

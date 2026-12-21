@@ -10,14 +10,11 @@ let hotReload = Env.flag("HOT_RELOAD")
 let appStore = Env.flag("APP_STORE")
 let appStoreConditions: Settings = appStore ? .compilationConditions(["APP_STORE"]) : Settings([])
 
-// Stage 1 of the iOS 15 backport (docs/IOS15_PROJECT_PATCH.md): the floor
-// where stdlib Duration/Clock compile natively. Audit 2026-12-16 raised it
-// 16.0 -> 16.1: ActivityKit (Live Activities) is iOS 16.1+ and its attribute
-// types are compiled ungated into the app and widgets targets. Stage 2
-// lowers to 15.0 together with the CompatClock shim and gates/excludes the
-// Live Activities subsystem. Single source of deployment truth for every
+// iOS 15 backport Stage 2 (B10): floor lowered to 15.0. Live Activities
+// (ActivityKit) are gated/excluded below 16.1 via @available; the CompatClock
+// shim covers Duration/Clock. Single source of deployment truth for every
 // target (Keel maps this to IPHONEOS_DEPLOYMENT_TARGET).
-let platform = Platform.iOS("16.1")
+let platform = Platform.iOS("15.0")
 let signing = Settings.signing(team: "5NZ4Q7NXJ4")
 /// TestFlight builds stay on 9.0.0, far above any App Store version: Apple closes a version
 /// to new uploads once the App Store approves it, and TestFlight has to keep uploading.

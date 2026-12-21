@@ -105,9 +105,9 @@ struct ConnectionCard: View {
       }
       .onAppear { isOnScreen = true }
       .onDisappear { isOnScreen = false }
-      .onChange(of: link) { _, link in monitor.update(server: server, link: link) }
-      .onChange(of: server) { _, server in monitor.update(server: server, link: link) }
-      .onChange(of: reduceMotion, initial: true) { _, reduce in
+      .onChangeCompat(of: link) { link in monitor.update(server: server, link: link) }
+      .onChangeCompat(of: server) { server in monitor.update(server: server, link: link) }
+      .onChangeCompat(of: reduceMotion, initial: true) { reduce in
         monitor.reduceMotion = reduce
       }
       .task(id: isLive) {
@@ -433,7 +433,7 @@ private struct PressReportingStyle: ButtonStyle {
 
   func makeBody(configuration: Configuration) -> some View {
     configuration.label
-      .onChange(of: configuration.isPressed) { _, pressed in isPressed = pressed }
+      .onChangeCompat(of: configuration.isPressed) { pressed in isPressed = pressed }
   }
 }
 

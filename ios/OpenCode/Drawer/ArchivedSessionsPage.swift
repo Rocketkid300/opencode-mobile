@@ -125,7 +125,7 @@ struct ArchivedSessionsPage: View {
         }
       }
       .listStyle(.plain)
-      .scrollContentBackground(.hidden)
+      .scrollContentBackgroundCompat(.hidden)
       .overlay {
         if rows.isEmpty {
           ArchivedSessionsEmpty(archived: archived) {

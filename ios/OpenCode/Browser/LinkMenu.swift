@@ -672,7 +672,14 @@ enum LinkMenuConfiguration {
 final class LinkPreviewCardController: UIHostingController<LinkPreviewCardContent> {
   init(url: URL) {
     super.init(rootView: LinkPreviewCardContent(url: url))
-    let size = sizeThatFits(in: CGSize(width: 320, height: 200))
+    let target = CGSize(width: 320, height: 200)
+    let size: CGSize
+    if #available(iOS 16.0, *) {
+      size = sizeThatFits(in: target)
+    } else {
+      loadViewIfNeeded()
+      size = view.sizeThatFits(target)
+    }
     preferredContentSize = CGSize(width: 320, height: size.height)
   }
 

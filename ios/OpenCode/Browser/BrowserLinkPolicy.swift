@@ -55,7 +55,13 @@ nonisolated enum BrowserLinkPolicy {
   }
 
   static func displayHost(of url: URL) -> String? {
-    guard let host = url.host(percentEncoded: false), !host.isEmpty else { return nil }
+    let host: String?
+    if #available(iOS 16.0, *) {
+      host = url.host(percentEncoded: false)
+    } else {
+      host = url.host
+    }
+    guard let host, !host.isEmpty else { return nil }
     return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
   }
 }

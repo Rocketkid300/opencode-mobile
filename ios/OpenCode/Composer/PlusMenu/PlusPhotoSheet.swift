@@ -1,5 +1,4 @@
 import ComposableArchitecture
-import PhotosUI
 import SwiftUI
 
 /// The newest photos for the New Plus Menu (OC-354), shared by the photo
@@ -602,7 +601,7 @@ struct PlusPhotoSheetContent: View {
     let gridInset = PlusMenuTunables.gridInset.value
     let gridTopRadius = max(ComposerMorphTunables.topRadius.value - gridInset, 14)
     let gridBottomRadius = max(ComposerMorphTunables.bottomRadius.value - gridInset, 20)
-    let gridShape = UnevenRoundedRectangle(
+    let gridShape = CompatUnevenRoundedRectangle(
       topLeadingRadius: gridTopRadius,
       bottomLeadingRadius: gridBottomRadius,
       bottomTrailingRadius: gridBottomRadius,

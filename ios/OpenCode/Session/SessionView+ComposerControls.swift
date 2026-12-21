@@ -2,7 +2,6 @@ import ComposableArchitecture
 #if DEBUG && canImport(HotReloadUI)
 import HotReloadUI
 #endif
-import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 extension SessionView {

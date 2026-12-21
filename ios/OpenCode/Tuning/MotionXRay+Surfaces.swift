@@ -237,7 +237,7 @@ extension MotionXRay {
       opacity: morph.fade, effectiveOpacity: morph.fade, ty: morph.drag,
       cornerRadius: morph.topRadius, maskFrame: glassRect, maskCornerRadius: morph.topRadius,
       isGlass: true,
-      glassMaterial: "Liquid CompatGlass (UnevenRoundedRectangle \(Int(morph.topRadius))/\(Int(morph.bottomRadius)))",
+      glassMaterial: "Liquid CompatGlass (CompatUnevenRoundedRectangle \(Int(morph.topRadius))/\(Int(morph.bottomRadius)))",
       tunableAttribution: tunables,
       solverAttribution: "ComposerMorph(\(morph.name), progress=\(String(format: "%.2f", morph.progress)))",
       sourceLocation: sourceLocation,

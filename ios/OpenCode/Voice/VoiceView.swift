@@ -272,7 +272,7 @@ struct ComposerSurface<Panel: View>: ViewModifier {
         .overlay(alignment: .top) {
           panel
             .mask(alignment: .bottom) {
-              UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28)
+              CompatUnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28)
                 .frame(height: min(panelReveal, extent))
             }
             .allowsHitTesting(panelShown && panelReveal > 0)

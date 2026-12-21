@@ -492,7 +492,7 @@ struct TranscriptEntryView: View {
       }
       .padding(12)
       .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-      .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
+      .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius:cornerRadius: TranscriptMetrics.cardCornerRadius))
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
@@ -811,7 +811,7 @@ struct TranscriptEntryView: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .clipShape(.rect(cornerRadius: TranscriptMetrics.controlCornerRadius))
+    .clipShape(RoundedRectangle(cornerRadius:cornerRadius: TranscriptMetrics.controlCornerRadius))
     .overlay {
       RoundedRectangle(cornerRadius: TranscriptMetrics.controlCornerRadius)
         .strokeBorder(ThemePalette.border, lineWidth: 0.5)

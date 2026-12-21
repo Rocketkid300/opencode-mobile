@@ -56,7 +56,7 @@ struct OnePickerGlassBackdrop: View {
     let blurRadius = reduceTransparency ? 0 : OnePickerTunables.backdropBlur.value
     let dimAmount = OnePickerTunables.backdropDim.value * (reduceTransparency ? 1.5 : 1)
     let rect = pose.rect.offsetBy(dx: -spaceOrigin.x, dy: -spaceOrigin.y)
-    let shape = UnevenRoundedRectangle(
+    let shape = CompatUnevenRoundedRectangle(
       topLeadingRadius: pose.topRadius,
       bottomLeadingRadius: pose.bottomRadius,
       bottomTrailingRadius: pose.bottomRadius,
@@ -225,7 +225,7 @@ private struct OnePickerPanelPlacement<Content: View>: View {
     WithPerceptionTracking {
     let pose = motion.pose
     let rect = pose.rect.offsetBy(dx: -spaceOrigin.x, dy: -spaceOrigin.y)
-    let shape = UnevenRoundedRectangle(
+    let shape = CompatUnevenRoundedRectangle(
       topLeadingRadius: pose.topRadius,
       bottomLeadingRadius: pose.bottomRadius,
       bottomTrailingRadius: pose.bottomRadius,

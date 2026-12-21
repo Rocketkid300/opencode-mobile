@@ -905,7 +905,7 @@ private struct MorphBody<Content: View>: View, Animatable {
       )
       : traceClosed()
     #endif
-    let shape = UnevenRoundedRectangle(
+    let shape = CompatUnevenRoundedRectangle(
       topLeadingRadius: top, bottomLeadingRadius: bottom, bottomTrailingRadius: bottom, topTrailingRadius: top, style: .continuous
     )
     let contentY = min(stretchedTarget.minY, stretchedRect.minY)

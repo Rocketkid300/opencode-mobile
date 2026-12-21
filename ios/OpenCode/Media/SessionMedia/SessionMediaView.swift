@@ -408,7 +408,7 @@ struct SessionMediaCard: View {
     HStack(spacing: Self.spacing) {
       leading
         .frame(width: tileSide, height: tileSide)
-        .clipShape(.rect(cornerRadius: 8, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius:cornerRadius: 8, style: .continuous))
       VStack(alignment: .leading, spacing: 2) {
         Text(title)
           .font(.body)

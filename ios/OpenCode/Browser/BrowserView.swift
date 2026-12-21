@@ -115,7 +115,7 @@ struct BrowserPage: View {
       .animation(Motion.panelOpen.animation(status != nil ? .enter : .exit, reduceMotion: reduceMotion), value: status != nil)
       .animation(Motion.layout.animation(reduceMotion: reduceMotion), value: status)
     }
-    .onChange(of: store.snapshot, initial: true) { _, snapshot in
+    .onChange(of: store.snapshot) { snapshot in
       if let snapshot { closingSnapshot = snapshot }
     }
     .accessibilityElement(children: .contain)

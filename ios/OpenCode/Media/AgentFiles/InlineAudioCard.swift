@@ -111,7 +111,7 @@ struct InlineAudioCard: View {
       shape.strokeBorder(borderGradient, lineWidth: 0.5)
         .allowsHitTesting(false)
     }
-    .contentShape(.rect(cornerRadius: cornerRadius, style: .continuous))
+    .contentShape(RoundedRectangle(cornerRadius:cornerRadius: cornerRadius, style: .continuous))
     .contentShape(.contextMenuPreview, shape)
     .mediaZoomSource(id: file.zoomSourceID, cornerRadius: cornerRadius)
     .transcriptDragSource(

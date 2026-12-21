@@ -72,8 +72,8 @@ nonisolated struct UserSurfaceCorners: Hashable, Sendable {
 
   static let round = UserSurfaceCorners()
 
-  func shape(radius: CGFloat) -> UnevenRoundedRectangle {
-    UnevenRoundedRectangle(
+  func shape(radius: CGFloat) -> CompatUnevenRoundedRectangle {
+    CompatUnevenRoundedRectangle(
       topLeadingRadius: radius,
       bottomLeadingRadius: radius,
       bottomTrailingRadius: bottom ? UserMessageRun.tightRadius : radius,

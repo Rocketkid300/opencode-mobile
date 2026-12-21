@@ -81,7 +81,7 @@ struct InboxSidebarList: View {
         }
       }
       .listStyle(.plain)
-      .scrollContentBackground(.hidden)
+      .scrollContentBackgroundCompat(.hidden)
       .environment(\.editMode, editMode)
       .overlay {
         if rows.isEmpty, store.snapshotLoaded {

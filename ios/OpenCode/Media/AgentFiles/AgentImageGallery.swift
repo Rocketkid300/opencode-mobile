@@ -402,7 +402,7 @@ struct AgentImageGallery: View {
               }
             }
             // Its outer corners are a card's; inside, tiles meet at small ones.
-            .clipShape(.rect(cornerRadius: outer, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius:cornerRadius: outer, style: .continuous))
             .overlay {
               RoundedRectangle(cornerRadius: outer, style: .continuous)
                 .strokeBorder(Color(.separator).opacity(0.6), lineWidth: 0.5)
@@ -631,7 +631,7 @@ private struct AgentImageTile: View {
         }
       }
     }
-    .clipShape(.rect(cornerRadius: radius, style: .continuous))
+    .clipShape(RoundedRectangle(cornerRadius:cornerRadius: radius, style: .continuous))
     .overlay {
       // Keeps a white image's edge visible on a white transcript.
       RoundedRectangle(cornerRadius: radius, style: .continuous)
@@ -770,9 +770,9 @@ struct AgentImageStatusCard: View {
     .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     .background(
       Color(.secondarySystemBackground).opacity(status == .notFound ? 0.6 : 1),
-      in: .rect(cornerRadius: TranscriptMetrics.cardCornerRadius)
+      in: RoundedRectangle(cornerRadius:cornerRadius: TranscriptMetrics.cardCornerRadius)
     )
-    .contentShape(.rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
+    .contentShape(RoundedRectangle(cornerRadius:cornerRadius: TranscriptMetrics.cardCornerRadius))
     .modifier(NotFoundAccessibility(file: file, applies: status == .notFound))
   }
   }

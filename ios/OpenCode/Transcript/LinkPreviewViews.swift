@@ -639,8 +639,8 @@ struct LinkPreviewCard: View {
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .foregroundColor(.primary)
-    .background(Color(.secondarySystemBackground), in: .rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
-    .clipShape(.rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
+    .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius:cornerRadius: TranscriptMetrics.cardCornerRadius))
+    .clipShape(RoundedRectangle(cornerRadius:cornerRadius: TranscriptMetrics.cardCornerRadius))
   }
   }
 
@@ -758,7 +758,7 @@ struct SiteIconSlot: View {
           .resizable()
           .interpolation(.high)
           .background(plate(for: icon.tone))
-          .clipShape(.rect(cornerRadius: side * 0.225, style: .continuous))
+          .clipShape(RoundedRectangle(cornerRadius:cornerRadius: side * 0.225, style: .continuous))
       } else {
         Image(systemName: "globe").resizable().scaledToFit().foregroundColor(.secondary)
       }

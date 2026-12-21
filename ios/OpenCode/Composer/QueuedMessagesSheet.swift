@@ -65,7 +65,7 @@ struct QueuedMessagesSheet: View {
         }
       }
       .listStyle(.plain)
-      .scrollContentBackground(.hidden)
+      .scrollContentBackgroundCompat(.hidden)
       .environment(\.defaultMinListRowHeight, 0)
       .contentMarginsCompat(.top, Self.listTop)
       .contentMarginsCompat(.bottom, Self.listBottom)

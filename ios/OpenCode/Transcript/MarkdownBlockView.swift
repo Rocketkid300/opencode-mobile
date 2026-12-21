@@ -100,7 +100,7 @@ struct MarkdownBlockView: View {
           Image(systemName: "arrow.up.right").font(.caption.weight(.semibold)).foregroundStyle(.tertiary)
         }
         .padding(.horizontal, 14).padding(.vertical, TranscriptMetrics.standard)
-        .background(ThemePalette.userBubble, in: .rect(cornerRadius: TranscriptMetrics.cardCornerRadius))
+        .background(ThemePalette.userBubble, in: RoundedRectangle(cornerRadius:cornerRadius: TranscriptMetrics.cardCornerRadius))
       }
       .buttonStyle(.plain)
       .transcriptDragSource(.url(url), cornerRadius: TranscriptMetrics.cardCornerRadius)

@@ -2,7 +2,6 @@ import ComposableArchitecture
 #if DEBUG && canImport(HotReloadUI)
 import HotReloadUI
 #endif
-import PhotosUI
 import SwiftUI
 import Perception
 import UniformTypeIdentifiers
@@ -209,10 +208,9 @@ nonisolated enum ComposerTunables {
 /// Three stable children: input, leading controls, trailing control. Only their
 /// placement changes, so keyboard focus doesn't move to a replacement field.
 ///
-/// The `Layout` conformance is on the primary declaration (floor 16.1 ≥
-/// iOS 16; an `@available` extension conformance fails `Sendable` here);
-/// the methods live in the extension below.
-struct ComposerLayout: Layout {
+/// Layout conformance is iOS 16+ only (extension below) so the base struct
+/// stays available at the iOS 15 floor; pure geometry/math usable by <16 fallback.
+struct ComposerLayout {
   var progress: CGFloat
   var expanded: Bool { progress > 0 }
   init(expanded: Bool, inline: Inline? = nil) {
@@ -298,7 +296,8 @@ struct ComposerLayout: Layout {
   }
 }
 
-extension ComposerLayout {
+@available(iOS 16.0, *)
+extension ComposerLayout: Layout {
   var animatableData: CGFloat {
     get { progress }
     set { progress = newValue }
@@ -463,9 +462,9 @@ struct ComposerLayoutFallback<Input: View, Leading: View, Trailing: View>: View 
 /// edge to pass over. A one-line live preview would be one more subview that
 /// stays.
 ///
-/// The `Layout` conformance sits on the primary declaration, as above;
-/// the pure math below serves the <16 lane and its tests.
-struct ComposerFoldLayout: Layout, Animatable {
+/// Layout conformance is iOS 16+ only (extension below); the pure math below
+/// serves the <16 lane and its tests.
+struct ComposerFoldLayout {
   /// 0 unfolded … 1 folded. Animated, so the column's height (and with it
   /// the glass, the clip, and everything stacked above the composer) passes
   /// through every height in between instead of landing on the folded one
@@ -536,7 +535,8 @@ struct ComposerFoldLayout: Layout, Animatable {
   }
 }
 
-extension ComposerFoldLayout {
+@available(iOS 16.0, *)
+extension ComposerFoldLayout: Layout {
   var animatableData: AnimatablePair<CGFloat, CGFloat> {
     get { AnimatablePair(attachmentRevealProgress, foldProgress) }
     set {

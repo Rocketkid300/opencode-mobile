@@ -133,7 +133,7 @@ struct AppearanceSettingsView: View {
       }
     }
     .listSectionSpacingCompat(.compact)
-    .scrollContentBackground(.hidden)
+    .scrollContentBackgroundCompat(.hidden)
     .background(surface.groupedCanvas.ignoresSafeArea())
     .tint(surface.accent)
     .animation(Motion.swap.animation(reduceMotion: reducedMotion), value: surface)
@@ -197,7 +197,7 @@ struct ThemesSettingsView: View {
     }
     .listSectionSpacingCompat(.compact)
     .contentMarginsCompat(.top, 4)
-    .scrollContentBackground(.hidden)
+    .scrollContentBackgroundCompat(.hidden)
     .modifier(AppearanceScrollEdgeHiddenTop())
     .background(surface.groupedCanvas.ignoresSafeArea())
     .safeAreaInset(edge: .top, spacing: 0) {

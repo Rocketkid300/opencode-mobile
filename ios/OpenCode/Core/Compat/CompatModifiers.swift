@@ -608,6 +608,17 @@ extension View {
     }
   }
 
+  /// Replaces `.scrollContentBackground(_:)` (iOS 16.0). Below 16 the
+  /// system default list/form background applies.
+  @ViewBuilder
+  public func scrollContentBackgroundCompat(_ visibility: Visibility) -> some View {
+    if #available(iOS 16.0, *) {
+      self.scrollContentBackground(visibility)
+    } else {
+      self
+    }
+  }
+
   /// Replaces `.contentTransition(_:)` (iOS 16.0). Below 16 there is no
   /// transition (content swaps instantly). `.numericText` is 17-only
   /// natively: on 16 it cross-fades with `.opacity` (the behavior the

@@ -105,6 +105,7 @@ extension EnvironmentValues {
 
 /// Observation stays on these tiny layout/effect nodes. Rebuilding the session's
 /// entire composer closure per display frame stalls an interactive drag.
+@available(iOS 16.0, *)
 struct KeyboardDrivenComposerLayout<Content: View>: View {
   var inline: ComposerLayout.Inline?
   @ViewBuilder let content: Content

@@ -157,7 +157,9 @@ final class BrowserWebViews {
     webView.scrollView.contentInsetAdjustmentBehavior = .never
     webView.accessibilityIdentifier = "browser-page"
 #if DEBUG
-    webView.isInspectable = true
+    if #available(iOS 16.4, *) {
+      webView.isInspectable = true
+    }
 #endif
     let observations = [
       webView.observe(\.title, options: [.new]) { [weak delegate] view, _ in
@@ -252,11 +254,12 @@ final class BrowserWebViews {
 
     func webView(
       _ webView: WKWebView,
-      contextMenuConfigurationFor elementInfo: WKContextMenuElementInfo
-    ) async -> UIContextMenuConfiguration? {
-      LinkMenuConfiguration.pairing(for: elementInfo.linkURL, from: webView) { [weak self] action, shareURL in
+      contextMenuConfigurationForElement elementInfo: WKContextMenuElementInfo,
+      completionHandler: @escaping (UIContextMenuConfiguration?) -> Void
+    ) {
+      completionHandler(LinkMenuConfiguration.pairing(for: elementInfo.linkURL, from: webView) { [weak self] action, shareURL in
         self?.onEvent?(.linkMenu(action, shareURL))
-      }
+      })
     }
 
     func webView(

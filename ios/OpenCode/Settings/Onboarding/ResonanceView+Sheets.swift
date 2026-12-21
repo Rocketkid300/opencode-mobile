@@ -144,7 +144,7 @@ struct ResonanceManualSheet: View {
   }
 
   private var sheetFill: some View {
-    UnevenRoundedRectangle(topLeadingRadius: 38, topTrailingRadius: 38)
+    TopRoundedRectangleCompat(radius: 38)
       .fill(palette.sheet)
       .shadow(
         color: .black.opacity(colorScheme == .dark ? 0.38 : 0.09),
@@ -156,7 +156,7 @@ struct ResonanceManualSheet: View {
 
   /// The design's `inset 0 .5px 0 var(--hair)`.
   private var sheetHairline: some View {
-    UnevenRoundedRectangle(topLeadingRadius: 38, topTrailingRadius: 38)
+    TopRoundedRectangleCompat(radius: 38)
       .inset(by: 0.25)
       .stroke(palette.hair, lineWidth: 0.5)
       .mask(alignment: .top) {
@@ -409,5 +409,31 @@ struct ResonanceDeepLinkAlert: View {
         .background(fill, in: Capsule())
     }
     .openCodePressStyle()
+  }
+}
+
+/// iOS 15-compatible top-rounded sheet shape (replaces CompatUnevenRoundedRectangle).
+private struct TopRoundedRectangleCompat: InsettableShape {
+  var radius: CGFloat
+  var insetAmount: CGFloat = 0
+
+  func path(in rect: CGRect) -> Path {
+    let rect = rect.insetBy(dx: insetAmount, dy: insetAmount)
+    let r = min(max(0, radius - insetAmount), min(rect.width / 2, rect.height / 2))
+    var p = Path()
+    p.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+    p.addLine(to: CGPoint(x: rect.minX, y: rect.minY + r))
+    p.addArc(tangent1End: CGPoint(x: rect.minX, y: rect.minY), tangent2End: CGPoint(x: rect.minX + r, y: rect.minY), radius: r)
+    p.addLine(to: CGPoint(x: rect.maxX - r, y: rect.minY))
+    p.addArc(tangent1End: CGPoint(x: rect.maxX, y: rect.minY), tangent2End: CGPoint(x: rect.maxX, y: rect.minY + r), radius: r)
+    p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+    p.closeSubpath()
+    return p
+  }
+
+  func inset(by amount: CGFloat) -> some InsettableShape {
+    var copy = self
+    copy.insetAmount += amount
+    return copy
   }
 }

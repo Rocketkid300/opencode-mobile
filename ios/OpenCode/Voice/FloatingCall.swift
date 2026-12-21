@@ -242,7 +242,7 @@ private struct FloatingCallSurface: View {
     let lifting = !shaping && connect.frame != nil
     let frame = shaping ? motion.frame(in: geometry) : connect.frame ?? restingFrame
     let radii = shaping ? geometry.radii(of: frame) : (top: min(frame.width, frame.height) / 2, bottom: min(frame.width, frame.height) / 2)
-    let shape = UnevenRoundedRectangle(topLeadingRadius: radii.top, bottomLeadingRadius: radii.bottom, bottomTrailingRadius: radii.bottom, topTrailingRadius: radii.top)
+    let shape = CompatUnevenRoundedRectangle(topLeadingRadius: radii.top, bottomLeadingRadius: radii.bottom, bottomTrailingRadius: radii.bottom, topTrailingRadius: radii.top)
     let lifted = connect.isBreakingOut || float.isHeld
     // Looking like a call button, it casts no shadow of its own.
     let buttonLook = max(lifting ? connect.button : 0, landedAmount(frame))
@@ -436,7 +436,7 @@ private struct FloatingCallSurface: View {
   /// The shape and what it holds: the orb's face (which rides it), the
   /// bigger dot field growing out of it, and the card or sheet's content,
   /// all clipped by the glass.
-  private func surface(frame: CGRect, shape: UnevenRoundedRectangle, geometry: FloatingCallStageGeometry, shaping: Bool, lifting: Bool, buttonLook: CGFloat) -> some View {
+  private func surface(frame: CGRect, shape: CompatUnevenRoundedRectangle, geometry: FloatingCallStageGeometry, shaping: Bool, lifting: Bool, buttonLook: CGFloat) -> some View {
     let rest = restFrame
     let rides = shaping || lifting || float.position != nil
     let grown = shaping ? geometry.cardness(of: frame) : 0

@@ -301,7 +301,7 @@ struct VoiceCallReplayView: View {
                   .frame(maxWidth: .infinity, alignment: .leading)
                   .background(event.color.opacity(0.08))
                   .overlay(alignment: .leading) { Rectangle().fill(event.color).frame(width: 3) }
-                  .clipShape(UnevenRoundedRectangle(bottomTrailingRadius: 6, topTrailingRadius: 6))
+                  .clipShape(CompatUnevenRoundedRectangle(bottomTrailingRadius: 6, topTrailingRadius: 6))
               } else {
                 Text(event.text).font(.callout).frame(maxWidth: .infinity, alignment: .leading)
               }

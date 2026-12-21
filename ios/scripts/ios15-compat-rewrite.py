@@ -69,29 +69,41 @@ REWRITES = {
     ],
     "clock": [
         # Qualified stdlib spellings first, before any bare Duration/Clock rule.
+        # `Swift.Clock<...>` must precede `Swift.Duration`: the latter would
+        # rewrite the generic argument first and strand `Swift.` behind the
+        # CompatClock rule (`Swift.Clock<Swift.Duration>` ->
+        # `Swift.CompatClock<CompatDuration>`). The `(?<![\w.])` guards on
+        # the bare rules below keep other modules' qualified types (e.g.
+        # `Foo.DurationProtocol`) and already-rewritten names intact.
         (re.compile(r"\bSwift\.DurationProtocol\b"), "CompatDurationProtocol"),
+        (re.compile(r"\bSwift\.Clock<\s*(?:Swift\.)?Duration\s*>"), "CompatClock<CompatDuration>"),
         (re.compile(r"\bSwift\.Duration\b"), "CompatDuration"),
-        (re.compile(r"\bSwift\.Clock<Duration>"), "CompatClock<CompatDuration>"),
         (re.compile(r"\bSwift\.ContinuousClock\b"), "CompatContinuousClock"),
-        (re.compile(r"\bContinuousClock\b"), "CompatContinuousClock"),
-        (re.compile(r"\bany Clock<Duration>\b"), "any CompatClock<CompatDuration>"),
-        (re.compile(r"\bAnyClock<Duration>\b"), "AnyClock<CompatDuration>"),
-        (re.compile(r"\bClock<Duration>"), "CompatClock<CompatDuration>"),
-        (re.compile(r"\bextension Duration\b"), "extension CompatDuration"),
-        (re.compile(r"\bDuration\.zero\b"), "CompatDuration.zero"),
-        # Task.sleep forms (before bare Duration/Clock; suffix-anchored so
-        # commas inside the until/tolerance arguments don't truncate them).
-        (re.compile(r"Task\.sleep\(until:\s*(.+?),\s*clock:\s*\.continuous,\s*tolerance:\s*(.+)\)"),
+        (re.compile(r"(?<![\w.])ContinuousClock\b"), "CompatContinuousClock"),
+        (re.compile(r"(?<![\w.])any\s+Clock<\s*(?:Swift\.)?Duration\s*>"), "any CompatClock<CompatDuration>"),
+        (re.compile(r"(?<![\w.])AnyClock<\s*(?:Swift\.)?Duration\s*>"), "AnyClock<CompatDuration>"),
+        (re.compile(r"(?<![\w.])Clock<\s*(?:Swift\.)?Duration\s*>"), "CompatClock<CompatDuration>"),
+        (re.compile(r"(?<![\w.])extension\s+Duration\b"), "extension CompatDuration"),
+        (re.compile(r"(?<![\w.])Duration\.zero\b"), "CompatDuration.zero"),
+        # Task.sleep forms (before bare Duration/Clock). The until: rules
+        # are suffix-anchored on the literal `, clock: .continuous` (with
+        # re.S so multi-line calls match), so commas inside the until
+        # argument cannot truncate it; the tolerance capture allows one
+        # level of nested parens (`.seconds(1)`) and is anchored to the
+        # call's closing paren instead of greedily eating to end-of-line.
+        # `Task.sleep(for:)` is a prefix-only rewrite (rest of the argument
+        # untouched), ordered after the until: rules.
+        (re.compile(r"\bTask\.sleep\(\s*until:\s*(.+?),\s*clock:\s*\.continuous\s*,\s*tolerance:\s*((?:[^()]|\([^()]*\))+?)\)", re.S),
          r"CompatTask.sleep(until: \1, clock: CompatContinuousClock(), tolerance: \2)"),
-        (re.compile(r"Task\.sleep\(until:\s*(.+?),\s*clock:\s*\.continuous\)"),
+        (re.compile(r"\bTask\.sleep\(\s*until:\s*(.+?),\s*clock:\s*\.continuous\s*\)", re.S),
          r"CompatTask.sleep(until: \1, clock: CompatContinuousClock())"),
         (re.compile(r"\bTask\.sleep\(for:\s*"), "CompatTask.sleep(for: "),
-        (re.compile(r"\bInstantProtocol\b"), "CompatInstant"),
+        (re.compile(r"(?<![\w.])InstantProtocol\b"), "CompatInstant"),
         # Remaining bare `Duration` type references (order after the above).
         (re.compile(r"(?<![\w.])Duration\b(?!Protocol)"), "CompatDuration"),
-        (re.compile(r"\bClock<CompatDuration>"), "CompatClock<CompatDuration>"),
-        (re.compile(r"\bDurationProtocol\b"), "CompatDurationProtocol"),
-        (re.compile(r"\bClock\b(?![<\w])"), "CompatClock"),
+        (re.compile(r"(?<![\w.])Clock<CompatDuration>"), "CompatClock<CompatDuration>"),
+        (re.compile(r"(?<![\w.])DurationProtocol\b"), "CompatDurationProtocol"),
+        (re.compile(r"(?<![\w.])Clock\b(?![<\w])"), "CompatClock"),
     ],
     "glass": [
         (re.compile(r"\.glassEffect\(\s*([^,()]+(?:\([^()]*\))?)\s*,\s*in:\s*"),

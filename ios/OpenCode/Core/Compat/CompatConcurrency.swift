@@ -219,3 +219,32 @@ public nonisolated final class Mutex<Value>: @unchecked Sendable {
     set { withLock { $0[keyPath: keyPath] = newValue } }
   }
 }
+
+// MARK: - OSAllocatedUnfairLock
+
+/// `os.OSAllocatedUnfairLock` (iOS 16+) backport, with the member surface
+/// the app/vendor code uses: `init(initialState:)`, `withLock`,
+/// `withLockUnchecked`, `lock()`, `unlock()`. Module-local declaration
+/// shadows `os.OSAllocatedUnfairLock` unqualified in this module, so
+/// existing call sites compile unchanged at the iOS 15 floor. Backed by
+/// the `Mutex` shim above (same `os_unfair_lock` primitive). Note: this
+/// does NOT cover separate modules (e.g. ScrawlKit package), which need
+/// their own copy or exclusion at the 15.0 floor.
+public nonisolated final class OSAllocatedUnfairLock<State>: @unchecked Sendable {
+  private let mutex: Mutex<State>
+
+  public init(initialState: State) {
+    mutex = Mutex(initialState)
+  }
+
+  public func lock() { mutex.lock() }
+  public func unlock() { mutex.unlock() }
+
+  public func withLock<R>(_ body: (inout State) throws -> R) rethrows -> R {
+    try mutex.withLock(body)
+  }
+
+  public func withLockUnchecked<R>(_ body: (inout State) throws -> R) rethrows -> R {
+    try mutex.withLockUnchecked(body)
+  }
+}

@@ -9,7 +9,7 @@ nonisolated enum LinkPreviewTarget: Hashable, Sendable {
   /// A previewable link, normalised; nil for anything private.
   init?(_ url: URL) {
     guard LinkPreviewPolicy.isPreviewable(url), let url = LinkPreviewPolicy.normalized(url) else { return nil }
-    if url.host() == "x.com", let post = Self.xPost(path: url.path) {
+    if url.ios15Host == "x.com", let post = Self.xPost(path: url.path) {
       self = .xPost(handle: post.handle, id: post.id)
     } else {
       self = .web(url)
@@ -101,7 +101,7 @@ nonisolated enum LinkPreviewPolicy {
   }
 
   static func displayHost(_ url: URL) -> String {
-    let host = url.host()?.lowercased() ?? url.absoluteString
+    let host = url.ios15Host?.lowercased() ?? url.absoluteString
     return host.hasPrefix("www.") ? String(host.dropFirst(4)) : host
   }
 
@@ -146,7 +146,7 @@ nonisolated enum LinkPreviewExtractor {
              seen.insert(target.key).inserted
       else { return }
       let label = label?.trimmingCharacters(in: .whitespacesAndNewlines)
-      let readable = label.flatMap { $0.isEmpty || $0.contains("://") || $0 == url.host() ? nil : $0 }
+      let readable = label.flatMap { $0.isEmpty || $0.contains("://") || $0 == url.ios15Host ? nil : $0 }
       result.append((target, readable))
     }
     for block in blocks {

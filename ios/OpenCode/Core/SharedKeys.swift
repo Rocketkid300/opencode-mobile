@@ -308,7 +308,7 @@ nonisolated struct TranscriptCachePersistence: Sendable {
 
 nonisolated extension TranscriptCachePersistence: DependencyKey, TestDependencyKey {
   static let liveValue = make(storage: .live(
-    .applicationSupportDirectory
+    FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
       .appendingPathComponent("OpenCode", isDirectory: true)
       .appendingPathComponent("transcript-snapshots.json")
   ))

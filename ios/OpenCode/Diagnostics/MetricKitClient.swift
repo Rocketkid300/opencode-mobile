@@ -120,7 +120,8 @@ nonisolated final class MetricKitStore: @unchecked Sendable {
   }
 
   static func liveDirectory() -> URL {
-    .applicationSupportDirectory
+    FileManager.default
+      .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
       .appendingPathComponent("OpenCode", isDirectory: true)
       .appendingPathComponent("Diagnostics", isDirectory: true)
       .appendingPathComponent("MetricKit", isDirectory: true)

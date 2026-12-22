@@ -328,7 +328,7 @@ nonisolated extension OpenCodeClient {
     } catch {
       var failure = error
       if isConnectionProbe, !Task.isCancelled {
-        let addresses = failure.statusCode == nil ? await ConnectionFailureDetail.resolve(url.host() ?? "") : []
+        let addresses = failure.statusCode == nil ? await ConnectionFailureDetail.resolve(url.ios15Host ?? "") : []
         if !Task.isCancelled {
           let detail = ConnectionFailureDetail(url: url, error: failure, addresses: addresses)
           failure.connectionFailures = [detail]

@@ -11,7 +11,7 @@ nonisolated struct ConnectionFailureDetail: Equatable, Sendable {
   let addresses: [String]
 
   init(url: URL, error: any Error, addresses: [String] = []) {
-    let host = url.host() ?? ""
+    let host = url.ios15Host ?? ""
     self.host = host
     let scheme = url.scheme?.lowercased() ?? "https"
     let port = url.port ?? (scheme == "https" ? 443 : 80)

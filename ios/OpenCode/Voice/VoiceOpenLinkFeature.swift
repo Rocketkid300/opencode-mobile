@@ -65,7 +65,7 @@ struct VoiceOpenLinkFeature {
           scheme.range(of: #"^[a-z][a-z0-9+.\-]*$"#, options: .regularExpression) != nil
     else { return .failure(Failure(Refusal.invalid)) }
     guard !refusedSchemes.contains(scheme), !BrowserLinkPolicy.isInstallLink(url) else { return .failure(Failure(Refusal.scheme(scheme))) }
-    if scheme == "https", url.host()?.isEmpty != false { return .failure(Failure(Refusal.invalid)) }
+    if scheme == "https", url.ios15Host?.isEmpty != false { return .failure(Failure(Refusal.invalid)) }
     return .success(url)
   }
 
@@ -160,7 +160,7 @@ struct VoiceOpenLinkFeature {
 
   /// The card's second line: the host, or an app link's scheme.
   nonisolated static func displayHost(_ url: URL) -> String {
-    if let host = url.host(), !host.isEmpty { return host }
+    if let host = url.ios15Host, !host.isEmpty { return host }
     return url.scheme ?? url.absoluteString
   }
 

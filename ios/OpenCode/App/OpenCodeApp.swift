@@ -158,43 +158,63 @@ struct OpenCodeApp: App {
   }
 #endif
 
+  @SceneBuilder
   var body: some Scene {
-    // Each window's value is the session it shows (Multiple Windows on
-    // iPad); the first window's is nil and it shows `store`.
-    WindowGroup(for: SessionWindowTarget.self) { $target in
-      WindowRoot(target: $target, primary: Self.store) { store in
-#if DEBUG && canImport(HotReloadUI)
-        AppView(store: store).task { HotReloadRuntime.start() }
-#else
-        AppView(store: store)
-#endif
+    if #available(iOS 16.0, *) {
+      // Each window's value is the session it shows (Multiple Windows on
+      // iPad); the first window's is nil and it shows `store`.
+      WindowGroup(for: SessionWindowTarget.self) { $target in
+        windowContent($target)
       }
-      .labResettableWindow()
+      .commands {
+        SessionNavigationCommands()
+      }
+      // The CompatModifiers `onChange(of:initial:_:)` shadow is a `View`
+      // extension, so it cannot resolve here: this modifier is applied to
+      // the `Scene` (the WindowGroup), whose two-parameter `onChange` is
+      // iOS 17+. The scene's one-parameter `perform` form (iOS 14+, as the
+      // shadow itself uses internally) has the same semantics for this use
+      // — fire on change, never initially.
+      .onChange(of: scenePhase) { phase in
+        guard phase == .background else { return }
+        let voiceCallLog = voiceCallLog
+        Task { await voiceCallLog.persistOpenCalls() }
+      }
+    } else {
+      // iOS 15 has no window scenes: one WindowGroup over the primary store.
+      // WindowRoot resolves a nil target to `primary`, so the root screen is
+      // identical; multi-window is an iOS 16+ feature.
+      WindowGroup { windowContent(.constant(nil)) }
+        .commands {
+          SessionNavigationCommands()
+        }
+        .onChange(of: scenePhase) { phase in
+          guard phase == .background else { return }
+          let voiceCallLog = voiceCallLog
+          Task { await voiceCallLog.persistOpenCalls() }
+        }
+    }
+  }
+
+  private func windowContent(_ target: Binding<SessionWindowTarget?>) -> some View {
+    WindowRoot(target: target, primary: Self.store) { store in
+#if DEBUG && canImport(HotReloadUI)
+      AppView(store: store).task { HotReloadRuntime.start() }
+#else
+      AppView(store: store)
+#endif
+    }
+    .labResettableWindow()
 #if canImport(ScrawlKit)
-      // Inert until paired; also handles its own `opencode-ios://scrawl?…` setup links.
-      .scrawl()
-      .scrawlAppContext()
+    // Inert until paired; also handles its own `opencode-ios://scrawl?…` setup links.
+    .scrawl()
+    .scrawlAppContext()
 #endif
 #if DEBUG
-      .modifier(InjectionRedraw())
-      .preferredColorScheme(labColorScheme)
-      .transformEnvironment(\._accessibilityReduceMotion) { if labReducesMotion { $0 = true } }
+    .modifier(InjectionRedraw())
+    .preferredColorScheme(labColorScheme)
+    .transformEnvironment(\._accessibilityReduceMotion) { if labReducesMotion { $0 = true } }
 #endif
-    }
-    .commands {
-      SessionNavigationCommands()
-    }
-    // The CompatModifiers `onChange(of:initial:_:)` shadow is a `View`
-    // extension, so it cannot resolve here: this modifier is applied to
-    // the `Scene` (the WindowGroup), whose two-parameter `onChange` is
-    // iOS 17+. The scene's one-parameter `perform` form (iOS 14+, as the
-    // shadow itself uses internally) has the same semantics for this use
-    // — fire on change, never initially.
-    .onChange(of: scenePhase) { phase in
-      guard phase == .background else { return }
-      let voiceCallLog = voiceCallLog
-      Task { await voiceCallLog.persistOpenCalls() }
-    }
   }
 
 #if DEBUG

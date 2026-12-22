@@ -501,7 +501,7 @@ nonisolated enum LinkPreviewFixtures {
   private static let immediateIcons = SiteIconLoader(
     fetch: { request in
       let url = request.url!
-      let icon = url.host() == SiteIconService.host ? iconData(for: url.lastPathComponent) : nil
+      let icon = url.ios15Host == SiteIconService.host ? iconData(for: url.lastPathComponent) : nil
       let response = HTTPURLResponse(url: url, statusCode: icon == nil ? 404 : 200, httpVersion: nil, headerFields: nil)!
       return (icon ?? Data(), response)
     },
@@ -640,7 +640,7 @@ nonisolated enum LinkPreviewLab {
       await LinkPreviewLabGate.shared.wait()
       try await CompatTask.sleep(for: delay)
       let url = request.url!
-      let icon = servesIcons && url.host() == SiteIconService.host ? LinkPreviewFixtures.iconData(for: url.lastPathComponent) : nil
+      let icon = servesIcons && url.ios15Host == SiteIconService.host ? LinkPreviewFixtures.iconData(for: url.lastPathComponent) : nil
       let response = HTTPURLResponse(url: url, statusCode: icon == nil ? 404 : 200, httpVersion: nil, headerFields: nil)!
       return (icon ?? Data(), response)
     },

@@ -173,7 +173,7 @@ final class SessionNotifications {
   nonisolated static let relayURL: URL? = {
     guard let value = Bundle.main.object(forInfoDictionaryKey: "NotifyRelayURL") as? String,
           let url = URL(string: value.trimmingCharacters(in: .whitespaces)),
-          url.scheme == "https", url.host() != nil else { return nil }
+          url.scheme == "https", url.ios15Host != nil else { return nil }
     return url
   }()
 
@@ -430,7 +430,7 @@ final class SessionNotifications {
   /// an old URL would make an old plugin POST the alert text to the relay.
   nonisolated static func isEncryptedCallback(_ url: URL, relay: URL? = relayURL) -> Bool {
     guard let relay, let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
-          parts.scheme == "https", parts.host?.lowercased() == relay.host()?.lowercased(),
+          parts.scheme == "https", parts.host?.lowercased() == relay.ios15Host?.lowercased(),
           (parts.port ?? 443) == (relay.port ?? 443), parts.user == nil, parts.password == nil,
           parts.query == nil, parts.fragment == nil else { return false }
     let prefix = "/v2/notify/"

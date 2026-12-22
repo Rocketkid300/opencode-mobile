@@ -90,7 +90,8 @@ nonisolated final class DiagnosticsJournal: @unchecked Sendable {
   /// foreground state for the unclean-exit marker.
   static func live() -> DiagnosticsJournal {
     let journal = DiagnosticsJournal(
-      directory: .applicationSupportDirectory
+      directory: FileManager.default
+        .urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("OpenCode", isDirectory: true)
         .appendingPathComponent("Diagnostics", isDirectory: true)
     )

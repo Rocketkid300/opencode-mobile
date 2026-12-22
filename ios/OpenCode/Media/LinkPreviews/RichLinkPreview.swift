@@ -13,7 +13,7 @@ nonisolated enum RichLinkSource: Equatable, Sendable {
   init?(_ url: URL) {
     guard LinkPreviewPolicy.isPreviewable(url) else { return nil }
     if let link = GitHubLink(url) { self = .github(link); return }
-    let host = url.host()?.lowercased()
+    let host = url.ios15Host?.lowercased()
     let parts = url.path.split(separator: "/").map(String.init)
     let id: String?
     switch host {
@@ -88,8 +88,8 @@ nonisolated struct GitHubLink: Equatable, Sendable {
   ]
 
   init?(_ url: URL) {
-    guard LinkPreviewPolicy.isPreviewable(url), url.host()?.lowercased() == "github.com",
-          !url.path(percentEncoded: true).contains("%") else { return nil }
+    guard LinkPreviewPolicy.isPreviewable(url), url.ios15Host?.lowercased() == "github.com",
+          !url.path.contains("%") else { return nil }
     let parts = url.path.split(separator: "/", omittingEmptySubsequences: false).dropFirst().map(String.init)
     guard parts.count == 2 || parts.count == 4,
           (1...39).contains(parts[0].count), parts[0].utf8.allSatisfy(RichLinkSource.identifierByte),

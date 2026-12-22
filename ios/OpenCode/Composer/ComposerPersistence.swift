@@ -80,7 +80,7 @@ nonisolated struct ComposerPersistence: Sendable {
 }
 
 nonisolated extension ComposerPersistence: DependencyKey, TestDependencyKey {
-  static let defaultDirectory: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+  static let defaultDirectory: URL = FileManager.default.urls(for: FileManager.SearchPathDirectory.applicationSupportDirectory, in: .userDomainMask)[0]
     .appendingPathComponent("OpenCode", isDirectory: true)
 
   static var liveValue: Self {

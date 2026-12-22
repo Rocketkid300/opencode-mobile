@@ -26,6 +26,17 @@ final class InlinePhotoSelection {
   /// Bumped when selection changes (observation-safe on iOS 15).
   var version: Int = 0
 
+  /// Public selection mirror the composer binds. Storage stays
+  /// perception-ignored/private; this accessor bumps `version` so observers
+  /// (and `syncPickedPhotos`) fire exactly when the selection changes.
+  var items: [Any] {
+    get { itemsStorage }
+    set {
+      itemsStorage = newValue
+      version &+= 1
+    }
+  }
+
   /// Raw storage (`PhotosPickerItem` values on iOS 16+).
   @PerceptionIgnored private var itemsStorage: [Any] = []
   @PerceptionIgnored private var ids: [AnyHashable: UUID] = [:]
@@ -122,12 +133,13 @@ final class InlinePhotoSelection {
   }
 
   func reset() {
-    if !itemsStorage.isEmpty { itemsStorage = [] }
+    let hadSelection = !itemsStorage.isEmpty || !ids.isEmpty
+    itemsStorage = []
     ids.removeAll()
     reconciled.removeAll()
     landed.removeAll()
     unlandedRemovals.removeAll()
-    version &+= 1
+    if hadSelection { version &+= 1 }
   }
 
   @available(iOS 16.0, *)

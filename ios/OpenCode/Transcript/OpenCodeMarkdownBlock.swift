@@ -1167,10 +1167,19 @@ nonisolated struct OpenCodeMarkdownBlock: Equatable, Codable, Identifiable, Send
 
   private static func appendPullRequests(in text: String, into items: inout [InlineCache.SegmentItem]) {
     guard text.contains("github.com/") else { return }
-    let pattern = /https:\/\/github\.com\/([\w.-]+)\/([\w.-]+)\/pull\/(\d+)/
-    for match in text.matches(of: pattern) {
-      guard let url = URL(string: String(match.0)) else { continue }
-      items.append(.block(.pullRequest(title: "\(match.1)/\(match.2) #\(match.3)", url: url), cardFiles: []))
+    let pattern = try? NSRegularExpression(
+      pattern: #"https://github\.com/([\w.-]+)/([\w.-]+)/pull/(\d+)"#
+    )
+    guard let pattern else { return }
+    let full = NSRange(text.startIndex..., in: text)
+    for match in pattern.matches(in: text, range: full) {
+      guard match.numberOfRanges == 4,
+            let url = URL(string: String(text[Range(match.range(at: 0), in: text)]))
+      else { continue }
+      let owner = String(text[Range(match.range(at: 1), in: text)])
+      let name = String(text[Range(match.range(at: 2), in: text)])
+      let number = String(text[Range(match.range(at: 3), in: text)])
+      items.append(.block(.pullRequest(title: "\(owner)/\(name) #\(number)", url: url), cardFiles: []))
     }
   }
 }

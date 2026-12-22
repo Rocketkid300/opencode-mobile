@@ -90,7 +90,7 @@ struct LowDataModeTests {
       fetch: { request in
         requests.withValue { $0.append(request.url!) }
         let response = HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!
-        if request.url?.host() == "i.ytimg.com" {
+        if request.url?.ios15Host == "i.ytimg.com" {
           return (LinkPreviewFixtures.videoPoster, response)
         }
         let body = Data(#"{"title":"Demo Video","author_name":"Kit"}"#.utf8)

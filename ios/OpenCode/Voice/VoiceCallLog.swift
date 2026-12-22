@@ -211,7 +211,7 @@ nonisolated final class VoiceCallLogRecorder: Sendable {
   private let throttles = Mutex<[UUID: Throttle]>([:])
 
   init(
-    directory: URL? = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+    directory: URL? = FileManager.default.urls(for: FileManager.SearchPathDirectory.applicationSupportDirectory, in: .userDomainMask).first?
       .appendingPathComponent("VoiceCallLogs", isDirectory: true),
     liveInterval: TimeInterval = VoiceCallLogRecorder.liveWriteInterval,
     watchesNetwork: Bool = true,

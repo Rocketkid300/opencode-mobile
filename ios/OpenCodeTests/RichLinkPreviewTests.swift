@@ -54,7 +54,7 @@ struct RichLinkPreviewTests {
     let video = try #require(source("https://youtu.be/aBcD3fGh1jK"))
     let result = try #require(video.metadata(from: Data(#"{"title":"A talk","author_name":"Alex","thumbnail_url":"http://127.0.0.1/private"}"#.utf8)))
     #expect(result.title == "A talk" && result.image == nil)
-    #expect(video.imageURL?.host() == "i.ytimg.com")
+    #expect(video.imageURL?.ios15Host == "i.ytimg.com")
   }
 
   @Test func githubCacheExpiresInMinutesAndRateLimitsAreRetryable() async throws {

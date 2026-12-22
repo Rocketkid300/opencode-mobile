@@ -19,7 +19,7 @@ nonisolated struct MachinePath: Hashable, Sendable {
     guard machine != "local", path.range(of: #"^[\\/]{2}"#, options: .regularExpression) == nil,
           Self.isWorkspace(machine)
             ? Self.isAbsolute(path, workspace: true)
-            : machine.wholeMatch(of: /[a-z][a-z0-9-]{1,62}/) != nil && Self.isAbsolute(path)
+            : machine.range(of: "^[a-z][a-z0-9-]{1,62}$", options: .regularExpression) != nil && Self.isAbsolute(path)
     else { return nil }
     self.init(machine: machine, path: path)
   }
@@ -30,7 +30,7 @@ nonisolated struct MachinePath: Hashable, Sendable {
   }
 
   static func isWorkspace(_ machine: String) -> Bool {
-    machine.wholeMatch(of: /wrk_[A-Za-z0-9_-]+/) != nil
+    machine.range(of: "^wrk_[A-Za-z0-9_-]+$", options: .regularExpression) != nil
   }
 
   /// As the server roots them: a workspace takes `/`, `~` and `~/`; a machine

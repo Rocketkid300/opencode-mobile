@@ -1003,7 +1003,7 @@ private struct CompatAllPhotosPickerModifier: ViewModifier {
       content.sheet(isPresented: $isPresented) {
         CompatPHPickerView(
           selectionLimit: maxSelectionCount,
-          filter: supportsFileUploads ? nil : .images
+          filter: supportsFileUploads ? .any(of: [.images, .videos]) : .images
         ) { providers in
           onPickedProviders(providers)
         }

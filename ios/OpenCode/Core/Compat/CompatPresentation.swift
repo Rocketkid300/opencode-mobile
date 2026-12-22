@@ -246,8 +246,12 @@ private struct CompatDetentsBridge: UIViewControllerRepresentable {
         case .large: return .large()
         case .medium: return .medium()
         case .fraction(let f):
-          if #available(iOS 15.0, *) { return .custom { _ in f } }
-          return f >= 0.5 ? .medium() : .large()
+          // UIKit's `.custom` factory receives no detent context, so a
+          // fraction cannot be computed from the sheet height here. Map it
+          // to the nearest fixed detent: never collapse to a fraction-point
+          // height (a 0.5 sheet must not become a 0.5pt sheet).
+          if f <= 0.5 { return .medium() }
+          return .large()
         case .height: return .medium()
         }
       }

@@ -61,7 +61,7 @@ struct VoiceCallAudioFeature {
     Reduce { state, action in
       switch action {
       case let .playRequested(call):
-        guard let raw = call.url, let url = URL(string: raw), url.scheme?.lowercased() == "https", url.host() != nil else {
+        guard let raw = call.url, let url = URL(string: raw), url.scheme?.lowercased() == "https", url.ios15Host != nil else {
           return reply(call, .failure(Reply.badURL))
         }
         // Refused in this pass, before the newer load cancels its download.

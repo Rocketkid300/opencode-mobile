@@ -220,7 +220,10 @@ nonisolated extension OpenCodeClient {
   }
 
   static func pathComponent(_ value: String) -> String {
-    value.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed.subtracting(["/"])) ?? value
+    // No pre-encoding here: `OpenCodeServer.endpoint` assigns the assembled
+    // string to `URLComponents.path`, and Foundation percent-encodes it when
+    // building the URL. Encoding twice produced `%2520`-style corruption.
+    value
   }
 
   /// No `location`: the server answers for its own working directory, one

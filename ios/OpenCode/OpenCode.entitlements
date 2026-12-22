@@ -15,6 +15,7 @@
 		<string>$(AppIdentifierPrefix)ai.opencode.mobilecode</string>
 		<string>$(AppIdentifierPrefix)ai.opencode.mobilecode.controls</string>
 		<string>$(AppIdentifierPrefix)ai.opencode.mobilecode.notification-keys</string>
+		<string>$(AppIdentifierPrefix)group.ai.opencode.mobilecode</string>
 	</array>
 	<key>com.apple.security.application-groups</key>
 	<array>

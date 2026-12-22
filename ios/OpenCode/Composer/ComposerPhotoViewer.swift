@@ -59,6 +59,7 @@ enum ComposerPhotoViewer {
     let traits = UITraitCollection.current
     let typeSize = DynamicTypeSize(traits.preferredContentSizeCategory) ?? .large
     func render(_ view: some View) -> UIImage? {
+      guard #available(iOS 16.0, *) else { return nil }
       let renderer = ImageRenderer(content: view.environment(\.dynamicTypeSize, typeSize))
       renderer.scale = traits.displayScale > 0 ? traits.displayScale : 3
       return renderer.uiImage

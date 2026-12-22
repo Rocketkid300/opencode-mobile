@@ -89,7 +89,7 @@ public nonisolated struct CompatDuration: Sendable, Hashable, Comparable, Codabl
 
   @inlinable
   public static func seconds<T: BinaryFloatingPoint & Sendable>(_ value: T) -> CompatDuration {
-    CompatDuration(seconds: 0, attoseconds: Int64(value * 1_000_000_000_000_000_000))
+    floatingDuration(value, factor: 1e18)
   }
 
   @inlinable
@@ -104,7 +104,7 @@ public nonisolated struct CompatDuration: Sendable, Hashable, Comparable, Codabl
 
   @inlinable
   public static func milliseconds<T: BinaryFloatingPoint & Sendable>(_ value: T) -> CompatDuration {
-    CompatDuration(seconds: 0, attoseconds: Int64(value * 1_000_000_000_000_000))
+    floatingDuration(value, factor: 1e15)
   }
 
   @inlinable
@@ -119,7 +119,7 @@ public nonisolated struct CompatDuration: Sendable, Hashable, Comparable, Codabl
 
   @inlinable
   public static func microseconds<T: BinaryFloatingPoint & Sendable>(_ value: T) -> CompatDuration {
-    CompatDuration(seconds: 0, attoseconds: Int64(value * 1_000_000_000_000))
+    floatingDuration(value, factor: 1e12)
   }
 
   @inlinable
@@ -134,7 +134,25 @@ public nonisolated struct CompatDuration: Sendable, Hashable, Comparable, Codabl
 
   @inlinable
   public static func nanoseconds<T: BinaryFloatingPoint & Sendable>(_ value: T) -> CompatDuration {
-    CompatDuration(seconds: 0, attoseconds: Int64(value * 1_000_000_000))
+    floatingDuration(value, factor: 1e9)
+  }
+
+
+  /// Normalizes a floating-point amount through whole seconds + attoseconds
+  /// so large magnitudes clamp instead of trapping in `Int64(...)` (stdlib
+  /// `Duration` saturates at its bounds; the old raw multiply trapped).
+  @inlinable
+  public static func floatingDuration<T: BinaryFloatingPoint & Sendable>(
+    _ value: T, factor: T
+  ) -> CompatDuration {
+    let total = value * factor
+    let secondsD = Double(total / T(1e18))
+    let limit = 9.22e18
+    let clamped = min(max(secondsD, -limit), limit)
+    let whole = Int64(clamped)
+    let remainder = clamped - Double(whole)
+    let attoseconds = Int64(remainder * 1e18)
+    return CompatDuration(seconds: whole, attoseconds: attoseconds)
   }
 
   /// Total value in a unit (truncating), for the app's conversions such as

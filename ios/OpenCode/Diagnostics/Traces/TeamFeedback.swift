@@ -44,7 +44,7 @@ nonisolated struct TeamFeedbackInvite: Equatable, Sendable {
   }
 
   static func destinationHost(for ingestURL: URL) -> String {
-    guard let host = ingestURL.host() else { return ingestURL.absoluteString }
+    guard let host = ingestURL.ios15Host else { return ingestURL.absoluteString }
     if let port = ingestURL.port {
       return "\(host):\(port)"
     }

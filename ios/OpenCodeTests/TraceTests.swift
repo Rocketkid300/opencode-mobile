@@ -954,7 +954,7 @@ struct TeamFeedbackTests {
     ))
     #expect(workerHost.destinationHost == "opencode-team-board.anomalyco.workers.dev")
     #expect(parsed.destinationHost == "problems.kitlangton.com")
-    #expect(TeamFeedbackInvite.resolveIngestURL("http://127.0.0.1:8787/api/scrawl/opencode-ios", allowLoopback: true)?.host() == "127.0.0.1")
+    #expect(TeamFeedbackInvite.resolveIngestURL("http://127.0.0.1:8787/api/scrawl/opencode-ios", allowLoopback: true)?.ios15Host == "127.0.0.1")
     #expect(TeamFeedbackInvite.resolveIngestURL("http://127.0.0.1:8787/api/scrawl/opencode-ios", allowLoopback: false) == nil)
     #expect(TeamFeedbackInvite.resolveIngestURL("https://problems.kitlangton.com@evil") == nil)
     #expect(TeamFeedbackInvite.resolveIngestURL("https://problems.kitlangton.com:8443/api/scrawl/opencode-ios") == nil)

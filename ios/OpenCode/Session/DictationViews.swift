@@ -439,7 +439,7 @@ struct DictationHoldLayer: View {
     .animation(Motion.microIn.animation(p.hold.armed != nil ? .enter : .exit, reduceMotion: p.reducedMotion), value: p.hold.armed)
     // The circle trails the finger a few points (none under Reduce Motion).
     // motion-allow: bare-system-curve -- direct manipulation on the system's finger-follow spring, not a moment
-    .animation(.interactiveSpring(duration: 0.18), value: p.drag)
+    .animation(.spring(response: 0.5, dampingFraction: 0.75), value: p.drag)
   }
 
   /// The circle under the finger: the mic's size at first, swelling under a

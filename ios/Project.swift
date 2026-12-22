@@ -183,7 +183,13 @@ let openCodeWidgets = ExtensionTarget(
         "OpenCode/Core/Compat/CompatConcurrency.swift",
     ],
     packages: [swiftAtomics.product()],
-    sdkFrameworks: [SDKFramework("ActivityKit", weak: true), SDKFramework("AppIntents", weak: true)],
+    sdkFrameworks: [
+      SDKFramework("ActivityKit", weak: true),
+      SDKFramework("AppIntents", weak: true),
+      // iOS 16+ framework the composer imports; weak-link so a 15.8.3
+      // dyld load does not fail on a missing dylib (uses are availability-gated).
+      SDKFramework("CoreTransferable", weak: true),
+    ],
     entitlements: .file(
         "OpenCodeWidgets/OpenCodeWidgets.entitlements",
         asserting: [controlsKeychain.capability]

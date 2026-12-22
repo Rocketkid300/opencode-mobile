@@ -272,8 +272,13 @@ nonisolated enum InlineQuestion {
   static func quote(_ text: String) -> String {
     let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
     // Long enough to be a draft, so “Keep "A" or "B"?” stays a question.
-    if let match = trimmed.wholeMatch(of: /(?s)(.*?)[:\s]*["“]([^"”]{20,})["”]\s*\??/) {
-      return String(match.output.2).trimmingCharacters(in: .whitespacesAndNewlines)
+    let pattern = try? NSRegularExpression(
+      pattern: #"(?s)^.*?[:\s]*["“]([^"”]{20,})["”]\s*\??$"#
+    )
+    if let match = pattern?.firstMatch(in: trimmed, range: NSRange(trimmed.startIndex..., in: trimmed)),
+       match.numberOfRanges > 2,
+       let excerpt = Range(match.range(at: 2), in: trimmed) {
+      return String(trimmed[excerpt]).trimmingCharacters(in: .whitespacesAndNewlines)
     }
     return trimmed
   }

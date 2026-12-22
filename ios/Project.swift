@@ -39,8 +39,8 @@ let tca = PackageRef(
     // to .iOS(.v15) (parent 1ca47ee) plus clocks/deps repoint and
     // CompatContinuousClock in TestStore. Pinned by immutable revision.
     // Upstream: pointfreeco/swift-composable-architecture.
-    url: "https://github.com/pointfreeco/swift-composable-architecture",
-    .revision("cc8e5f1659b53e6df2a21601e6cb9468a6dc00cb"),
+    url: "https://github.com/Rocketkid300/swift-composable-architecture",
+    .revision("b87cd0c13861c67f9d29c8030b581840cabafc65"),
 )
 // B9: explicit pins for TCA's repointed fork deps. TCA's Package.swift already
 // resolves these revisions transitively; declared here to keep the manifest

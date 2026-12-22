@@ -123,7 +123,7 @@ struct RequestWaterfallTests {
     let clock = TestClock()
     let store = TestStore(initialState: drawerState()) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 100)
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.openCodeClient.transcript = { _, id, _ in
         await reads.hold(id)
         return []
@@ -213,7 +213,7 @@ struct RequestWaterfallTests {
     let clock = TestClock()
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 100)
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.openCodeClient.homeAttention = { _, _, directories in
         asked.withValue { $0.append(directories) }
         return []

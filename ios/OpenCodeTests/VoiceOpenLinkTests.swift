@@ -20,7 +20,7 @@ struct VoiceOpenLinkTests {
     opens: Bool = true
   ) -> TestStoreOf<VoiceOpenLinkFeature> {
     TestStore(initialState: VoiceOpenLinkFeature.State()) { VoiceOpenLinkFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.haptics = .recording(haptics)
       $0.openURL = OpenURLEffect { url in
         opened.withValue { $0.append(url) }
@@ -221,7 +221,7 @@ struct VoiceOpenLinkTests {
     var initial = liveCallState(delegatorElsewhere: true)
     initial.voiceDelegatorLocation = .init(sessionID: voiceSession.id, directory: voiceSession.directory)
     let store = TestStore(initialState: initial) { AppFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.openCodeClient.getSession = { _, _ in voiceSession }
       $0.openURL = OpenURLEffect { url in
         opened.withValue { $0.append(url) }
@@ -414,7 +414,7 @@ extension VoiceFeatureTests {
     let clock = TestClock()
     let replies = LockIsolated<[ClientToolResult]>([])
     let (store, _) = await startExhaustiveCall {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.clientTools.reply = { _, result in
         replies.withValue { $0.append(result) }
         return true

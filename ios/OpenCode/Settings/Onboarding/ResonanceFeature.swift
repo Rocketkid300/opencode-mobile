@@ -185,7 +185,7 @@ struct ResonanceFeature {
         guard state.lockedCode == nil, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .none }
         state.lockedCode = text
         haptics.play(.confirm)
-        let clock = compatStdlibClock(clock)
+        let clock = clock
         return .run { send in
           try await clock.sleep(for: .seconds(ResonanceTunables.lockHold.value))
           await send(.lockHeld)
@@ -224,7 +224,7 @@ struct ResonanceFeature {
         haptics.play(.tap)
         state.manualProblem = nil
         state.linkPasted = true
-        let clock = compatStdlibClock(clock)
+        let clock = clock
         return .merge(.send(.delegate(.pasteLink(text))), .run { send in
           try await clock.sleep(for: .seconds(ResonanceTunables.pastedHold.value))
           await send(.pastedLabelExpired)
@@ -255,7 +255,7 @@ struct ResonanceFeature {
         state.isManualOpen = false
         state.manualProblem = nil
         state.lockedCode = nil
-        let clock = compatStdlibClock(clock)
+        let clock = clock
         return .merge(
           .cancel(id: CancelID.lock), .cancel(id: CancelID.pasted), .cancel(id: CancelID.camera),
           .run { send in
@@ -303,7 +303,7 @@ struct ResonanceFeature {
     state.landing = .connected
     haptics.play(.success)
     if let name = state.landedName { accessibilityAnnouncer.announce("Connected to \(name)", false) }
-    let clock = compatStdlibClock(clock)
+    let clock = clock
     return .run { send in
       try await clock.sleep(for: .seconds(ResonanceTunables.connectedHold.value))
       await send(.landingFinished)

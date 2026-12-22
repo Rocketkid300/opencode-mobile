@@ -542,7 +542,7 @@ struct SubagentStackTests {
     state.sessionDetail = detail
 
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.uuid = .incrementing
       $0.date.now = Date(timeIntervalSince1970: 100)
       $0.openCodeClient.getSession = { _, id in await self.session(id) }

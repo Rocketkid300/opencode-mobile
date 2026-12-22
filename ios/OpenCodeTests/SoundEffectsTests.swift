@@ -273,7 +273,7 @@ struct SoundEffectsTests {
     let log = LockIsolated<[String]>([])
     let stack = CatchUpFeature.Stack(queue: [], returnSessionID: "read")
     let store = TestStore(initialState: CatchUpFeature.State(stack: stack)) { CatchUpFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.haptics = .recording(log)
       $0.soundEffects = .recording(log)
       $0.experimentalFeatures = features(on)

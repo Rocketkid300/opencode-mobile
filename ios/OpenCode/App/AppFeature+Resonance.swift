@@ -110,7 +110,7 @@ extension AppFeature {
   func watchingResonance<Base: Reducer<State, Action>>(_ base: Base) -> Reduce<State, Action> {
     Reduce { state, action in
       let old = state.resonanceFlow
-      let effect = base._reduce(into: &state, action: action)
+      let effect = base.reduce(into: &state, action: action)
       guard old != state.resonanceFlow else { return effect }
       return .merge(effect, mirrorResonance(from: old, &state))
     }

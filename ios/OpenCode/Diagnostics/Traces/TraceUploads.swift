@@ -201,7 +201,7 @@ struct TraceUploadsFeature {
         state.toast = ok ? .sentToSession : .sessionFailed
         haptics.play(ok ? .success : .error)
         return .run { [clock] send in
-          try await compatStdlibClock(clock).sleep(for: Self.toastDuration)
+          try await clock.sleep(for: Self.toastDuration)
           await send(.toastExpired)
         }
         .cancellable(id: CancelID.toast, cancelInFlight: true)

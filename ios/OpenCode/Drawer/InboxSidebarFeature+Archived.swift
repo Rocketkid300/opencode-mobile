@@ -264,7 +264,7 @@ extension InboxSidebarFeature {
   private func searchArchived(_ query: String, server: OpenCodeServer, after delay: CompatDuration) -> Effect<Action> {
     let client = openCodeClient
     let clock = clock
-    let compatClock = compatStdlibClock(clock)
+    let compatClock = clock
     return .run { send in
       if delay > .zero { try await compatClock.sleep(for: delay) }
       let result: Result<OpenCodeSessionPage, OpenCodeClientError>

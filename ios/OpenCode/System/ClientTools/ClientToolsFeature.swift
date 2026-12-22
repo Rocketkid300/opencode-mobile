@@ -151,7 +151,7 @@ struct ClientToolsFeature {
           disconnected,
           .run { [clock] send in
             let answered = await withTaskGroup(of: Bool.self) { group in
-              group.addTask { (try? await compatStdlibClock(clock).sleep(for: delay)) == nil }
+              group.addTask { (try? await clock.sleep(for: delay)) == nil }
               if listensForAnswers {
                 group.addTask {
                   await networkPath.serverAnswered(server)

@@ -15,7 +15,7 @@ struct ScreenAwakeTests {
     app.home = home
     let store = TestStore(initialState: app) { AppFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 1_000)
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.voiceCall.setMuted = { _ in }
       $0.voiceCall.end = {}
       $0.screenAwake.set = { awake in calls.withValue { $0.append(awake) } }

@@ -607,7 +607,7 @@ struct SelectedTranscriptCancellationTests {
     let store = TestStore(initialState: initial) {
       HomeFeature()
     } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.openCodeClient.homeAttention = { _, _, _ in [] }
       $0.openCodeClient.activeSessionParents = { _, activeIDs, roots throws(OpenCodeClientError) in
         #expect(activeIDs == ["ses_subagent"])
@@ -771,7 +771,7 @@ struct SelectedTranscriptCancellationTests {
     let store = TestStore(initialState: initial) {
       HomeFeature()
     } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.date = .constant(Date(timeIntervalSince1970: 500))
       $0.openCodeClient.getSession = { _, _ in home }
       $0.openCodeClient.transcript = { _, sessionID, _ in
@@ -984,7 +984,7 @@ struct SelectedTranscriptCancellationTests {
     let store = TestStore(initialState: initial) {
       HomeFeature()
     } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.date = .constant(Date(timeIntervalSince1970: 500))
       $0.openCodeClient.getSession = { _, _ in home }
       $0.openCodeClient.transcript = { _, sessionID, _ in

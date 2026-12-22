@@ -56,7 +56,7 @@ extension SessionFeatureTests {
     state.streamIsHealthy = true
     state.streamSupportsProjection = true
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.sessionTimers.watchdog = true
       answerPendingWork(&$0, gate: gate, log: log)
     }
@@ -127,7 +127,7 @@ extension SessionFeatureTests {
     state.streamIsHealthy = true
     state.streamSupportsProjection = true
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.sessionTimers.watchdog = true
       answerPendingWork(&$0, gate: gate, log: log)
     }
@@ -169,7 +169,7 @@ extension SessionFeatureTests {
     state.streamIsHealthy = true
     state.streamSupportsProjection = true
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.sessionTimers.watchdog = true
       answerPendingWork(&$0, gate: gate, log: log)
     }
@@ -379,7 +379,7 @@ extension SessionFeatureTests {
     var state = makeState(session: session, hasRenderedFirstContentFrame: true)
     state.requestsConnectionIsAvailable = false
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.sessionTimers.watchdog = true
       holdReads(&$0, gate: gate, log: log)
     }
@@ -477,7 +477,7 @@ extension SessionFeatureTests {
     let log = LockIsolated<[String]>([])
     let state = makeState(session: session, cachedItems: [.userText(id: "m1", text: "Hi")], isRunning: true, hasRenderedFirstContentFrame: true)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.sessionTimers.watchdog = true
       holdReads(&$0, gate: gate, log: log)
     }
@@ -526,7 +526,7 @@ extension SessionFeatureTests {
     state.streamIsHealthy = true
     state.streamSupportsProjection = true
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.sessionTimers.watchdog = true
       holdReads(&$0, gate: gate, log: log)
     }
@@ -584,7 +584,7 @@ extension SessionFeatureTests {
     state.requestsConnectionIsAvailable = false
     state.isBackgrounded = true
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.sessionTimers.watchdog = true
       // The request read answers when the gate opens, so its answer lands
       // after the inbox's and the order is fixed.
@@ -705,7 +705,7 @@ extension SessionFeatureTests {
     )
     state.endCursor = 0
     let store = TestStore(initialState: state) { ShellOutputFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.openCodeClient.shell = { _, _, _ throws(OpenCodeClientError) in
         reads.withValue { $0 += 1 }
         throw failure

@@ -395,7 +395,7 @@ extension SessionFeature {
       do throws(OpenCodeClientError) {
         guard let refresh = try await Self.fetchAuthoritativeRefresh(
           client: client,
-          clock: compatStdlibClock(clock),
+          clock: clock,
           server: server,
           session: session,
           target: target,

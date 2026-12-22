@@ -75,7 +75,7 @@ struct VoiceOpenSessionRaceTests {
       state.home?.sessions[otherIndex].parentID = root.id
       let store = TestStore(initialState: state) { AppFeature() } withDependencies: {
         configure(&$0)
-        $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+        $0.compatContinuousClock = CompatAnyClock(clock)
         $0.openCodeClient.getSession = { _, _ in
           let gate = AsyncStream<Void>.makeStream()
           gates.withValue { $0.append(gate.continuation) }

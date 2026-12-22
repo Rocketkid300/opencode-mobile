@@ -156,7 +156,7 @@ extension AppFeature {
     .boxed()
     return Reduce { state, action in
       let old = Self.makeClientToolWatches(&state)
-      let effect = combined._reduce(into: &state, action: action)
+      let effect = combined.reduce(into: &state, action: action)
       return .merge(effect, applyClientToolWatches(from: old, into: &state))
     }
     .boxed()

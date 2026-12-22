@@ -633,7 +633,7 @@ struct TuningFeatureTests {
     TestStore(initialState: TuningFeature.State()) { TuningFeature() } withDependencies: {
       $0.tuning = tuning
       $0.tuningRemote = server.client
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.playgroundCommands = playgroundCommands
     }
   }
@@ -775,7 +775,7 @@ struct TuningFeatureTests {
     let store = TestStore(initialState: TuningFeature.State()) { TuningFeature() } withDependencies: {
       $0.tuning = tuning
       $0.tuningRemote = server.client
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.pasteboard.string = { self.link }
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
@@ -845,7 +845,7 @@ struct TuningFeatureTests {
     let clock = TestClock()
     let store = TestStore(initialState: TuningFeature.State()) { TuningFeature() } withDependencies: {
       $0.tuning = tuning
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.tuningRemote.copy = { text in copied.withValue { $0.append(text) } }
     }
 

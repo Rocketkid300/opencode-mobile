@@ -182,7 +182,7 @@ extension HomeFeature {
     }
     let id = notice.id, hold = notice.hold
     let clock = clock
-    let compatClock = compatStdlibClock(clock)
+    let compatClock = clock
     return .run { send in
       try await compatClock.sleep(for: hold)
       await send(.inAppNoticeExpired(id: id))

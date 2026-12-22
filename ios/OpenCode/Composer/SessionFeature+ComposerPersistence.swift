@@ -163,7 +163,7 @@ extension SessionFeature {
       server: state.server,
       reconcileFirst: true,
       client: openCodeClient,
-      clock: compatStdlibClock(clock),
+      clock: clock,
       networkPath: networkPath,
       undeliveredPrompts: undeliveredPrompts,
       sessionNotifications: sessionNotifications,

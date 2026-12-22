@@ -245,7 +245,7 @@ struct SessionVoiceTests {
     let clock = TestClock()
     var state = hosting(root)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceCall.end = {}
     }

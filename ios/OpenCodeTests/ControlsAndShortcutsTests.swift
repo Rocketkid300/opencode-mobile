@@ -20,7 +20,7 @@ struct ControlsAndShortcutsTests {
     commands: AsyncStream<DictationCommand> = AsyncStream { $0.finish() }
   ) -> TestStoreOf<Feature> {
     TestStore(initialState: Feature.State()) { Feature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.date.now = t0
       $0.haptics.play = { haptic in haptics.withValue { $0.append(haptic) } }
       $0.dictationLiveActivity.showSample = { [t0] content in

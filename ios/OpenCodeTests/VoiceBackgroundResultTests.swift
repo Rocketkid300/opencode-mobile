@@ -44,7 +44,7 @@ struct VoiceBackgroundResultTests {
     voice.usesDelegator = true
     voice.replyWatch.callPhase = .live
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.awaitReply = { _, _, promptID in replies[promptID] }
       $0.voiceWork.backgroundWork = { [home] _, sessionID, promptID, _ in

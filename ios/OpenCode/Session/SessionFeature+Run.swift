@@ -200,7 +200,7 @@ extension SessionFeature {
     let environment = networkPath.retryEnvironment
     let answered = networkPath.serverAnswered
     let clock = clock
-    let compatClock = compatStdlibClock(clock)
+    let compatClock = clock
     return .run { send in
       let endBackgroundTask = await backgroundTask.begin("Stop session")
       defer { endBackgroundTask() }
@@ -263,7 +263,7 @@ extension SessionFeature {
       // The reads are this loop's retries: each is sent once.
       try await NetworkRetry.$policy.withValue(.once) {
         for delay in (readingAtOnce ? [.zero] : []) + Self.interruptSettleDelays {
-          if delay > .zero { try await compatStdlibClock(clock).sleep(for: delay) }
+          if delay > .zero { try await clock.sleep(for: delay) }
           if case let .settled(action)? = await stopSettlement(sessionID, steering: attempt.steering, generation: generation, server: server) {
             await send(action)
             return
@@ -281,7 +281,7 @@ extension SessionFeature {
     let server = state.server
     let generation = state.runWorkGeneration
     let clock = clock
-    let compatClock = compatStdlibClock(clock)
+    let compatClock = clock
     return .run { send in
       try await compatClock.sleep(for: delay)
       guard let active = try? await openCodeClient.isSessionActive(server, sessionID) else { return }
@@ -297,7 +297,7 @@ extension SessionFeature {
     _ id: String, sessionID: String, generation: Int, fromQueue: Bool = false, server: OpenCodeServer
   ) -> Effect<Action> {
     let clock = clock
-    let compatClock = compatStdlibClock(clock)
+    let compatClock = clock
     return .run { send in
       do throws(OpenCodeClientError) {
         if !fromQueue { try await openCodeClient.setPendingInputDelivery(server, sessionID, id, .queue) }

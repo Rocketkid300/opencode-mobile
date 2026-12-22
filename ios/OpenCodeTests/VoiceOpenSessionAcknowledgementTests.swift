@@ -58,7 +58,7 @@ struct VoiceOpenSessionAcknowledgementTests {
     let clock = TestClock()
     let target = OpenCodeSession(id: "ses_target", title: "Target", projectID: "other", directory: "/other", updatedAt: .distantPast)
     let store = TestStore(initialState: ready) { VoiceOpenSessionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.openCodeClient.getSession = { _, _ in target }
       $0.clientTools.reply = { _, _ in true }
     }

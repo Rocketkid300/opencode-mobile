@@ -74,7 +74,7 @@ extension HomeFeature {
         policy,
         idempotency: .idempotent,
         label: "GET /api/session/{id} (activeAncestry)",
-        clock: compatStdlibClock(clock),
+        clock: clock,
         operation: { _ throws(OpenCodeClientError) in
           do {
             return try await NetworkRetry.$policy.withValue(.once) {
@@ -130,7 +130,7 @@ extension HomeFeature {
       : nil
     state.backgroundTranscriptReads[sessionID] = delay == .zero ? .fetching(preflight) : .delayed
     let clock = clock
-    let compatClock = compatStdlibClock(clock)
+    let compatClock = clock
     return .run { send in
       if delay > .zero { try await compatClock.sleep(for: delay) }
       guard !Task.isCancelled else { return }

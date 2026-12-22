@@ -200,7 +200,7 @@ extension VoiceFeatureTests {
     let attempts = LockIsolated(0)
     let completed = LockIsolated<[String]>([])
     let store = makeStore {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.voiceCall.completeFunction = { _, output in completed.withValue { $0.append(output) } }
       $0.voiceWork.submit = { _, _ in VoiceWorkAdmission(promptID: "msg_wedged") }
       $0.voiceWork.checkSessionActive = { _, _ in true }

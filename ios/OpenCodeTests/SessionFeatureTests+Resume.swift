@@ -279,7 +279,7 @@ extension SessionFeatureTests {
     state.hasRenderedFirstContentFrame = true
     let result = transcriptResult ?? .success(cachedItems)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.openCodeClient.getSession = { _, _ in session }
       $0.openCodeClient.transcript = { _, _, _ throws(OpenCodeClientError) in
         for await _ in gate { break }

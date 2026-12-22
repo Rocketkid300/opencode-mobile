@@ -144,7 +144,7 @@ struct TranscriptBenchmarkTests {
     let store = TestStore(initialState: homeState) {
       HomeFeature()
     } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.date = .constant(baseTime)
       $0.homeSnapshotDate = .constant(baseTime)
       $0.openCodeClient.homeAttention = { _, _, _ in
@@ -551,7 +551,7 @@ struct TranscriptBenchmarkTests {
     let store = TestStore(initialState: homeState) {
       HomeFeature()
     } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.date = .constant(baseTime)
       $0.homeSnapshotDate = .constant(baseTime)
       $0.openCodeClient.homeSnapshot = { _ in snapshot }

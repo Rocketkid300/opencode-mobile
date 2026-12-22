@@ -286,7 +286,7 @@ extension SessionFeature {
     guard sessionTimers.windowReset, state.visibleLimit > Self.baseVisibleLimit else { return .none }
     let delay = WindowResetDelay.wall(Self.windowResetDelay)
     let clock = clock
-    let compatClock = compatStdlibClock(clock)
+    let compatClock = clock
     return .run { send in
       try await compatClock.sleep(for: delay)
       await send(.renderedWindowSettled)
@@ -340,7 +340,7 @@ extension SessionFeature {
     }
     state.resync = .init(refreshID: refreshID)
     let clock = clock
-    let compatClock = compatStdlibClock(clock)
+    let compatClock = clock
     return .run { send in
       try await compatClock.sleep(for: Self.resyncCueDelay)
       await send(.resyncDelayElapsed(refreshID: refreshID))

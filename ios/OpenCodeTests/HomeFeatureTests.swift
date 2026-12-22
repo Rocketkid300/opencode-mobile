@@ -552,7 +552,7 @@ struct HomeFeatureTests {
     let clock = TestClock()
     let gate = AsyncStream<Void>.makeStream()
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.openCodeClient.deleteSession = { _, _ throws(OpenCodeClientError) in
         for await _ in gate.stream { break }
         throw OpenCodeClientError(message: "Offline")

@@ -429,7 +429,7 @@ struct DrawerPerfGateTests {
         switch action {
         case .task, .notificationSettingsRequested, .systemPublishRequested: return .none
         default:
-          _ = feature._reduce(into: &state, action: action)
+          _ = feature.reduce(into: &state, action: action)
           return .none
         }
       }

@@ -937,7 +937,7 @@ struct VoiceSuppressionTests {
     let clock = TestClock()
     let announced = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.awaitReply = { _, _, _ in "All tests pass." }
       $0.voiceCall.announce = { _, _, text in announced.withValue { $0.append(text) } }
@@ -1042,7 +1042,7 @@ struct VoiceSuppressionTests {
     let clock = TestClock()
     let announced = LockIsolated<[String]>([])
     let store = TestStore(initialState: voice) { VoiceFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceWork.awaitReply = { _, _, _ in "All tests pass." }
       $0.voiceCall.announce = { _, _, text in announced.withValue { $0.append(text) } }
@@ -1102,7 +1102,7 @@ struct VoiceSuppressionTests {
     let releaseComplete = LockIsolated(false)
     let announced = LockIsolated<[String]>([])
     let store = TestStore(initialState: delegatorCall()) { VoiceFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, _, _ in
         while !answerNow.value { try? await CompatTask.sleep(for: .milliseconds(10)) }
@@ -1145,7 +1145,7 @@ struct VoiceSuppressionTests {
     let announced = LockIsolated<[String]>([])
     let (events, continuation) = AsyncThrowingStream<VoiceCallEvent, any Error>.makeStream()
     let store = TestStore(initialState: delegatorCall()) { VoiceFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.date.now = Date(timeIntervalSince1970: 0)
       $0.voiceDelegator = VoiceDelegatorClient(isEnabled: true) { _, _, _ in
         while !answerNow.value { try? await CompatTask.sleep(for: .milliseconds(10)) }

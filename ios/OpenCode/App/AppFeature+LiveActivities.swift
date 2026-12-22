@@ -21,7 +21,7 @@ extension AppFeature {
   func endingLiveActivitiesWithHome<Base: Reducer<State, Action>>(_ base: Base) -> some Reducer<State, Action> {
     Reduce { state, action in
       let old = Self.makeLiveActivityWatches(&state)
-      let effect = base._reduce(into: &state, action: action)
+      let effect = base.reduce(into: &state, action: action)
       return .merge(effect, applyLiveActivityWatches(from: old, into: &state))
     }
   }
@@ -83,7 +83,7 @@ extension AppFeature {
   func watchingHomePresentation<Base: Reducer<State, Action>>(_ base: Base) -> some Reducer<State, Action> {
     Reduce { state, action in
       let old = Self.makeAppHomeWatches(&state)
-      let effect = base._reduce(into: &state, action: action)
+      let effect = base.reduce(into: &state, action: action)
       return .merge(effect, applyAppHomeWatches(from: old, into: &state, action: action))
     }
   }

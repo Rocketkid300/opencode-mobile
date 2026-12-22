@@ -71,8 +71,8 @@ extension HomeFeature {
     return Reduce { state, action in
       let isFast = Self.isFastStreamAction(&state, action)
       let effect = isFast
-        ? sessions._reduce(into: &state, action: action)
-        : full._reduce(into: &state, action: action)
+        ? sessions.reduce(into: &state, action: action)
+        : full.reduce(into: &state, action: action)
       return finishBuiltBody(&state, action, isFastStreamAction: isFast, effect: effect)
     }
   }
@@ -120,7 +120,7 @@ extension HomeFeature {
     let reducers = CombineReducers { homeReducers }.boxed()
     return Reduce { state, action in
       let old = Self.makeHomeWatches(&state)
-      let effect = reducers._reduce(into: &state, action: action)
+      let effect = reducers.reduce(into: &state, action: action)
       return .merge(effect, applyHomeWatches(from: old, into: &state))
     }
     .boxed()
@@ -268,7 +268,7 @@ extension HomeFeature {
     return Reduce { state, action in
       if Self.dropsStaleDetailAction(&state, action) { return .none }
       let old = makeDetailWatches(&state)
-      let effect = sessions._reduce(into: &state, action: action)
+      let effect = sessions.reduce(into: &state, action: action)
       return .merge(effect, applyDetailWatches(from: old, into: &state))
     }
   }

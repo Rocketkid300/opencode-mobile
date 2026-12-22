@@ -20,7 +20,7 @@ extension AppFeature {
     guard keepsHome, let attempt = state.connectionAttempt else { return connecting }
     state.connectionAttempt?.switchesBack = true
     let seconds = ServerFlowTunables.timeout.value
-    let clock = compatStdlibClock(clock)
+    let clock = clock
     return .merge(
       connecting,
       .run { send in

@@ -300,7 +300,7 @@ extension SessionFeature {
       ComposerAutocompleteReducer.draftChanged(
         in: &state,
         client: openCodeClient,
-        clock: compatStdlibClock(clock),
+        clock: clock,
         cancelCatalogID: CancelID.autocompleteCatalog,
         cancelCommandsID: CancelID.autocompleteCommands,
         cancelFilesID: CancelID.autocompleteFiles,
@@ -316,7 +316,7 @@ extension SessionFeature {
       action,
       in: &state,
       client: openCodeClient,
-      clock: compatStdlibClock(clock),
+      clock: clock,
       uuid: { uuid() },
       haptics: haptics,
       cancelCatalogID: CancelID.autocompleteCatalog,

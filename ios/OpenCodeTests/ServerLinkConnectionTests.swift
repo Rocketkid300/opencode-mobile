@@ -26,7 +26,7 @@ struct ServerLinkConnectionTests {
     var state = HomeConnectionFeature.State(server: ServerLinkTests.saved)
     state.connectionStatus = .reconnecting
     let store = TestStore(initialState: state) { HomeConnectionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.serverLink = .live(ServerLinkStore(health: ServerLinkTests.awayFromHome(lanCancelled: lanCancelled)))
       $0.openCodeClient.events = { target in
         streamed.withValue { $0.append(target.url) }
@@ -146,7 +146,7 @@ struct ServerLinkConnectionTests {
     var state = HomeConnectionFeature.State(server: server)
     state.isEventStreamLive = true
     let store = TestStore(initialState: state) { HomeConnectionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.homeSnapshotDate = .constant(Date(timeIntervalSince1970: 100))
       $0.networkPath.isOffline = { true }
     }
@@ -237,7 +237,7 @@ struct ServerLinkConnectionTests {
     state.connectionStatus = .disconnected
     state.isInBackground = true
     let store = TestStore(initialState: state) { HomeConnectionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
     }
     await store.send(.sceneBecameActive) {
       $0.isInBackground = false
@@ -263,7 +263,7 @@ struct ServerLinkConnectionTests {
     var state = HomeConnectionFeature.State(server: server)
     state.isStreaming = true
     let store = TestStore(initialState: state) { HomeConnectionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.homeSnapshotDate = .constant(now)
       $0.backgroundTime.hold = { _, _ in try? await CompatTask.sleep(for: .seconds(3600)) }
       $0.openCodeClient.events = { _ in
@@ -304,7 +304,7 @@ struct ServerLinkConnectionTests {
     state.isStreaming = true
     state.connectionStatus = .disconnected
     let store = TestStore(initialState: state) { HomeConnectionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.openCodeClient.events = { _ in
         subscriptions.withValue { $0 += 1 }
         return AsyncThrowingStream { $0.finish(throwing: URLError(.cannotConnectToHost)) }
@@ -366,7 +366,7 @@ struct ServerLinkConnectionTests {
     state.transcriptCache[latest.id] = [.userText(id: "m1", text: "cached")]
     let clock = TestClock()
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.openCodeClient.homeSnapshot = { requestedServer in
         #expect(requestedServer == server)
         return refreshed
@@ -432,7 +432,7 @@ struct ServerLinkConnectionTests {
     var detail = state.sessionDetail
     let clock = TestClock()
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.homeSnapshotDate = .constant(lostAt)
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in
         throw OpenCodeClientError(message: "Offline")

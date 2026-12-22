@@ -375,7 +375,7 @@ nonisolated extension VoiceWorkClient: DependencyKey {
         @Dependency(\.openCodeClient) var client
         @Dependency(\.compatContinuousClock) var clock
         try await coordinator.waitForIdleOrSettlement(server, sessionID: sessionID, client: client)
-        return try await coordinator.fetchReply(server, sessionID: sessionID, promptID: promptID, client: client, clock: compatStdlibClock(clock))
+        return try await coordinator.fetchReply(server, sessionID: sessionID, promptID: promptID, client: client, clock: clock)
       },
       awaitIdle: { server, sessionID throws(OpenCodeClientError) in
         @Dependency(\.openCodeClient) var client
@@ -384,7 +384,7 @@ nonisolated extension VoiceWorkClient: DependencyKey {
       fetchReply: { server, sessionID, promptID throws(OpenCodeClientError) in
         @Dependency(\.openCodeClient) var client
         @Dependency(\.compatContinuousClock) var clock
-        return try await coordinator.fetchReply(server, sessionID: sessionID, promptID: promptID, client: client, clock: compatStdlibClock(clock))
+        return try await coordinator.fetchReply(server, sessionID: sessionID, promptID: promptID, client: client, clock: clock)
       },
       fetchRunReply: { server, sessionID, promptID throws(OpenCodeClientError) in
         @Dependency(\.openCodeClient) var client
@@ -430,7 +430,7 @@ nonisolated extension VoiceWorkClient: DependencyKey {
             guard attempt < delays.count, !Task.isCancelled else {
               throw OpenCodeClientError(message: "Waiting for Voice session to relay background work.")
             }
-            try? await compatStdlibClock(clock).sleep(for: delays[attempt])
+            try? await clock.sleep(for: delays[attempt])
           }
         }
         throw OpenCodeClientError(message: "Waiting for Voice session to relay background work.")

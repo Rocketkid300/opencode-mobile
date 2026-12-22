@@ -23,7 +23,7 @@ struct VoiceScreenRequestTests {
     capture: @escaping @Sendable () async -> Result<VoiceScreenshotClient.Capture, VoiceScreenshotClient.Failure> = { .failure(.noWindow) }
   ) -> TestStoreOf<VoiceScreenRequestFeature> {
     TestStore(initialState: VoiceScreenRequestFeature.State()) { VoiceScreenRequestFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.haptics = .recording(haptics)
       $0.clientTools.reply = { _, result in
         replies.withValue { $0.append(result) }
@@ -213,7 +213,7 @@ extension VoiceScreenRequestTests {
     let clock = TestClock()
     let replies = LockIsolated<[ClientToolResult]>([])
     let store = TestStore(initialState: ScreenRequestHost.State(request: .init())) { ScreenRequestHost() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.haptics = .recording(LockIsolated([]))
       $0.clientTools.reply = { _, result in
         replies.withValue { $0.append(result) }
@@ -285,7 +285,7 @@ extension VoiceFeatureTests {
     let clock = TestClock()
     let replies = LockIsolated<[ClientToolResult]>([])
     let (store, _) = await startExhaustiveCall {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.clientTools.reply = { _, result in
         replies.withValue { $0.append(result) }
         return true
@@ -316,7 +316,7 @@ extension VoiceFeatureTests {
   @Test func theCallsSocketClosingClearsTheCard() async {
     let clock = TestClock()
     let (store, _) = await startExhaustiveCall {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.haptics = .recording(LockIsolated([]))
       $0.clientTools.reply = { _, _ in
         Issue.record("The client refuses a closed socket's calls")
@@ -341,7 +341,7 @@ extension VoiceFeatureTests {
     let replies = LockIsolated<[ClientToolResult]>([])
     let shot = VoiceScreenshotClient.Capture(jpeg: Data([0xFF]), screen: nil, appearance: nil)
     let (store, _) = await startExhaustiveCall {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.clientTools.reply = { _, result in
         replies.withValue { $0.append(result) }
         return true

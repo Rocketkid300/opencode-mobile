@@ -441,8 +441,8 @@ extension TranscriptCPUBenchmarkTests {
                 if isOpen {
                   let t0 = CompatContinuousClock.now
                   if case let .contentBatch(sid, events) = ev {
-                    _ = appFeature._reduce(into: &appState, action: .home(.serverEvent(ev)))
-                    _ = appFeature._reduce(into: &appState, action: .home(.sessionDetail(.presented(.contentBatch(sessionID: sid, events: events)))))
+                    _ = appFeature.reduce(into: &appState, action: .home(.serverEvent(ev)))
+                    _ = appFeature.reduce(into: &appState, action: .home(.sessionDetail(.presented(.contentBatch(sessionID: sid, events: events)))))
                     openActions += 2
                     configDirtyFromOpen = true
                   }
@@ -450,7 +450,7 @@ extension TranscriptCPUBenchmarkTests {
                 } else {
                   let t0 = CompatContinuousClock.now
                   let wasRefreshing = Set(appState.home!.backgroundTranscriptReads.keys)
-                  let evEffect = appFeature._reduce(into: &appState, action: .home(.serverEvent(ev)))
+                  let evEffect = appFeature.reduce(into: &appState, action: .home(.serverEvent(ev)))
                   reducerBgMs += ms(t0.duration(to: .now))
                   bgActions += 1
 
@@ -464,7 +464,7 @@ extension TranscriptCPUBenchmarkTests {
                   case let .executionStarted(sid):
                     if effectContainsJust(evEffect) {
                       let t1 = CompatContinuousClock.now
-                      _ = appFeature._reduce(into: &appState, action: .home(.sessionDetail(.presented(.familyRunStateChanged(sessionID: sid, isRunning: true)))))
+                      _ = appFeature.reduce(into: &appState, action: .home(.sessionDetail(.presented(.familyRunStateChanged(sessionID: sid, isRunning: true)))))
                       reducerBgMs += ms(t1.duration(to: .now))
                       bgActions += 1
                     }
@@ -472,7 +472,7 @@ extension TranscriptCPUBenchmarkTests {
                     let t1 = CompatContinuousClock.now
                     let forwardedFamilyRun = effectContainsJust(evEffect)
                     if forwardedFamilyRun {
-                      _ = appFeature._reduce(into: &appState, action: .home(.sessionDetail(.presented(.familyRunStateChanged(sessionID: sid, isRunning: false)))))
+                      _ = appFeature.reduce(into: &appState, action: .home(.sessionDetail(.presented(.familyRunStateChanged(sessionID: sid, isRunning: false)))))
                       bgActions += 1
                       familyActiveGets += 2
                     }
@@ -484,7 +484,7 @@ extension TranscriptCPUBenchmarkTests {
                       activeSessionParents: appState.home!.activeSessionParents
                     )
                     let prevAttnDirs = HomeFeature.attentionDirectories(appState.home!)
-                    let snapEffect = appFeature._reduce(into: &appState, action: .home(.snapshotRefreshed(snap)))
+                    let snapEffect = appFeature.reduce(into: &appState, action: .home(.snapshotRefreshed(snap)))
                     reducerBgMs += ms(t1.duration(to: .now))
                     bgActions += 1
                     let attnDirs = HomeFeature.attentionDirectories(appState.home!)
@@ -507,7 +507,7 @@ extension TranscriptCPUBenchmarkTests {
                       let decodedItems = (try? OpenCodeClient.decodeTranscriptPage(wirePayloadData).items) ?? []
                       restDecodeBgMs += ms(td0.duration(to: .now))
                       let tr0 = CompatContinuousClock.now
-                      _ = appFeature._reduce(into: &appState, action: .home(.cachedTranscriptRefreshed(sessionID: bgSID, items: decodedItems)))
+                      _ = appFeature.reduce(into: &appState, action: .home(.cachedTranscriptRefreshed(sessionID: bgSID, items: decodedItems)))
                       reducerBgMs += ms(tr0.duration(to: .now))
                       bgActions += 1
                     }
@@ -919,7 +919,7 @@ extension TranscriptCPUBenchmarkTests {
                  .sessionDetail(.presented(.task)):
               return .none
             default:
-              _ = homeFeature._reduce(into: &state, action: action)
+              _ = homeFeature.reduce(into: &state, action: action)
               return .none
             }
           }
@@ -1166,7 +1166,7 @@ extension TranscriptCPUBenchmarkTests {
              .sessionDetail(.presented(.task)):
           return .none
         default:
-          _ = homeFeature._reduce(into: &state, action: action)
+          _ = homeFeature.reduce(into: &state, action: action)
           return .none
         }
       }

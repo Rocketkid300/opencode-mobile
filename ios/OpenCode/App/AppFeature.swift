@@ -487,9 +487,9 @@ struct AppFeature {
       case .drop:
         return .none
       case .fastHome:
-        return home._reduce(into: &state, action: action)
+        return home.reduce(into: &state, action: action)
       case .full:
-        return full._reduce(into: &state, action: action)
+        return full.reduce(into: &state, action: action)
       }
     }
   }
@@ -526,7 +526,7 @@ struct AppFeature {
     let oldServer = state.server
     let oldURL = state.serverURL
     let oldName = state.serverName
-    let effect = binding._reduce(into: &state, action: action)
+    let effect = binding.reduce(into: &state, action: action)
     if oldURL != state.serverURL || oldName != state.serverName {
       state.resonance.manualProblem = nil
     }
@@ -558,7 +558,7 @@ struct AppFeature {
     watchingHomePresentation(
       sharingScreenWithAgents(endingLiveActivitiesWithHome(Reduce { state, action in
         if Self.dropsNilHomeAction(&state, action) { return .none }
-        return home._reduce(into: &state, action: action)
+        return home.reduce(into: &state, action: action)
       }).boxed())
     )
     Scope(state: \.resonance, action: \.resonance) { ResonanceFeature() }

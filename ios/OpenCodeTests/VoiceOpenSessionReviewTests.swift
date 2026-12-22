@@ -56,7 +56,7 @@ struct VoiceOpenSessionReviewTests {
       let navigationID = detail.navigationID
       let store = TestStore(initialState: state) { AppFeature() } withDependencies: {
         $0.date.now = now
-        $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+        $0.compatContinuousClock = CompatAnyClock(clock)
         $0.openCodeClient.getSession = { _, _ in
           for await _ in lookup.stream { break }
           return root

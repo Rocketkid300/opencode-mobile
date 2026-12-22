@@ -703,7 +703,7 @@ extension HapticsAuditTests {
   ) -> TestStoreOf<ResonanceFeature> {
     TestStore(initialState: state) { ResonanceFeature() } withDependencies: {
       $0.haptics = .recording(log)
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.pasteboard.string = { clipboard }
       $0.accessibilityAnnouncer = AccessibilityAnnouncer { text, _ in announcements.withValue { $0.append(text) } }
     }
@@ -827,7 +827,7 @@ extension HapticsAuditTests {
     var state = AppFeature.State()
     state.resonance.isShowing = true
     let store = TestStore(initialState: state) { AppFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
+      $0.compatContinuousClock = CompatAnyClock(clock)
       $0.openCodeClient.redeemPairing = { _ throws(OpenCodeClientError) in paired }
       $0.openCodeClient.health = { _ in }
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in .init(projects: [], sessions: [], activeSessionIDs: []) }

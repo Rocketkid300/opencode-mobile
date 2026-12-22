@@ -566,7 +566,7 @@ struct TuningFeature {
         guard !Task.isCancelled else { return }
         if welcomed.value { attempt = 0 }
         await send(.remote(.dropped))
-        try await compatStdlibClock(clock).sleep(for: Self.retryDelay(attempt: attempt))
+        try await clock.sleep(for: Self.retryDelay(attempt: attempt))
         attempt += 1
       }
     }

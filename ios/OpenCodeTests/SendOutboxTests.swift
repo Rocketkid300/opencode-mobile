@@ -395,7 +395,7 @@ struct SendOutboxTests {
     let transient = transient
     let store = store(running(draft: "Use the staging bucket"), posts: posts, post: { _, attempt throws(OpenCodeClientError) in
       if attempt == 1 { throw transient }
-    }, dependencies: { $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock })))
+    }, dependencies: { $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock)) })
 
     await store.send(.sendTapped)
     await waitForRetry(posts, in: store)
@@ -415,7 +415,7 @@ struct SendOutboxTests {
     let transient = transient
     let store = store(running(draft: "Use the staging bucket"), posts: posts, post: { _, attempt throws(OpenCodeClientError) in
       if attempt == 1 { throw transient }
-    }, dependencies: { $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock })))
+    }, dependencies: { $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock)) })
 
     await store.send(.sendTapped)
     await waitForRetry(posts, in: store)
@@ -688,7 +688,7 @@ struct SendOutboxTests {
     state.draft = "hello"
     let store = store(state, posts: posts, post: { _, attempt throws(OpenCodeClientError) in
       if attempt == 1 { throw OpenCodeClientError(message: "The server returned HTTP 429.", statusCode: 429, retryAfter: 30) }
-    }, dependencies: { $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock })))
+    }, dependencies: { $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock)) })
 
     await store.send(.sendTapped)
     await waitForRetry(posts, in: store)

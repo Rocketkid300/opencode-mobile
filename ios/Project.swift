@@ -41,7 +41,6 @@ let tca = PackageRef(
     // Upstream: pointfreeco/swift-composable-architecture.
     url: "https://github.com/pointfreeco/swift-composable-architecture",
     .revision("cc8e5f1659b53e6df2a21601e6cb9468a6dc00cb"),
-    traits: ["ComposableArchitecture2Deprecations"]
 )
 // B9: explicit pins for TCA's repointed fork deps. TCA's Package.swift already
 // resolves these revisions transitively; declared here to keep the manifest

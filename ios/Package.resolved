@@ -42,7 +42,7 @@
       "kind": "remoteSourceControl",
       "location": "https://github.com/Rocketkid300/swift-composable-architecture",
       "state": {
-        "revision": "9680ffeefae3801d3fa17e90806a31e0a3bbb774",
+        "revision": "87bcfe533c87411a2af3779f8a10cd8a1a5553b3",
         "version": "1.26.2"
       }
     },

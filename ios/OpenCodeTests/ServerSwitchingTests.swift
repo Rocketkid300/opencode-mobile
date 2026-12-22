@@ -214,7 +214,7 @@ struct ServerSwitchingTests {
     home.hasConnected = true
     let clock = TestClock()
     let store = TestStore(initialState: home) { HomeFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in throw OpenCodeClientError(message: "Offline") }
     }
     store.exhaustivity = .off(showSkippedAssertions: false)

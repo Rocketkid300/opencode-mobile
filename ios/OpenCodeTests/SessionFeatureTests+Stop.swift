@@ -12,7 +12,7 @@ extension SessionFeatureTests {
     let store = TestStore(initialState: makeState(isRunning: true)) {
       SessionFeature()
     } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.interrupt = { (_, _) throws(OpenCodeClientError) in
         let attempt = attempts.withValue { $0 += 1; return $0 }
         if attempt < 3 { throw OpenCodeClientError(message: "The server returned HTTP 503.", statusCode: 503) }
@@ -71,7 +71,7 @@ extension SessionFeatureTests {
     let store = TestStore(initialState: makeState(session: session, isRunning: true)) {
       SessionFeature()
     } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.interrupt = { _, _ in true }
       $0.openCodeClient.isSessionActive = { _, _ in reads.withValue { $0 += 1; return $0 } < 2 }
       $0.openCodeClient.getSession = { _, _ in session }
@@ -105,7 +105,7 @@ extension SessionFeatureTests {
       SessionFeature()
     } withDependencies: {
       $0.uuid = .incrementing
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.interrupt = { _, _ in true }
       $0.openCodeClient.isSessionActive = { _, _ in true }
     }
@@ -268,7 +268,7 @@ extension SessionFeatureTests {
     state.isAwaitingReply = true
     let session = testSession()
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.interrupt = { (_, _) throws(OpenCodeClientError) in
         interrupts.withValue { $0 += 1 }
         throw OpenCodeClientError(message: "The server returned HTTP 503.", statusCode: 503)
@@ -303,7 +303,7 @@ extension SessionFeatureTests {
     let session = testSession()
     let store = TestStore(initialState: steeringState(session: session)) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.interrupt = { _, _ in true }
       $0.openCodeClient.isSessionActive = { _, _ in true }
       $0.openCodeClient.pendingInputs = { _, _ in [.init(id: "msg_steer", text: "Use staging", delivery: .steer)] }
@@ -334,7 +334,7 @@ extension SessionFeatureTests {
     let state = steeringState(session: session)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.runEndCheck = true
       $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in }
       $0.openCodeClient.isSessionActive = { _, _ in reads.withValue { $0 += 1 }; return false }
@@ -367,7 +367,7 @@ extension SessionFeatureTests {
     let interrupts = LockIsolated(0)
     let store = TestStore(initialState: makeState(isRunning: true)) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.sendPrompt = { _, _, _, _, _, _, _ in }
       $0.openCodeClient.interrupt = { (_, _) throws(OpenCodeClientError) in
         interrupts.withValue { $0 += 1 }
@@ -498,7 +498,7 @@ extension SessionFeatureTests {
     let session = state.session ?? testSession()
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
       $0.uuid = .incrementing
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.interrupt = { (_, _) throws(OpenCodeClientError) in
         interrupts.withValue { $0 += 1 }
         throw OpenCodeClientError(message: "The server returned HTTP 503.", statusCode: 503)
@@ -547,7 +547,7 @@ extension SessionFeatureTests {
     let tasks = LockIsolated<[String]>([])
     let session = testSession()
     let store = TestStore(initialState: makeState(session: session, isRunning: true)) { SessionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.backgroundTask.begin = { name in
         tasks.withValue { $0.append("begin \(name)") }
         return { tasks.withValue { $0.append("end") } }
@@ -718,7 +718,7 @@ extension SessionFeatureTests {
     state.queuedInputs = [.init(id: "msg_steer", text: "Use staging", delivery: .steer)]
     state.promptStates["msg_steer"] = .init(requestEpoch: 1, admission: .admitted)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.interrupt = { _, _ in true }
       $0.openCodeClient.isSessionActive = { _, _ in true }
       $0.openCodeClient.pendingInputs = { _, _ in [] }

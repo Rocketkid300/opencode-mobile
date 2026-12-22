@@ -250,7 +250,7 @@ struct SessionRowMenuTests {
     let failure = LockIsolated<String>("Offline")
     let store = TestStore(initialState: home()) { HomeFeature() } withDependencies: {
       $0.uuid = .incrementing
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.haptics = .recording(haptics)
       $0.openCodeClient.renameSession = { _, _, _ throws(OpenCodeClientError) in
         throw OpenCodeClientError(message: failure.value)
@@ -377,7 +377,7 @@ struct SessionRowMenuTests {
   @Test func aFailedMenuArchiveRestoresTheRowWithANotice() async {
     let clock = TestClock()
     let store = TestStore(initialState: home()) { HomeFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.archiveSession = { _, _ throws(OpenCodeClientError) in
         throw OpenCodeClientError(message: "Offline")
       }

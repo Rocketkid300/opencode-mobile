@@ -177,7 +177,7 @@ struct ServerDetailsTests {
     let store = TestStore(initialState: initial) {
       ServerDetailsFeature()
     } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openURL = OpenURLEffect { url in opened.withValue { $0.append(url) }; return true }
       $0.openCodeClient.startIntegrationOAuth = { _, id in
         #expect(id == "linear")
@@ -283,7 +283,7 @@ struct ServerDetailsTests {
     let store = TestStore(initialState: initial) {
       ServerDetailsFeature()
     } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openURL = OpenURLEffect { _ in true }
       $0.openCodeClient.startIntegrationOAuth = { _, _ in attempt }
       $0.openCodeClient.integrationOAuthStatus = { _, _, _ in

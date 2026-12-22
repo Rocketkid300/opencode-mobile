@@ -395,7 +395,7 @@ struct SendOutboxTests {
     let transient = transient
     let store = store(running(draft: "Use the staging bucket"), posts: posts, post: { _, attempt throws(OpenCodeClientError) in
       if attempt == 1 { throw transient }
-    }, dependencies: { $0.compatContinuousClock = CompatAnyClock(clock) })
+    }, dependencies: { $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock)) })
 
     await store.send(.sendTapped)
     await waitForRetry(posts, in: store)
@@ -415,7 +415,7 @@ struct SendOutboxTests {
     let transient = transient
     let store = store(running(draft: "Use the staging bucket"), posts: posts, post: { _, attempt throws(OpenCodeClientError) in
       if attempt == 1 { throw transient }
-    }, dependencies: { $0.compatContinuousClock = CompatAnyClock(clock) })
+    }, dependencies: { $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock)) })
 
     await store.send(.sendTapped)
     await waitForRetry(posts, in: store)
@@ -688,7 +688,7 @@ struct SendOutboxTests {
     state.draft = "hello"
     let store = store(state, posts: posts, post: { _, attempt throws(OpenCodeClientError) in
       if attempt == 1 { throw OpenCodeClientError(message: "The server returned HTTP 429.", statusCode: 429, retryAfter: 30) }
-    }, dependencies: { $0.compatContinuousClock = CompatAnyClock(clock) })
+    }, dependencies: { $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock)) })
 
     await store.send(.sendTapped)
     await waitForRetry(posts, in: store)
@@ -745,7 +745,7 @@ struct SendOutboxTests {
     let store = store(running(draft: "Use the staging bucket"), posts: posts, post: { _, attempt throws(OpenCodeClientError) in
       if attempt == 1 { throw transient }
     }, dependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.interrupt = { _, _ in true }
     })
 
@@ -909,7 +909,7 @@ struct SendOutboxTests {
     var state = SessionFeature.State(server: server, session: session)
     state.draft = "Ship it from the train"
     let store = store(state, posts: posts, post: { _, _ throws(OpenCodeClientError) in throw offline }, dependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.networkPath.isOffline = { true }
       $0.networkPath.available = { while !Task.isCancelled { try? await CompatTask.sleep(for: .seconds(3600)) } }
       $0.openCodeClient.message = { _, _, _ throws(OpenCodeClientError) in
@@ -946,7 +946,7 @@ struct SendOutboxTests {
     let store = store(state, posts: posts, post: { _, attempt throws(OpenCodeClientError) in
       if attempt == 1 { throw lost }
     }, dependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.networkPath.serverAnswered = { _ in for await _ in answers { return } }
     })
 
@@ -967,7 +967,7 @@ struct SendOutboxTests {
     let clock = TestClock()
     let offline = offline
     let store = store(running(draft: "Use the staging bucket"), posts: posts, post: { _, _ throws(OpenCodeClientError) in throw offline }, dependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.networkPath.isOffline = { true }
       $0.networkPath.available = { while !Task.isCancelled { try? await CompatTask.sleep(for: .seconds(3600)) } }
     })
@@ -989,7 +989,7 @@ struct SendOutboxTests {
     let clock = TestClock()
     let offline = offline
     let store = store(running(draft: "Use the staging bucket"), posts: posts, post: { _, _ throws(OpenCodeClientError) in throw offline }, dependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.networkPath.isOffline = { true }
       $0.networkPath.available = { while !Task.isCancelled { try? await CompatTask.sleep(for: .seconds(3600)) } }
       $0.openCodeClient.interrupt = { _, _ in true }
@@ -1082,7 +1082,7 @@ struct SendOutboxTests {
       await timeout.wait()
       throw OpenCodeClientError.unreachable(.timedOut)
     }, dependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.networkPath.serverAnswered = { _ in for await _ in answers { return } }
     })
 
@@ -1109,7 +1109,7 @@ struct SendOutboxTests {
     var state = SessionFeature.State(server: server, session: session)
     state.draft = "Ship it from the train"
     let store = store(state, posts: posts, post: { _, _ throws(OpenCodeClientError) in throw offline }, dependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.networkPath.isOffline = { true }
       $0.networkPath.available = { while !Task.isCancelled { try? await CompatTask.sleep(for: .seconds(3600)) } }
       $0.networkPath.appPhases = { phases }
@@ -1155,7 +1155,7 @@ struct SendOutboxTests {
       try? await CompatTask.sleep(for: .milliseconds(100))
       throw OpenCodeClientError.unreachable(.interrupted)
     }, dependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.networkPath.serverAnswered = { _ in for await _ in answers { return } }
     })
 

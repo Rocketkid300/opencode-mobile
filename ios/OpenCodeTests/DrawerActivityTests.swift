@@ -260,7 +260,7 @@ struct DrawerActivityTests {
     let attempts = LockIsolated(0)
     let clock = TestClock()
     let store = TestStore(initialState: state) { HomeFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.homeSnapshot = { _ throws(OpenCodeClientError) in
         attempts.withValue { $0 += 1 }
         return .init(projects: [], sessions: [root], activeSessionIDs: [root.id])

@@ -253,7 +253,7 @@ struct ResonanceOnboardingTests {
     initial.resonance.isFirstRun = true
 
     let store = TestStore(initialState: initial) { AppFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.haptics.play = { _ in }
       $0.pairingCamera.access = { .authorized }
       $0.openCodeClient.redeemPairing = { _ throws(OpenCodeClientError) in
@@ -310,7 +310,7 @@ struct ResonanceOnboardingTests {
     initial.resonance.isFirstRun = true
 
     let store = TestStore(initialState: initial) { AppFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.haptics.play = { _ in }
       $0.pairingCamera.access = { .authorized }
       $0.openCodeClient.redeemPairing = { _ throws(OpenCodeClientError) in
@@ -400,7 +400,7 @@ struct ResonanceOnboardingTests {
     initial.resonance.isFirstRun = true
 
     let store = TestStore(initialState: initial) { AppFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.haptics.play = { _ in }
       $0.openCodeClient.redeemPairing = { _ throws(OpenCodeClientError) in
         attempts.withValue { $0 += 1 }

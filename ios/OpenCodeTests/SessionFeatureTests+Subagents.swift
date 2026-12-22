@@ -17,7 +17,7 @@ extension SessionFeatureTests {
     state.queuedInputs = [queued]
     state.promptStates["msg_queued"] = .init(requestEpoch: 1, admission: .admitted)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.runEndCheck = true
       $0.openCodeClient.isSessionActive = { _, _ in false }
       $0.openCodeClient.getSession = { _, _ in session }
@@ -48,7 +48,7 @@ extension SessionFeatureTests {
     state.queuedInputs = [.init(id: "msg_steer", text: "Use staging", delivery: .steer)]
     state.promptStates["msg_steer"] = .init(requestEpoch: 1, admission: .admitted)
     let store = TestStore(initialState: state) { SessionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.runEndCheck = true
       $0.openCodeClient.isSessionActive = { _, _ in reads.withValue { $0 += 1 }; return false }
       $0.openCodeClient.getSession = { _, _ in session }

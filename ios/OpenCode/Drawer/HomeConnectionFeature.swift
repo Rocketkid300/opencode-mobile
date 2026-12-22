@@ -273,7 +273,7 @@ struct HomeConnectionFeature {
     let pathDown = CompatDuration.seconds(ServerFlowTunables.unsatisfiedOfflineGrace.value)
     let offline = CompatDuration.seconds(ServerFlowTunables.offlineGrace.value)
     let clock = clock
-    let compatClock = clock
+    let compatClock = compatStdlibClock(clock)
     return .run { send in
       var elapsed = CompatDuration.zero
       if !visible {
@@ -318,7 +318,7 @@ struct HomeConnectionFeature {
     let networkPath = networkPath
     let link = serverLink
     let clock = clock
-    let compatClock = clock
+    let compatClock = compatStdlibClock(clock)
     return .run { [compatClock] send in
       var schedule = RetrySchedule(.stream, clock: compatClock, environment: networkPath.retryEnvironment)
       var overflowSchedule = RetrySchedule(.streamOverflow, clock: compatClock, environment: networkPath.retryEnvironment)

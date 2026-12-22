@@ -13,7 +13,7 @@ struct CatchUpFinishTests {
     log: LockIsolated<[String]>
   ) -> TestStoreOf<CatchUpFeature> {
     TestStore(initialState: state) { CatchUpFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.haptics = .recording(log)
     }
   }

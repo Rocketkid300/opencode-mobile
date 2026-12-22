@@ -195,7 +195,7 @@ struct DrawerSessionPagesTests {
     let found = session("old", "Drawer search", updated: 2)
     let queries = LockIsolated<[OpenCodeSessionPageRequest]>([])
     let store = TestStore(initialState: state([listed], next: "c1")) { HomeFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.sessionPage = { _, request, _ in
         queries.withValue { $0.append(request) }
         return OpenCodeSessionPage(sessions: [found], next: "s2")
@@ -248,7 +248,7 @@ struct DrawerSessionPagesTests {
     let first = session("a", "Alpha one", updated: 9)
     let second = session("b", "Alpha two", updated: 3)
     let store = TestStore(initialState: state([], next: "c1")) { HomeFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.sessionPage = { _, request, _ in
         request == .search("Alpha")
           ? OpenCodeSessionPage(sessions: [first], next: "s2")
@@ -278,7 +278,7 @@ struct DrawerSessionPagesTests {
     let found = session("a", "Alpha", updated: 9)
     let fails = LockIsolated(false)
     let store = TestStore(initialState: state([], next: "c1")) { HomeFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.haptics.play = { _ in }
       $0.openCodeClient.sessionPage = { _, _, _ throws(OpenCodeClientError) in
         if fails.value { throw OpenCodeClientError(message: "Offline") }

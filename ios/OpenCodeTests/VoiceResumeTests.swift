@@ -558,7 +558,7 @@ struct VoiceResumeFeatureTests {
     let (events, continuation) = AsyncThrowingStream<VoiceCallEvent, any Error>.makeStream()
     let store = TestStore(initialState: VoiceFeature.State(server: server, session: session)) { VoiceFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 0)
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.voiceCall.start = { _, _ in events }
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
@@ -603,7 +603,7 @@ struct VoiceResumeFeatureTests {
     let (events, continuation) = AsyncThrowingStream<VoiceCallEvent, any Error>.makeStream()
     let store = TestStore(initialState: VoiceFeature.State(server: server, session: session)) { VoiceFeature() } withDependencies: {
       $0.date.now = Date(timeIntervalSince1970: 0)
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.voiceCall.start = { _, _ in events }
     }
     store.exhaustivity = .off(showSkippedAssertions: false)
@@ -648,7 +648,7 @@ struct VoiceResumeFeatureTests {
     let calls = LockIsolated<[AsyncThrowingStream<VoiceCallEvent, any Error>.Continuation]>([])
     let store = TestStore(initialState: VoiceFeature.State(server: server, session: session)) { VoiceFeature() } withDependencies: {
       $0.date = DateGenerator { now.value }
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.voiceCall.start = { _, _ in
         let (events, continuation) = AsyncThrowingStream<VoiceCallEvent, any Error>.makeStream()
         calls.withValue { $0.append(continuation) }

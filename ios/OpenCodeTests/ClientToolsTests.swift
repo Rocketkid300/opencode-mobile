@@ -103,7 +103,7 @@ struct ClientToolsTests {
     let clock = TestClock()
     let sockets = LockIsolated<[AsyncStream<ClientToolsEvent>.Continuation]>([])
     let store = TestStore(initialState: ClientToolsFeature.State(tools: screen)) { ClientToolsFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.clientTools.connect = { _ in
         let (stream, continuation) = AsyncStream<ClientToolsEvent>.makeStream()
         sockets.withValue { $0.append(continuation) }
@@ -172,7 +172,7 @@ struct ClientToolsTests {
     let clock = TestClock()
     let sockets = LockIsolated<[AsyncStream<ClientToolsEvent>.Continuation]>([])
     let store = TestStore(initialState: ClientToolsFeature.State(tools: screen)) { ClientToolsFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.clientTools.connect = { _ in
         let (stream, continuation) = AsyncStream<ClientToolsEvent>.makeStream()
         sockets.withValue { $0.append(continuation) }
@@ -243,7 +243,7 @@ struct ClientToolsTests {
     let sockets = LockIsolated<[AsyncStream<ClientToolsEvent>.Continuation]>([])
     let reroutes = AsyncStream<Void>.makeStream()
     let store = TestStore(initialState: ClientToolsFeature.State(tools: screen)) { ClientToolsFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.networkPath.reroutes = { reroutes.stream }
       $0.clientTools.connect = { _ in
         let (stream, continuation) = AsyncStream<ClientToolsEvent>.makeStream()
@@ -295,7 +295,7 @@ struct ClientToolsTests {
     let sockets = LockIsolated<[AsyncStream<ClientToolsEvent>.Continuation]>([])
     let answers = LockIsolated<[CheckedContinuation<Void, Never>]>([])
     let store = TestStore(initialState: ClientToolsFeature.State(tools: screen)) { ClientToolsFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.networkPath.serverAnswered = { _ in
         await withCheckedContinuation { continuation in answers.withValue { $0.append(continuation) } }
       }

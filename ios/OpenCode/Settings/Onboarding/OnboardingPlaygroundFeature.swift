@@ -340,7 +340,7 @@ struct OnboardingPlaygroundFeature {
   private func scheduleReplayStep(after phase: Phase) -> Effect<Action> {
     let pause = Self.replayPause(on: phase)
     return .run { send in
-      try await clock.sleep(for: pause)
+      try await compatStdlibClock(clock).sleep(for: pause)
       await send(.replayStepped)
     }
     .cancellable(id: CancelID.replay, cancelInFlight: true)

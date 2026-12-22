@@ -27,7 +27,7 @@ struct ServerFlowTests {
     _ client: (inout OpenCodeClient) -> Void
   ) -> TestStoreOf<AppFeature> {
     TestStore(initialState: state) { AppFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       client(&$0.openCodeClient)
     }
   }

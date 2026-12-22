@@ -221,7 +221,7 @@ struct ShellOutputFeature {
     let wasRunning = state.shell.status == .running
     let shellOutputMeter = shellOutputMeter
     let clock = clock
-    let compatClock = clock
+    let compatClock = compatStdlibClock(clock)
     return .run { send in
       var cursor = initialCursor
       var isRunning = wasRunning

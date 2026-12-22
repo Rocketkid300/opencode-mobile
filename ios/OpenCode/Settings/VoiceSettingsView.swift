@@ -371,7 +371,7 @@ struct VoiceSettingsFeature {
     return .run { send in
       do {
         if debounce {
-          try await clock.sleep(for: .milliseconds(800))
+          try await compatStdlibClock(clock).sleep(for: .milliseconds(800))
         }
         try Task.checkCancellation()
         try await realtimePreflight.verify(key, model)

@@ -495,7 +495,7 @@ struct TraceUploadsTests {
       $0.uuid = .incrementing
       $0.date.now = Date(timeIntervalSince1970: 10_000)
       $0.haptics = .recording(haptics)
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.diagnostics.timeline = { [event("app_launch", kind: .lifecycle)] }
       $0.traceUploader = TraceUploader(
         isEnabled: { true }, upload: { _ in true },

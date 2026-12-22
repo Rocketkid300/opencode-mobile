@@ -79,7 +79,7 @@ struct ControlsAndShortcutsFeature {
         let clock = clock
         return .merge(
           .run { send in
-            try await clock.sleep(for: Self.sampleDuration)
+            try await compatStdlibClock(clock).sleep(for: Self.sampleDuration)
             await send(.sampleEnded)
           },
           // Its Stop ends it (Home ends the activity, as for any Stop no

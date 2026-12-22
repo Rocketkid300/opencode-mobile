@@ -133,7 +133,7 @@ struct SyncReconciliationTests {
     var initial = syncState([])
     initial.watchdogGeneration = 2
     let store = TestStore(initialState: initial) { SessionFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.sessionTimers.watchdog = true
     }
     await store.send(.watchdogElapsed(generation: 1))

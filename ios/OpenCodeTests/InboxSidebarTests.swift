@@ -179,7 +179,7 @@ struct InboxSidebarTests {
   @Test func aFailedArchiveBringsTheSessionBackWithAnError() async {
     let clock = TestClock()
     let store = TestStore(initialState: state()) { HomeFeature() } withDependencies: {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.archiveSession = { _, _ throws(OpenCodeClientError) in
         throw OpenCodeClientError(message: "Offline")
       }

@@ -129,7 +129,7 @@ extension ComposerAutocompleteTests {
         $0.autocomplete.skills = sampleSkills
       },
       configureDependencies: {
-        $0.compatContinuousClock = CompatAnyClock(clock)
+        $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
         $0.openCodeClient.findFiles = { _, _, query, _ in query.isEmpty ? sampleFiles : [] }
         $0.openCodeClient.mentionSessions = { _, search, limit in
           #expect(limit == 50)

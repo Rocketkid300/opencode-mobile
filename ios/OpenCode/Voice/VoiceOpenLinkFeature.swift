@@ -89,7 +89,7 @@ struct VoiceOpenLinkFeature {
         state.pending = call
         AppLog.voice.info("Open link request shown")
         let clock = clock
-        let compatClock = clock
+        let compatClock = compatStdlibClock(clock)
         return .run { send in
           try await compatClock.sleep(for: Self.timeout)
           await send(.timedOut)

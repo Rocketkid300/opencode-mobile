@@ -90,9 +90,9 @@ extension SessionFeature {
       case .drop:
         return .none
       case .stream:
-        return stream.reduce(into: &state, action: action)
+        return stream._reduce(into: &state, action: action)
       case .core:
-        return core.reduce(into: &state, action: action)
+        return core._reduce(into: &state, action: action)
       }
     }
   }
@@ -120,9 +120,9 @@ extension SessionFeature {
     let full = fullBody(stream: stream)
     return Reduce { state, action in
       if Self.isFastSessionStreamAction(action) {
-        return stream.reduce(into: &state, action: action)
+        return stream._reduce(into: &state, action: action)
       }
-      return full.reduce(into: &state, action: action)
+      return full._reduce(into: &state, action: action)
     }
   }
 
@@ -142,7 +142,7 @@ extension SessionFeature {
     let reducers = CombineReducers { sessionReducers(stream: stream) }.boxed()
     return Reduce { state, action in
       let old = Self.makeSessionWatches(&state)
-      let effect = reducers.reduce(into: &state, action: action)
+      let effect = reducers._reduce(into: &state, action: action)
       return .merge(effect, applySessionWatches(from: old, into: &state))
     }
   }

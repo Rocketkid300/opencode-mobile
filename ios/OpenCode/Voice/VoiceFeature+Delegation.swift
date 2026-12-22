@@ -345,7 +345,7 @@ extension VoiceFeature {
         tcaEffects.append(.run { _ in await voiceCall.cancelPendingAnnouncements(promptIDs) })
       case let .expireDeferral(key, after):
         let clock = clock
-        let compatClock = clock
+        let compatClock = compatStdlibClock(clock)
         tcaEffects.append(
           .run { send in
             try await compatClock.sleep(for: after)
@@ -581,7 +581,7 @@ extension VoiceFeature {
   func beginEndingAfterGoodbye(_ state: inout State, timeout: CompatDuration) -> Effect<Action> {
     state.phase = .endingAfterGoodbye(spoken: false)
     let clock = clock
-    let compatClock = clock
+    let compatClock = compatStdlibClock(clock)
     return .run { send in
       try await compatClock.sleep(for: timeout)
       await send(.endTapped)

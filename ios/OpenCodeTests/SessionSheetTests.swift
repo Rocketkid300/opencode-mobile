@@ -368,7 +368,7 @@ struct SessionSheetTests {
     let clock = TestClock()
     let session = session()
     let store = sheetStore(session: session) {
-      $0.compatContinuousClock = CompatAnyClock(clock)
+      $0.compatContinuousClock = CompatAnyClock(compatStdlibClock(clock))
       $0.openCodeClient.renameSession = renameSession
       $0.openCodeClient.getSession = { _, _ in session }
     }

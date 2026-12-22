@@ -23,7 +23,7 @@ final class BoxedReducer<Wrapped: Reducer> {
 
   @inline(never)
   func reduce(into state: inout Wrapped.State, action: Wrapped.Action) -> Effect<Wrapped.Action> {
-    wrapped.reduce(into: &state, action: action)
+    wrapped._reduce(into: &state, action: action)
   }
 }
 
@@ -62,7 +62,7 @@ final class ReducerBodyCache<State, Action, Children>: @unchecked Sendable {
     buildCount += 1
     let built = build()
     let reduce: (inout State, Action) -> Effect<Action> = { state, action in
-      built.reduce(into: &state, action: action)
+      built._reduce(into: &state, action: action)
     }
     self.reduce = reduce
     return reduce

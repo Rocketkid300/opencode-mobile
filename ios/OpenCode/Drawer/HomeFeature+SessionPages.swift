@@ -161,7 +161,7 @@ extension HomeFeature {
     let client = openCodeClient
     let clock = clock
     return .run { send in
-      if delay > .zero { try await clock.sleep(for: delay) }
+      if delay > .zero { try await compatStdlibClock(clock).sleep(for: delay) }
       let result: Result<OpenCodeSessionPage, OpenCodeClientError>
       do throws(OpenCodeClientError) {
         result = .success(try await client.sessionPage(server, .search(query), Self.sessionPageSize))

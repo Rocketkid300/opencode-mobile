@@ -113,7 +113,7 @@ extension HomeFeature {
       let idle = await withTaskGroup(of: Bool.self) { group in
         group.addTask { (try? await openCodeClient.waitForIdle(server, sessionID)) != nil }
         group.addTask {
-          try? await clock.sleep(for: SessionLiveActivity.backgroundWait)
+          try? await compatStdlibClock(clock).sleep(for: SessionLiveActivity.backgroundWait)
           return false
         }
         let first = await group.next() ?? false

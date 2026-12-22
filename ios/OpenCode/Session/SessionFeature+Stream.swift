@@ -603,7 +603,7 @@ extension SessionFeature {
         resync.isShown = true
         state.resync = resync
         let clock = clock
-        let compatClock = clock
+        let compatClock = compatStdlibClock(clock)
         return .run { send in
           try await compatClock.sleep(for: Self.resyncCueMinimum)
           await send(.resyncMinimumElapsed)

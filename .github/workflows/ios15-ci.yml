@@ -223,10 +223,19 @@ jobs:
         run: |
           app=.build/ios15-device/Build/Products/Release-iphoneos/OpenCode.app
           test -d "$app" || { echo "no app bundle at $app"; exit 1; }
+          rm -rf Payload
           mkdir -p Payload
           cp -R "$app" Payload/
           zip -qry OpenCode-$(scripts/version.sh).ipa Payload
           shasum -a 256 OpenCode-*.ipa > OpenCode-*.ipa.sha256
+          # Informational: Mach-O min OS per binary (app + appexes). The
+          # Info.plist check below is authoritative; this surfaces any
+          # stale slice without failing the build on formatting alone.
+          for bin in "$app/OpenCode" "$app"/PlugIns/*/OpenCode; do
+            [ -f "$bin" ] || continue
+            min=$(otool -l "$bin" | awk '/LC_VERSION_MIN_IPHONEOS/{getline; print $3}')
+            echo "MINOS $bin: $min"
+          done
 
       # Folded from the old verify-artifact job (audit 2026-12-16): same
       # checks, no extra macOS VM / runner acquisition.

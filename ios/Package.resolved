@@ -42,7 +42,7 @@
       "kind": "remoteSourceControl",
       "location": "https://github.com/pointfreeco/swift-composable-architecture",
       "state": {
-        "revision": "b87cd0c13861c67f9d29c8030b581840cabafc65",
+        "revision": "2e17ff5aabb7b35002627f934b2bf19f18a44aad",
         "version": "1.23.3"
       }
     },

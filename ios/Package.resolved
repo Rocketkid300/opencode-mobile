@@ -40,10 +40,10 @@
     {
       "identity": "swift-composable-architecture",
       "kind": "remoteSourceControl",
-      "location": "https://github.com/Rocketkid300/swift-composable-architecture",
+      "location": "https://github.com/pointfreeco/swift-composable-architecture",
       "state": {
-        "revision": "d5e3d1000f2d3e75985f2f19add6138237dd02c1",
-        "version": "1.26.2"
+        "revision": "cc8e5f1659b53e6df2a21601e6cb9468a6dc00cb",
+        "version": "1.23.3"
       }
     },
     {

@@ -1273,14 +1273,14 @@ struct StreamRevealNoFlashTests {
 @MainActor
 struct StreamLineHoldTests {
   final class Box { var lines: [Int] = [] }
-  @available(iOS 16.0, *) struct Recorder: TextRenderer {
+  @available(iOS 17.0, *) struct Recorder: TextRenderer {
     let box: Box
     func draw(layout: Text.Layout, in ctx: inout GraphicsContext) {
       box.lines = layout.map { line in line.reduce(0) { $0 + $1.count } }
     }
   }
 
-  @available(iOS 16.0, *) func lineLengths(_ text: AttributedString, width: CGFloat) -> [Int] {
+  @available(iOS 17.0, *) func lineLengths(_ text: AttributedString, width: CGFloat) -> [Int] {
     let box = Box()
     let view = Text(text).font(.body).lineSpacing(4).textRenderer(Recorder(box: box)).frame(width: width, alignment: .leading)
     let renderer = ImageRenderer(content: view)
@@ -1296,7 +1296,7 @@ struct StreamLineHoldTests {
   ]
 
   /// How many prefixes break a line somewhere the finished text doesn't.
-  @available(iOS 16.0, *) func movedLines(hold: Bool) -> (moved: Int, extraLines: Int) {
+  @available(iOS 17.0, *) func movedLines(hold: Bool) -> (moved: Int, extraLines: Int) {
     var moved = 0, extra = 0
     let held: (AttributedString) -> AttributedString = { hold ? $0 + ArrivingText<Text>.lineHold : $0 }
     for paragraph in Self.paragraphs {

@@ -23,6 +23,7 @@ struct InlineLinkIconsTests {
 
   /// Concatenating parts keeps their order and looks like one text.
   @Test @MainActor func concatenatedTextMatchesTheSameStringInOnePiece() throws {
+    @available(iOS 16.0, *)
     func size(_ text: Text) throws -> CGSize {
       let renderer = ImageRenderer(content: text.font(.body).fixedSize())
       return try #require(renderer.uiImage).size
@@ -40,6 +41,7 @@ struct InlineLinkIconsTests {
   /// overflowed the 1 MB device main-thread stack while measuring the row
   /// (~70 links, TestFlight 735). 2,000 links would overflow even the
   /// simulator's 8 MB stack if the nesting came back.
+  @available(iOS 16.0, *)
   @Test @MainActor func aReplyWithThousandsOfLinksRendersWithoutDeepNesting() throws {
     let source = (0..<2_000).map { "[l\($0)](https://example.com/\($0))" }.joined(separator: " ")
     let decorated = try #require(InlineLinkText.decorate(try markdown(source), style: .icon, isGrowing: false))
@@ -332,6 +334,7 @@ struct InlineLinkIconsTests {
       )
     }
 
+    @available(iOS 16.0, *)
     func verticalCentres(_ view: some View, iconWidth: CGFloat) throws -> (iconMidY: CGFloat, textMidY: CGFloat) {
       let renderer = ImageRenderer(content: view.fixedSize().background(.black).environment(\.colorScheme, .dark))
       renderer.scale = 3

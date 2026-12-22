@@ -175,7 +175,7 @@ struct CaptionRevealTests {
 
   private static let inset: CGFloat = 8
 
-  @available(iOS 16.0, *)
+  @available(iOS 17.0, *)
   private func draw(
     _ line: CaptionReveal.Line, width: CGFloat, scale: CGFloat = 1,
     renderer textRenderer: CaptionWordRenderer = CaptionWordRenderer(now: .infinity, reduceMotion: false)
